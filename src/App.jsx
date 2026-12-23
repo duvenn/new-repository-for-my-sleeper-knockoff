@@ -7,7 +7,6 @@ import * as api from './lib/online';
 import {normalize} from './lib/normalize';
 import ModeHub from './components/ModeHub.jsx';
 import PlayerAvatar from './components/PlayerAvatar.jsx';
-import MatchupLab from './components/MatchupLab.jsx';
 import {SoundtrackPage,MusicDock} from './components/CourtsideRadio.jsx';
 
 const NAV=[['menu','Game Modes',Home],['matchups','Match',CalendarDays],['roster','Team',Users],['players','Players',Search],['league','League',Trophy],['music','Radio',Music2]];
