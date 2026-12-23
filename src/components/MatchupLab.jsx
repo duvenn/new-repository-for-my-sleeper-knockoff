@@ -2,7 +2,7 @@ import React,{useMemo,useState} from 'react';
 import {Activity,BarChart3,Play,RefreshCw,Shield,Target,Trophy} from 'lucide-react';
 import {simulateMatchup1000} from '../lib/simulation';
 
-const DEFAULT_SCORING={pts:1,reb:1.2,ast:1.5,stl:3,blk:3,tov:-1,three:0,doubleDouble:0,tripleDouble:0};
+const DEFAULT_SCORING={pts:1,reb:1.2,oreb:0,dreb:0,ast:1.5,stl:3,blk:3,tov:-1,doubleDouble:0,tripleDouble:0,tech:-1,flagrant:0,pf:0,fgm:0,fga:0,fgmiss:0,ftm:0,ftmiss:0,fta:0,three:0,threeAtt:0,threeMiss:0};
 const fmt=value=>Number(value||0).toFixed(1);
 
 export default function MatchupLab({state,meId}) {
