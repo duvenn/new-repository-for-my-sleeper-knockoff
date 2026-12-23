@@ -78,3 +78,12 @@ export const seedPlayers = rows.map((r, i) => ({
 }));
 import { expansionPlayers } from './players-expansion.js';
 seedPlayers.push(...expansionPlayers.filter(p=>!seedPlayers.some(existing=>existing.name.toLowerCase()===p.name.toLowerCase())));
+
+const uniqueSeedNames = new Set();
+const uniqueSeedPlayers = seedPlayers.filter(player => {
+  const key = player.name.trim().toLowerCase();
+  if (uniqueSeedNames.has(key)) return false;
+  uniqueSeedNames.add(key);
+  return true;
+});
+seedPlayers.splice(0, seedPlayers.length, ...uniqueSeedPlayers);
