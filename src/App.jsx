@@ -594,69 +594,76 @@ function Trades({state,meId,commissioner,onPropose,onRespond,onReview,onBlockAdd
  {state.tradeBlock?.filter(b=>b.status!=='removed').map(b=><div className="activity-row" key={b.id}><ArrowLeftRight/><div><p>{name(b.playerId)}</p><small>{team(b.ownerId)} · {b.note}</small></div>{b.ownerId===meId&&<button className="icon-button" onClick={()=>onBlockRemove(b.id)}><Trash2 size={14}/></button>}</div>)}
  </section></div></>;
 }
-function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNominate,onBid}){
- const [tick,setTick]=useState(0);
- const [type,setType]=useState(state.draft?.type||'snake');
- const [rounds,setRounds]=useState(state.draft?.rounds||13);
- const [timer,setTimer]=useState(state.draft?.timer||60);
- const [query,setQuery]=useState('');
- const [openingBid,setOpeningBid]=useState(1);
+function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNominate,onBid,onSaveQueue,onPause,onResume,onUndo,onForceAutopick,onAutoPickChange}){
+ const [tick,setTick]=useState(0),[type,setType]=useState(state.draft?.type||'snake'),[rounds,setRounds]=useState(state.draft?.rounds||13),[timer,setTimer]=useState(state.draft?.timer||60),[query,setQuery]=useState(''),[openingBid,setOpeningBid]=useState(1),[queueIds,setQueueIds]=useState(state.draft?.queue||[]);
  const lastAutoDeadline=useRef('');
- const d=state.draft||{};
- const n=state.members.length;
- const round=Math.floor((d.currentPick||0)/Math.max(n,1))+1;
- const index=(d.currentPick||0)%Math.max(n,1);
- const order=d.type==='snake'&&round%2===0?n-1-index:index;
- const onClock=state.members[order];
- const myTurn=onClock?.userId===meId;
+ const d=state.draft||{},n=state.members.length,round=Math.floor((d.currentPick||0)/Math.max(n,1))+1,index=(d.currentPick||0)%Math.max(n,1);
+ const order=d.type==='snake'&&round%2===0?n-1-index:index,onClock=state.members[order],myTurn=onClock?.userId===meId;
  const seconds=d.deadline?Math.max(0,Math.ceil((new Date(d.deadline).getTime()-Date.now())/1000)):0;
+ const liveAuction=d.started&&d.type==='auction';
  const available=players.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>stats(b).overall-stats(a).overall);
+ const availableIds=new Set(available.map(p=>p.id));
+ const queue=queueIds.filter(id=>availableIds.has(id)).map(id=>players.find(p=>p.id===id)).filter(Boolean);
  const nominee=players.find(p=>p.id===d.nominatedPlayerId);
  const highBidder=state.members.find(m=>m.userId===d.nominatedBy);
  const myBudget=state.members.find(m=>m.userId===meId)?.auctionBudget||0;
+ useEffect(()=>{setQueueIds((d.queue||[]).filter(id=>availableIds.has(id)));},[d.id,(d.queue||[]).join('|'),players.length]);
  useEffect(()=>{
-  if(!d.started||!d.deadline)return;
+  if(!d.started||d.paused||!d.deadline)return;
   const interval=window.setInterval(()=>{
    setTick(x=>x+1);
-   if(Date.now()>=new Date(d.deadline).getTime()&&lastAutoDeadline.current!==d.deadline){
+   const canCpuPick=Boolean(d.autoPickEnabled||onClock?.isBot);
+   if(canCpuPick&&Date.now()>=new Date(d.deadline).getTime()&&lastAutoDeadline.current!==d.deadline){
     lastAutoDeadline.current=d.deadline;
     onAutopick?.();
    }
   },1000);
   return()=>window.clearInterval(interval);
- },[d.started,d.deadline,onAutopick]);
- const liveAuction=d.started&&d.type==='auction';
+ },[d.started,d.paused,d.deadline,d.autoPickEnabled,onClock?.userId,onClock?.isBot,onAutopick]);
+ const pushQueue=id=>setQueueIds(list=>list.includes(id)?list.filter(x=>x!==id):list.length>=100?list:[...list,id]);
+ const shiftQueue=(index,direction)=>setQueueIds(list=>{const next=[...list],target=index+direction;if(target<0||target>=next.length)return list;[next[index],next[target]]=[next[target],next[index]];return next;});
+ const cpuLabel=onClock?.isBot?'AI manager':onClock?.teamName||'Manager';
+ const timerLabel=d.paused?'PAUSED':d.deadline?(seconds===0?(d.autoPickEnabled||onClock?.isBot?'CPU PICK PENDING':'TIME EXPIRED · SOFT TIMER'):Math.floor(seconds/60).toString().padStart(2,'0')+':'+(seconds%60).toString().padStart(2,'0')):'—';
  return <>
-  <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Snake, linear, and auction drafts with a timed clock and autopick." action={commissioner&&!d.started&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
-  <div className="two-column">
+  <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
+  <section className="panel draft-control-strip">
+   <div className="draft-control-main"><div className="eyebrow">DRAFT STATUS</div><div className="draft-control-status"><Badge>{String(d.status||'NOT STARTED').replaceAll('_',' ').toUpperCase()}</Badge>{d.started&&<><b>{liveAuction?(nominee?.name||'Awaiting nomination'):cpuLabel}</b><small>Round {round} · Pick {(d.currentPick||0)+1} · {d.picks?.length||0} completed</small></>}</div></div>
+   {d.started&&<div className="draft-clock-mini"><strong>{timerLabel}</strong><small>{d.paused?'Commissioner paused the room':d.autoPickEnabled?'CPU auto-pick on':'Soft timer · no forced pick'}</small></div>}
+   {commissioner&&d.started&&<div className="draft-admin-actions">
+    {d.paused?<button className="secondary-button small" onClick={onResume}><Play size={14}/> Resume</button>:<button className="secondary-button small" onClick={onPause}><Pause size={14}/> Pause</button>}
+    <label className="draft-autopick-toggle"><input type="checkbox" checked={Boolean(d.autoPickEnabled)} onChange={e=>onAutoPickChange(e.target.checked)}/><span>CPU autopick</span></label>
+    {!d.paused&&seconds===0&&<button className="secondary-button small" onClick={onForceAutopick}><Zap size={14}/> Force CPU pick</button>}
+    {(d.picks?.length||0)>0&&<button className="danger-button small" onClick={()=>{if(window.confirm('Undo the most recent draft pick?'))onUndo();}}><Undo2 size={14}/> Undo pick</button>}
+   </div>}
+  </section>
+  {!d.started&&<section className="panel draft-setup">
+   <div className="panel-heading"><div><h3>Draft setup</h3><small>The commissioner starts the room when everyone is ready.</small></div></div>
+   <div className="form-grid"><Field label="DRAFT TYPE"><select value={type} onChange={e=>setType(e.target.value)}><option value="snake">Snake</option><option value="linear">Linear</option><option value="auction">Auction</option></select></Field><Field label="ROUNDS"><input type="number" min="1" max="20" value={rounds} onChange={e=>setRounds(Number(e.target.value))}/></Field><Field label="PICK TIMER"><select value={timer} onChange={e=>setTimer(Number(e.target.value))}><option value="30">30 seconds</option><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></Field></div>
+   {commissioner&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play size={15}/> Begin draft</button>}
+  </section>}
+  {d.started&&<div className="draft-main-grid">
    <section className="panel">
-    <div className="panel-heading"><h3>Draft Clock</h3><Badge>{d.started?'LIVE':d.status||'NOT STARTED'}</Badge></div>
-    {d.started?<div className="draft-clock">
-      <strong>{Math.floor(seconds/60).toString().padStart(2,'0')}:{(seconds%60).toString().padStart(2,'0')}</strong>
-      <div><b>{liveAuction?(nominee?.name||'Auction nomination'):(onClock?.teamName||'—')}</b><small>Round {round} · Pick {(d.currentPick||0)+1}</small><small>{liveAuction?(nominee?'Open bidding · '+(highBidder?.teamName||'No bidder yet'):(myTurn?'Your nomination':'Waiting for '+(onClock?.displayName||'manager'))):(myTurn?'You are on the clock':(onClock?.displayName||'Manager')+' is on the clock')}</small></div>
-     </div>:<>
-      <Field label="DRAFT TYPE"><select value={type} onChange={e=>setType(e.target.value)}><option value="snake">Snake</option><option value="linear">Linear</option><option value="auction">Auction</option></select></Field>
-      <div className="form-grid"><Field label="ROUNDS"><input type="number" min="1" max="20" value={rounds} onChange={e=>setRounds(Number(e.target.value))}/></Field><Field label="PICK TIMER"><select value={timer} onChange={e=>setTimer(Number(e.target.value))}><option value="30">30 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min</option></select></Field></div>
-      {commissioner&&<button className="primary-button full" onClick={()=>onStart(type,rounds,timer)}>Start Draft</button>}
-     </>}
-    {liveAuction&&<div className="auction-current">
-      {nominee?<><div className="eyebrow">NOMINATED PLAYER</div><h3>{nominee.name}</h3><div className="auction-high-bid"><span>CURRENT BID</span><strong>{'$'}{d.nominationBid||1}</strong><small>{highBidder?.teamName||'Manager'}</small></div><p className="footnote">Your auction budget: {'$'}{myBudget}</p><button className="primary-button full" disabled={myBudget<=Number(d.nominationBid||0)} onClick={()=>onBid(Number(d.nominationBid||0)+1)}>Bid +$1</button></>:<p className="notice">The manager on the clock can nominate. When the timer expires, the highest-rated available player is nominated automatically.</p>}
-     </div>}
+    <div className="panel-heading"><div><div className="eyebrow">AVAILABLE PLAYER POOL</div><h3>Draft board</h3></div><Badge>{available.length} AVAILABLE</Badge></div>
+    <div className="draft-board-tools"><div className="search-box"><Search/><input placeholder="Search players or teams…" value={query} onChange={e=>setQuery(e.target.value)}/></div>{liveAuction&&!d.nominatedPlayerId&&myTurn&&<Field label="OPENING BID"><input type="number" min="1" max={myBudget} value={openingBid} onChange={e=>setOpeningBid(Number(e.target.value))}/></Field>}</div>
+    <div className="draft-player-list">{available.slice(0,60).map(p=>{
+     const isNominee=d.nominatedPlayerId===p.id;
+     const disabled=!d.started||d.paused||(d.type==='auction'?(!d.nominatedPlayerId?!myTurn||openingBid<1||openingBid>myBudget:!isNominee||myBudget<=Number(d.nominationBid||0)):!myTurn);
+     const label=d.type==='auction'?(!d.nominatedPlayerId?'Nominate':isNominee?'Bid +$1':'—'):'Draft';
+     const click=()=>d.type==='auction'?(d.nominatedPlayerId?onBid(Number(d.nominationBid||0)+1):onNominate(p.id,openingBid)):onPick(p.id,0);
+     const queued=queueIds.includes(p.id);
+     return <div className="draft-player" key={p.id}><div className="player-identity"><PlayerAvatar player={p} size={37}/><div><b>{p.name}</b><small>{p.position} · {p.team} · OVR {stats(p).overall}</small></div></div><div className="draft-player-actions"><button className={'queue-player-button '+(queued?'queued':'')} title={queued?'Remove from queue':'Add to queue'} onClick={()=>pushQueue(p.id)} disabled={d.type==='auction'&&Boolean(d.nominatedPlayerId)}>{queued?<Check size={14}/>:<Plus size={14}/>}</button><button className="primary-button mini" disabled={disabled} onClick={click}>{label}</button></div></div>;
+    })}</div>
    </section>
-   <section className="panel">
-    <div className="panel-heading"><h3>Available Players</h3><Badge>{available.length} FREE</Badge></div>
-    <div className="search-box"><Search/><input placeholder="Search draft pool…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-    {liveAuction&&!d.nominatedPlayerId&&myTurn&&<Field label="OPENING BID"><input type="number" min="1" max={myBudget} value={openingBid} onChange={e=>setOpeningBid(Number(e.target.value))}/></Field>}
-    <div className="draft-player-list">{available.slice(0,40).map(p=>{
-      const isNominee=d.nominatedPlayerId===p.id;
-      const disabled=!d.started||(d.type==='auction'?(!d.nominatedPlayerId?!myTurn||openingBid<1||openingBid>myBudget:!isNominee||myBudget<=Number(d.nominationBid||0)):!myTurn);
-      const label=d.type==='auction'?(!d.nominatedPlayerId?'Nominate':isNominee?'Bid +$1':'—'):'Draft';
-      const click=()=>d.type==='auction'?(d.nominatedPlayerId?onBid(Number(d.nominationBid||0)+1):onNominate(p.id,openingBid)):onPick(p.id,0);
-      return <div className="draft-player" key={p.id}><div><div className="player-identity"><PlayerAvatar player={p} size={36}/><div><b>{p.name}</b><small>{p.position} · {p.team} · OVR {stats(p).overall}</small></div></div></div><button className="primary-button mini" disabled={disabled} onClick={click}>{label}</button></div>;
-     })}</div>
-   </section>
-  </div>
-  <section className="panel"><div className="panel-heading"><h3>Draft Board</h3><small>{d.picks?.length||0} picks</small></div>{d.picks?.length?<div className="table-scroll"><table className="data-table"><thead><tr><th>PICK</th><th>ROUND</th><th>TEAM</th><th>PLAYER</th><th>BID</th></tr></thead><tbody>{d.picks.map((p,i)=><tr key={p.id||i}><td>{p.pickNumber||i+1}</td><td>{p.round||1}</td><td>{state.members.find(m=>m.userId===p.ownerId)?.teamName}</td><td>{state.players.find(x=>x.id===p.playerId)?.name}</td><td>{p.bid?'$'+p.bid:'—'}</td></tr>)}</tbody></table></div>:<Empty title="Draft board is empty" body="Start the draft to make picks." icon={DraftingCompass}/>}</section>
+   <aside className="draft-side-stack">
+    <section className="panel draft-queue-panel">
+     <div className="panel-heading"><div><div className="eyebrow">YOUR PERSONAL LIST</div><h3>Draft queue</h3></div><Badge>{queue.length}</Badge></div>
+     {queue.length?<div className="draft-queue-list">{queue.map((p,i)=><div className="draft-queue-row" key={p.id}><span>{i+1}</span><PlayerAvatar player={p} size={29}/><b>{p.name}</b><div><button className="icon-button" title="Move up" disabled={i===0} onClick={()=>shiftQueue(i,-1)}><ChevronUp size={14}/></button><button className="icon-button" title="Move down" disabled={i===queue.length-1} onClick={()=>shiftQueue(i,1)}><ChevronDown size={14}/></button><button className="icon-button" title="Remove" onClick={()=>pushQueue(p.id)}><X size={14}/></button></div></div>)}</div>:<div className="draft-queue-empty"><ListOrdered size={22}/><b>Your queue is empty</b><span>Add players from the draft board. CPU picks will use this list first.</span></div>}
+     <button className="secondary-button full" disabled={queueIds.length===0} onClick={()=>onSaveQueue(queueIds)}><Save size={14}/> Save queue</button>
+    </section>
+    {liveAuction&&<section className="panel auction-current">{nominee?<><div className="eyebrow">LIVE AUCTION</div><h3>{nominee.name}</h3><div className="auction-high-bid"><span>CURRENT BID</span><strong>{'$'}{d.nominationBid||1}</strong><small>{highBidder?.teamName||'Manager'}</small></div><p className="footnote">Your auction budget: {'$'}{myBudget}</p><button className="primary-button full" disabled={d.paused||myBudget<=Number(d.nominationBid||0)} onClick={()=>onBid(Number(d.nominationBid||0)+1)}>Bid +$1</button></>:<p className="notice">The manager on the clock can nominate a player.</p>}</section>}
+   </aside>
+  </div>}
+  <section className="panel"><div className="panel-heading"><div><h3>Draft results</h3><small>Every completed pick in order</small></div><Badge>{d.picks?.length||0} PICKS</Badge></div>{d.picks?.length?<div className="table-scroll"><table className="data-table"><thead><tr><th>PICK</th><th>ROUND</th><th>TEAM</th><th>PLAYER</th><th>BID</th></tr></thead><tbody>{d.picks.map((p,i)=><tr key={p.id||i}><td>{p.pickNumber||i+1}</td><td>{p.round||1}</td><td>{state.members.find(m=>m.userId===p.ownerId)?.teamName}</td><td>{state.players.find(x=>x.id===p.playerId)?.name}</td><td>{p.bid?'$'+p.bid:'—'}</td></tr>)}</tbody></table></div>:<Empty title="Draft board is empty" body="Start the draft to make picks." icon={DraftingCompass}/>}</section>
  </>;
 }
 function Standings({state}){const rows=state.members.slice().sort((a,b)=>b.wins-a.wins||((b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst)));return <><Title eyebrow="LEAGUE TABLE" title="Standings" subtitle="Season records, points for, and points differential."/><section className="panel"><div className="table-scroll"><table className="data-table"><thead><tr><th>RANK</th><th>TEAM</th><th>W</th><th>L</th><th>WIN %</th><th>PF</th><th>PA</th><th>DIFF</th></tr></thead><tbody>{rows.map((m,i)=><tr key={m.userId}><td>#{i+1}</td><td><b>{m.teamName} {m.isBot&&<Badge>AI</Badge>}</b><small className="table-sub">{m.displayName}</small></td><td>{m.wins}</td><td>{m.losses}</td><td>{(100*m.wins/Math.max(1,m.wins+m.losses)).toFixed(1)}%</td><td>{fmt(m.pointsFor)}</td><td>{fmt(m.pointsAgainst)}</td><td>{fmt(m.pointsFor-m.pointsAgainst)}</td></tr>)}</tbody></table></div></section></>;}
