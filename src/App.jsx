@@ -84,7 +84,7 @@ function App(){
       const data=member.userId===meId?p.myPlayer:{...p.myPlayer,name:member.displayName+' MyPlayer'};
       const mp={id:uid(),name:data.name,position:data.position,team:'MY',isMyPlayer:true,archetype:data.archetype,stats:{ppg:data.ppg,rpg:data.rpg,apg:data.apg,spg:.8,bpg:.6,topg:2,fppg:38,overall:data.overall,usage:.23,trueShooting:.57,minutes:32,baseInjuryRisk:.025}};
       s.players.unshift(mp);
-      s.roster.push({id:uid(),ownerId:member.userId,playerId:mp.id,slot:'BN'});
+      s.roster.push({id:uid(),ownerId:member.userId,playerId:mp.id,customPlayerId:mp.id,slot:'BN'});
      });
     }
     persist(s);
@@ -106,7 +106,7 @@ function App(){
     const finalWeek=Number(s.league.settings?.regularSeasonWeeks||14);
     let weeks=0;
     while(s.league.week<=finalWeek){
-     const entries=s.roster.filter(r=>!['BN','IR'].includes(r.slot)).map(r=>({ownerId:r.ownerId,position:r.slot,player:s.players.find(p=>p.id===r.playerId)})).filter(r=>r.player);
+     const entries=s.roster.filter(r=>!['BN','IR'].includes(r.slot)).map(r=>({ownerId:r.ownerId,position:r.slot,playerId:r.playerId,customPlayerId:r.customPlayerId||null,player:s.players.find(p=>p.id===r.playerId)})).filter(r=>r.player);
      const result=runSimulation(entries,s.league.settings?.scoring||SCORE,'points',{});
      const scores={};result.logs.forEach(g=>{if(g.played)scores[g.ownerId]=(scores[g.ownerId]||0)+g.fantasyPoints;});
      scheduleMatchups(s.members.map(m=>m.userId),s.league.week).forEach(pair=>{
@@ -135,8 +135,8 @@ function App(){
  async function movePlayer(r,slot){if(!eligible(r.player||byId.get(r.playerId),slot))return notify('Player is not eligible for that slot.');try{if(!demo){const {error}=await supabase.from('roster_entries').update({slot}).eq('id',r.id);if(error)throw error;await refresh();}else change(s=>{const x=s.roster.find(y=>y.id===r.id);if(x)x.slot=slot;});}catch(e){notify(e.message);}}
  async function sendChat(e){e.preventDefault();const body=chatText.trim();if(!body)return;try{if(!demo){await api.postChatMessage(league.id,body);await refresh();}else change(s=>s.messages.push({id:uid(),userId:meId,displayName:me.displayName,body,createdAt:new Date().toISOString()}));setChatText('');}catch(e){notify(e.message);}}
  async function offerTrade(p){try{if(!demo){await api.proposeOnlineTrade(league.id,p.participants,p.assets,p.notes);await refresh();}else change(s=>{s.trades.unshift({id:uid(),proposerId:meId,participants:p.participants.map(id=>({userId:id,status:id===meId?'accepted':'pending'})),assets:p.assets,status:'pending',notes:p.notes,createdAt:new Date().toISOString()});activity(s,'A trade proposal was submitted.');});setModal(null);notify('Trade proposal sent.');}catch(e){notify(e.message);}}
- async function respondTrade(id,accept){try{if(!demo){await api.respondOnlineTrade(id,accept);await refresh();}else change(s=>{const t=s.trades.find(x=>x.id===id);if(!t)return;const p=t.participants.find(x=>x.userId===meId);if(p)p.status=accept?'accepted':'rejected';if(!accept)t.status='rejected';else if(t.participants.every(x=>x.status==='accepted')){t.assets.forEach(a=>{const r=s.roster.find(x=>x.playerId===a.playerId&&x.ownerId===a.fromUserId);if(r)r.ownerId=a.toUserId;const p=s.futurePicks?.find(x=>x.id===a.futurePickId);if(p)p.currentOwnerId=a.toUserId;});t.status=s.league.settings.tradeVeto?'review':'completed';}});notify('Trade response saved.');}catch(e){notify(e.message);}}
- async function reviewTrade(id,approve){try{if(!demo){await api.reviewOnlineTrade(id,approve);await refresh();}else change(s=>{const t=s.trades.find(x=>x.id===id);if(!t)return;if(!approve){t.status='vetoed';return;}t.assets.forEach(a=>{const row=s.roster.find(r=>r.playerId===a.playerId&&r.ownerId===a.fromUserId);if(row)row.ownerId=a.toUserId;const pick=s.futurePicks?.find(p=>p.id===a.futurePickId);if(pick)pick.currentOwnerId=a.toUserId;});t.status='completed';});notify(approve?'Trade approved.':'Trade vetoed.');}catch(e){notify(e.message);}}
+ async function respondTrade(id,accept){try{if(!demo){await api.respondOnlineTrade(id,accept);await refresh();}else change(s=>{const t=s.trades.find(x=>x.id===id);if(!t)return;const p=t.participants.find(x=>x.userId===meId);if(p)p.status=accept?'accepted':'rejected';if(!accept)t.status='rejected';else if(t.participants.every(x=>x.status==='accepted')){t.assets.forEach(a=>{const r=s.roster.find(x=>x.playerId===(a.playerId||a.customPlayerId)&&x.ownerId===a.fromUserId);if(r)r.ownerId=a.toUserId;const p=s.futurePicks?.find(x=>x.id===a.futurePickId);if(p)p.currentOwnerId=a.toUserId;});t.status=s.league.settings.tradeVeto?'review':'completed';}});notify('Trade response saved.');}catch(e){notify(e.message);}}
+ async function reviewTrade(id,approve){try{if(!demo){await api.reviewOnlineTrade(id,approve);await refresh();}else change(s=>{const t=s.trades.find(x=>x.id===id);if(!t)return;if(!approve){t.status='vetoed';return;}t.assets.forEach(a=>{const row=s.roster.find(r=>r.playerId===(a.playerId||a.customPlayerId)&&r.ownerId===a.fromUserId);if(row)row.ownerId=a.toUserId;const pick=s.futurePicks?.find(p=>p.id===a.futurePickId);if(pick)pick.currentOwnerId=a.toUserId;});t.status='completed';});notify(approve?'Trade approved.':'Trade vetoed.');}catch(e){notify(e.message);}}
  async function addBlockEntry(playerId,note){try{if(!demo){await api.addTradeBlockEntry(league.id,playerId,note);await refresh();}else change(s=>{if(!s.tradeBlock.some(x=>x.playerId===playerId&&x.ownerId===meId))s.tradeBlock.push({id:uid(),playerId,ownerId:meId,note:note||'Open to offers',status:'active'});});notify('Player added to the trade block.');}catch(e){notify(e.message);}}
  async function removeBlockEntry(id){try{if(!demo){await api.removeTradeBlockEntry(id);await refresh();}else change(s=>s.tradeBlock=s.tradeBlock.filter(x=>x.id!==id));notify('Trade block entry removed.');}catch(e){notify(e.message);}}
  async function waiverClaim(id,bid,drop){try{if(!demo){await api.postWaiverClaim(league.id,id,bid,drop);await refresh();}else change(s=>s.waiverClaims.push({id:uid(),userId:meId,playerId:id,bid:Number(bid),dropPlayerId:drop||null,status:'pending'}));notify('Waiver claim submitted.');}catch(e){notify(e.message);}}
@@ -258,10 +258,10 @@ function TradeModal({state,meId,onClose,onSubmit}){
  const theirFuture=(state.futurePicks||[]).filter(p=>targets.includes(p.currentOwnerId));
  const name=id=>state.players.find(p=>p.id===id)?.name||'Player';
  const toggle=(arr,set,key)=>set(arr.includes(key)?arr.filter(x=>x!==key):[...arr,key]);
- const incomingPlayers=receive.map(key=>{const [ownerId,playerId]=key.split('::');return {fromUserId:ownerId,toUserId:meId,playerId};});
+ const incomingPlayers=receive.map(key=>{const [ownerId,playerId]=key.split('::'),r=state.roster.find(x=>x.ownerId===ownerId&&x.playerId===playerId);return {fromUserId:ownerId,toUserId:meId,playerId:r?.customPlayerId?null:playerId,customPlayerId:r?.customPlayerId||null};});
  const incomingPicks=receiveFuture.map(key=>{const [ownerId,futurePickId]=key.split('::');return {fromUserId:ownerId,toUserId:meId,futurePickId};});
  const assets=[
-  ...send.map(playerId=>({fromUserId:meId,toUserId:primary,playerId})),
+  ...send.map(playerId=>{const r=mine.find(x=>x.playerId===playerId);return {fromUserId:meId,toUserId:primary,playerId:r?.customPlayerId?null:playerId,customPlayerId:r?.customPlayerId||null};}),
   ...sendFuture.map(futurePickId=>({fromUserId:meId,toUserId:primary,futurePickId})),
   ...incomingPlayers,...incomingPicks
  ];
