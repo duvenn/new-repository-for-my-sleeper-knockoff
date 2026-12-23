@@ -195,6 +195,11 @@ Deno.serve(async (req) => {
         .lt('report_datetime', stamp);
       if (error) throw error;
     }
+    const { error: expiredError } = await admin
+      .from('nba_injury_reports')
+      .delete()
+      .lt('game_date', today);
+    if (expiredError) throw expiredError;
 
     return new Response(JSON.stringify({
       provider: 'NBA official injury report via SportsDataverse structured archive',
