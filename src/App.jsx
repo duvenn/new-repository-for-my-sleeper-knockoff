@@ -675,14 +675,19 @@ function Trades({state,meId,commissioner,onPropose,onRespond,onReview,onBlockAdd
  {state.tradeBlock?.filter(b=>b.status!=='removed').map(b=><div className="activity-row" key={b.id}><ArrowLeftRight/><div><p>{name(b.playerId)}</p><small>{team(b.ownerId)} · {b.note}</small></div>{b.ownerId===meId&&<button className="icon-button" onClick={()=>onBlockRemove(b.id)}><Trash2 size={14}/></button>}</div>)}
  </section></div></>;
 }
-function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNominate,onBid,onSaveQueue,onPause,onResume,onUndo,onForceAutopick,onAutoPickChange}){
+function Draft({state,meId,players,commissioner,onStart,onReady,onPick,onAutopick,onNominate,onBid,onSaveQueue,onPause,onResume,onUndo,onForceAutopick,onAutoPickChange}){
  const [tick,setTick]=useState(0),[type,setType]=useState(state.draft?.type||'snake'),[rounds,setRounds]=useState(state.draft?.rounds||13),[timer,setTimer]=useState(state.draft?.timer||60),[query,setQuery]=useState(''),[openingBid,setOpeningBid]=useState(1),[queueIds,setQueueIds]=useState(state.draft?.queue||[]);
  const lastAutoDeadline=useRef('');
  const d=state.draft||{},n=state.members.length,round=Math.floor((d.currentPick||0)/Math.max(n,1))+1,index=(d.currentPick||0)%Math.max(n,1);
- const order=d.type==='snake'&&round%2===0?n-1-index:index,onClock=state.members[order],myTurn=onClock?.userId===meId;
+ const draftOrderIds=Array.isArray(d.draftOrder)&&d.draftOrder.length===n?d.draftOrder:state.members.map(m=>m.userId);
+ const order=d.type==='snake'&&round%2===0?n-1-index:index,onClock=state.members.find(m=>m.userId===draftOrderIds[order])||state.members[order],myTurn=onClock?.userId===meId;
+ const nextPick=(d.currentPick||0)+1,nextRound=Math.floor(nextPick/Math.max(n,1))+1,nextIndex=nextPick%Math.max(n,1),nextOrder=d.type==='snake'&&nextRound%2===0?n-1-nextIndex:nextIndex,onDeck=state.members.find(m=>m.userId===draftOrderIds[nextOrder]);
+ const scoring=state.league.settings?.scoring||{},myManager=state.members.find(m=>m.userId===meId),readyCount=state.members.filter(m=>m.draftReady||m.isBot).length;
+ const myDrafted=(state.roster||[]).filter(r=>r.ownerId===meId).map(r=>({...r,player:r.player||players.find(p=>p.id===r.playerId)||state.players.find(p=>p.id===r.playerId)})).filter(r=>r.player);
+ const myProjection=myDrafted.reduce((sum,r)=>sum+getProjectedFantasyPoints(r.player,scoring),0);
  const seconds=d.deadline?Math.max(0,Math.ceil((new Date(d.deadline).getTime()-Date.now())/1000)):0;
  const liveAuction=d.started&&d.type==='auction';
- const available=players.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>stats(b).overall-stats(a).overall);
+ const available=rankDraftCandidates(players.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())||String(p.team||'').toLowerCase().includes(query.toLowerCase())),scoring,queueIds);
  const availableIds=new Set(available.map(p=>p.id));
  const queue=queueIds.filter(id=>availableIds.has(id)).map(id=>players.find(p=>p.id===id)).filter(Boolean);
  const queueDirty=queueIds.join('|')!==(d.queue||[]).join('|');
@@ -694,18 +699,18 @@ function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNomi
   if(!d.started||d.paused||!d.deadline)return;
   const interval=window.setInterval(()=>{
    setTick(x=>x+1);
-   const canCpuPick=Boolean(d.autoPickEnabled||onClock?.isBot);
+   const canCpuPick=Boolean((d.type==='auction'&&d.nominatedPlayerId)||d.autoPickEnabled||onClock?.isBot);
    if(canCpuPick&&Date.now()>=new Date(d.deadline).getTime()&&lastAutoDeadline.current!==d.deadline){
     lastAutoDeadline.current=d.deadline;
     onAutopick?.();
    }
   },1000);
   return()=>window.clearInterval(interval);
- },[d.started,d.paused,d.deadline,d.autoPickEnabled,onClock?.userId,onClock?.isBot,onAutopick]);
+ },[d.started,d.paused,d.deadline,d.autoPickEnabled,d.type,d.nominatedPlayerId,onClock?.userId,onClock?.isBot,onAutopick]);
  const pushQueue=id=>setQueueIds(list=>list.includes(id)?list.filter(x=>x!==id):list.length>=100?list:[...list,id]);
  const shiftQueue=(index,direction)=>setQueueIds(list=>{const next=[...list],target=index+direction;if(target<0||target>=next.length)return list;[next[index],next[target]]=[next[target],next[index]];return next;});
  const cpuLabel=onClock?.isBot?'AI manager':onClock?.teamName||'Manager';
- const timerLabel=d.paused?'PAUSED':d.deadline?(seconds===0?(d.autoPickEnabled||onClock?.isBot?'CPU PICK PENDING':'TIME EXPIRED · SOFT TIMER'):Math.floor(seconds/60).toString().padStart(2,'0')+':'+(seconds%60).toString().padStart(2,'0')):'—';
+ const timerLabel=d.paused?'PAUSED':d.deadline?(seconds===0?(liveAuction&&d.nominatedPlayerId?'AUCTION CLOSING':d.autoPickEnabled||onClock?.isBot?'CPU PICK PENDING':'TIME EXPIRED · SOFT TIMER'):Math.floor(seconds/60).toString().padStart(2,'0')+':'+(seconds%60).toString().padStart(2,'0')):'—';
  return <>
   <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
   <section className="panel draft-control-strip">
@@ -727,13 +732,13 @@ function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNomi
    <section className="panel">
     <div className="panel-heading"><div><div className="eyebrow">AVAILABLE PLAYER POOL</div><h3>Draft board</h3></div><Badge>{available.length} AVAILABLE</Badge></div>
     <div className="draft-board-tools"><div className="search-box"><Search/><input placeholder="Search players or teams…" value={query} onChange={e=>setQuery(e.target.value)}/></div>{liveAuction&&!d.nominatedPlayerId&&myTurn&&<Field label="OPENING BID"><input type="number" min="1" max={myBudget} value={openingBid} onChange={e=>setOpeningBid(Number(e.target.value))}/></Field>}</div>
-    <div className="draft-player-list">{available.slice(0,60).map(p=>{
+    <div className="draft-player-list">{available.slice(0,100).map(p=>{
      const isNominee=d.nominatedPlayerId===p.id;
      const disabled=!d.started||d.paused||(d.type==='auction'?(!d.nominatedPlayerId?!myTurn||openingBid<1||openingBid>myBudget:!isNominee||myBudget<=Number(d.nominationBid||0)):!myTurn);
      const label=d.type==='auction'?(!d.nominatedPlayerId?'Nominate':isNominee?'Bid +$1':'—'):'Draft';
      const click=()=>d.type==='auction'?(d.nominatedPlayerId?onBid(Number(d.nominationBid||0)+1):onNominate(p.id,openingBid)):onPick(p.id,0);
      const queued=queueIds.includes(p.id);
-     return <div className="draft-player" key={p.id}><div className="player-identity"><PlayerAvatar player={p} size={37}/><div><b>{p.name}</b><small>{p.position} · {p.team} · OVR {stats(p).overall}</small></div></div><div className="draft-player-actions"><button className={'queue-player-button '+(queued?'queued':'')} title={queued?'Remove from queue':'Add to queue'} onClick={()=>pushQueue(p.id)} disabled={d.type==='auction'&&Boolean(d.nominatedPlayerId)}>{queued?<Check size={14}/>:<Plus size={14}/>}</button><button className="primary-button mini" disabled={disabled} onClick={click}>{label}</button></div></div>;
+     return <div className="draft-player" key={p.id}><div className="player-identity"><PlayerAvatar player={p} size={37}/><div><b>{p.name}</b><small>{p.position} · {p.team||'NBA'} · OVR {stats(p).overall} · {getProjectedFantasyPoints(p,scoring).toFixed(1)} FPTS / GM</small></div></div><div className="draft-player-actions"><button className={'queue-player-button '+(queued?'queued':'')} title={queued?'Remove from queue':'Add to queue'} onClick={()=>pushQueue(p.id)} disabled={d.type==='auction'&&Boolean(d.nominatedPlayerId)}>{queued?<Check size={14}/>:<Plus size={14}/>}</button><button className="primary-button mini" disabled={disabled} onClick={click}>{label}</button></div></div>;
     })}</div>
    </section>
    <aside className="draft-side-stack">
