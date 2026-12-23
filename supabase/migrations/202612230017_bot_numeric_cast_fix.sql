@@ -38,7 +38,7 @@ begin
  where not exists(select 1 from public.roster_entries r where r.league_id=p_league_id and r.player_id=p.id)
  order by
   case when v_is_bot and v_strategy='upside'
-    then case when coalesce(p.stats->>'usage','') ~ '^[0-9]+([.][0-9]+)?$' (p.stats->>'usage')::numeric*18 else 0 end
+    then case when coalesce(p.stats->>'usage','') ~ '^[0-9]+([.][0-9]+)?$' then (p.stats->>'usage')::numeric*18 else 0 end
     else 0 end desc,
   case when v_is_bot and v_strategy='balanced' and p.position in ('PG','SG','SF','PF','C')
     then case when not exists(select 1 from public.roster_entries r where r.league_id=p_league_id and r.user_id=v_on_clock and r.slot=p.position) then 12 else 0 end
