@@ -87,3 +87,7 @@ export async function removeTradeBlockEntry(entryId){
 export async function autopickDraftPlayer(leagueId){
  const {data,error}=await supabase.rpc('autopick_draft',{p_league_id:leagueId});fail(error);return data;
 }
+
+export async function simulateOnlineSeason(leagueId){
+ const {data,error}=await supabase.functions.invoke('simulate-season',{body:{league_id:leagueId}});fail(error);return data;
+}
