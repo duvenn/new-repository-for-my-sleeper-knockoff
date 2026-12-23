@@ -1,0 +1,41 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import { simulateWeek } from '../../../src/lib/simulation.js';
+
+const cors={ 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS' };
+Deno.serve(async (req)=>{
+ if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
+ try{
+  const url=Deno.env.get('SUPABASE_URL');
+  const anon=Deno.env.get('SUPABASE_ANON_KEY');
+  if(!url||!anon)throw new Error('Supabase environment is not configured.');
+  const auth=req.headers.get('Authorization');
+  if(!auth)throw new Error('Authorization is required.');
+  const client=createClient(url,anon,{global:{headers:{Authorization:auth}}});
+  const {data:{user},error:authError}=await client.auth.getUser();
+  if(authError||!user)throw new Error('Invalid session.');
+  const {league_id}=await req.json();
+  if(!league_id)throw new Error('league_id is required.');
+  const {data:league,error:leagueError}=await client.from('leagues').select('*').eq('id',league_id).single();
+  if(leagueError)throw leagueError;
+  const {data:member,error:memberError}=await client.from('league_members').select('user_id').eq('league_id',league_id).eq('user_id',user.id).single();
+  if(memberError||!member)throw new Error('You are not a member of this league.');
+  const {data:roster,error:rosterError}=await client.from('roster_entries').select('user_id,player_id,custom_player_id,slot,players(id,full_name,position,nba_team,stats,injury_profile),myplayers(id,name,position,stat_profile,ratings)').eq('league_id',league_id);
+  if(rosterError)throw rosterError;
+  const scoring=league.settings?.scoring||{pts:1,reb:1.2,ast:1.5,stl:3,blk:3,tov:-1,three:0};
+  const entries=(roster||[]).map(r=>{
+    const p=r.players?{id:r.player_id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryProfile:r.players.injury_profile||{}}:
+      {id:r.custom_player_id,name:r.myplayers?.name||'MyPlayer',position:r.myplayers?.position||'SG',team:'MY',stats:r.myplayers?.stat_profile||{},ratings:r.myplayers?.ratings||{},isMyPlayer:true};
+    return {ownerId:r.user_id,slot:r.slot,playerId:r.player_id,customPlayerId:r.custom_player_id,player:p};
+  });
+  const {data:picks,error:picksError}=await client.from('game_picks').select('player_id,game_number').eq('league_id',league_id).eq('season',league.season).eq('week',league.week);
+  if(picksError)throw picksError;
+  const picks={};(picks||[]).forEach(p=>{if(p.player_id)picks[p.player_id]=p.game_number;});
+  const sim=simulateWeek(entries,scoring,league.scoring_mode,picks);
+  const payload={logs:sim.logs.map(g=>({ownerId:g.ownerId,playerId:g.playerId||null,customPlayerId:g.customPlayerId||null,gameNumber:g.gameNumber,played:g.played,minutes:g.minutes,stats:{pts:g.pts,reb:g.reb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes},fantasyPoints:g.fantasyPoints,injury:g.injury||null})),injuries:sim.injuries.map(i=>({ownerId:i.ownerId,playerId:i.playerId||null,customPlayerId:i.customPlayerId||null,status:i.status,estimatedGames:i.estimatedGames,probability:i.probability}))};
+  const {data:simulationId,error:saveError}=await client.rpc('save_week_simulation',{p_league_id:league_id,p_week:league.week,p_season:league.season,p_results:payload});
+  if(saveError)throw saveError;
+  return new Response(JSON.stringify({simulation_id:simulationId,week:league.week,status:league.scoring_mode==='lock_in'?'awaiting_locks':'ready',logs:payload.logs.length,injuries:payload.injuries.length}),{headers:{...cors,'Content-Type':'application/json'}});
+ }catch(error){
+  return new Response(JSON.stringify({error:error.message||'Simulation failed'}),{status:400,headers:{...cors,'Content-Type':'application/json'}});
+ }
+});
