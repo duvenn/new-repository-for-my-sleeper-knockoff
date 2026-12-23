@@ -532,3 +532,67 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .soundtrack-add{padding:14px}
 }
 @media(max-width:480px){.soundtrack-add-form{grid-template-columns:1fr}.soundtrack-add-form .soundtrack-url,.soundtrack-add-form .soundtrack-confirm{grid-column:auto}.music-dock-bar>a{display:none}.music-dock-embed{height:152px!important}}
+
+
+/* Fantasy match and draft room finishing */
+.sleeper-matchup-hero{padding:19px 22px;background:linear-gradient(125deg,#182841,#17243b 65%,#1a2d46)}
+.sleeper-matchup-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#8da4bd;font-size:9px;font-weight:900;letter-spacing:.9px}
+.sleeper-matchup-meta span{padding:6px 8px;border:1px solid #344b67;border-radius:7px;background:#16243a}
+.sleeper-matchup-score{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,auto) minmax(0,1fr);gap:20px;align-items:center;padding:24px 0}
+.sleeper-score-team{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.sleeper-score-team .team-mark{width:52px;height:52px;border-radius:15px;font-size:15px}
+.sleeper-score-team b{font:700 13px 'Space Grotesk';max-width:100%;overflow-wrap:anywhere}
+.sleeper-score-team small{font-size:9px;color:#8ea1b8}
+.sleeper-score-center{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
+.sleeper-score-center strong{font:700 clamp(27px,4vw,38px) 'Space Grotesk';font-variant-numeric:tabular-nums}
+.sleeper-score-center>span{font-size:9px;color:#8294aa;font-weight:900}
+.sleeper-score-center small{flex-basis:100%;font-size:8px;color:#90a1b7;letter-spacing:.8px}
+.matchup-lock-summary{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:#142e43;border:1px solid #31536a;border-radius:8px;color:#9bdaf0;font-size:10px}
+.sleeper-matchup-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:13px;margin-top:13px;border-top:1px solid #31435e}
+.simulation-notice{display:flex;align-items:center;gap:9px;margin:12px 0;padding:11px 13px;border:1px solid #665636;border-radius:9px;background:#2b251a;color:#d9be8b;font-size:10px}
+.matchup-lineups-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.matchup-lineup{padding:12px;border:1px solid #2a3a52;border-radius:11px;background:#141f33;min-width:0}
+.matchup-lineup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #2a3a52}
+.matchup-lineup-head b{font-size:11px}
+.matchup-lineup-head span{font-size:8px;color:#91a2b7;letter-spacing:.6px}
+.matchup-player-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #23334a}
+.matchup-player-row:last-child{border-bottom:0}
+.matchup-position{width:29px;color:#91a7c0;font-size:8px;font-weight:900}
+.matchup-player-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.matchup-player-name b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matchup-player-name small{font-size:8px;color:#8496ae}
+.matchup-player-score{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.draft-control-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px;padding:14px 16px}
+.draft-control-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.draft-control-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.draft-control-status>b{font-size:12px}
+.draft-control-status>small{font-size:9px;color:var(--muted)}
+.draft-clock-mini{display:flex;flex-direction:column;gap:3px}
+.draft-clock-mini strong{font:700 18px 'Space Grotesk';font-variant-numeric:tabular-nums;color:#82d8f3}
+.draft-clock-mini small{font-size:8px;color:#91a1b6}
+.draft-admin-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.draft-autopick-toggle{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #354b67;border-radius:8px;background:#15243a;font-size:9px;color:#c4d0df}
+.draft-autopick-toggle input{padding:0}
+.draft-setup{margin-bottom:14px}
+.draft-main-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.85fr);gap:13px;margin-bottom:14px;align-items:start}
+.draft-main-grid>.panel{min-width:0}
+.draft-side-stack{display:flex;flex-direction:column;gap:13px;min-width:0}
+.draft-board-tools{display:flex;align-items:flex-end;gap:10px;margin:0 0 12px}
+.draft-board-tools .search-box{flex:1;min-width:0}
+.draft-player-actions{display:flex;align-items:center;gap:6px}
+.queue-player-button{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;border:1px solid #3b5270;background:#1b2e48;color:#92a7c1}
+.queue-player-button.queued{background:#183b4e;border-color:#2f8db0;color:#81d8f4}
+.draft-queue-panel .panel-heading{margin-bottom:11px}
+.draft-queue-list{display:flex;flex-direction:column;margin-bottom:12px}
+.draft-queue-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #27374e}
+.draft-queue-row>span{font-size:9px;color:#8ca5bf;width:15px}
+.draft-queue-row>b{flex:1;min-width:0;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.draft-queue-row>div{display:flex;align-items:center;gap:1px}
+.draft-queue-row .icon-button{padding:4px}
+.draft-queue-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:22px 10px;color:#8ea2bb}
+.draft-queue-empty svg{color:#76d2ef}
+.draft-queue-empty b{font-size:11px;color:#e8eff7}
+.draft-queue-empty span{font-size:9px;line-height:1.55}
+.draft-queue-panel .secondary-button.full{margin-top:2px}
+@media(max-width:900px){.draft-main-grid{grid-template-columns:1fr}.draft-side-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.draft-control-strip{align-items:stretch;flex-direction:column}.draft-clock-mini{flex-direction:row;align-items:center;justify-content:space-between}.draft-admin-actions{justify-content:flex-start}.draft-main-grid{grid-template-columns:1fr}.draft-side-stack{display:flex}.draft-board-tools{align-items:stretch;flex-direction:column}.sleeper-matchup-score{gap:5px;padding:18px 0}.sleeper-score-team .team-mark{width:40px;height:40px}.sleeper-score-team b{font-size:10px}.sleeper-score-center{gap:5px}.sleeper-score-center strong{font-size:24px}.matchup-lineups-grid{grid-template-columns:1fr}.sleeper-matchup-actions{justify-content:stretch}.sleeper-matchup-actions button{flex:1}}
