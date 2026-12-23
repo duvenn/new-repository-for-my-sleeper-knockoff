@@ -132,7 +132,20 @@ function App(){
  async function setGamePick(id,game){if(!demo){await api.setOnlineGamePick(league.id,id,game);await refresh();}else{change(s=>s.gamePicks[id]=game);notify('Game Pick saved.');}}
  async function addPlayer(p){try{if(!demo){const {error}=await api.addFreeAgent(league.id,p.id);if(error)throw error;await refresh();}else change(s=>{s.roster.push({id:uid(),ownerId:meId,playerId:p.id,slot:'BN'});activity(s,me.teamName+' added '+p.name+'.');});notify(p.name+' added.');}catch(e){notify(e.message);}}
  async function dropPlayer(r){if(!confirm('Drop this player from your roster?'))return;try{if(!demo){const {error}=await supabase.from('roster_entries').delete().eq('id',r.id);if(error)throw error;await refresh();}else change(s=>s.roster=s.roster.filter(x=>x.id!==r.id));notify('Player dropped.');}catch(e){notify(e.message);}}
- async function movePlayer(r,slot){if(!eligible(r.player||byId.get(r.playerId),slot))return notify('Player is not eligible for that slot.');try{if(!demo){const {error}=await supabase.from('roster_entries').update({slot}).eq('id',r.id);if(error)throw error;await refresh();}else change(s=>{const x=s.roster.find(y=>y.id===r.id);if(x)x.slot=slot;});}catch(e){notify(e.message);}}
+ async function movePlayer(r,slot){
+  if(!eligible(r.player,slot))return notify('Player is not eligible for that roster slot.');
+  try{
+   if(!demo){await api.moveRosterEntry(r.id,slot);await refresh();}
+   else change(s=>{
+    if(slot!=='BN'&&slot!=='IR'){
+     const max=slot==='UTIL'?2:1;
+     const occupied=s.roster.filter(x=>x.ownerId===meId&&x.slot===slot&&x.id!==r.id);
+     if(occupied.length>=max)occupied.slice(0,occupied.length-max+1).forEach(x=>x.slot='BN');
+    }
+    const x=s.roster.find(v=>v.id===r.id);if(x)x.slot=slot;
+   });
+  }catch(e){notify(e.message||'Could not move player.');}
+ }
  async function sendChat(e){e.preventDefault();const body=chatText.trim();if(!body)return;try{if(!demo){await api.postChatMessage(league.id,body);await refresh();}else change(s=>s.messages.push({id:uid(),userId:meId,displayName:me.displayName,body,createdAt:new Date().toISOString()}));setChatText('');}catch(e){notify(e.message);}}
  async function offerTrade(p){try{if(!demo){await api.proposeOnlineTrade(league.id,p.participants,p.assets,p.notes);await refresh();}else change(s=>{s.trades.unshift({id:uid(),proposerId:meId,participants:p.participants.map(id=>({userId:id,status:id===meId?'accepted':'pending'})),assets:p.assets,status:'pending',notes:p.notes,createdAt:new Date().toISOString()});activity(s,'A trade proposal was submitted.');});setModal(null);notify('Trade proposal sent.');}catch(e){notify(e.message);}}
  async function respondTrade(id,accept){try{if(!demo){await api.respondOnlineTrade(id,accept);await refresh();}else change(s=>{const t=s.trades.find(x=>x.id===id);if(!t)return;const p=t.participants.find(x=>x.userId===meId);if(p)p.status=accept?'accepted':'rejected';if(!accept)t.status='rejected';else if(t.participants.every(x=>x.status==='accepted')){t.assets.forEach(a=>{const r=s.roster.find(x=>x.playerId===(a.playerId||a.customPlayerId)&&x.ownerId===a.fromUserId);if(r)r.ownerId=a.toUserId;const p=s.futurePicks?.find(x=>x.id===a.futurePickId);if(p)p.currentOwnerId=a.toUserId;});t.status=s.league.settings.tradeVeto?'review':'completed';}});notify('Trade response saved.');}catch(e){notify(e.message);}}
