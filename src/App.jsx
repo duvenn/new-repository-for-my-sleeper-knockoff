@@ -117,7 +117,7 @@ function App(){
       s.matchups.push({id:uid(),week:s.league.week,homeUserId:pair.home,awayUserId:pair.away,homeScore:hs,awayScore:as});
      });
      s.weekHistory.unshift({week:s.league.week,logs:result.logs,injuries:result.injuries,scores,mode:'points'});
-     result.injuries.forEach(i=>{const p=s.players.find(x=>x.id===(i.playerId||i.customPlayerId));if(p)p.injuryStatus=i.status;});
+     
      s.league.week++;weeks++;
     }
     activity(s,'Commissioner simulated '+weeks+' regular-season weeks.');
