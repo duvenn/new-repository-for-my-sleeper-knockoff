@@ -1,12 +1,12 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Activity,ArrowLeftRight,BarChart3,Bell,CalendarDays,Check,ChevronDown,ChevronRight,Clock,Coins,DraftingCompass,Flame,Home,LogOut,Menu,MessageCircle,Plus,Search,Settings,Sparkles,Trophy,Users,Wallet,X,Zap,Play,Copy,Lock,UserPlus,Trash2} from 'lucide-react';
+import {Activity,ArrowLeftRight,BarChart3,Bell,CalendarDays,Check,ChevronDown,ChevronRight,Clock,Coins,DraftingCompass,Flame,Home,LogOut,Menu,MessageCircle,Plus,Search,Settings,Sparkles,Trophy,Users,Wallet,X,Zap,Play,Copy,Lock,UserPlus,Trash2,HeartPulse,RefreshCw} from 'lucide-react';
 import {seedPlayers} from './data/players';
 import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation} from './lib/simulation';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
 import * as api from './lib/online';
 import {normalize} from './lib/normalize';
 
-const NAV=[['home','Overview',Home],['matchups','Matchups',CalendarDays],['roster','My Team',Users],['players','Players',Search],['waivers','Waivers',Wallet],['trades','Trades',ArrowLeftRight],['draft','Draft Room',DraftingCompass],['standings','Standings',BarChart3],['playoffs','Playoffs',Trophy],['chat','League Chat',MessageCircle],['settings','League Settings',Settings]];
+const NAV=[['home','Overview',Home],['matchups','Matchups',CalendarDays],['roster','My Team',Users],['players','Players',Search],['injuries','Injury Report',HeartPulse],['waivers','Waivers',Wallet],['trades','Trades',ArrowLeftRight],['draft','Draft Room',DraftingCompass],['standings','Standings',BarChart3],['playoffs','Playoffs',Trophy],['chat','League Chat',MessageCircle],['settings','League Settings',Settings]];
 const STARTERS=['PG','SG','SF','PF','C','G','F','UTIL','UTIL'],SLOTS=[...STARTERS,'BN','BN','BN','BN','BN','IR','IR'];
 const SCORE={pts:1,reb:1.2,ast:1.5,stl:3,blk:3,tov:-1,three:0,doubleDouble:0,tripleDouble:0};
 const TEAMS=[['The Rim Runners','RR','Kev'],['Buckets Department','BD','Marcus'],['Full Court Press','FC','Jordan'],['No Fly Zone','NF','Dre'],['Board Men','BM','Chris'],['Fastbreak Club','FB','Malik'],['Paint Patrol','PP','Trey'],['Fourth Quarter','FQ','Dev']];
@@ -50,6 +50,14 @@ function App(){
  useEffect(()=>{if(!supabase){setAuthReady(true);return;}let active=true;supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);setAuthReady(true);setDemo(!data.session);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>{setSession(s);setDemo(!s);});return()=>{active=false;subscription.unsubscribe();};},[]);
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage('home');}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
  useEffect(()=>{if(demo)localStorage.setItem('courtside-react-v1',JSON.stringify(state));},[state,demo]);
+ useEffect(()=>{
+  if(!session?.user?.id||demo||!supabase)return;
+  const sync=()=>api.syncInjuryReports(false).catch(error=>console.warn('Courtside injury feed:',error.message));
+  sync();
+  const timer=window.setInterval(sync,15*60*1000);
+  return()=>window.clearInterval(timer);
+ },[session?.user?.id,demo]);
+
  async function loadLeague(id,quiet=false){setBusy(true);try{const b=await api.loadLeagueBundle(id);setState(normalize(b,meId));setActiveLeague(id);if(!quiet)notify('League loaded.');}catch(e){notify(e.message);}finally{setBusy(false);}}
  useEffect(()=>{if(!activeLeague||demo||!supabase)return;const channel=supabase.channel('league-'+activeLeague).on('postgres_changes',{event:'*',schema:'public',table:'league_messages',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'roster_entries',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'drafts',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'auction_bids',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trades',filter:'league_id=eq.'+activeLeague},refresh).subscribe();return()=>supabase.removeChannel(channel);},[activeLeague,demo]);
  async function demoMode(){setDemo(true);setActiveLeague(null);persist(fresh());setPage('home');notify('Local demo loaded.');}
@@ -325,13 +333,14 @@ async function simulateWholeSeason(){
  const sorted=state.members.slice().sort((a,b)=>b.wins-a.wins||((b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst))),rank=sorted.findIndex(m=>m.userId===meId)+1;
  if(isSupabaseConfigured&&!authReady)return <div className="splash"><Activity/><b>COURTSIDE</b><span>Loading…</span></div>;
  if(isSupabaseConfigured&&!session&&!demo)return <Login onDemo={demoMode}/>;
- return <div className="app-shell"><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="brand"><span className="brand-mark"><Activity size={18}/></span><b>COURTSIDE</b><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div>{NAV.map(([id,label,Icon],i)=><React.Fragment key={id}>{i===0&&<div className="nav-caption">LEAGUE</div>}{i===10&&<div className="nav-caption">MANAGE</div>}<button disabled={!league.id} className={'nav-item '+(page===id?'active':'')} onClick={()=>{setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button></React.Fragment>)}<div className="sidebar-bottom"><button className="league-name" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/><span><b>{league.name||'No league selected'}</b><small>{demo?'LOCAL DEMO':'ONLINE LEAGUE'}</small></span><ChevronDown size={14}/></button><div className="profile-row"><span className="profile-avatar">{initials(me?.displayName)}</span><div><b>{me?.displayName||'Manager'}</b><small>{me?.role||'manager'}</small></div><button onClick={logout}><LogOut size={16}/></button></div></div></aside>{mobile&&<button type="button" className="mobile-nav-overlay" aria-label="Close navigation menu" onClick={()=>setMobile(false)}/>}
+ return <div className="app-shell"><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="brand"><span className="brand-mark"><Activity size={18}/></span><b>COURTSIDE</b><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div>{NAV.map(([id,label,Icon],i)=><React.Fragment key={id}>{i===0&&<div className="nav-caption">LEAGUE</div>}{i===11&&<div className="nav-caption">MANAGE</div>}<button disabled={!league.id} className={'nav-item '+(page===id?'active':'')} onClick={()=>{setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button></React.Fragment>)}<div className="sidebar-bottom"><button className="league-name" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/><span><b>{league.name||'No league selected'}</b><small>{demo?'LOCAL DEMO':'ONLINE LEAGUE'}</small></span><ChevronDown size={14}/></button><div className="profile-row"><span className="profile-avatar">{initials(me?.displayName)}</span><div><b>{me?.displayName||'Manager'}</b><small>{me?.role||'manager'}</small></div><button onClick={logout}><LogOut size={16}/></button></div></div></aside>{mobile&&<button type="button" className="mobile-nav-overlay" aria-label="Close navigation menu" onClick={()=>setMobile(false)}/>}
  <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><b>{NAV.find(x=>x[0]===page)?.[1]||'Overview'}</b></div><div className="topbar-right"><button className="league-switcher" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/>{league.name}<ChevronDown size={14}/></button><span className="mode-pill">{league.mode==='fictional'?'MYCAREER MODE':'REAL-LIFE MODE'}</span><button className="icon-button" onClick={()=>setPage('chat')}><Bell size={17}/></button><button className="primary-button small" onClick={()=>setModal({type:'create'})}><Plus/> New League</button></div></header>
  <div className="page-content">{!league.id?<div className="no-league"><Trophy/><h1>Pick your league.</h1><button className="primary-button" onClick={()=>setModal({type:'create'})}>Create League</button><button className="secondary-button" onClick={()=>setModal({type:'join'})}>Join League</button></div>:<>
  {page==='home'&&<Dashboard state={state} me={me} rank={rank} commissioner={commissioner} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}
  {page==='roster'&&<Roster roster={roster} onMove={movePlayer} onDrop={dropPlayer} onEdit={()=>setModal({type:'team'})} scoringMode={league.scoringMode} gamePicks={state.gamePicks} onGamePick={setGamePick}/>}
  {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} onAdd={addPlayer}/>}
+ {page==='injuries'&&<InjuryReport online={!demo}/>}
  {page==='waivers'&&<Waivers state={state} meId={meId} players={available} onClaim={waiverClaim} onProcess={processWaivers} commissioner={commissioner}/>}
  {page==='trades'&&<Trades state={state} meId={meId} commissioner={commissioner} onPropose={()=>setModal({type:'trade'})} onRespond={respondTrade} onReview={reviewTrade} onBlockAdd={addBlockEntry} onBlockRemove={removeBlockEntry}/>}
  {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid}/>}
@@ -339,7 +348,7 @@ async function simulateWholeSeason(){
  {page==='playoffs'&&<Playoffs state={state}/>}
  {page==='chat'&&<Chat state={state} meId={meId} text={chatText} setText={setChatText} onSend={sendChat} online={!demo}/>}
  {page==='settings'&&<SettingsPage state={state} me={me} commissioner={commissioner} onSave={saveSettings} onTeam={saveTeam} onInvite={invite} onExport={exportSave} onReset={demo?reset:null}/>}
- </>}</div><footer className="app-footer"><span>COURTSIDE SIM ENGINE · {demo?'LOCAL DEMO':'ONLINE LEAGUE'}</span><span>{demo?'Illustrative seed data · not a live NBA feed':'Realtime database connection'}</span></footer></main>
+ </>}</div><footer className="app-footer"><span>COURTSIDE SIM ENGINE · {demo?'LOCAL DEMO':'ONLINE LEAGUE'}</span><span>{demo?'Local demo · no live NBA data':'NBA.com player stats · NBA official availability reports'}</span></footer></main>
  {modal?.type==='create'&&<CreateModal onClose={()=>setModal(null)} onCreate={createLeague} busy={busy} manager={me?.displayName}/>}
  {modal?.type==='join'&&<JoinModal onClose={()=>setModal(null)} onJoin={joinLeague}/>}
  {modal?.type==='switch'&&<SwitchModal leagues={leagues} onSelect={id=>loadLeague(id)} onDemo={demoMode} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onClose={()=>setModal(null)}/>}
@@ -425,6 +434,58 @@ function Roster({roster,onMove,onDrop,onEdit,scoringMode,gamePicks,onGamePick}){
   </section>}
  </>;
 }
+
+function InjuryReport({online}){
+ const [rows,setRows]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[filter,setFilter]=useState('ALL'),[query,setQuery]=useState('');
+ async function refresh(force=false){
+  if(!online)return;
+  setLoading(true);setError('');
+  try{
+   await api.syncInjuryReports(force);
+   setRows(await api.loadInjuryReports());
+  }catch(e){
+   setError(e.message||'Could not refresh the official injury report.');
+   try{setRows(await api.loadInjuryReports());}catch{}
+  }finally{setLoading(false);}
+ }
+ useEffect(()=>{
+  if(!online)return;
+  refresh(false);
+  const timer=window.setInterval(()=>refresh(false),15*60*1000);
+  return()=>window.clearInterval(timer);
+ },[online]);
+ const playerRows=rows.filter(row=>row.player_name);
+ const pending=rows.filter(row=>!row.player_name);
+ const statusOf=row=>String(row.current_status||'PENDING').toUpperCase();
+ const counts=['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].reduce((all,status)=>({...all,[status]:playerRows.filter(row=>statusOf(row)===status).length}),{});
+ const visible=playerRows.filter(row=>{
+  const status=statusOf(row),name=String(row.player_name||'').toLowerCase(),team=String(row.team_abbr||'').toLowerCase(),matchup=String(row.matchup||'').toLowerCase();
+  return (filter==='ALL'||status===filter)&&(!query||name.includes(query)||team.includes(query)||matchup.includes(query));
+ });
+ const playerName=value=>String(value||'').includes(',')?String(value).split(',').reverse().map(x=>x.trim()).join(' '):value;
+ const dateLabel=value=>value?new Date(String(value).slice(0,10)+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'—';
+ const timeLabel=value=>value?String(value).replace('T',' ').slice(0,16)+' ET':'—';
+ const titleStatus=value=>String(value||'').toLowerCase().replace(/\\b\\w/g,letter=>letter.toUpperCase());
+ return <>
+  <Title eyebrow="LEAGUE INTELLIGENCE" title="Injury Report" subtitle="Official player availability, tied to each game and report version." action={<button className="secondary-button" onClick={()=>refresh(true)} disabled={!online||loading}><RefreshCw size={15} className={loading?'is-spinning':''}/>{loading?'Updating':'Refresh report'}</button>}/>
+  <section className="injury-hero">
+   <div className="injury-hero-copy"><div className="eyebrow">THE AVAILABILITY BOARD</div><h2>Know who's<br/><em>taking the floor.</em></h2><p>Game-specific statuses from the NBA's official injury reports. A player missing from a report is not automatically healthy.</p><div className="injury-source-line"><span className="live-pip"/>{online?'NBA report feed · refreshes every 15 minutes':'Local demo · official feed unavailable'}</div></div>
+   <div className="injury-counts">
+    {['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].map(status=><div className={'injury-count '+status.toLowerCase()} key={status}><span>{status}</span><b>{online?counts[status]||0:'—'}</b></div>)}
+   </div>
+  </section>
+  {!online&&<div className="injury-notice"><HeartPulse/><div><b>Connect to an online league to view live reports.</b><p>The local demo uses simulated league data and does not download official availability reports.</p></div></div>}
+  {online&&error&&<div className="injury-error">{error} {rows.length?'Showing the last successfully synced report.':''}</div>}
+  <section className="panel injury-board">
+   <div className="panel-heading"><div><div className="eyebrow">GAME STATUS</div><h3>Player availability</h3><small>{online?visible.length+' player listings across '+new Set(rows.map(r=>r.game_date)).size+' game dates':'Official listings appear here when online'}</small></div><span className="badge">{online?pending.length+' TEAM REPORTS PENDING':'OFFLINE'}</span></div>
+   <div className="injury-tools"><div className="search-box"><Search/><input placeholder="Search player, team, matchup…" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="injury-filters">{['ALL','OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].map(status=><button key={status} className={filter===status?'selected':''} onClick={()=>setFilter(status)}>{status==='ALL'?'All':titleStatus(status)}</button>)}</div></div>
+   {online&&visible.length>0?<div className="table-scroll"><table className="data-table injury-table"><thead><tr><th>PLAYER</th><th>GAME</th><th>TEAM</th><th>STATUS</th><th>REASON</th><th>REPORTED (ET)</th></tr></thead><tbody>{visible.map(row=><tr key={row.id}><td><b>{playerName(row.player_name)}</b><small className="table-sub">{dateLabel(row.game_date)}{row.game_time?' · '+row.game_time:''}</small></td><td><span className="matchup-tag">{row.matchup||'—'}</span></td><td>{row.team_abbr||'—'}</td><td><span className={'injury-status '+statusOf(row).toLowerCase()}>{titleStatus(statusOf(row))}</span></td><td className="injury-reason">{row.reason||'No reason listed'}</td><td className="injury-time">{timeLabel(row.report_datetime)}</td></tr>)}</tbody></table></div>:online?<div className="injury-empty"><HeartPulse/><b>{loading?'Loading official availability…':'No player listings for the selected filters.'}</b><p>{rows.length?'Try another status or clear your search.':'The official report may not have been published for the upcoming games yet.'}</p></div>:<div className="injury-empty"><HeartPulse/><b>Official availability is an online feature.</b><p>Explore the rest of the local demo while keeping the league data separate.</p></div>}
+  </section>
+  {online&&pending.length>0&&<section className="injury-pending"><div><b>{pending.length} team submission{pending.length===1?'':'s'} not filed yet</b><p>NBA report rows marked NOT YET SUBMITTED. These are team-level filing states, not player injury statuses.</p></div><div className="pending-teams">{pending.map(row=><span key={row.id}>{row.team_abbr} · {dateLabel(row.game_date)}</span>)}</div></section>}
+  <div className="injury-attribution">Source: NBA official game-day injury reports, structured by SportsDataverse under CC BY 4.0. <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noreferrer">Open NBA injury report <ChevronRight size={13}/></a></div>
+ </>;
+}
+
 function Players({players,search,setSearch,pos,setPos,sort,setSort,onAdd}){
  const list=players.filter(p=>(pos==='All'||p.position===pos)&&(p.name.toLowerCase().includes(search.toLowerCase())||(p.team||'').toLowerCase().includes(search.toLowerCase()))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):Number(stats(b)[sort]||0)-Number(stats(a)[sort]||0));
  return <><Title eyebrow="PLAYER MARKET" title="Player Pool" subtitle="Search, compare statistical profiles, and add free agents."/><div className="filter-bar"><div className="search-box"><Search/><input placeholder="Search players or NBA teams…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select value={pos} onChange={e=>setPos(e.target.value)}><option>All</option>{['PG','SG','SF','PF','C'].map(p=><option key={p}>{p}</option>)}</select><select value={sort} onChange={e=>setSort(e.target.value)}><option value="overall">Overall</option><option value="ppg">Points</option><option value="fppg">Fantasy points</option><option value="rpg">Rebounds</option><option value="apg">Assists</option><option value="name">Name</option></select><span>{list.length} available</span></div><section className="panel"><div className="panel-heading"><div><h3>Free Agents</h3><small>Seeded projections are illustrative until a live provider is connected.</small></div><Badge>{list.length} AVAILABLE</Badge></div><div className="table-scroll"><table className="data-table"><thead><tr><th>PLAYER</th><th>POS</th><th>TEAM</th><th>PPG</th><th>REB</th><th>AST</th><th>FPTS</th><th>OVR</th><th/></tr></thead><tbody>{list.map(p=><tr key={p.id}><td><b>{p.name}</b></td><td>{p.position}</td><td>{p.team}</td><td>{fmt(stats(p).ppg)}</td><td>{fmt(stats(p).rpg)}</td><td>{fmt(stats(p).apg)}</td><td className="green-text">{fmt(stats(p).fppg)}</td><td>{stats(p).overall}</td><td><button className="primary-button mini" onClick={()=>onAdd(p)}><Plus/> Add</button></td></tr>)}</tbody></table></div>{!list.length&&<Empty title="No players found" body="Change your search or position filter." icon={Search}/>}</section></>;
