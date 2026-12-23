@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Activity,ArrowLeftRight,BarChart3,Bell,CalendarDays,Check,ChevronDown,ChevronRight,Clock,Coins,DraftingCompass,Flame,Home,LogOut,Menu,MessageCircle,Plus,Search,Settings,Sparkles,Trophy,Users,Wallet,X,Zap,Play,Copy,Lock,UserPlus,Trash2} from 'lucide-react';
 import {seedPlayers} from './data/players';
 import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation} from './lib/simulation';
@@ -150,13 +150,131 @@ function App(){
  async function offerTrade(p){try{if(!demo){await api.proposeOnlineTrade(league.id,p.participants,p.assets,p.notes);await refresh();}else change(s=>{s.trades.unshift({id:uid(),proposerId:meId,participants:p.participants.map(id=>({userId:id,status:id===meId?'accepted':'pending'})),assets:p.assets,status:'pending',notes:p.notes,createdAt:new Date().toISOString()});activity(s,'A trade proposal was submitted.');});setModal(null);notify('Trade proposal sent.');}catch(e){notify(e.message);}}
  async function respondTrade(id,accept){try{if(!demo){await api.respondOnlineTrade(id,accept);await refresh();}else change(s=>{const t=s.trades.find(x=>x.id===id);if(!t)return;const p=t.participants.find(x=>x.userId===meId);if(p)p.status=accept?'accepted':'rejected';if(!accept)t.status='rejected';else if(t.participants.every(x=>x.status==='accepted')){t.assets.forEach(a=>{const r=s.roster.find(x=>x.playerId===(a.playerId||a.customPlayerId)&&x.ownerId===a.fromUserId);if(r)r.ownerId=a.toUserId;const p=s.futurePicks?.find(x=>x.id===a.futurePickId);if(p)p.currentOwnerId=a.toUserId;});t.status=s.league.settings.tradeVeto?'review':'completed';}});notify('Trade response saved.');}catch(e){notify(e.message);}}
  async function reviewTrade(id,approve){try{if(!demo){await api.reviewOnlineTrade(id,approve);await refresh();}else change(s=>{const t=s.trades.find(x=>x.id===id);if(!t)return;if(!approve){t.status='vetoed';return;}t.assets.forEach(a=>{const row=s.roster.find(r=>r.playerId===(a.playerId||a.customPlayerId)&&r.ownerId===a.fromUserId);if(row)row.ownerId=a.toUserId;const pick=s.futurePicks?.find(p=>p.id===a.futurePickId);if(pick)pick.currentOwnerId=a.toUserId;});t.status='completed';});notify(approve?'Trade approved.':'Trade vetoed.');}catch(e){notify(e.message);}}
- async function addBlockEntry(playerId,note){try{if(!demo){const entry=state.roster.find(r=>r.ownerId===meId&&r.playerId===playerId);await api.addTradeBlockEntry(league.id,playerId,note,Boolean(entry?.customPlayerId));await refresh();}else change(s=>{if(!s.tradeBlock.some(x=>x.playerId===playerId&&x.ownerId===meId))const entry=s.roster.find(r=>r.ownerId===meId&&r.playerId===playerId);s.tradeBlock.push({id:uid(),playerId,customPlayerId:entry?.customPlayerId||null,ownerId:meId,note:note||'Open to offers',status:'active'});});notify('Player added to the trade block.');}catch(e){notify(e.message);}}
+ async function addBlockEntry(playerId,note){
+  try{
+   if(!demo){
+    const entry=state.roster.find(r=>r.ownerId===meId&&r.playerId===playerId);
+    await api.addTradeBlockEntry(league.id,playerId,note,Boolean(entry?.customPlayerId));
+    await refresh();
+   }else{
+    change(s=>{
+     if(!s.tradeBlock.some(x=>x.playerId===playerId&&x.ownerId===meId)){
+      const entry=s.roster.find(r=>r.ownerId===meId&&r.playerId===playerId);
+      s.tradeBlock.push({id:uid(),playerId,customPlayerId:entry?.customPlayerId||null,ownerId:meId,note:note||'Open to offers',status:'active'});
+     }
+    });
+   }
+   notify('Player added to the trade block.');
+  }catch(e){notify(e.message);}
+ }
  async function removeBlockEntry(id){try{if(!demo){await api.removeTradeBlockEntry(id);await refresh();}else change(s=>s.tradeBlock=s.tradeBlock.filter(x=>x.id!==id));notify('Trade block entry removed.');}catch(e){notify(e.message);}}
  async function waiverClaim(id,bid,drop){try{if(!demo){await api.postWaiverClaim(league.id,id,bid,drop);await refresh();}else change(s=>s.waiverClaims.push({id:uid(),userId:meId,playerId:id,bid:Number(bid),dropPlayerId:drop||null,status:'pending'}));notify('Waiver claim submitted.');}catch(e){notify(e.message);}}
  async function processWaivers(){try{if(!demo){const {error}=await supabase.rpc('process_waivers',{p_league_id:league.id});if(error)throw error;await refresh();}else change(s=>{s.waiverClaims.filter(c=>c.status==='pending').sort((a,b)=>b.bid-a.bid).forEach(c=>{const m=s.members.find(x=>x.userId===c.userId),p=s.players.find(x=>x.id===c.playerId);if(!m||!p||s.roster.some(r=>r.playerId===p.id)||m.faab<c.bid){c.status='denied';return;}if(c.dropPlayerId)s.roster=s.roster.filter(r=>!(r.ownerId===m.userId&&r.playerId===c.dropPlayerId));s.roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:'BN'});m.faab-=c.bid;c.status='awarded';});activity(s,'Commissioner processed the waiver run.');});notify('Waivers processed.');}catch(e){notify(e.message);}}
  async function startDraft(type,rounds,timer){try{if(!demo){const {error}=await supabase.rpc('start_draft',{p_league_id:league.id,p_draft_type:type,p_rounds:Number(rounds),p_pick_timer_seconds:Number(timer)});if(error)throw error;await refresh();}else change(s=>{s.draft={started:true,status:'live',type,rounds:Number(rounds),timer:Number(timer),currentPick:0,picks:[],deadline:new Date(Date.now()+Number(timer)*1000).toISOString()};activity(s,'The commissioner opened the '+type+' draft.');});notify('Draft started.');}catch(e){notify(e.message);}}
- async function autoDraftPick(){try{if(!demo){await api.autopickDraftPlayer(league.id);await refresh();}else{const top=available.slice().sort((a,b)=>stats(b).overall-stats(a).overall)[0];if(top)await draftPick(top.id,1);}}catch(e){notify(e.message||'Autopick failed.');}}\n async function draftPick(id,bid=0){try{if(!demo){await api.pickDraftPlayer(league.id,id,Number(bid)||0);await refresh();}else change(s=>{const d=s.draft,n=s.members.length,round=Math.floor(d.currentPick/n)+1,i=d.currentPick%n,order=d.type==='snake'&&round%2===0?n-1-i:i,m=s.members[order];if(d.type==='auction'){if(bid<1||bid>m.auctionBudget)throw new Error('Bid exceeds budget.');m.auctionBudget-=bid;}s.roster.push({id:uid(),ownerId:m.userId,playerId:id,slot:'BN'});d.picks.push({pickNumber:d.currentPick+1,round,ownerId:m.userId,playerId:id,bid:Number(bid)||null});d.currentPick++;d.deadline=new Date(Date.now()+d.timer*1000).toISOString();if(d.currentPick>=d.rounds*n){d.started=false;d.status='complete';d.deadline=null;}});notify('Draft pick saved.');}catch(e){notify(e.message);}}
- async function saveSettings(p){try{if(!demo){const {error}=await supabase.from('leagues').update({name:p.name,format:p.format,scoring_mode:p.scoringMode,settings:p.settings}).eq('id',league.id);if(error)throw error;await refresh();}else change(s=>{s.league.name=p.name;s.league.format=p.format;s.league.scoringMode=p.scoringMode;s.league.settings=p.settings;});notify('Settings saved.');}catch(e){notify(e.message);}}
+ async function nominateAuction(playerId,openingBid=1){
+   try{
+    if(!demo){await api.nominateAuctionPlayer(league.id,playerId,openingBid);await refresh();}
+    else change(s=>{
+     const d=s.draft,m=s.members.find(x=>x.userId===meId);
+     if(!d.started||d.type!=='auction')throw new Error('Auction draft is not live.');
+     if(d.nominatedPlayerId)throw new Error('An auction is already open.');
+     if(!m||openingBid<1||openingBid>m.auctionBudget)throw new Error('Opening bid exceeds your budget.');
+     if(s.roster.some(r=>r.playerId===playerId))throw new Error('Player is already drafted.');
+     d.nominatedPlayerId=playerId;d.nominationBid=Number(openingBid);d.nominatedBy=meId;
+     d.deadline=new Date(Date.now()+d.timer*1000).toISOString();
+     s.auctionBids=s.auctionBids||[];
+     s.auctionBids.unshift({id:uid(),playerId,userId:meId,amount:Number(openingBid),createdAt:new Date().toISOString()});
+    });
+    notify('Auction nomination is live.');
+   }catch(e){notify(e.message||'Could not nominate player.');}
+  }
+  async function submitAuctionBid(amount){
+   try{
+    if(!demo){await api.placeAuctionBid(league.id,amount);await refresh();}
+    else change(s=>{
+     const d=s.draft,m=s.members.find(x=>x.userId===meId);
+     if(!d.started||d.type!=='auction'||!d.nominatedPlayerId)throw new Error('No live auction nomination.');
+     if(Number(amount)<=Number(d.nominationBid||0))throw new Error('Your bid must beat the current high bid.');
+     if(!m||Number(amount)>m.auctionBudget)throw new Error('Bid exceeds your remaining budget.');
+     d.nominationBid=Number(amount);d.nominatedBy=meId;d.deadline=new Date(Date.now()+15*1000).toISOString();
+     s.auctionBids=s.auctionBids||[];
+     s.auctionBids.unshift({id:uid(),playerId:d.nominatedPlayerId,userId:meId,amount:Number(amount),createdAt:new Date().toISOString()});
+    });
+    notify('Auction bid submitted.');
+   }catch(e){notify(e.message||'Could not place bid.');}
+  }
+  async function autoDraftPick(){
+   try{
+    if(!demo){await api.autopickDraftPlayer(league.id);await refresh();return;}
+    const snapshot=JSON.parse(JSON.stringify(state)),d=snapshot.draft,n=snapshot.members.length;
+    if(!d.started||!n)return;
+    if(d.type==='auction'){
+     if(!d.nominatedPlayerId){
+      const round=Math.floor(d.currentPick/n)+1,index=d.currentPick%n;
+      const managerIndex=round%2===0?n-1-index:index;
+      const nominator=snapshot.members[managerIndex];
+      const top=available.slice().sort((a,b)=>stats(b).overall-stats(a).overall)[0];
+      if(!top)return;
+      change(s=>{
+       s.draft.nominatedPlayerId=top.id;s.draft.nominationBid=1;s.draft.nominatedBy=nominator.userId;
+       s.draft.deadline=new Date(Date.now()+s.draft.timer*1000).toISOString();
+       s.auctionBids=s.auctionBids||[];
+       s.auctionBids.unshift({id:uid(),playerId:top.id,userId:nominator.userId,amount:1,createdAt:new Date().toISOString()});
+      });
+      notify(nominator.teamName+' nominated '+top.name+'.');
+      return;
+     }
+     const bids=(snapshot.auctionBids||[]).filter(b=>b.playerId===d.nominatedPlayerId).sort((a,b)=>b.amount-a.amount||new Date(a.createdAt)-new Date(b.createdAt));
+     let best=bids[0]||{userId:d.nominatedBy,amount:Number(d.nominationBid||1)};
+     const nominee=snapshot.players.find(p=>p.id===d.nominatedPlayerId);
+     for(const manager of snapshot.members){
+      if(manager.userId===best.userId||manager.auctionBudget<=best.amount)continue;
+      const interest=Math.max(.04,Math.min(.72,(stats(nominee).overall-60)/45));
+      if(Math.random()<interest){
+       const bid=Math.min(manager.auctionBudget,best.amount+1+Math.floor(Math.random()*3));
+       if(bid>best.amount)best={userId:manager.userId,amount:bid};
+      }
+     }
+     const winner=snapshot.members.find(m=>m.userId===best.userId);
+     if(!winner||!nominee)throw new Error('Auction state could not be resolved.');
+     if(winner.auctionBudget<best.amount)throw new Error('Winning manager no longer has enough budget.');
+     winner.auctionBudget-=best.amount;
+     snapshot.roster.push({id:uid(),ownerId:winner.userId,playerId:nominee.id,slot:'BN'});
+     d.picks.push({pickNumber:d.currentPick+1,round:Math.floor(d.currentPick/n)+1,ownerId:winner.userId,playerId:nominee.id,bid:best.amount});
+     d.currentPick++;d.nominatedPlayerId=null;d.nominationBid=null;d.nominatedBy=null;
+     if(d.currentPick>=d.rounds*n){d.started=false;d.status='complete';d.deadline=null;}
+     else d.deadline=new Date(Date.now()+d.timer*1000).toISOString();
+     activity(snapshot,'Auction awarded '+nominee.name+' to '+winner.teamName+' for $'+best.amount+'.');
+     persist(snapshot);
+     notify('Auction closed. '+winner.teamName+' won '+nominee.name+'.');
+     return;
+    }
+    const top=available.slice().sort((a,b)=>stats(b).overall-stats(a).overall)[0];
+    if(top)await draftPick(top.id,0);
+   }catch(e){notify(e.message||'Autopick failed.');}
+  }
+  async function draftPick(id,bid=0){
+   try{
+    if(!demo){
+     await api.pickDraftPlayer(league.id,id,Number(bid)||0);
+     await refresh();
+    }else{
+     change(s=>{
+      const d=s.draft,n=s.members.length,round=Math.floor(d.currentPick/n)+1,index=d.currentPick%n;
+      const order=d.type==='snake'&&round%2===0?n-1-index:index,manager=s.members[order];
+      if(d.type==='auction')throw new Error('Use auction nomination and bidding instead.');
+      if(s.roster.some(r=>r.playerId===id))throw new Error('Player is already drafted.');
+      s.roster.push({id:uid(),ownerId:manager.userId,playerId:id,slot:'BN'});
+      d.picks.push({pickNumber:d.currentPick+1,round,ownerId:manager.userId,playerId:id,bid:null});
+      d.currentPick++;
+      if(d.currentPick>=d.rounds*n){d.started=false;d.status='complete';d.deadline=null;}
+      else d.deadline=new Date(Date.now()+d.timer*1000).toISOString();
+     });
+     notify('Draft pick saved.');
+    }
+   }catch(e){notify(e.message||'Draft pick failed.');}
+  }
+  async function saveSettings(p){try{if(!demo){const {error}=await supabase.from('leagues').update({name:p.name,format:p.format,scoring_mode:p.scoringMode,settings:p.settings}).eq('id',league.id);if(error)throw error;await refresh();}else change(s=>{s.league.name=p.name;s.league.format=p.format;s.league.scoringMode=p.scoringMode;s.league.settings=p.settings;});notify('Settings saved.');}catch(e){notify(e.message);}}
  async function saveTeam(name,logo){try{if(!demo){const {error}=await supabase.from('league_members').update({team_name:name,team_logo:logo}).eq('league_id',league.id).eq('user_id',meId);if(error)throw error;await refresh();}else change(s=>{const m=s.members.find(x=>x.userId===meId);m.teamName=name;m.teamLogo=logo;});notify('Team identity saved.');}catch(e){notify(e.message);}}
  const invite=()=>{const code=league.inviteCode||league.invite_code||'';const url=location.origin+'/?invite='+code;if(!navigator.clipboard?.writeText){notify('Invite code: '+code);return;}navigator.clipboard.writeText(url).then(()=>notify('Invite link copied.')).catch(()=>notify('Invite code: '+code));};
  const exportSave=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='courtside-league.json';a.click();URL.revokeObjectURL(u);};
@@ -173,7 +291,7 @@ function App(){
  {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} onAdd={addPlayer}/>}
  {page==='waivers'&&<Waivers state={state} meId={meId} players={available} onClaim={waiverClaim} onProcess={processWaivers} commissioner={commissioner}/>}
  {page==='trades'&&<Trades state={state} meId={meId} commissioner={commissioner} onPropose={()=>setModal({type:'trade'})} onRespond={respondTrade} onReview={reviewTrade} onBlockAdd={addBlockEntry} onBlockRemove={removeBlockEntry}/>}
- {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onPick={draftPick} onAutopick={autoDraftPick}/>}
+ {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid}/>}
  {page==='standings'&&<Standings state={state}/>}
  {page==='playoffs'&&<Playoffs state={state}/>}
  {page==='chat'&&<Chat state={state} meId={meId} text={chatText} setText={setChatText} onSend={sendChat} online={!demo}/>}
@@ -240,9 +358,70 @@ function Trades({state,meId,commissioner,onPropose,onRespond,onReview,onBlockAdd
  {state.tradeBlock?.filter(b=>b.status!=='removed').map(b=><div className="activity-row" key={b.id}><ArrowLeftRight/><div><p>{name(b.playerId)}</p><small>{team(b.ownerId)} · {b.note}</small></div>{b.ownerId===meId&&<button className="icon-button" onClick={()=>onBlockRemove(b.id)}><Trash2 size={14}/></button>}</div>)}
  </section></div></>;
 }
-function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick}){
- const [draftTick,setDraftTick]=useState(0);const lastAutoPick=useRef('');const d=state.draft||{},[type,setType]=useState(d.type||'snake'),[rounds,setRounds]=useState(d.rounds||13),[timer,setTimer]=useState(d.timer||60),[query,setQuery]=useState(''),[bid,setBid]=useState(5),n=state.members.length,r=Math.floor((d.currentPick||0)/Math.max(n,1))+1,i=(d.currentPick||0)%Math.max(n,1),onClock=state.members[d.type==='snake'&&r%2===0?n-1-i:i],mine=onClock?.userId===meId,seconds=d.deadline?Math.max(0,Math.ceil((new Date(d.deadline)-Date.now())/1000)):0,list=players.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>stats(b).overall-stats(a).overall);
- useEffect(()=>{if(!d.started||!d.deadline)return;const timer=window.setInterval(()=>{setDraftTick(x=>x+1);if(Date.now()>=new Date(d.deadline).getTime()&&lastAutoPick.current!==d.deadline){lastAutoPick.current=d.deadline;const top=players.slice().sort((a,b)=>stats(b).overall-stats(a).overall)[0];if(onAutopick)onAutopick();else if(top)onPick(top.id,d.type==='auction'?1:0);}},1000);return()=>window.clearInterval(timer);},[d.started,d.deadline]);\n return <><Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Snake, linear, and auction drafts with a timer and autopick." action={commissioner&&!d.started&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/><div className="two-column"><section className="panel"><div className="panel-heading"><h3>Draft Clock</h3><Badge>{d.started?'LIVE':d.status||'NOT STARTED'}</Badge></div>{d.started?<div className="draft-clock"><strong>{Math.floor(seconds/60).toString().padStart(2,'0')}:{(seconds%60).toString().padStart(2,'0')}</strong><div><b>{onClock?.teamName}</b><small>Round {r} · Pick {(d.currentPick||0)+1}</small><small>{mine?'Your turn':onClock?.displayName+' is on the clock'}</small></div></div>:<><Field label="DRAFT TYPE"><select value={type} onChange={e=>setType(e.target.value)}><option value="snake">Snake</option><option value="linear">Linear</option><option value="auction">Auction</option></select></Field><div className="form-grid"><Field label="ROUNDS"><input type="number" min="1" max="20" value={rounds} onChange={e=>setRounds(Number(e.target.value))}/></Field><Field label="PICK TIMER"><select value={timer} onChange={e=>setTimer(Number(e.target.value))}><option value="30">30 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min</option></select></Field></div>{commissioner&&<button className="primary-button full" onClick={()=>onStart(type,rounds,timer)}>Start Draft</button>}</>}</section><section className="panel"><div className="panel-heading"><h3>Available Players</h3><Badge>{list.length} FREE</Badge></div><div className="search-box"><Search/><input placeholder="Search draft pool…" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="draft-player-list">{list.slice(0,30).map(p=><div className="draft-player" key={p.id}><div><b>{p.name}</b><small>{p.position} · {p.team} · OVR {stats(p).overall}</small></div><div className="draft-pick-actions">{d.type==='auction'&&<input type="number" min="1" value={bid} onChange={e=>setBid(Number(e.target.value))}/>}<button className="primary-button mini" disabled={!d.started||(!mine&&d.type!=='auction')} onClick={()=>onPick(p.id,d.type==='auction'?bid:0)}>{d.type==='auction'?'Bid':'Draft'}</button></div></div>)}</div></section></div><section className="panel"><div className="panel-heading"><h3>Draft Board</h3><small>{d.picks?.length||0} picks</small></div>{d.picks?.length?<div className="table-scroll"><table className="data-table"><thead><tr><th>PICK</th><th>ROUND</th><th>TEAM</th><th>PLAYER</th><th>BID</th></tr></thead><tbody>{d.picks.map((p,i)=><tr key={p.id||i}><td>{p.pickNumber||i+1}</td><td>{p.round||1}</td><td>{state.members.find(m=>m.userId===p.ownerId)?.teamName}</td><td>{state.players.find(x=>x.id===p.playerId)?.name}</td><td>{p.bid?'$'+p.bid:'—'}</td></tr>)}</tbody></table></div>:<Empty title="Draft board is empty" body="Start the draft to make picks." icon={DraftingCompass}/>}</section></>;
+function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNominate,onBid}){
+ const [tick,setTick]=useState(0);
+ const [type,setType]=useState(state.draft?.type||'snake');
+ const [rounds,setRounds]=useState(state.draft?.rounds||13);
+ const [timer,setTimer]=useState(state.draft?.timer||60);
+ const [query,setQuery]=useState('');
+ const [openingBid,setOpeningBid]=useState(1);
+ const lastAutoDeadline=useRef('');
+ const d=state.draft||{};
+ const n=state.members.length;
+ const round=Math.floor((d.currentPick||0)/Math.max(n,1))+1;
+ const index=(d.currentPick||0)%Math.max(n,1);
+ const order=d.type==='snake'&&round%2===0?n-1-index:index;
+ const onClock=state.members[order];
+ const myTurn=onClock?.userId===meId;
+ const seconds=d.deadline?Math.max(0,Math.ceil((new Date(d.deadline).getTime()-Date.now())/1000)):0;
+ const available=players.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>stats(b).overall-stats(a).overall);
+ const nominee=players.find(p=>p.id===d.nominatedPlayerId);
+ const highBidder=state.members.find(m=>m.userId===d.nominatedBy);
+ const myBudget=state.members.find(m=>m.userId===meId)?.auctionBudget||0;
+ useEffect(()=>{
+  if(!d.started||!d.deadline)return;
+  const interval=window.setInterval(()=>{
+   setTick(x=>x+1);
+   if(Date.now()>=new Date(d.deadline).getTime()&&lastAutoDeadline.current!==d.deadline){
+    lastAutoDeadline.current=d.deadline;
+    onAutopick?.();
+   }
+  },1000);
+  return()=>window.clearInterval(interval);
+ },[d.started,d.deadline,onAutopick]);
+ const liveAuction=d.started&&d.type==='auction';
+ return <>
+  <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Snake, linear, and auction drafts with a timed clock and autopick." action={commissioner&&!d.started&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
+  <div className="two-column">
+   <section className="panel">
+    <div className="panel-heading"><h3>Draft Clock</h3><Badge>{d.started?'LIVE':d.status||'NOT STARTED'}</Badge></div>
+    {d.started?<div className="draft-clock">
+      <strong>{Math.floor(seconds/60).toString().padStart(2,'0')}:{(seconds%60).toString().padStart(2,'0')}</strong>
+      <div><b>{liveAuction?(nominee?.name||'Auction nomination'):(onClock?.teamName||'—')}</b><small>Round {round} · Pick {(d.currentPick||0)+1}</small><small>{liveAuction?(nominee?'Open bidding · '+(highBidder?.teamName||'No bidder yet'):(myTurn?'Your nomination':'Waiting for '+(onClock?.displayName||'manager'))):(myTurn?'You are on the clock':(onClock?.displayName||'Manager')+' is on the clock')}</small></div>
+     </div>:<>
+      <Field label="DRAFT TYPE"><select value={type} onChange={e=>setType(e.target.value)}><option value="snake">Snake</option><option value="linear">Linear</option><option value="auction">Auction</option></select></Field>
+      <div className="form-grid"><Field label="ROUNDS"><input type="number" min="1" max="20" value={rounds} onChange={e=>setRounds(Number(e.target.value))}/></Field><Field label="PICK TIMER"><select value={timer} onChange={e=>setTimer(Number(e.target.value))}><option value="30">30 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min</option></select></Field></div>
+      {commissioner&&<button className="primary-button full" onClick={()=>onStart(type,rounds,timer)}>Start Draft</button>}
+     </>}
+    {liveAuction&&<div className="auction-current">
+      {nominee?<><div className="eyebrow">NOMINATED PLAYER</div><h3>{nominee.name}</h3><div className="auction-high-bid"><span>CURRENT BID</span><strong>{'$'}{d.nominationBid||1}</strong><small>{highBidder?.teamName||'Manager'}</small></div><p className="footnote">Your auction budget: {'$'}{myBudget}</p><button className="primary-button full" disabled={myBudget<=Number(d.nominationBid||0)} onClick={()=>onBid(Number(d.nominationBid||0)+1)}>Bid +$1</button>:<p className="notice">The manager on the clock can nominate. When the timer expires, the highest-rated available player is nominated automatically.</p>}
+     </div>}
+   </section>
+   <section className="panel">
+    <div className="panel-heading"><h3>Available Players</h3><Badge>{available.length} FREE</Badge></div>
+    <div className="search-box"><Search/><input placeholder="Search draft pool…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+    {liveAuction&&!d.nominatedPlayerId&&myTurn&&<Field label="OPENING BID"><input type="number" min="1" max={myBudget} value={openingBid} onChange={e=>setOpeningBid(Number(e.target.value))}/></Field>}
+    <div className="draft-player-list">{available.slice(0,40).map(p=>{
+      const isNominee=d.nominatedPlayerId===p.id;
+      const disabled=!d.started||(d.type==='auction'?(!d.nominatedPlayerId?!myTurn||openingBid<1||openingBid>myBudget:!isNominee||myBudget<=Number(d.nominationBid||0)):!myTurn);
+      const label=d.type==='auction'?(!d.nominatedPlayerId?'Nominate':isNominee?'Bid +$1':'—'):'Draft';
+      const click=()=>d.type==='auction'?(d.nominatedPlayerId?onBid(Number(d.nominationBid||0)+1):onNominate(p.id,openingBid)):onPick(p.id,0);
+      return <div className="draft-player" key={p.id}><div><b>{p.name}</b><small>{p.position} · {p.team} · OVR {stats(p).overall}</small></div><button className="primary-button mini" disabled={disabled} onClick={click}>{label}</button></div>;
+     })}</div>
+   </section>
+  </div>
+  <section className="panel"><div className="panel-heading"><h3>Draft Board</h3><small>{d.picks?.length||0} picks</small></div>{d.picks?.length?<div className="table-scroll"><table className="data-table"><thead><tr><th>PICK</th><th>ROUND</th><th>TEAM</th><th>PLAYER</th><th>BID</th></tr></thead><tbody>{d.picks.map((p,i)=><tr key={p.id||i}><td>{p.pickNumber||i+1}</td><td>{p.round||1}</td><td>{state.members.find(m=>m.userId===p.ownerId)?.teamName}</td><td>{state.players.find(x=>x.id===p.playerId)?.name}</td><td>{p.bid?'$'+p.bid:'—'}</td></tr>)}</tbody></table></div>:<Empty title="Draft board is empty" body="Start the draft to make picks." icon={DraftingCompass}/>}</section>
+ </>;
 }
 function Standings({state}){const rows=state.members.slice().sort((a,b)=>b.wins-a.wins||((b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst)));return <><Title eyebrow="LEAGUE TABLE" title="Standings" subtitle="Season records, points for, and points differential."/><section className="panel"><div className="table-scroll"><table className="data-table"><thead><tr><th>RANK</th><th>TEAM</th><th>W</th><th>L</th><th>WIN %</th><th>PF</th><th>PA</th><th>DIFF</th></tr></thead><tbody>{rows.map((m,i)=><tr key={m.userId}><td>#{i+1}</td><td><b>{m.teamName}</b><small className="table-sub">{m.displayName}</small></td><td>{m.wins}</td><td>{m.losses}</td><td>{(100*m.wins/Math.max(1,m.wins+m.losses)).toFixed(1)}%</td><td>{fmt(m.pointsFor)}</td><td>{fmt(m.pointsAgainst)}</td><td>{fmt(m.pointsFor-m.pointsAgainst)}</td></tr>)}</tbody></table></div></section></>;}
 function Playoffs({state}){const ranked=state.members.slice().sort((a,b)=>b.wins-a.wins||((b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst))),teams=ranked.slice(0,Number(state.league.settings?.playoffTeams||4)),pairs=[];for(let i=0;i<Math.floor(teams.length/2);i++)pairs.push([teams[i],teams[teams.length-1-i]]);return <><Title eyebrow="POSTSEASON" title="Playoff Bracket" subtitle="Projected bracket based on regular-season standings."/><div className="info-strip"><Trophy/> Bracket preview only. Playoffs start after the regular season.</div><section className="panel"><h3>First Round</h3><div className="bracket-grid">{pairs.map((p,i)=><div className="bracket-match" key={i}><small>QUARTERFINAL {i+1}</small>{p.map(t=><div className="bracket-team" key={t.userId}><span>#{ranked.indexOf(t)+1}</span><b>{t.teamName}</b><small>{t.wins}-{t.losses}</small></div>)}</div>)}</div></section></>;}
