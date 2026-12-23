@@ -904,3 +904,86 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .draft-hero-stats{gap:6px}
  .draft-hero-stats>div{padding:9px}
 }
+
+/* Global Courtside visual pass */
+:root{
+ --bg:#090f19;--sidebar:#080e17;--panel:#111c2b;--panel2:#17263a;--line:#293c53;
+ --muted:#93a4b8;--muted2:#70839b;--green:#b7f36b;--green2:#d2ff9c;
+ --blue:#8ec8eb;--red:#ff7890;--yellow:#f1c86e;--radius:13px;
+}
+body{background:var(--bg);color:#f4f7fc}
+.app-shell{background:radial-gradient(ellipse at 80% 0%,#b7f36b07,transparent 36rem),var(--bg)}
+.sidebar{background:#080e17;border-right-color:#24354a}
+.brand{color:#f6f8fb}
+.brand-mark{background:var(--green);color:#12200c;box-shadow:0 0 26px #b7f36b20}
+.nav-item{color:#93a5ba}
+.nav-item.active{background:#18283a;box-shadow:inset 2px 0 var(--green)}
+.nav-item.active svg{color:var(--green)}
+.nav-item:hover{background:#142338}
+.main-area{background:transparent}
+.topbar{background:#0a1320ed;border-bottom-color:#263a52}
+.page-content{padding:30px clamp(18px,3vw,42px) 42px}
+.page-heading{margin-bottom:23px}
+.page-heading h1{font-size:31px;letter-spacing:-1.5px;color:#f5f8fb}
+.page-heading p{color:#91a4ba;line-height:1.65}
+.eyebrow{color:#b7f36b;letter-spacing:1.65px}
+.panel{background:linear-gradient(145deg,#121f31,#101a29);border:1px solid #2a3d55;border-radius:14px;box-shadow:0 10px 32px #00000012}
+.panel-heading{margin-bottom:16px}
+.panel h3{color:#f1f6fb}
+.panel-heading small{color:#8ea2b9}
+.primary-button{background:var(--green);color:#16210e;border:1px solid #d0f99c;box-shadow:0 5px 14px #b7f36b12}
+.primary-button:hover{background:#d5ffa4;box-shadow:0 7px 18px #b7f36b22}
+.secondary-button{background:#192a3e;color:#dce7f3;border:1px solid #354b64}
+.secondary-button:hover{background:#223951;border-color:#5b7591}
+.outline-button{border-color:#40566f;color:#bdcbd9}
+.danger-button{background:#482732;border-color:#75404d}
+input,select,textarea{background:#0c1725;border-color:#30455e;color:#edf4fb}
+input:focus,select:focus,textarea:focus{border-color:#b7f36b;box-shadow:0 0 0 3px #b7f36b1c}
+.badge{background:#26394d;color:#d2deeb;border:1px solid #364d65}
+.badge.success{background:#1b321e;color:#c9f4a2;border-color:#527e3d}
+.badge.warning{background:#352b19;color:#f4d38e;border-color:#705a2f}
+.empty-state{border:1px dashed #344a64;border-radius:12px;background:#0c1725;color:#91a6bc}
+.stat-card,.quick-card,.league-center-card,.dashboard-grid>.panel{background:linear-gradient(145deg,#142338,#101b2a);border-color:#2d4159}
+.stat-card strong,.stat-card b{color:#f3f7fc}
+.table-scroll{border:1px solid #2b4059;border-radius:10px}
+.data-table th{background:#17283d;color:#8fa4bb}
+.data-table td{border-color:#253a52;color:#d7e1eb}
+.data-table tr:hover td{background:#b7f36b08}
+.team-mark{background:#c3f77e;color:#14200c}
+.quick-card:hover,.league-center-card:hover,.player-research-card:hover{border-color:#8dbd59;transform:translateY(-1px)}
+.player-research-hero{background:radial-gradient(ellipse at 85% 25%,#b7f36b16,transparent 38%),linear-gradient(120deg,#17283d,#111c2b);border-color:#344c65}
+.player-research-card{background:#121f30;border-color:#2c425a}
+.player-research-main em{color:#b9e88b}
+.player-research-stats{border-top-color:#293e56}
+.player-research-stat b{color:#c6f48e}
+.player-research-tools .search-box{background:#0c1725;border-color:#30445d}
+.player-research-tabs button.active{background:#1b3220;color:#d0f6a7;border-color:#5b853f}
+.matchup-odds-track i:first-child{background:#b7f36b}
+.matchup-odds-track i:nth-child(3){background:#71b8d8}
+.app-footer{border-top-color:#26384e;color:#73869c}
+.toast{background:#17283b;border-color:#3b526a;color:#e6f1fa}
+.busy-overlay{background:#07111de8;color:#eaf2f9}
+.mobile-bottom-nav{background:#0b1422;border-top-color:#293c53}
+.account-button{background:#142338;border-color:#344a62}
+.account-button:hover{border-color:#b7f36b;color:#eaffd9}
+.draft-player{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+.draft-player>.player-identity{flex-direction:row;align-items:center;min-width:0}
+.draft-player>.player-identity>div{min-width:0}
+.draft-player>.player-identity small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px}
+.draft-player-actions{display:flex;align-items:center;gap:7px}
+@media(max-width:760px){
+ .page-content{padding:20px 14px 32px}
+ .page-heading{align-items:flex-start;flex-direction:column;gap:12px}
+ .page-heading h1{font-size:27px}
+ .topbar{padding:0 13px}
+ .topbar-right{gap:6px}
+ .topbar-right>.primary-button{padding:8px 10px;font-size:10px}
+ .topbar-right>.league-switcher{max-width:145px;overflow:hidden}
+ .account-button{padding:0 8px}
+ .account-label{display:none}
+ .draft-player{grid-template-columns:minmax(0,1fr) auto}
+ .draft-player>.player-identity{grid-column:1;grid-row:1}
+ .draft-player .draft-projection{grid-column:2;grid-row:1}
+ .draft-player-actions{grid-column:1/-1;justify-content:flex-end}
+ .panel{padding:14px}
+}
