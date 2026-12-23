@@ -116,10 +116,6 @@ function App(){
  async function simulate(){
   if(state.weekResult)return notify('Finalize this week before simulating another.');
   const active=state.roster.filter(r=>!['BN','IR'].includes(r.slot));
-  if(league.scoringMode==='game_pick'){
-   const missing=active.filter(r=>r.ownerId===meId&&!state.gamePicks?.[r.playerId]);
-   if(missing.length)return notify('Choose a Game Pick for every active player first.');
-  }
   setBusy(true);
   try{
    if(!demo){
@@ -129,12 +125,21 @@ function App(){
    }else{
     const entries=active.map(r=>({ownerId:r.ownerId,position:r.slot,playerId:r.playerId,customPlayerId:r.customPlayerId||null,player:byId.get(r.playerId)})).filter(r=>r.player);
     const picks={...state.gamePicks};
-    if(league.scoringMode==='game_pick'){
-     entries.filter(e=>e.ownerId!==meId).forEach(e=>{picks[e.playerId||e.customPlayerId]=1;});
-    }
     const result=runSimulation(entries,league.settings?.scoring||SCORE,league.scoringMode,picks);
+    if(league.scoringMode==='game_pick'){
+     entries.forEach(entry=>{
+      const id=entry.playerId||entry.customPlayerId;
+      if(!id||picks[id])return;
+      const candidates=result.logs.filter(log=>log.ownerId===entry.ownerId&&(log.playerId||log.customPlayerId)===id&&log.played);
+      if(!candidates.length)return;
+      const chosen=entry.ownerId===meId
+       ? candidates.slice().sort((a,b)=>a.gameNumber-b.gameNumber)[0]
+       : candidates.slice().sort((a,b)=>b.fantasyPoints-a.fantasyPoints)[0];
+      picks[id]=chosen.gameNumber;
+     });
+    }
     result.week=league.week;
-    result.gamePicks=picks;
+    result.gamePicks={...picks};
     result.status=league.scoringMode==='lock_in'?'awaiting_locks':'ready';
     change(s=>{
      s.weekResult=result;
@@ -189,9 +194,9 @@ async function simulateWholeSeason(){
   finally{setBusy(false);}
  }
  function scoreWeek(r){if(r.scoringMode==='points'){const s={};r.logs.forEach(g=>s[g.ownerId]=(s[g.ownerId]||0)+(g.played?g.fantasyPoints:0));return s;}if(r.scoringMode==='game_pick'){const s={};r.logs.filter(g=>g.gameNumber===Number(r.gamePicks?.[g.playerId||g.customPlayerId]||0)).forEach(g=>s[g.ownerId]=(s[g.ownerId]||0)+(g.played?g.fantasyPoints:0));return s;}return calculateLockInScores(r,state.lockedGames||{});}
- function finalize(r=state.weekResult){if(!r)return;if(demo&&r.scoringMode==='lock_in'){const missing=state.roster.filter(x=>x.ownerId===meId&&!['BN','IR'].includes(x.slot)&&!state.lockedGames?.[x.playerId]);if(missing.length)return notify('Lock a score for every active player before finalizing.');}if(demo&&r.scoringMode==='game_pick'){const missing=state.roster.filter(x=>x.ownerId===meId&&!['BN','IR'].includes(x.slot)&&!r.gamePicks?.[x.playerId]);if(missing.length)return notify('Choose a game for every active player before finalizing.');}const scores=scoreWeek(r);if(!demo){supabase.rpc('finalize_week',{p_league_id:league.id}).then(({error})=>error?notify(error.message):refresh());return;}const pairs=scheduleMatchups(state.members.map(m=>m.userId),r.week);change(s=>{pairs.forEach(pair=>{const h=s.members.find(m=>m.userId===pair.home),a=s.members.find(m=>m.userId===pair.away);if(!h||!a)return;const hs=scores[pair.home]||0,as=scores[pair.away]||0;h.pointsFor+=hs;h.pointsAgainst+=as;a.pointsFor+=as;a.pointsAgainst+=hs;if(hs>as)h.wins++;else if(as>hs)a.wins++;s.matchups.push({id:uid(),week:r.week,homeUserId:pair.home,awayUserId:pair.away,homeScore:hs,awayScore:as});});s.weekHistory.unshift({week:r.week,logs:r.logs,injuries:r.injuries,scores,mode:r.scoringMode});s.weekResult=null;s.league.week++;activity(s,'Week '+r.week+' finalized. Standings updated.');});notify('Week finalized.');}
+ function finalize(r=state.weekResult){if(!r)return;if(demo&&r.scoringMode==='lock_in'){const missing=state.roster.filter(x=>x.ownerId===meId&&!['BN','IR'].includes(x.slot)).filter(x=>{const id=x.playerId||x.customPlayerId;const played=(r.logs||[]).some(g=>g.ownerId===meId&&(g.playerId||g.customPlayerId)===id&&g.played);return played&&!state.lockedGames?.[id];});if(missing.length)return notify('Lock a score for every active player with a played game before finalizing.');}if(demo&&r.scoringMode==='game_pick'){const missing=state.roster.filter(x=>x.ownerId===meId&&!['BN','IR'].includes(x.slot)).filter(x=>{const id=x.playerId||x.customPlayerId;const played=(r.logs||[]).some(g=>g.ownerId===meId&&(g.playerId||g.customPlayerId)===id&&g.played);return played&&!(state.gamePicks?.[id]||r.gamePicks?.[id]);});if(missing.length)return notify('Choose a game for every active player with a played game before finalizing.');}const scores=scoreWeek(r);if(!demo){supabase.rpc('finalize_week',{p_league_id:league.id}).then(({error})=>error?notify(error.message):refresh());return;}const pairs=scheduleMatchups(state.members.map(m=>m.userId),r.week);change(s=>{pairs.forEach(pair=>{const h=s.members.find(m=>m.userId===pair.home),a=s.members.find(m=>m.userId===pair.away);if(!h||!a)return;const hs=scores[pair.home]||0,as=scores[pair.away]||0;h.pointsFor+=hs;h.pointsAgainst+=as;a.pointsFor+=as;a.pointsAgainst+=hs;if(hs>as)h.wins++;else if(as>hs)a.wins++;s.matchups.push({id:uid(),week:r.week,homeUserId:pair.home,awayUserId:pair.away,homeScore:hs,awayScore:as});});s.weekHistory.unshift({week:r.week,logs:r.logs,injuries:r.injuries,scores,mode:r.scoringMode});s.weekResult=null;s.league.week++;activity(s,'Week '+r.week+' finalized. Standings updated.');});notify('Week finalized.');}
  async function lock(id,game){if(!demo){const g=state.weekResult?.logs?.find(x=>(x.playerId||x.customPlayerId)===id&&x.gameNumber===game);if(g){await api.setOnlineLockIn(league.id,id,g.id);await refresh();}return;}if(state.lockedGames?.[id])return notify('One performance is already locked.');change(s=>s.lockedGames[id]=game);notify('Performance locked.');}
- async function setGamePick(id,game){if(!demo){await api.setOnlineGamePick(league.id,id,game);await refresh();}else{change(s=>s.gamePicks[id]=game);notify('Game Pick saved.');}}
+ async function setGamePick(id,game){if(!demo){await api.setOnlineGamePick(league.id,id,game);await refresh();}else{change(s=>{s.gamePicks[id]=game;if(s.weekResult)s.weekResult.gamePicks={...(s.weekResult.gamePicks||{}),[id]:game};});notify('Game Pick saved.');}}
  async function addPlayer(p){try{if(!demo){const {error}=await api.addFreeAgent(league.id,p.id);if(error)throw error;await refresh();}else change(s=>{s.roster.push({id:uid(),ownerId:meId,playerId:p.id,slot:'BN'});activity(s,me.teamName+' added '+p.name+'.');});notify(p.name+' added.');}catch(e){notify(e.message);}}
  async function dropPlayer(r){if(!confirm('Drop this player from your roster?'))return;try{if(!demo){const {error}=await supabase.from('roster_entries').delete().eq('id',r.id);if(error)throw error;await refresh();}else change(s=>s.roster=s.roster.filter(x=>x.id!==r.id));notify('Player dropped.');}catch(e){notify(e.message);}}
  async function movePlayer(r,slot){
@@ -453,7 +458,7 @@ function Matchups({state,meId,roster,commissioner,onSimulate,onFinalize,onLock,o
   if(!a.length||!b.length)return null;
   return simulateMatchupOdds(a,b,state.league.settings?.scoring||SCORE,1000,mode,state.lockedGames||{},state.lockedGames||{},state.gamePicks||{},state.gamePicks||{},result?.logs||[]);
  },[state.roster,state.players,state.league.settings?.scoring,state.lockedGames,state.gamePicks,state.weekResult?.logs,opponentId,meId,mode]);
- const missingLocks=myRows.filter(entry=>!state.lockedGames?.[entry.playerId]);
+ const missingLocks=myRows.filter(entry=>{const id=entry.playerId||entry.customPlayerId;const hasPlayed=(result?.logs||[]).some(log=>log.ownerId===meId&&(log.playerId||log.customPlayerId)===id&&log.played);return hasPlayed&&!state.lockedGames?.[id];});
  const memberName=memberId=>member(memberId)?.teamName||'Team';
  const scoreLabel=mode==='lock_in'?'LOCKED POINTS':mode==='game_pick'?'PICKED GAME POINTS':'FANTASY POINTS';
  const playerLine=(entry)=>{
