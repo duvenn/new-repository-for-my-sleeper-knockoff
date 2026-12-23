@@ -95,3 +95,10 @@ export async function simulateOnlineSeason(leagueId){
 export async function moveRosterEntry(entryId,slot){
  const {data,error}=await supabase.rpc('set_roster_slot',{p_roster_entry_id:entryId,p_slot:slot});fail(error);return data;
 }
+
+export async function nominateAuctionPlayer(leagueId,playerId,openingBid=1){
+ const {data,error}=await supabase.rpc('nominate_auction_player',{p_league_id:leagueId,p_player_id:playerId,p_opening_bid:Number(openingBid)||1});fail(error);return data;
+}
+export async function placeAuctionBid(leagueId,amount){
+ const {data,error}=await supabase.rpc('place_auction_bid',{p_league_id:leagueId,p_amount:Number(amount)});fail(error);return data;
+}
