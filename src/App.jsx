@@ -1,7 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Activity,ArrowLeftRight,BarChart3,Bell,CalendarDays,Check,ChevronDown,ChevronRight,Clock,Coins,DraftingCompass,Flame,Home,LogOut,Menu,MessageCircle,Plus,Search,Settings,Sparkles,Trophy,Users,Wallet,X,Zap,Play,Copy,Lock,UserPlus,Trash2,HeartPulse,RefreshCw,Target,ExternalLink,ListOrdered,Save,Pause,Undo2,ChevronUp} from 'lucide-react';
 import {seedPlayers} from './data/players';
-import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation,simulateMatchupOdds} from './lib/simulation';
+import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation,simulateMatchupOdds,getProjectedFantasyPoints,rankDraftCandidates} from './lib/simulation';
+import Landing from './components/Landing.jsx';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
 import * as api from './lib/online';
 import {normalize} from './lib/normalize';
@@ -31,15 +32,37 @@ function Title({eyebrow,title,subtitle,action}){return <div className="page-head
 function Empty({title,body,icon:Icon=Activity}){return <div className="empty-state"><Icon size={25}/><b>{title}</b><p>{body}</p></div>;}
 function Mark({team}){return <span className="team-mark">{team?.teamLogo||initials(team?.teamName)}</span>;}
 function Stat({label,value,detail,icon:Icon}){return <div className="stat-card"><div><span>{label}</span><Icon size={17}/></div><strong>{value}</strong><small>{detail}</small></div>;}
-function Login(){
- const [mode,setMode]=useState('signup'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- async function submit(e){e.preventDefault();setBusy(true);setError('');try{if(mode==='signup'){const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:name||email.split('@')[0]}}});if(error)throw error;if(!data.session)setError('Account created. Check your email to confirm, then sign in.');}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;}}catch(e){setError(e.message);}finally{setBusy(false);}}
- return <div className="auth-screen"><aside className="auth-art"><div className="brand"><span className="brand-mark"><Activity/></span> COURTSIDE</div><div><div className="eyebrow">YOUR LEAGUE. YOUR CALL.</div><h1>Build a dynasty<br/>on your schedule.</h1><p>Simulate seasons, manage your roster, and compete with your crew.</p><div className="auth-benefit"><Zap/> Simulation-first fantasy basketball</div><div className="auth-benefit"><Users/> Private leagues with your crew</div><div className="auth-benefit"><Trophy/> Draft, trade, and compete</div></div><small>COURTSIDE · FANTASY BASKETBALL</small></aside><div className="auth-panel"><form onSubmit={submit}><div className="eyebrow">{mode==='signup'?'CREATE ACCOUNT':'WELCOME BACK'}</div><h2>{mode==='signup'?'Join the league.':'Sign in to Courtside.'}</h2><p className="muted">Use your email to continue to your leagues.</p>{mode==='signup'&&<Field label="DISPLAY NAME"><input value={name} onChange={e=>setName(e.target.value)} required/></Field>}<Field label="EMAIL ADDRESS"><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></Field><Field label="PASSWORD"><input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required/></Field>{error&&<div className="form-error">{error}</div>}<button className="primary-button full" disabled={busy}>{busy?'Please wait…':mode==='signup'?'Create account':'Sign in'} <ChevronRight/></button><div className="auth-switch">{mode==='signup'?'Already have an account?':'New to Courtside?'} <button type="button" onClick={()=>setMode(mode==='signup'?'signin':'signup')}>{mode==='signup'?'Sign in':'Create account'}</button></div></form></div></div>;
+function Login({onClose,initialMode='signup'}){
+ const [mode,setMode]=useState(initialMode),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[name,setName]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>setMode(initialMode),[initialMode]);
+ async function submit(e){
+  e.preventDefault();setBusy(true);setError('');
+  try{
+   if(!supabase)throw new Error('Online accounts are not configured in this build. You can still explore the local demo.');
+   if(mode==='signup'){
+    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:name||email.split('@')[0]}}});
+    if(error)throw error;
+    if(!data.session)setError('Account created. Check your email to confirm, then sign in.');
+   }else{
+    const {error}=await supabase.auth.signInWithPassword({email,password});
+    if(error)throw error;
+   }
+  }catch(e){setError(e.message||'Could not authenticate.');}
+  finally{setBusy(false);}
+ }
+ return <div className="auth-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose?.();}}>
+  <div className="auth-screen auth-screen-modal" role="dialog" aria-modal="true" aria-label="Courtside account">
+   <button className="auth-close-button" onClick={onClose} aria-label="Close sign in"><X size={19}/></button>
+   <aside className="auth-art"><div className="brand"><span className="brand-mark"><Activity/></span> COURTSIDE</div><div><div className="eyebrow">YOUR LEAGUE. YOUR CALL.</div><h1>Build a dynasty<br/>on your schedule.</h1><p>Sign in once and keep your leagues, rosters, and draft room with you.</p><div className="auth-benefit"><Zap/> Projection-led fantasy basketball</div><div className="auth-benefit"><Users/> Private leagues with your crew</div><div className="auth-benefit"><Trophy/> Draft, trade, and compete</div></div><small>COURTSIDE · FANTASY BASKETBALL</small></aside>
+   <div className="auth-panel"><form onSubmit={submit}><div className="eyebrow">{mode==='signup'?'CREATE ACCOUNT':'WELCOME BACK'}</div><h2>{mode==='signup'?'Join the league.':'Sign in to Courtside.'}</h2><p className="muted">Your session stays saved on this device. You won't need to sign in every time you open Courtside.</p>{mode==='signup'&&<Field label="DISPLAY NAME"><input value={name} onChange={e=>setName(e.target.value)} required/></Field>}<Field label="EMAIL ADDRESS"><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></Field><Field label="PASSWORD"><input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required/></Field>{error&&<div className="form-error">{error}</div>}<button className="primary-button full" disabled={busy||!supabase}>{busy?'Please wait…':mode==='signup'?'Create account':'Sign in'} <ChevronRight/></button><div className="auth-switch">{mode==='signup'?'Already have an account?':'New to Courtside?'} <button type="button" onClick={()=>setMode(mode==='signup'?'signin':'signup')}>{mode==='signup'?'Sign in':'Create account'}</button></div><button type="button" className="auth-guest-link" onClick={onClose}>Keep exploring as a guest</button></form></div>
+  </div>
+ </div>;
 }
 function App(){
- const [session,setSession]=useState(null),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[demo,setDemo]=useState(false);
+ const [session,setSession]=useState(null),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[demo,setDemo]=useState(false),[authMode,setAuthMode]=useState('signup');
  const [state,setState]=useState(loadDemo),[leagues,setLeagues]=useState([]),[activeLeague,setActiveLeague]=useState(null),[page,setPage]=useState('menu'),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[busy,setBusy]=useState(false),[mobile,setMobile]=useState(false);
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
+ const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
  const meId=demo?'demo-0':session?.user?.id,me=state.members?.find(m=>m.userId===meId)||state.members?.[0],league=state.league||{},commissioner=me?.role==='commissioner'||league.commissionerId===meId;
  const byId=useMemo(()=>new Map((state.players||[]).map(p=>[p.id,p])),[state.players]);
  const roster=(state.roster||[]).filter(r=>r.ownerId===meId).map(r=>({...r,player:r.player||byId.get(r.playerId)})).filter(r=>r.player);
@@ -48,8 +71,11 @@ function App(){
  const persist=s=>{setState(s);if(demo)localStorage.setItem('courtside-react-v1',JSON.stringify(s));};
  const change=fn=>{const s=JSON.parse(JSON.stringify(state));fn(s);persist(s);};
  const activity=(s,text)=>s.activity.unshift({id:uid(),text,createdAt:new Date().toISOString()});
- const refresh=async()=>{if(!supabase||demo||!activeLeague)return;const b=await api.loadLeagueBundle(activeLeague);setState(normalize(b,meId));};
- useEffect(()=>{if(!supabase){setAuthReady(true);return;}let active=true;supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);setAuthReady(true);setDemo(false);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>{setSession(s);setDemo(false);});return()=>{active=false;subscription.unsubscribe();};},[]);
+ const activeLeagueRef=useRef(activeLeague),meIdRef=useRef(meId);
+ useEffect(()=>{activeLeagueRef.current=activeLeague;},[activeLeague]);
+ useEffect(()=>{meIdRef.current=meId;},[meId]);
+ const refresh=async()=>{const id=activeLeagueRef.current;if(!supabase||demo||!id)return;try{const b=await api.loadLeagueBundle(id);if(activeLeagueRef.current===id)setState(normalize(b,meIdRef.current));}catch(error){console.warn('Courtside sync:',error.message||error);}};
+ useEffect(()=>{if(!supabase){setAuthReady(true);return;}let active=true;supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);setAuthReady(true);setDemo(false);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>{setSession(s);if(s){setDemo(false);setModal(null);setPage('menu');}});return()=>{active=false;subscription.unsubscribe();};},[]);
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage('menu');}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
  useEffect(()=>{if(demo)localStorage.setItem('courtside-react-v1',JSON.stringify(state));},[state,demo]);
  useEffect(()=>{
@@ -61,10 +87,11 @@ function App(){
  },[session?.user?.id,demo]);
 
  async function loadLeague(id,quiet=false){setBusy(true);try{const b=await api.loadLeagueBundle(id);setState(normalize(b,meId));setActiveLeague(id);setPage('matchups');if(!quiet)notify('League loaded.');}catch(e){notify(e.message);}finally{setBusy(false);}}
- useEffect(()=>{if(!activeLeague||demo||!supabase)return;const channel=supabase.channel('league-'+activeLeague).on('postgres_changes',{event:'*',schema:'public',table:'league_messages',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'league_members',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'players'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trade_block',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'roster_entries',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'drafts',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_queue',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'auction_bids',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trades',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'matchups',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'lock_ins',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'waiver_claims',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'injury_events',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'week_simulations',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'player_game_stats',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'future_draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'league_activity',filter:'league_id=eq.'+activeLeague},refresh).subscribe();return()=>supabase.removeChannel(channel);},[activeLeague,demo]);
- async function demoMode(){setDemo(true);setActiveLeague(null);persist(fresh());setPage('matchups');notify('Local demo loaded.');}
- async function logout(){if(supabase)await supabase.auth.signOut();setSession(null);setActiveLeague(null);setLeagues([]);setPage('menu');}
+ useEffect(()=>{if(!activeLeague||demo||!supabase)return;const channel=supabase.channel('league-'+activeLeague).on('postgres_changes',{event:'*',schema:'public',table:'league_messages',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'league_members',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'players'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trade_block',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'roster_entries',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'drafts',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_queue',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'auction_bids',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trades',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'matchups',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'lock_ins',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'waiver_claims',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'injury_events',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'week_simulations',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'player_game_stats',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'future_draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'league_activity',filter:'league_id=eq.'+activeLeague},refresh).subscribe((status)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('Courtside realtime status:',status);});const poll=window.setInterval(()=>refresh(),45000);const onFocus=()=>{if(document.visibilityState==='visible')refresh();};document.addEventListener('visibilitychange',onFocus);return()=>{window.clearInterval(poll);document.removeEventListener('visibilitychange',onFocus);supabase.removeChannel(channel);};},[activeLeague,demo]);
+ async function demoMode(){setDemo(true);setSession(null);setActiveLeague(null);setLeagues([]);setModal(null);persist(fresh());setPage('matchups');notify('Local demo loaded.');}
+ async function logout(){if(supabase)await supabase.auth.signOut();setSession(null);setDemo(false);setActiveLeague(null);setLeagues([]);setPage('menu');}
  async function createLeague(p){
+  if(!demo&&!session?.user?.id){openAuth('signup');notify('Sign in to create a shared league.');return;}
   setBusy(true);
   try{
    if(!demo){
@@ -111,7 +138,7 @@ function App(){
   }catch(e){notify(e.message||'Could not create league.');}
   finally{setBusy(false);}
  }
- async function joinLeague(code,teamName){try{if(demo){if(code.toUpperCase()!==league.inviteCode)throw new Error('Invite code is not valid for this local demo.');notify('This local demo already has one active manager.');}else{const id=await api.joinOnlineLeague(code,teamName,initials(teamName),null);const rows=await api.loadMyLeagues(meId);setLeagues(rows);await loadLeague(id,true);}setModal(null);}catch(e){notify(e.message);}}
+ async function joinLeague(code,teamName){if(!demo&&!session?.user?.id){openAuth('signin');notify('Sign in to join a league.');return;}try{if(demo){if(code.toUpperCase()!==league.inviteCode)throw new Error('Invite code is not valid for this local demo.');notify('This local demo already has one active manager.');}else{const id=await api.joinOnlineLeague(code,teamName,initials(teamName),null);const rows=await api.loadMyLeagues(meId);setLeagues(rows);await loadLeague(id,true);}setModal(null);}catch(e){notify(e.message);}}
  async function simulate(){
   if(state.weekResult)return notify('Finalize this week before simulating another.');
   const active=state.roster.filter(r=>!['BN','IR'].includes(r.slot));
@@ -237,7 +264,7 @@ async function simulateWholeSeason(){
  async function removeBlockEntry(id){try{if(!demo){await api.removeTradeBlockEntry(id);await refresh();}else change(s=>s.tradeBlock=s.tradeBlock.filter(x=>x.id!==id));notify('Trade block entry removed.');}catch(e){notify(e.message);}}
  async function waiverClaim(id,bid,drop){try{if(!demo){await api.postWaiverClaim(league.id,id,bid,drop);await refresh();}else change(s=>s.waiverClaims.push({id:uid(),userId:meId,playerId:id,bid:Number(bid),dropPlayerId:drop||null,status:'pending'}));notify('Waiver claim submitted.');}catch(e){notify(e.message);}}
  async function processWaivers(){try{if(!demo){const {error}=await supabase.rpc('process_waivers',{p_league_id:league.id});if(error)throw error;await refresh();}else change(s=>{s.waiverClaims.filter(c=>c.status==='pending').sort((a,b)=>b.bid-a.bid).forEach(c=>{const m=s.members.find(x=>x.userId===c.userId),p=s.players.find(x=>x.id===c.playerId);if(!m||!p||s.roster.some(r=>r.playerId===p.id)||m.faab<c.bid){c.status='denied';return;}if(c.dropPlayerId)s.roster=s.roster.filter(r=>!(r.ownerId===m.userId&&r.playerId===c.dropPlayerId));s.roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:'BN'});m.faab-=c.bid;c.status='awarded';});activity(s,'Commissioner processed the waiver run.');});notify('Waivers processed.');}catch(e){notify(e.message);}}
- async function startDraft(type,rounds,timer){try{if(!demo){const {error}=await supabase.rpc('start_draft',{p_league_id:league.id,p_draft_type:type,p_rounds:Number(rounds),p_pick_timer_seconds:Number(timer)});if(error)throw error;await refresh();}else change(s=>{s.draft={started:true,status:'live',type,rounds:Number(rounds),timer:Number(timer),currentPick:0,picks:[],nominatedPlayerId:null,nominationBid:null,nominatedBy:null,deadline:new Date(Date.now()+Number(timer)*1000).toISOString()};s.auctionBids=[];activity(s,'The commissioner opened the '+type+' draft.');});notify('Draft started.');}catch(e){notify(e.message);}}
+ async function startDraft(type,rounds,timer){try{if(!demo){const {error}=await supabase.rpc('start_draft',{p_league_id:league.id,p_draft_type:type,p_rounds:Number(rounds),p_pick_timer_seconds:Number(timer)});if(error)throw error;await refresh();}else change(s=>{const order=s.members.map(m=>m.userId);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}s.draft={started:true,status:'live',type,rounds:Number(rounds),timer:Number(timer),currentPick:0,picks:[],draftOrder:order,nominatedPlayerId:null,nominationBid:null,nominatedBy:null,deadline:new Date(Date.now()+Number(timer)*1000).toISOString()};s.auctionBids=[];s.members.forEach(m=>{m.draftReady=false;});activity(s,'The commissioner opened the '+type+' draft.');});notify('Draft started.');}catch(e){notify(e.message);}}
  async function saveDraftQueue(playerIds){
   try{
    const clean=playerIds.slice(0,100);
@@ -246,6 +273,7 @@ async function simulateWholeSeason(){
    notify('Draft queue saved.');
   }catch(e){notify(e.message||'Could not save your draft queue.');}
  }
+ async function setDraftReady(ready){try{if(!demo){await api.setOnlineDraftReady(league.id,ready);await refresh();}else change(s=>{const member=s.members.find(m=>m.userId===meId);if(member)member.draftReady=Boolean(ready);});}catch(e){notify(e.message||'Could not update your draft readiness.');}}
  async function pauseDraft(){
   try{if(!demo){await api.pauseOnlineDraft(league.id);await refresh();}else change(s=>{s.draft.status='paused';s.draft.paused=true;s.draft.deadline=null;});notify('Draft paused.');}
   catch(e){notify(e.message||'Could not pause draft.');}
@@ -314,7 +342,8 @@ async function simulateWholeSeason(){
       const round=Math.floor(d.currentPick/n)+1,index=d.currentPick%n;
       const managerIndex=round%2===0?n-1-index:index;
       const nominator=snapshot.members[managerIndex];
-      const top=available.slice().sort((a,b)=>stats(b).overall-stats(a).overall)[0];
+      const draftPool=snapshot.players.filter(p=>!snapshot.roster.some(r=>r.playerId===p.id));
+      const top=rankDraftCandidates(draftPool,snapshot.league.settings?.scoring||{},d.queue||[])[0];
       if(!top)return;
       change(s=>{
        s.draft.nominatedPlayerId=top.id;s.draft.nominationBid=1;s.draft.nominatedBy=nominator.userId;
@@ -350,7 +379,8 @@ async function simulateWholeSeason(){
      notify('Auction closed. '+winner.teamName+' won '+nominee.name+'.');
      return;
     }
-    const top=available.slice().sort((a,b)=>stats(b).overall-stats(a).overall)[0];
+    const draftPool=snapshot.players.filter(p=>!snapshot.roster.some(r=>r.playerId===p.id));
+    const top=rankDraftCandidates(draftPool,snapshot.league.settings?.scoring||{},d.queue||[])[0];
     if(top)await draftPick(top.id,0);
    }catch(e){notify(e.message||'Autopick failed.');}
   }
@@ -362,7 +392,7 @@ async function simulateWholeSeason(){
     }else{
      change(s=>{
       const d=s.draft,n=s.members.length,round=Math.floor(d.currentPick/n)+1,index=d.currentPick%n;
-      const order=d.type==='snake'&&round%2===0?n-1-index:index,manager=s.members[order];
+      const order=d.type==='snake'&&round%2===0?n-1-index:index,draftOrder=d.draftOrder?.length===n?d.draftOrder:s.members.map(m=>m.userId),manager=s.members.find(m=>m.userId===draftOrder[order]);
       if(d.type==='auction')throw new Error('Use auction nomination and bidding instead.');
       if(s.roster.some(r=>r.playerId===id))throw new Error('Player is already drafted.');
       s.roster.push({id:uid(),ownerId:manager.userId,playerId:id,slot:'BN'});
@@ -383,11 +413,10 @@ async function simulateWholeSeason(){
  const exportSave=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='courtside-league.json';a.click();URL.revokeObjectURL(u);};
  const reset=()=>{if(demo&&confirm('Reset local demo season?')){persist(fresh(me?.displayName));setPage('home');}};
  const sorted=state.members.slice().sort((a,b)=>b.wins-a.wins||((b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst))),rank=sorted.findIndex(m=>m.userId===meId)+1;
- if(isSupabaseConfigured&&!authReady)return <div className="splash"><Activity/><b>COURTSIDE</b><span>Loading…</span></div>;
- if(!isSupabaseConfigured)return <div className="config-screen"><div className="brand"><span className="brand-mark"><Activity/></span> COURTSIDE</div><div><div className="eyebrow">ACCOUNT SERVICES OFFLINE</div><h1>Connect Courtside to its league server.</h1><p>Add the Supabase project URL and publishable key to the deployment environment before creating accounts. Local demo access is disabled.</p></div></div>;
- if(isSupabaseConfigured&&!session)return <Login/>;
+ if(isSupabaseConfigured&&!authReady)return <div className="splash"><Activity/><b>COURTSIDE</b><span>Restoring your session…</span></div>;
+ if(!session&&!demo)return <><Landing onExplore={demoMode} onSignIn={()=>openAuth('signin')} onSignUp={()=>openAuth('signup')} accountAvailable={isSupabaseConfigured}/>{modal?.type==='auth'&&<Login onClose={()=>setModal(null)} initialMode={authMode}/>}</>;
  return <div className="app-shell"><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="brand"><span className="brand-mark"><Activity size={18}/></span><b>COURTSIDE</b><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div>{NAV.map(([id,label,Icon],i)=><React.Fragment key={id}>{i===1&&<div className="nav-caption">FANTASY LEAGUE</div>}<button disabled={!league.id&&!['menu'].includes(id)} className={'nav-item '+(page===id?'active':'')} onClick={()=>{setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button></React.Fragment>)}<div className="sidebar-bottom"><button className="league-name" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/><span><b>{league.name||'No league selected'}</b><small>{demo?'LOCAL DEMO':'ONLINE LEAGUE'}</small></span><ChevronDown size={14}/></button><div className="profile-row"><span className="profile-avatar">{initials(me?.displayName)}</span><div><b>{me?.displayName||'Manager'}</b><small>{me?.role||'manager'}</small></div><button onClick={logout}><LogOut size={16}/></button></div></div></aside>{mobile&&<button type="button" className="mobile-nav-overlay" aria-label="Close navigation menu" onClick={()=>setMobile(false)}/>}
- <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><b>{page==='notifications'?'Notifications':NAV.find(x=>x[0]===page)?.[1]||'Main Menu'}</b></div><div className="topbar-right">{league.id&&<><button className="league-switcher" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/>{league.name}<ChevronDown size={14}/></button><span className="mode-pill">FANTASY LEAGUE</span><button className="icon-button" onClick={()=>setPage('notifications')} aria-label="Notifications"><Bell size={17}/></button></>}<button className="primary-button small" onClick={()=>setModal({type:'create'})}><Plus/> New League</button></div></header>
+ <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><b>{page==='notifications'?'Notifications':NAV.find(x=>x[0]===page)?.[1]||'Main Menu'}</b></div><div className="topbar-right">{league.id&&<><button className="league-switcher" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/>{league.name}<ChevronDown size={14}/></button><span className="mode-pill">FANTASY LEAGUE</span><button className="icon-button" onClick={()=>setPage('notifications')} aria-label="Notifications"><Bell size={17}/></button></>}<button className="account-button" onClick={()=>session?logout():openAuth('signin')} aria-label={session?'Sign out':'Sign in'}>{session?<><span className="account-avatar">{initials(session.user.user_metadata?.display_name||session.user.email)}</span><span className="account-label">{session.user.user_metadata?.display_name||'Account'}</span></>:<><Users size={16}/><span>Sign in</span></>}</button><button className="primary-button small" onClick={()=>setModal({type:'create'})}><Plus/> New League</button></div></header>
  <div className="page-content">{page==='menu'||(!league.id&&!['injuries'].includes(page))?<ModeHub leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)}/>:<>
  {page==='home'&&<Dashboard state={state} me={me} rank={rank} commissioner={commissioner} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}
@@ -398,13 +427,14 @@ async function simulateWholeSeason(){
  {page==='notifications'&&<Notifications state={state}/>}
  {page==='waivers'&&<Waivers state={state} meId={meId} players={available} onClaim={waiverClaim} onProcess={processWaivers} commissioner={commissioner}/>}
  {page==='trades'&&<Trades state={state} meId={meId} commissioner={commissioner} onPropose={()=>setModal({type:'trade'})} onRespond={respondTrade} onReview={reviewTrade} onBlockAdd={addBlockEntry} onBlockRemove={removeBlockEntry}/>}
- {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid} onSaveQueue={saveDraftQueue} onPause={pauseDraft} onResume={resumeDraft} onUndo={undoDraftPick} onForceAutopick={forceDraftPick} onAutoPickChange={setDraftAutoPick}/>}
+ {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onReady={setDraftReady} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid} onSaveQueue={saveDraftQueue} onPause={pauseDraft} onResume={resumeDraft} onUndo={undoDraftPick} onForceAutopick={forceDraftPick} onAutoPickChange={setDraftAutoPick}/>}
  {page==='standings'&&<Standings state={state}/>}
  {page==='playoffs'&&<Playoffs state={state}/>}
  {page==='chat'&&<Chat state={state} meId={meId} text={chatText} setText={setChatText} onSend={sendChat} online={!demo}/>}
  {page==='settings'&&<SettingsPage state={state} me={me} commissioner={commissioner} onSave={saveSettings} onTeam={saveTeam} onInvite={invite} onExport={exportSave} onFillBots={fillBotTeams} onSyncPlayers={syncPlayerPool}/>}
  </>}</div><footer className="app-footer"><span>COURTSIDE SIM ENGINE · {demo?'LOCAL DEMO':'ONLINE LEAGUE'}</span><span>{demo?'Local demo · no live NBA data':'NBA.com player stats · NBA official availability reports'}</span></footer></main>
  <nav className="mobile-bottom-nav" aria-label="Main navigation">{[['matchups','Match',CalendarDays],['roster','Team',Users],['players','Players',Search],['league','League',Trophy]].map(([id,label,Icon])=><button type="button" key={id} className={page===id?'active':''} onClick={()=>{setPage(id);setMobile(false);}} disabled={!league.id}><Icon size={18}/><span>{label}</span></button>)}</nav>
+ {modal?.type==='auth'&&<Login onClose={()=>setModal(null)} initialMode={authMode}/>}
  {modal?.type==='create'&&<CreateModal onClose={()=>setModal(null)} onCreate={createLeague} busy={busy} manager={me?.displayName}/>}
  {modal?.type==='join'&&<JoinModal onClose={()=>setModal(null)} onJoin={joinLeague}/>}
  {modal?.type==='switch'&&<SwitchModal leagues={leagues} onSelect={id=>loadLeague(id)} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onClose={()=>setModal(null)}/>}
