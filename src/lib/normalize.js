@@ -4,7 +4,9 @@ export function normalize(bundle,userId){
   displayName:m.profiles?.display_name||'Manager',role:m.role,faab:m.faab_remaining??100,
   wins:m.wins||0,losses:m.losses||0,pointsFor:Number(m.points_for||0),pointsAgainst:Number(m.points_against||0),auctionBudget:m.auction_budget||200
  }));
- const providerRows=bundle.players||[];\n const hasLiveProvider=providerRows.some(p=>p.provider&&p.provider!=='seed');\n const players=(hasLiveProvider?providerRows.filter(p=>p.provider!=='seed'):providerRows).map(p=>({
+ const providerRows=bundle.players||[];
+ const hasLiveProvider=providerRows.some(p=>p.provider&&p.provider!=='seed');
+ const players=(hasLiveProvider?providerRows.filter(p=>p.provider!=='seed'):providerRows).map(p=>({
   id:p.id,name:p.full_name,position:p.position,team:p.nba_team,stats:p.stats||{
    ppg:p.ppg||10,rpg:p.rpg||4,apg:p.apg||2,spg:p.spg||.8,bpg:p.bpg||.4,topg:p.topg||1.8,
    fppg:p.fppg||25,overall:p.overall||70,usage:p.usage||.22,trueShooting:p.true_shooting||.57,
@@ -16,7 +18,8 @@ export function normalize(bundle,userId){
   player:r.players?{id:r.players.id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryStatus:r.players.injury_status}:
    r.myplayers?{id:r.myplayers.id,name:r.myplayers.name,position:r.myplayers.position,team:'MY',stats:r.myplayers.stat_profile||{},isMyPlayer:true}:null
  })).filter(r=>r.player);
- const playerMap=new Map(players.map(p=>[p.id,p]));\n roster.forEach(r=>{if(r.player&&!playerMap.has(r.playerId)){players.push(r.player);playerMap.set(r.playerId,r.player);}});
+ const playerMap=new Map(players.map(p=>[p.id,p]));
+ roster.forEach(r=>{if(r.player&&!playerMap.has(r.playerId)){players.push(r.player);playerMap.set(r.playerId,r.player);}});
  roster.forEach(r=>playerMap.set(r.playerId,r.player));
  const simulations=(bundle.simulations||[]).slice().sort((a,b)=>(b.season-a.season)||(b.week-a.week));
  const logsFor=sim=>((sim?.player_game_stats)||[]).map(g=>{
@@ -46,12 +49,13 @@ export function normalize(bundle,userId){
  }));
  const matchups=(bundle.matchups||[]).map(m=>({id:m.id,week:m.week,homeUserId:m.home_user_id,awayUserId:m.away_user_id,homeScore:Number(m.home_score||0),awayScore:Number(m.away_score||0),status:m.status}));
  const d=bundle.draft||{};
- const draft={id:d.id,started:d.status==='live',status:d.status||'not_started',type:d.draft_type||'snake',rounds:d.rounds||13,timer:d.pick_timer_seconds||60,currentPick:d.current_pick||0,deadline:d.deadline,
+ const draft={id:d.id,started:d.status==='live',status:d.status||'not_started',type:d.draft_type||'snake',rounds:d.rounds||13,timer:d.pick_timer_seconds||60,currentPick:d.current_pick||0,deadline:d.deadline,nominatedPlayerId:d.nominated_player_id||null,nominationBid:d.nomination_bid||null,nominatedBy:d.nominated_by||null,
   picks:(d.draft_picks||[]).slice().sort((a,b)=>a.pick_number-b.pick_number).map(p=>({id:p.id,pickNumber:p.pick_number,round:p.round,ownerId:p.user_id,playerId:p.player_id||p.custom_player_id,bid:p.bid}))};
  const tradeBlock=(bundle.trade_block||[]).map(b=>({id:b.id,ownerId:b.user_id,playerId:b.player_id||b.custom_player_id,note:b.note,status:b.status}));
  const waiverClaims=(bundle.waivers||[]).map(w=>({id:w.id,userId:w.user_id,playerId:w.player_id||w.custom_player_id,bid:w.bid,dropPlayerId:w.drop_player_id,status:w.status,createdAt:w.created_at}));
  const activity=(bundle.activity||[]).map(a=>({id:a.id,text:a.payload?.text||a.event_type.replaceAll('_',' '),createdAt:a.created_at}));
- const futurePicks=(bundle.futurePicks||[]).map(p=>({id:p.id,season:p.season,round:p.round,pickNumber:p.pick_number,originalOwnerId:p.original_owner_id,currentOwnerId:p.current_owner_id}));\n const auctionBids=(bundle.auctionBids||[]).map(b=>({id:b.id,playerId:b.player_id,userId:b.user_id,amount:b.amount,createdAt:b.created_at}));
+ const futurePicks=(bundle.futurePicks||[]).map(p=>({id:p.id,season:p.season,round:p.round,pickNumber:p.pick_number,originalOwnerId:p.original_owner_id,currentOwnerId:p.current_owner_id}));
+ const auctionBids=(bundle.auctionBids||[]).map(b=>({id:b.id,playerId:b.player_id,userId:b.user_id,amount:b.amount,createdAt:b.created_at}));
  const weekHistory=simulations.filter(s=>s.status==='finalized').map(s=>({week:s.week,logs:logsFor(s),injuries:(bundle.injuries||[]).filter(i=>i.simulation_id===s.id),scores:s.results?.scores||{},mode:s.scoring_mode}));
  return {league,members,players,roster,messages,trades,matchups,draft,tradeBlock,trade_block:tradeBlock,waiverClaims,waivers:waiverClaims,activity,weekHistory,weekResult,lockedGames,gamePicks,futurePicks,auctionBids,currentUserId:userId};
 }
