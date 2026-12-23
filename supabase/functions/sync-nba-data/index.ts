@@ -186,6 +186,14 @@ Deno.serve(async (req) => {
         const topg = num(get(row, 'TOV'));
         const threes = num(get(row, 'FG3M'));
         const minutes = num(get(row, 'MIN'));
+        const oreb = num(get(row, 'OREB'));
+        const dreb = num(get(row, 'DREB'));
+        const fgm = num(get(row, 'FGM'));
+        const fga = num(get(row, 'FGA'));
+        const ftm = num(get(row, 'FTM'));
+        const fta = num(get(row, 'FTA'));
+        const threeAtt = num(get(row, 'FG3A'));
+        const personalFouls = num(get(row, 'PF'));
         const usage = num(get(row, 'USG_PCT'), 0.2);
         const ts = num(get(row, 'TS_PCT'), 0.55);
         const overall = Math.max(45, Math.min(99, Math.round(
@@ -208,6 +216,14 @@ Deno.serve(async (req) => {
             bpg: round(bpg),
             topg: round(topg),
             threes: round(threes),
+            threeAtt: round(threeAtt),
+            oreb: round(oreb),
+            dreb: round(dreb),
+            fgm: round(fgm),
+            fga: round(fga),
+            ftm: round(ftm),
+            fta: round(fta),
+            pf: round(personalFouls),
             minutes: round(minutes),
             usage: round(usage, 4),
             trueShooting: round(Math.min(0.85, Math.max(0.3, ts)), 4),
