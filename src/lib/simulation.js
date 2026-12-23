@@ -21,6 +21,7 @@ function getProfile(player){
   fga,fta,ftm,ftPct,threeAtt,threes,threePct,twoPct,
   pf:Math.max(0,number(s.pf??s.personal_fouls,2)),tech:Math.max(0,number(s.tech??s.technical_fouls,.02)),flagrant:Math.max(0,number(s.flagrant??s.flagrant_fouls,.001)),
   minutes:clamp(number(s.minutes??s.mpg,30),4,42),usage,trueShooting,
+  fppg:Math.max(0,number(s.fppg??s.projectedFppg??s.projected_fppg,0)),
   risk:clamp(number(s.baseInjuryRisk??player?.injuryProfile?.baseInjuryRisk,.018),.001,.12)
  };
 }
@@ -43,6 +44,33 @@ function fantasyPoints(x,s){
   +x.ftm*number(s.ftm,0)+x.ftmiss*number(s.ftmiss,0)+x.fta*number(s.fta,0)
   +x.threes*number(s.three,0)+x.threeAtt*number(s.threeAtt,0)+x.threeMiss*number(s.threeMiss,0);
 }
+
+// Projection baseline: convert a player's expected box score into this league's
+// scoring settings. A supplied fantasy-points projection is blended in only for
+// the default scoring profile; custom scoring is always recalculated from stats.
+const DEFAULT_SCORING={pts:1,reb:1.2,oreb:0,dreb:0,ast:1.5,stl:3,blk:3,tov:-1,doubleDouble:0,tripleDouble:0,tech:-1,flagrant:0,pf:0,fgm:0,fga:0,fgmiss:0,ftm:0,ftmiss:0,fta:0,three:0,threeAtt:0,threeMiss:0};
+export function getProjectedFantasyPoints(player,scoring={}){
+ const b=getProfile(player);
+ const expected={pts:b.ppg,reb:b.rpg,oreb:b.oreb,dreb:b.dreb,ast:b.apg,stl:b.spg,blk:b.bpg,tov:b.topg,
+  threes:b.threes,threeAtt:b.threeAtt,threeMiss:Math.max(0,b.threeAtt-b.threes),
+  fgm:b.fga>0?b.fga*.46:0,fga:b.fga,fgmiss:b.fga>0?b.fga*.54:0,
+  ftm:b.ftm,fta:b.fta,ftmiss:Math.max(0,b.fta-b.ftm),pf:b.pf,tech:b.tech,flagrant:b.flagrant};
+ const settings={...DEFAULT_SCORING,...scoring};
+ const calculated=Math.max(0,fantasyPoints(expected,settings));
+ const isDefault=Object.keys(DEFAULT_SCORING).every(key=>Number(settings[key])===DEFAULT_SCORING[key]);
+ const anchored=isDefault&&b.fppg>0?calculated*.35+b.fppg*.65:calculated;
+ return Number(Math.max(0,anchored).toFixed(1));
+}
+export function rankDraftCandidates(players,scoring={},queueIds=[]){
+ const queueRank=new Map(queueIds.map((id,index)=>[id,index]));
+ return [...players].sort((a,b)=>{
+  const aq=queueRank.has(a.id),bq=queueRank.has(b.id);
+  if(aq!==bq)return aq?-1:1;
+  if(aq&&bq)return queueRank.get(a.id)-queueRank.get(b.id);
+  const projection=getProjectedFantasyPoints(b,scoring)-getProjectedFantasyPoints(a,scoring);
+  return projection||number(b?.stats?.overall,b?.overall||0)-number(a?.stats?.overall,a?.overall||0)||String(a.name||'').localeCompare(String(b.name||''));
+ });
+}
 export function simulateGame(entries,scoring={},gameNumber=1){
  const logs=[],injuries=[];
  for(const entry of entries){
@@ -57,7 +85,12 @@ export function simulateGame(entries,scoring={},gameNumber=1){
   const load=minutes/Math.max(b.minutes,1);
   const form=clamp(normal(1,.13),.62,1.38);
   const usageFactor=clamp(1+(b.usage-.21)*.30,.92,1.06);
-  const rateLoad=load*form*usageFactor;
+  const projected=getProjectedFantasyPoints(p,scoring);
+  const baseline=Math.max(.1,fantasyPoints({pts:b.ppg,reb:b.rpg,oreb:b.oreb,dreb:b.dreb,ast:b.apg,stl:b.spg,blk:b.bpg,tov:b.topg,
+   threes:b.threes,threeAtt:b.threeAtt,threeMiss:Math.max(0,b.threeAtt-b.threes),fgm:b.fga*.46,fga:b.fga,fgmiss:b.fga*.54,
+   ftm:b.ftm,fta:b.fta,ftmiss:Math.max(0,b.fta-b.ftm),pf:b.pf,tech:b.tech,flagrant:b.flagrant},scoring));
+  const projectionScale=clamp(projected/baseline,.72,1.35);
+  const rateLoad=load*form*usageFactor*projectionScale;
   const threeAtt=Math.max(0,poisson(b.threeAtt*rateLoad));
   const fga=Math.max(threeAtt,poisson(b.fga*rateLoad));
   const fta=poisson(b.fta*rateLoad);
@@ -66,8 +99,8 @@ export function simulateGame(entries,scoring={},gameNumber=1){
   const ftm=sampleBinomial(fta,b.ftPct);
   const fgm=twoMakes+threes;
   const pts=2*twoMakes+3*threes+ftm;
-  const oreb=poisson(Math.max(0,b.oreb*load*form)),dreb=poisson(Math.max(0,b.dreb*load*form)),reb=oreb+dreb;
-  const ast=poisson(Math.max(0,b.apg*rateLoad)),stl=poisson(Math.max(0,b.spg*load*form)),blk=poisson(Math.max(0,b.bpg*load*form)),tov=poisson(Math.max(0,b.topg*rateLoad));
+  const oreb=poisson(Math.max(0,b.oreb*load*form*projectionScale)),dreb=poisson(Math.max(0,b.dreb*load*form*projectionScale)),reb=oreb+dreb;
+  const ast=poisson(Math.max(0,b.apg*rateLoad)),stl=poisson(Math.max(0,b.spg*load*form*projectionScale)),blk=poisson(Math.max(0,b.bpg*load*form*projectionScale)),tov=poisson(Math.max(0,b.topg*rateLoad));
   const line={pts,reb,oreb,dreb,ast,stl,blk,tov,threes,threeAtt,threeMiss:threeAtt-threes,fgm,fga,fgmiss:fga-fgm,ftm,fta,ftmiss:fta-ftm,pf:poisson(Math.max(0,b.pf*load)),tech:poisson(b.tech*load),flagrant:poisson(b.flagrant*load)};
   const customPlayerId=entry.customPlayerId||(p.isMyPlayer?p.id:null);
   logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:id,customPlayerId,gameNumber,played:true,minutes:Number(minutes.toFixed(1)),...line,fantasyPoints:Number(fantasyPoints(line,scoring).toFixed(2)),injury:null});
