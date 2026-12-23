@@ -25,9 +25,10 @@ export async function loadLeagueBundle(leagueId){
   supabase.from('league_activity').select('*').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(50),
   supabase.from('future_draft_picks').select('*').eq('league_id',leagueId).order('season').order('round').order('pick_number'),
   supabase.from('auction_bids').select('*').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(200)
+  ,supabase.from('draft_queue').select('*').eq('league_id',leagueId).order('queue_order',{ascending:true})
  ]);
  queries.forEach(x=>fail(x.error));
- return {league:queries[0].data,members:queries[1].data,players:queries[2].data,roster:queries[3].data,messages:queries[4].data,trades:queries[5].data,matchups:queries[6].data,draft:queries[7].data,trade_block:queries[8].data,waivers:queries[9].data,simulations:queries[10].data,lockIns:queries[11].data,gamePicks:queries[12].data,injuries:queries[13].data,activity:queries[14].data,futurePicks:queries[15].data,auctionBids:queries[16].data};
+ return {league:queries[0].data,members:queries[1].data,players:queries[2].data,roster:queries[3].data,messages:queries[4].data,trades:queries[5].data,matchups:queries[6].data,draft:queries[7].data,trade_block:queries[8].data,waivers:queries[9].data,simulations:queries[10].data,lockIns:queries[11].data,gamePicks:queries[12].data,injuries:queries[13].data,activity:queries[14].data,futurePicks:queries[15].data,auctionBids:queries[16].data,draftQueue:queries[17].data};
 }
 export async function createOnlineLeague(p){
  const my=p.mode==='fictional'?{
@@ -159,4 +160,29 @@ export async function fillOnlineBotTeams(leagueId,teamCount,strategy='balanced')
 export async function syncNBAPlayers(leagueId){
  const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{league_id:leagueId}});
  fail(error);if(data?.error)throw new Error(data.error);return data;
+}
+
+export async function saveOnlineDraftQueue(leagueId,playerIds=[]){
+ const {data,error}=await supabase.rpc('save_draft_queue',{p_league_id:leagueId,p_player_ids:playerIds});
+ fail(error);return data;
+}
+export async function pauseOnlineDraft(leagueId){
+ const {data,error}=await supabase.rpc('pause_draft',{p_league_id:leagueId});
+ fail(error);return data;
+}
+export async function resumeOnlineDraft(leagueId){
+ const {data,error}=await supabase.rpc('resume_draft',{p_league_id:leagueId});
+ fail(error);return data;
+}
+export async function setOnlineDraftAutoPick(leagueId,enabled){
+ const {data,error}=await supabase.rpc('set_draft_auto_pick',{p_league_id:leagueId,p_enabled:Boolean(enabled)});
+ fail(error);return data;
+}
+export async function forceOnlineDraftAutopick(leagueId){
+ const {data,error}=await supabase.rpc('force_autopick_draft',{p_league_id:leagueId});
+ fail(error);return data;
+}
+export async function undoOnlineDraftPick(leagueId){
+ const {data,error}=await supabase.rpc('undo_last_draft_pick',{p_league_id:leagueId});
+ fail(error);return data;
 }
