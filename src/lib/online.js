@@ -125,3 +125,25 @@ export const startDraft = startOnlineDraft;
 export async function processOnlineWaivers(leagueId){
  const {data,error}=await supabase.rpc('process_waivers',{p_league_id:leagueId});fail(error);return data;
 }
+
+
+export async function loadInjuryReports() {
+ const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+ const { data, error } = await supabase
+  .from('nba_injury_reports')
+  .select('*')
+  .gte('game_date', today)
+  .order('game_date', { ascending: true })
+  .order('game_time', { ascending: true })
+  .order('team_abbr', { ascending: true });
+ fail(error);
+ return data || [];
+}
+
+export async function syncInjuryReports(force = false) {
+ const { data, error } = await supabase.functions.invoke('sync-nba-injuries', {
+  body: { force: Boolean(force) },
+ });
+ fail(error);
+ return data;
+}
