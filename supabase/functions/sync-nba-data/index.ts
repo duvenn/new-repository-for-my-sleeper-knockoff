@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
     // Enrich NBA.com player records with ESPN's own athlete IDs for headshots.
     const espnIdByName = new Map<string, { id: string; position: string }>();
     try {
-      const teamsResponse = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=40');
+      const teamsResponse = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=1000');
       if (!teamsResponse.ok) throw new Error('ESPN team index unavailable.');
       const teamsPayload = await teamsResponse.json();
       const teams = (teamsPayload?.sports ?? []).flatMap((sport: any) => sport?.leagues ?? [])
@@ -185,7 +185,7 @@ Deno.serve(async (req) => {
           provider: 'nba.com',
           provider_id: providerId,
           full_name: name,
-          position: espn?.position || 'UTIL',
+          position: String(get(row, 'PLAYER_POSITION', espn?.position || 'UTIL')).toUpperCase(),
           espn_id: espn?.id || null,
           nba_team: team,
           stats: {
