@@ -76,3 +76,5 @@ export const seedPlayers = rows.map((r, i) => ({
   source: 'illustrative-seed',
   sourceUpdatedAt: null,
 }));
+import { expansionPlayers } from './players-expansion.js';
+seedPlayers.push(...expansionPlayers);
