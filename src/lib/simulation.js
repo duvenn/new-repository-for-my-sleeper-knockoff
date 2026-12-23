@@ -75,3 +75,41 @@ export function scheduleMatchups(userIds,week=1){
  }
  return rounds[(Math.max(1,week)-1)%(n-1)];
 }
+
+
+export function simulateMatchup1000(teamAEntries,teamBEntries,scoring={},runs=1000){
+ const trials=Math.max(1,Math.floor(Number(runs)||1000));
+ const ownerA='simulation-home',ownerB='simulation-away';
+ const entries=[
+  ...teamAEntries.map(entry=>({...entry,ownerId:ownerA})),
+  ...teamBEntries.map(entry=>({...entry,ownerId:ownerB}))
+ ];
+ let winsA=0,winsB=0,ties=0,totalA=0,totalB=0;
+ const margins=[];
+ for(let trial=0;trial<trials;trial++){
+  const result=simulateWeek(entries,scoring,'points',{});
+  let scoreA=0,scoreB=0;
+  for(const log of result.logs){
+   if(!log.played)continue;
+   if(log.ownerId===ownerA)scoreA+=log.fantasyPoints;
+   else if(log.ownerId===ownerB)scoreB+=log.fantasyPoints;
+  }
+  totalA+=scoreA;totalB+=scoreB;
+  const margin=scoreA-scoreB;margins.push(margin);
+  if(margin>0)winsA++;else if(margin<0)winsB++;else ties++;
+ }
+ margins.sort((a,b)=>a-b);
+ const percentile=p=>margins[Math.min(margins.length-1,Math.max(0,Math.floor((margins.length-1)*p)))];
+ return {
+  runs:trials,
+  teamAWinProbability:100*(winsA+ties*.5)/trials,
+  teamBWinProbability:100*(winsB+ties*.5)/trials,
+  tieProbability:100*ties/trials,
+  averageTeamA:totalA/trials,
+  averageTeamB:totalB/trials,
+  averageMargin:(totalA-totalB)/trials,
+  medianMargin:percentile(.5),
+  margin10:percentile(.1),
+  margin90:percentile(.9),
+ };
+}
