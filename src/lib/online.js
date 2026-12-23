@@ -22,10 +22,11 @@ export async function loadLeagueBundle(leagueId){
   supabase.from('lock_ins').select('*').eq('league_id',leagueId),
   supabase.from('game_picks').select('*').eq('league_id',leagueId),
   supabase.from('injury_events').select('*').eq('league_id',leagueId),
-  supabase.from('league_activity').select('*').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(50)
+  supabase.from('league_activity').select('*').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(50),
+  supabase.from('future_draft_picks').select('*').eq('league_id',leagueId).order('season').order('round').order('pick_number')
  ]);
  queries.forEach(x=>fail(x.error));
- return {league:queries[0].data,members:queries[1].data,players:queries[2].data,roster:queries[3].data,messages:queries[4].data,trades:queries[5].data,matchups:queries[6].data,draft:queries[7].data,trade_block:queries[8].data,waivers:queries[9].data,simulations:queries[10].data,lockIns:queries[11].data,gamePicks:queries[12].data,injuries:queries[13].data,activity:queries[14].data};
+ return {league:queries[0].data,members:queries[1].data,players:queries[2].data,roster:queries[3].data,messages:queries[4].data,trades:queries[5].data,matchups:queries[6].data,draft:queries[7].data,trade_block:queries[8].data,waivers:queries[9].data,simulations:queries[10].data,lockIns:queries[11].data,gamePicks:queries[12].data,injuries:queries[13].data,activity:queries[14].data,futurePicks:queries[15].data};
 }
 export async function createOnlineLeague(p){
  const my=p.mode==='fictional'?{
@@ -33,7 +34,7 @@ export async function createOnlineLeague(p){
   ratings:{overall:p.myPlayer.overall},stats:{ppg:p.myPlayer.ppg,rpg:p.myPlayer.rpg,apg:p.myPlayer.apg,overall:p.myPlayer.overall,baseInjuryRisk:.025}
  }:null;
  const {data,error}=await supabase.rpc('create_league',{p_name:p.name,p_mode:p.mode,p_format:p.format,p_scoring_mode:p.scoringMode,p_settings:p.settings,p_team_name:p.teamName,p_team_logo:p.teamName.split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase(),p_myplayer:my});
- fail(error);return data;
+ fail(error);const {error:pickError}=await supabase.rpc('seed_future_picks',{p_league_id:data,p_seasons:3,p_rounds:13});fail(pickError);return data;
 }
 export async function joinOnlineLeague(code,teamName,teamLogo,myPlayer){
  const my=myPlayer?{name:myPlayer.name,position:myPlayer.position,height:myPlayer.height,archetype:myPlayer.archetype,ratings:{overall:myPlayer.overall},stats:{ppg:16,rpg:5,apg:4,overall:myPlayer.overall,baseInjuryRisk:.025}}:null;
@@ -70,4 +71,15 @@ export async function postWaiverClaim(leagueId,playerId,bid,dropPlayerId){
 }
 export async function pickDraftPlayer(leagueId,playerId,bid){
  const {data,error}=await supabase.rpc('make_draft_pick',{p_league_id:leagueId,p_player_id:playerId,p_auction_bid:Number(bid)||0});fail(error);return data;
+}
+
+export async function reviewOnlineTrade(tradeId,approve){
+ const {data,error}=await supabase.rpc('review_trade',{p_trade_id:tradeId,p_approve:approve});fail(error);return data;
+}
+export async function addTradeBlockEntry(leagueId,playerId,note){
+ const {data:{user},error:userError}=await supabase.auth.getUser();fail(userError);
+ const {data,error}=await supabase.from('trade_block').insert({league_id:leagueId,user_id:user.id,player_id:playerId,note:note||'Open to offers'}).select().single();fail(error);return data;
+}
+export async function removeTradeBlockEntry(entryId){
+ const {error}=await supabase.from('trade_block').update({status:'removed'}).eq('id',entryId);fail(error);
 }
