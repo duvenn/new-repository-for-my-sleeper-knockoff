@@ -65,7 +65,7 @@ Only a Supabase publishable/anon key belongs in `VITE_*` browser variables. **Ne
    ```
 
 3. In Supabase Auth, configure email confirmation and add the local URL plus your Vercel production and preview URLs to the redirect allowlist.
-4. Migrations are now applied. Deploy the Edge Functions:
+4. Once the migrations are applied, deploy the Edge Functions:
 
    ```bash
    supabase functions deploy simulate-week
@@ -100,7 +100,7 @@ The SQL migrations define league membership, profiles, player profiles, custom M
 
 ### NBA data provider
 
-The optional adapter at `supabase/functions/sync-nba-data` is written for a SportsDataIO NBA subscription. It requests roster/player, season-stat and injury endpoints and normalizes them into the player table. A provider key, subscription coverage, current season identifier and data rights must be confirmed with the provider before relying on the feed. The current default season key is `2027REG`; check it against your subscription’s season IDs.
+The optional adapter at `supabase/functions/sync-nba-data` is written for a SportsDataIO NBA subscription. It requests active player profiles (including injury fields) and season totals from SportsDataIO's NBA Scores and Stats APIs. The Stats `PlayerSeasonStats` endpoint accepts a four-digit season year (use `2027` for the 2026–27 season, not `2027REG`). Set `SPORTSDATAIO_NBA_SEASON` to the season year covered by your subscription and verify it at each season transition. NBA feed access is subscription-gated; a free trial does not automatically include NBA coverage. Confirm licensing and data rights before relying on the feed.
 
 The simulation’s injury risk is a game mechanic, not medical advice or a clinical prediction. Production calibration requires appropriate historical availability data and holdout validation.
 
@@ -114,7 +114,7 @@ The simulation’s injury risk is a game mechanic, not medical advice or a clini
 5. Install command: `npm install`.
 6. To enable online mode, set only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (Production and Preview), then redeploy.
 
-The repository is ready for Git-based Vercel deployment. A temporary anonymous preview can be used for evaluation, but it expires and is not a permanent Git-connected project. A permanent Vercel project must be created/claimed in an authenticated Vercel account and linked to this GitHub repository.
+The repository is configured for Vite deployment (`npm run build`, output `dist`). The production build is served from the Vercel project connected to this repository. Confirm that the Vercel project uses `main` as its production branch and has GitHub auto-deployments enabled. The installable app shell is available on supported browsers; online league data still requires Supabase, and offline mode is limited to the cached app shell rather than multiplayer data.
 
 ## Current boundaries
 
