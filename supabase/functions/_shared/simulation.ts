@@ -20,37 +20,18 @@ function fantasyLine(x,scoring){
 }
 export function simulateWeek(entries,scoring={},scoringMode='points',gamePicks={}){
  const logs=[],injuries=[];
- for(const entry of entries){
-  const p=entry.player,base=profile(p),playerId=entry.playerId||p.id,customPlayerId=entry.customPlayerId||(p.isMyPlayer?p.id:null);
-  const games=Math.random()<.34?3:4;let injuryGames=0,injuryStatus=null;
+ entries.forEach(entry=>{
+  const games=Math.random()<.34?3:4;let missed=0;
   for(let gameNumber=1;gameNumber<=games;gameNumber++){
-   const workload=clamp(base.minutes/32,.65,1.2);
-   const ageFactor=clamp(asNumber(p.age,26)/27,.8,1.25);
-   const recent=clamp(asNumber(p.injuryProfile?.recentMissedGames,0)/12,0,1);
-   const prior=clamp(base.risk*workload*ageFactor*(1+recent*.8),.005,.16);
-   const injury=Math.random()<prior;
-   if(injury&&injuryGames===0&&entry.injuriesEnabled!==false){
-    injuryGames=Math.random()<.70?1:(Math.random()<.72?3:7);
-    injuryStatus=injuryGames===1?'QUESTIONABLE':injuryGames<=3?'OUT':'IR';
-    injuries.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,status:injuryStatus,estimatedGames:injuryGames,probability:Number(prior.toFixed(4))});
+   if(missed>0){
+    const id=entry.playerId||entry.player.id,custom=entry.customPlayerId||(entry.player.isMyPlayer?entry.player.id:null);
+    logs.push({ownerId:entry.ownerId,playerId:custom?null:id,customPlayerId:custom,gameNumber,played:false,minutes:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,threes:0,fantasyPoints:0,injury:null});
+    missed--;continue;
    }
-   const played=injuryGames===0||gameNumber===1&&injuryGames===1?true:Math.random()>.88;
-   if(!played){logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,gameNumber,played:false,minutes:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,threes:0,fantasyPoints:0,injury:{status:injuryStatus}});continue;}
-   const minutes=clamp(normal(base.minutes,base.minutes*.13),8,42);
-   const minScale=minutes/Math.max(base.minutes,1);
-   const usageScale=clamp(base.usage/.21,.72,1.35);
-   const effScale=clamp(base.efficiency/.57,.78,1.18);
-   const pts=Math.max(0,Math.round(normal(base.ppg*minScale*(.65+.35*effScale)*(.88+.12*usageScale),Math.max(2,base.ppg*.23))));
-   const reb=poisson(Math.max(.1,base.rpg*minScale));
-   const ast=poisson(Math.max(.1,base.apg*minScale));
-   const stl=poisson(Math.max(.05,base.spg*minScale));
-   const blk=poisson(Math.max(.05,base.bpg*minScale));
-   const tov=poisson(Math.max(.1,base.topg*minScale));
-   const threes=poisson(Math.max(.05,base.threes*minScale));
-   const line={pts,reb,ast,stl,blk,tov,threes};
-   logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,gameNumber,played:true,minutes:Number(minutes.toFixed(1)),...line,fantasyPoints:Number(fantasyLine(line,scoring).toFixed(2)),injury:null});
+   const result=simulateGame([entry],scoring,gameNumber),log=result.logs[0];logs.push(log);
+   if(result.injuries.length){injuries.push(...result.injuries);missed=Math.max(0,Number(result.injuries[0].estimatedGames||1));}
   }
- }
+ });
  return {logs,injuries,scoringMode,gamePicks:{...gamePicks},createdAt:new Date().toISOString()};
 }
 export function calculateLockInScores(result,lockedGames={}){
