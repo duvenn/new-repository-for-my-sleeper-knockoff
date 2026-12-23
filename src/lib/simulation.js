@@ -6,15 +6,15 @@ const number=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 function getProfile(player){
  const s=player?.stats||{},ppg=Math.max(0,number(s.ppg,number(player?.ppg,10))),rpg=Math.max(0,number(s.rpg,4));
  const usage=clamp(number(s.usage,.21),.08,.40),trueShooting=clamp(number(s.trueShooting??s.true_shooting??s.efficiency,.57),.35,.78);
- const threePct=clamp(number(s.threePct??s.fg3_pct??s.fg3Pct,.36),.18,.55);
- const ftPct=clamp(number(s.ftPct??s.ft_pct??s.ftPct,.78),.45,.98);
  const threeAtt=Math.max(0,number(s.threeAtt??s.fg3a,Math.max(.25,ppg*(usage>=.28?.16:.12))));
- const threes=Math.max(0,number(s.threes??s.fg3m,threeAtt*threePct));
- const fta=Math.max(0,number(s.fta,ppg*.14));
- const ftm=Math.max(0,number(s.ftm,fta*ftPct));
+ const threes=Math.max(0,number(s.threes??s.fg3m,threeAtt*.36));
+ const fta=Math.max(0,number(s.fta,ppg*.14)),ftm=Math.max(0,number(s.ftm,fta*.78));
  const fga=Math.max(threeAtt,number(s.fga,Math.max(threeAtt+1,ppg/(2*trueShooting)-.44*fta)));
  const targetTwoMakes=Math.max(0,(ppg-3*threes-ftm)/2);
- const twoPct=clamp(number(s.twoPct??s.two_pct,(targetTwoMakes/Math.max(1,fga-threeAtt))),.28,.76);
+ const threePct=clamp(number(s.threePct??s.fg3_pct??s.fg3Pct,threeAtt>0?threes/threeAtt:.36),.18,.55);
+ const ftPct=clamp(number(s.ftPct??s.ft_pct,fta>0?ftm/fta:.78),.45,.98);
+ const baselineFgm=Math.max(threes,number(s.fgm,targetTwoMakes+threes));
+ const twoPct=clamp(number(s.twoPct??s.two_pct,(baselineFgm-threes)/Math.max(1,fga-threeAtt)),.28,.76);
  return {
   ppg,rpg,apg:Math.max(0,number(s.apg,2)),spg:Math.max(0,number(s.spg,.8)),bpg:Math.max(0,number(s.bpg,.4)),topg:Math.max(0,number(s.topg,1.8)),
   oreb:Math.max(0,number(s.oreb,rpg*.25)),dreb:Math.max(0,number(s.dreb,rpg*.75)),
