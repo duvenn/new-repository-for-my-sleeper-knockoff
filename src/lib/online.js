@@ -17,10 +17,15 @@ export async function loadLeagueBundle(leagueId){
   supabase.from('matchups').select('*').eq('league_id',leagueId).order('week',{ascending:false}),
   supabase.from('drafts').select('*,draft_picks(*)').eq('league_id',leagueId).maybeSingle(),
   supabase.from('trade_block').select('*').eq('league_id',leagueId).eq('status','active'),
-  supabase.from('waiver_claims').select('*').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(100)
+  supabase.from('waiver_claims').select('*').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(100),
+  supabase.from('week_simulations').select('*,player_game_stats(*)').eq('league_id',leagueId).order('week',{ascending:false}).limit(20),
+  supabase.from('lock_ins').select('*').eq('league_id',leagueId),
+  supabase.from('game_picks').select('*').eq('league_id',leagueId),
+  supabase.from('injury_events').select('*').eq('league_id',leagueId),
+  supabase.from('league_activity').select('*').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(50)
  ]);
  queries.forEach(x=>fail(x.error));
- return {league:queries[0].data,members:queries[1].data,players:queries[2].data,roster:queries[3].data,messages:queries[4].data,trades:queries[5].data,matchups:queries[6].data,draft:queries[7].data,trade_block:queries[8].data,waivers:queries[9].data};
+ return {league:queries[0].data,members:queries[1].data,players:queries[2].data,roster:queries[3].data,messages:queries[4].data,trades:queries[5].data,matchups:queries[6].data,draft:queries[7].data,trade_block:queries[8].data,waivers:queries[9].data,simulations:queries[10].data,lockIns:queries[11].data,gamePicks:queries[12].data,injuries:queries[13].data,activity:queries[14].data};
 }
 export async function createOnlineLeague(p){
  const my=p.mode==='fictional'?{
