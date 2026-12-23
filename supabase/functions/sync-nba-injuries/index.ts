@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
-import { asyncBufferFromUrl, parquetReadObjects } from 'npm:hyparquet@1.35.3';
+import { asyncBufferFromUrl, parquetReadObjects } from 'https://esm.sh/hyparquet@1.35.3';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
