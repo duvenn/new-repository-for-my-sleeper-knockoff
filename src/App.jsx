@@ -234,6 +234,40 @@ async function simulateWholeSeason(){
  async function waiverClaim(id,bid,drop){try{if(!demo){await api.postWaiverClaim(league.id,id,bid,drop);await refresh();}else change(s=>s.waiverClaims.push({id:uid(),userId:meId,playerId:id,bid:Number(bid),dropPlayerId:drop||null,status:'pending'}));notify('Waiver claim submitted.');}catch(e){notify(e.message);}}
  async function processWaivers(){try{if(!demo){const {error}=await supabase.rpc('process_waivers',{p_league_id:league.id});if(error)throw error;await refresh();}else change(s=>{s.waiverClaims.filter(c=>c.status==='pending').sort((a,b)=>b.bid-a.bid).forEach(c=>{const m=s.members.find(x=>x.userId===c.userId),p=s.players.find(x=>x.id===c.playerId);if(!m||!p||s.roster.some(r=>r.playerId===p.id)||m.faab<c.bid){c.status='denied';return;}if(c.dropPlayerId)s.roster=s.roster.filter(r=>!(r.ownerId===m.userId&&r.playerId===c.dropPlayerId));s.roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:'BN'});m.faab-=c.bid;c.status='awarded';});activity(s,'Commissioner processed the waiver run.');});notify('Waivers processed.');}catch(e){notify(e.message);}}
  async function startDraft(type,rounds,timer){try{if(!demo){const {error}=await supabase.rpc('start_draft',{p_league_id:league.id,p_draft_type:type,p_rounds:Number(rounds),p_pick_timer_seconds:Number(timer)});if(error)throw error;await refresh();}else change(s=>{s.draft={started:true,status:'live',type,rounds:Number(rounds),timer:Number(timer),currentPick:0,picks:[],nominatedPlayerId:null,nominationBid:null,nominatedBy:null,deadline:new Date(Date.now()+Number(timer)*1000).toISOString()};s.auctionBids=[];activity(s,'The commissioner opened the '+type+' draft.');});notify('Draft started.');}catch(e){notify(e.message);}}
+ async function saveDraftQueue(playerIds){
+  try{
+   const clean=playerIds.slice(0,100);
+   if(!demo){await api.saveOnlineDraftQueue(league.id,clean);await refresh();}
+   else change(s=>{s.draft.queue=clean;});
+   notify('Draft queue saved.');
+  }catch(e){notify(e.message||'Could not save your draft queue.');}
+ }
+ async function pauseDraft(){
+  try{if(!demo){await api.pauseOnlineDraft(league.id);await refresh();}else change(s=>{s.draft.status='paused';s.draft.paused=true;s.draft.deadline=null;});notify('Draft paused.');}
+  catch(e){notify(e.message||'Could not pause draft.');}
+ }
+ async function resumeDraft(){
+  try{if(!demo){await api.resumeOnlineDraft(league.id);await refresh();}else change(s=>{s.draft.status='live';s.draft.paused=false;s.draft.deadline=new Date(Date.now()+Number(s.draft.timer||60)*1000).toISOString();});notify('Draft resumed.');}
+  catch(e){notify(e.message||'Could not resume draft.');}
+ }
+ async function setDraftAutoPick(enabled){
+  try{if(!demo){await api.setOnlineDraftAutoPick(league.id,enabled);await refresh();}else change(s=>{s.draft.autoPickEnabled=Boolean(enabled);});notify(enabled?'CPU autopick enabled.':'Soft timer enabled.');}
+  catch(e){notify(e.message||'Could not update draft settings.');}
+ }
+ async function forceDraftPick(){
+  try{if(!demo){await api.forceOnlineDraftAutopick(league.id);await refresh();}else await autoDraftPick();notify('CPU pick completed.');}
+  catch(e){notify(e.message||'Could not force a CPU pick.');}
+ }
+ async function undoDraftPick(){
+  try{if(!demo){await api.undoOnlineDraftPick(league.id);await refresh();}else change(s=>{
+   const last=s.draft.picks.pop();if(!last)return;
+   s.roster=s.roster.filter(r=>!(r.ownerId===last.ownerId&&r.playerId===last.playerId));
+   if(last.bid)s.members.find(m=>m.userId===last.ownerId).auctionBudget+=last.bid;
+   s.draft.currentPick=Math.max(0,s.draft.currentPick-1);s.draft.status='live';s.draft.started=true;s.draft.deadline=new Date(Date.now()+Number(s.draft.timer||60)*1000).toISOString();
+  });notify('Last draft pick undone.');}
+  catch(e){notify(e.message||'Could not undo that pick.');}
+ }
+
  async function nominateAuction(playerId,openingBid=1){
    try{
     if(!demo){await api.nominateAuctionPlayer(league.id,playerId,openingBid);await refresh();}
@@ -353,7 +387,7 @@ async function simulateWholeSeason(){
  <div className="page-content">{page==='menu'||(!league.id&&!['injuries','music'].includes(page))?<ModeHub leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)}/>:<>
  {page==='home'&&<Dashboard state={state} me={me} rank={rank} commissioner={commissioner} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='probability'&&<MatchupLab state={state} meId={meId}/>}
- {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}
+ {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy} onWinOdds={()=>setPage('probability')}/>}
  {page==='roster'&&<Roster roster={roster} onMove={movePlayer} onDrop={dropPlayer} onEdit={()=>setModal({type:'team'})} scoringMode={league.scoringMode} gamePicks={state.gamePicks} onGamePick={setGamePick}/>}
  {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} onAdd={addPlayer}/>}
  {page==='league'&&<LeagueCenter state={state} me={me} commissioner={commissioner} onGo={setPage} onInvite={invite}/>}
@@ -361,7 +395,7 @@ async function simulateWholeSeason(){
  {page==='music'&&<SoundtrackPage onPlay={setNowPlaying} nowPlaying={nowPlaying}/ >}
  {page==='waivers'&&<Waivers state={state} meId={meId} players={available} onClaim={waiverClaim} onProcess={processWaivers} commissioner={commissioner}/>}
  {page==='trades'&&<Trades state={state} meId={meId} commissioner={commissioner} onPropose={()=>setModal({type:'trade'})} onRespond={respondTrade} onReview={reviewTrade} onBlockAdd={addBlockEntry} onBlockRemove={removeBlockEntry}/>}
- {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid}/>}
+ {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid} onSaveQueue={saveDraftQueue} onPause={pauseDraft} onResume={resumeDraft} onUndo={undoDraftPick} onForceAutopick={forceDraftPick} onAutoPickChange={setDraftAutoPick}/>}
  {page==='standings'&&<Standings state={state}/>}
  {page==='playoffs'&&<Playoffs state={state}/>}
  {page==='chat'&&<Chat state={state} meId={meId} text={chatText} setText={setChatText} onSend={sendChat} online={!demo}/>}
