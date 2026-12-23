@@ -638,3 +638,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .score-grid .field span{font-size:8px;letter-spacing:.5px}
 @media(max-width:850px){.player-research-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.player-research-tools{align-items:stretch;flex-wrap:wrap}.player-research-tools .search-box{flex-basis:100%}.player-research-tools select{flex:1;min-width:0}.player-research-hero{padding:16px}.player-research-hero h2{font-size:20px}.player-research-list{padding:11px}.player-profile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.matchup-win-odds{margin-top:18px;padding:15px;border:1px solid #34465d;border-radius:13px;background:linear-gradient(135deg,#142438,#172033)}
+.matchup-odds-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.matchup-odds-heading>div{display:flex;flex-direction:column;gap:5px}
+.matchup-odds-heading b{font:700 16px 'Space Grotesk'}
+.matchup-odds-heading>small{font-size:10px;color:#8fa3bd}
+.matchup-odds-values{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:17px 0 11px}
+.matchup-odds-values>div{display:flex;flex-direction:column;gap:4px}
+.matchup-odds-values>div:last-child{text-align:right}
+.matchup-odds-values b{font:700 27px 'Space Grotesk';font-variant-numeric:tabular-nums;color:#f3f7ff}
+.matchup-odds-values span{font-size:10px;color:#9aacc3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.matchup-odds-values .matchup-odds-draw{text-align:center;align-items:center}
+.matchup-odds-values .matchup-odds-draw b{font-size:17px;color:#a9b7c9}
+.matchup-odds-values .matchup-odds-draw span{font-size:8px;letter-spacing:1px}
+.matchup-odds-track{height:9px;display:flex;overflow:hidden;border-radius:20px;background:#26354a;gap:2px}
+.matchup-odds-track i{display:block;height:100%;background:#f28b68}
+.matchup-odds-track i:nth-child(2){background:#77869a}
+.matchup-odds-track i:nth-child(3){background:#43b9d5}
+.matchup-odds-footer{display:flex;justify-content:space-between;gap:10px;margin-top:12px;color:#8fa3bd;font-size:10px}
+.matchup-odds-footer b{display:block;margin-top:4px;color:#e9f1fb;font-size:12px;font-variant-numeric:tabular-nums}
+.matchup-odds-empty{padding:14px;margin-top:14px;border:1px dashed #43536a;border-radius:10px;color:#9bacc1;font-size:12px}
+@media(max-width:620px){.matchup-odds-values b{font-size:23px}.matchup-odds-footer{flex-wrap:wrap}}
