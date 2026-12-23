@@ -77,4 +77,4 @@ export const seedPlayers = rows.map((r, i) => ({
   sourceUpdatedAt: null,
 }));
 import { expansionPlayers } from './players-expansion.js';
-seedPlayers.push(...expansionPlayers);
+seedPlayers.push(...expansionPlayers.filter(p=>!seedPlayers.some(existing=>existing.name.toLowerCase()===p.name.toLowerCase())));
