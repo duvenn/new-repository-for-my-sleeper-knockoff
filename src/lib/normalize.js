@@ -12,11 +12,11 @@ export function normalize(bundle,userId){
   },injuryStatus:p.injury_status||'Healthy',source:p.source||'database'
  }));
  const roster=(bundle.roster||[]).map(r=>({
-  id:r.id,ownerId:r.user_id,playerId:r.player_id||r.custom_player_id,slot:r.slot,
+  id:r.id,ownerId:r.user_id,playerId:r.player_id||r.custom_player_id,customPlayerId:r.custom_player_id||null,slot:r.slot,nickname:r.nickname||'',
   player:r.players?{id:r.players.id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryStatus:r.players.injury_status}:
    r.myplayers?{id:r.myplayers.id,name:r.myplayers.name,position:r.myplayers.position,team:'MY',stats:r.myplayers.stat_profile||{},isMyPlayer:true}:null
  })).filter(r=>r.player);
- const playerMap=new Map(players.map(p=>[p.id,p]));
+ const playerMap=new Map(players.map(p=>[p.id,p]));\n roster.forEach(r=>{if(r.player?.isMyPlayer&&!playerMap.has(r.playerId)){players.push(r.player);playerMap.set(r.playerId,r.player);}});
  roster.forEach(r=>playerMap.set(r.playerId,r.player));
  const simulations=(bundle.simulations||[]).slice().sort((a,b)=>(b.season-a.season)||(b.week-a.week));
  const logsFor=sim=>((sim?.player_game_stats)||[]).map(g=>{
@@ -42,7 +42,7 @@ export function normalize(bundle,userId){
  const trades=(bundle.trades||[]).map(t=>({
   id:t.id,status:t.status,proposerId:t.proposer_id,notes:t.notes,createdAt:t.created_at,
   participants:(t.trade_participants||[]).map(x=>({userId:x.user_id,status:x.status})),
-  assets:(t.trade_assets||[]).map(x=>({fromUserId:x.from_user_id,toUserId:x.to_user_id,playerId:x.player_id||x.custom_player_id,draftPickId:x.draft_pick_id,futurePickId:x.future_pick_id,assetName:x.asset_name}))
+  assets:(t.trade_assets||[]).map(x=>({fromUserId:x.from_user_id,toUserId:x.to_user_id,playerId:x.player_id,customPlayerId:x.custom_player_id,draftPickId:x.draft_pick_id,futurePickId:x.future_pick_id,assetName:x.asset_name}))
  }));
  const matchups=(bundle.matchups||[]).map(m=>({id:m.id,week:m.week,homeUserId:m.home_user_id,awayUserId:m.away_user_id,homeScore:Number(m.home_score||0),awayScore:Number(m.away_score||0),status:m.status}));
  const d=bundle.draft||{};
