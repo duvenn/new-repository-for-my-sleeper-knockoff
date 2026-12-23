@@ -248,9 +248,37 @@ function JoinModal({onClose,onJoin}){const [code,setCode]=useState(new URLSearch
 function SwitchModal({leagues,onSelect,onDemo,onCreate,onJoin,onClose}){return <Modal title="Switch League" subtitle="Choose an online league or create another." onClose={onClose}>{leagues.map(l=><button className="league-option" key={l.id} onClick={()=>{onSelect(l.id);onClose();}}><b>{l.name}</b><small>{l.mode} · {l.format}</small><ChevronRight/></button>)}<button className="secondary-button full" onClick={()=>{onJoin();onClose();}}>Join with Invite Code</button><button className="primary-button full" onClick={()=>{onCreate();onClose();}}>Create a League</button><button className="text-button full" onClick={()=>{onDemo();onClose();}}>Use local demo</button></Modal>;}
 function TeamModal({team,onClose,onSave}){const [name,setName]=useState(team?.teamName||''),[logo,setLogo]=useState(team?.teamLogo||'');return <Modal title="Edit Team Identity" onClose={onClose}><Field label="TEAM NAME"><input value={name} onChange={e=>setName(e.target.value)}/></Field><Field label="TEAM LOGO INITIALS"><input maxLength={3} value={logo} onChange={e=>setLogo(e.target.value.toUpperCase())}/></Field><button className="primary-button full" onClick={()=>{onSave(name,logo||initials(name));onClose();}}>Save Team</button></Modal>;}
 function TradeModal({state,meId,onClose,onSubmit}){
- const [target,setTarget]=useState(state.members.find(m=>m.userId!==meId)?.userId||''),[send,setSend]=useState([]),[receive,setReceive]=useState([]),[sendFuture,setSendFuture]=useState([]),[receiveFuture,setReceiveFuture]=useState([]),[notes,setNotes]=useState('');
- const mine=state.roster.filter(r=>r.ownerId===meId),theirs=state.roster.filter(r=>r.ownerId===target),mineFuture=(state.futurePicks||[]).filter(p=>p.currentOwnerId===meId),theirFuture=(state.futurePicks||[]).filter(p=>p.currentOwnerId===target),name=id=>state.players.find(p=>p.id===id)?.name||'Player';
- const toggle=(a,set,id)=>set(a.includes(id)?a.filter(x=>x!==id):[...a,id]),assets=[...send.map(id=>({fromUserId:meId,toUserId:target,playerId:id})),...receive.map(id=>({fromUserId:target,toUserId:meId,playerId:id})),...sendFuture.map(id=>({fromUserId:meId,toUserId:target,futurePickId:id})),...receiveFuture.map(id=>({fromUserId:target,toUserId:meId,futurePickId:id}))];
- return <Modal title="Propose a Trade" subtitle="Choose players on both sides of the deal." onClose={onClose}><Field label="TRADE WITH"><select value={target} onChange={e=>{setTarget(e.target.value);setReceive([]);}}>{state.members.filter(m=>m.userId!==meId).map(m=><option key={m.userId} value={m.userId}>{m.teamName}</option>)}</select></Field><div className="trade-builder"><div><b>YOU SEND</b>{mine.map(r=><label key={r.id}><input type="checkbox" checked={send.includes(r.playerId)} onChange={()=>toggle(send,setSend,r.playerId)}/>{name(r.playerId)}</label>)}</div><div><b>YOU RECEIVE</b>{theirs.map(r=><label key={r.id}><input type="checkbox" checked={receive.includes(r.playerId)} onChange={()=>toggle(receive,setReceive,r.playerId)}/>{name(r.playerId)}</label>)}</div></div><div className="trade-builder"><div><b>YOUR FUTURE PICKS</b>{mineFuture.map(p=><label key={p.id}><input type="checkbox" checked={sendFuture.includes(p.id)} onChange={()=>toggle(sendFuture,setSendFuture,p.id)}/>Season {p.season} · R{p.round} · Pick {p.pickNumber}</label>)}</div><div><b>THEIR FUTURE PICKS</b>{theirFuture.map(p=><label key={p.id}><input type="checkbox" checked={receiveFuture.includes(p.id)} onChange={()=>toggle(receiveFuture,setReceiveFuture,p.id)}/>Season {p.season} · R{p.round} · Pick {p.pickNumber}</label>)}</div></div><Field label="TRADE NOTE"><textarea rows="3" value={notes} onChange={e=>setNotes(e.target.value)}/></Field><button className="primary-button full" disabled={!send.length||!receive.length} onClick={()=>onSubmit({participants:[meId,target],assets,notes})}>Send Trade Offer</button></Modal>;
+ const opponents=state.members.filter(m=>m.userId!==meId);
+ const [targets,setTargets]=useState(opponents[0]?[opponents[0].userId]:[]);
+ const [send,setSend]=useState([]),[sendFuture,setSendFuture]=useState([]),[receive,setReceive]=useState([]),[receiveFuture,setReceiveFuture]=useState([]),[notes,setNotes]=useState('');
+ const selected=state.members.filter(m=>targets.includes(m.userId)),primary=targets[0];
+ const mine=state.roster.filter(r=>r.ownerId===meId);
+ const theirRoster=state.roster.filter(r=>targets.includes(r.ownerId));
+ const myFuture=(state.futurePicks||[]).filter(p=>p.currentOwnerId===meId);
+ const theirFuture=(state.futurePicks||[]).filter(p=>targets.includes(p.currentOwnerId));
+ const name=id=>state.players.find(p=>p.id===id)?.name||'Player';
+ const toggle=(arr,set,key)=>set(arr.includes(key)?arr.filter(x=>x!==key):[...arr,key]);
+ const incomingPlayers=receive.map(key=>{const [ownerId,playerId]=key.split('::');return {fromUserId:ownerId,toUserId:meId,playerId};});
+ const incomingPicks=receiveFuture.map(key=>{const [ownerId,futurePickId]=key.split('::');return {fromUserId:ownerId,toUserId:meId,futurePickId};});
+ const assets=[
+  ...send.map(playerId=>({fromUserId:meId,toUserId:primary,playerId})),
+  ...sendFuture.map(futurePickId=>({fromUserId:meId,toUserId:primary,futurePickId})),
+  ...incomingPlayers,...incomingPicks
+ ];
+ const rosterKey=(owner,id)=>owner+'::'+id;
+ return <Modal title="Propose a Trade" subtitle="Build a player and future-pick package with one or more managers." onClose={onClose}>
+  <Field label="TRADE PARTICIPANTS · SELECT MULTIPLE">
+   <select multiple size={Math.min(5,Math.max(2,opponents.length))} value={targets} onChange={e=>{const next=[...e.target.selectedOptions].map(x=>x.value);setTargets(next);setReceive(v=>v.filter(k=>next.includes(k.split('::')[0])));setReceiveFuture(v=>v.filter(k=>next.includes(k.split('::')[0])));}}>{opponents.map(m=><option key={m.userId} value={m.userId}>{m.teamName} · {m.displayName}</option>)}</select>
+  </Field>
+  <div className="trade-builder">
+   <div><b>YOU SEND · {selected[0]?.teamName||'SELECT A TEAM'}</b>{mine.map(r=><label key={r.id}><input type="checkbox" checked={send.includes(r.playerId)} onChange={()=>toggle(send,setSend,r.playerId)}/>{name(r.playerId)}</label>)}
+    {myFuture.map(p=><label key={p.id}><input type="checkbox" checked={sendFuture.includes(p.id)} onChange={()=>toggle(sendFuture,setSendFuture,p.id)}/>Future S{p.season} · R{p.round} · #{p.pickNumber}</label>)}
+   </div>
+   <div><b>YOU RECEIVE · SELECTED TEAMS</b>{selected.map(m=><div key={m.userId}><small className="trade-team-label">{m.teamName}</small>{theirRoster.filter(r=>r.ownerId===m.userId).map(r=><label key={r.id}><input type="checkbox" checked={receive.includes(rosterKey(m.userId,r.playerId))} onChange={()=>toggle(receive,setReceive,rosterKey(m.userId,r.playerId))}/>{name(r.playerId)}</label>)}{theirFuture.filter(p=>p.currentOwnerId===m.userId).map(p=><label key={p.id}><input type="checkbox" checked={receiveFuture.includes(rosterKey(m.userId,p.id))} onChange={()=>toggle(receiveFuture,setReceiveFuture,rosterKey(m.userId,p.id))}/>Future S{p.season} · R{p.round} · #{p.pickNumber}</label>)}</div>)}</div>
+  </div>
+  <Field label="TRADE NOTE"><textarea rows="3" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Optional message to the managers…"/></Field>
+  <p className="footnote">Every selected manager must accept. If trade review is enabled, the commissioner must approve the completed package.</p>
+  <button className="primary-button full" disabled={!targets.length||!assets.length||!selected.every(m=>m.userId!==meId)} onClick={()=>onSubmit({participants:[meId,...targets],assets,notes})}>Send Multi-Team Trade</button>
+ </Modal>;
 }
 export default App;
