@@ -129,9 +129,10 @@ function App(){
     if(league.scoringMode==='game_pick'){
      entries.forEach(entry=>{
       const id=entry.playerId||entry.customPlayerId;
-      if(!id||picks[id])return;
+      if(!id)return;
       const candidates=result.logs.filter(log=>log.ownerId===entry.ownerId&&(log.playerId||log.customPlayerId)===id&&log.played);
       if(!candidates.length)return;
+      if(picks[id]&&candidates.some(log=>Number(log.gameNumber)===Number(picks[id])))return;
       const chosen=entry.ownerId===meId
        ? candidates.slice().sort((a,b)=>a.gameNumber-b.gameNumber)[0]
        : candidates.slice().sort((a,b)=>b.fantasyPoints-a.fantasyPoints)[0];
