@@ -27,9 +27,10 @@ Open the Vite URL printed in your terminal (normally `http://localhost:5173`). W
 - Snake and linear drafts, auction nominations/bids, draft timer and autopick.
 - Multi-manager trade proposal UI, player-for-player packages, future draft-pick assets, commissioner review and trade block.
 - FAAB waiver claims, league chat, activity feed, projected playoff bracket, settings and JSON export.
-- Responsive phone, tablet and desktop layouts, touch-safe navigation, install metadata and a cached app shell for supported browsers.
+- Official NBA game-day injury report screen with game-level statuses, reasons, report timestamps, pending team submissions and 15-minute refresh while a manager is signed in.
+- Responsive phone, tablet and desktop layouts, a custom arena-inspired visual system, touch-safe navigation, install metadata and a cached app shell for supported browsers.
 
-The seeded player pool is **illustrative demo data**, not an authenticated live NBA feed. NBA rosters, stats and injury designations should not be treated as current until a licensed data provider has been configured and verified.
+The seeded player pool is **illustrative demo data**. The online NBA player-stat adapter uses NBA.com's public stats endpoint and may be rate-limited or changed without notice. Official availability is loaded separately from the NBA game-day injury reports; it is not inferred from the seeded player data.
 
 ## Build and tests
 
@@ -71,6 +72,7 @@ Only a Supabase publishable/anon key belongs in `VITE_*` browser variables. **Ne
    supabase functions deploy simulate-week
    supabase functions deploy simulate-season
    supabase functions deploy sync-nba-data
+   supabase functions deploy sync-nba-injuries
    ```
 
 5. Set server-side secrets in Supabase:
@@ -79,8 +81,6 @@ Only a Supabase publishable/anon key belongs in `VITE_*` browser variables. **Ne
    supabase secrets set SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    supabase secrets set SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
    supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
-   supabase secrets set SPORTSDATAIO_NBA_KEY=YOUR_PROVIDER_KEY
-   supabase secrets set SPORTSDATAIO_NBA_SEASON=2027
    ```
 
    The service-role key is used only by Edge Functions that perform trusted simulation persistence and provider ingestion. Do not copy it into the Vercel frontend.
@@ -98,9 +98,15 @@ The SQL migrations define league membership, profiles, player profiles, custom M
 
 **Online mode still requires a real Supabase project, applied migrations, deployed functions, and correctly set secrets.** The repo can be built and previewed without these services, but online account and league behavior has not been end-to-end verified against your own Supabase project. Before inviting real users, test the RLS policies and transaction paths with multiple independent accounts.
 
-### NBA data provider
+### NBA data and availability feeds
 
-The optional adapter at `supabase/functions/sync-nba-data` is written for a SportsDataIO NBA subscription. It requests active player profiles (including injury fields) and season totals from SportsDataIO's NBA Scores and Stats APIs. The Stats `PlayerSeasonStats` endpoint accepts a four-digit season year (use `2027` for the 2026–27 season, not `2027REG`). Set `SPORTSDATAIO_NBA_SEASON` to the season year covered by your subscription and verify it at each season transition. NBA feed access is subscription-gated; a free trial does not automatically include NBA coverage. Confirm licensing and data rights before relying on the feed.
+**Player stats:** `supabase/functions/sync-nba-data` reads regular-season per-game player statistics from NBA.com's public `stats.nba.com` endpoint. No provider key is required. This is an unofficial public endpoint, not a contracted data service, and NBA.com can rate-limit, block or change it. It does not include injury reports or reliable player positions, so the adapter uses `UTIL` when position is unavailable and does not label players Healthy by default.
+
+**Injury reports:** `supabase/functions/sync-nba-injuries` reads the current-season Parquet release from the [SportsDataverse NBA injury report archive](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_injury_report). That archive structures the NBA's official game-day reports into player/game rows and is published under CC BY 4.0. The function keeps the newest published report version per game date, including team-level "NOT YET SUBMITTED" entries, and stores the rows in `public.nba_injury_reports`. The app refreshes the feed on sign-in and every 15 minutes while a manager is signed in; the Injury Report screen also has a manual refresh action. The NBA report is game-specific: a player not listed for a game is **not automatically Available or Healthy**.
+
+The public archive uses compact Parquet files and the `hyparquet` JavaScript parser. The 2026–27 NBA season is the 2027 season-ending archive. The function calculates that year at runtime, so no annual API key or manual secret rotation is needed.
+
+The NBA report cadence can change and upstream mirrors can be delayed. Treat the report timestamp as authoritative for freshness, and open the [official NBA injury report page](https://www.nba.com/players/injury-report) for the original publication. No private NBA credential is stored in the app.
 
 The simulation’s injury risk is a game mechanic, not medical advice or a clinical prediction. Production calibration requires appropriate historical availability data and holdout validation.
 
@@ -114,12 +120,12 @@ The simulation’s injury risk is a game mechanic, not medical advice or a clini
 5. Install command: `npm install`.
 6. To enable online mode, set only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (Production and Preview), then redeploy.
 
-The repository is configured for Vite deployment (`npm run build`, output `dist`). The production build is served from the Vercel project connected to this repository. Confirm that the Vercel project uses `main` as its production branch and has GitHub auto-deployments enabled. The installable app shell is available on supported browsers; online league data still requires Supabase, and offline mode is limited to the cached app shell rather than multiplayer data.
+The repository is configured for Vite deployment (`npm run build`, output `dist`). After importing this repository into Vercel, set `main` as the production branch and enable GitHub auto-deployments. The installable app shell is available on supported browsers; online league data still requires Supabase, and offline mode is limited to the cached app shell rather than multiplayer data.
 
 ## Current boundaries
 
 - Local demo data is intentionally browser-local and does not pretend to be multiplayer.
-- Seed player stats are illustrative until a real provider feed is configured and checked.
+- Demo seed stats remain illustrative. NBA.com public stats and the official injury report archive are separate feeds and should be monitored for upstream availability.
 - The online schema and functions are included, but your Supabase project is not provisioned by this repository.
 - The playoff page is a projected bracket; playoff series simulation and season rollover automation remain future work.
 - Auction bidding, trade review, future-pick assets and waiver processing have local-demo and database paths; run real multi-account tests after applying migrations before using a competitive public league.
