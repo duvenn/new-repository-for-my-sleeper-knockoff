@@ -54,7 +54,45 @@ function App(){
  useEffect(()=>{if(!activeLeague||demo||!supabase)return;const channel=supabase.channel('league-'+activeLeague).on('postgres_changes',{event:'*',schema:'public',table:'league_messages',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'roster_entries',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trades',filter:'league_id=eq.'+activeLeague},refresh).subscribe();return()=>supabase.removeChannel(channel);},[activeLeague,demo]);
  async function demoMode(){setDemo(true);setActiveLeague(null);persist(fresh());setPage('home');notify('Local demo loaded.');}
  async function logout(){if(supabase)await supabase.auth.signOut();await demoMode();}
- async function createLeague(p){setBusy(true);try{if(!demo){const id=await api.createOnlineLeague(p);const rows=await api.loadMyLeagues(meId);setLeagues(rows);await loadLeague(id,true);}else{const s=fresh(p.managerName);s.league={...s.league,name:p.name,mode:p.mode,format:p.format,scoringMode:p.scoringMode,inviteCode:Math.random().toString(36).slice(2,9).toUpperCase(),settings:{...s.league.settings,...p.settings}};s.members[0].teamName=p.teamName;s.members[0].teamLogo=initials(p.teamName);s.members[0].displayName=p.managerName;if(p.mode==='fictional'){s.members.forEach(member=>{const data=member.userId==='demo-0'?p.myPlayer:{...p.myPlayer,name:member.displayName+' MyPlayer'};const mp={id:uid(),name:data.name,position:data.position,team:'MY',isMyPlayer:true,archetype:data.archetype,stats:{ppg:data.ppg,rpg:data.rpg,apg:data.apg,spg:.8,bpg:.6,topg:2,fppg:38,overall:data.overall,usage:.23,trueShooting:.57,minutes:32,baseInjuryRisk:.025}};s.players.unshift(mp);s.roster.push({id:uid(),ownerId:member.userId,playerId:mp.id,slot:'BN'});});}persist(s);}setModal(null);setPage('home');notify('League created.');}catch(e){notify(e.message);}finally{setBusy(false);}}
+ async function createLeague(p){
+  setBusy(true);
+  try{
+   if(!demo){
+    const id=await api.createOnlineLeague(p);
+    const rows=await api.loadMyLeagues(meId);
+    setLeagues(rows);
+    await loadLeague(id,true);
+   }else{
+    const s=fresh(p.managerName);
+    const wanted=Number(p.settings?.teamCount||8);
+    s.members=s.members.slice(0,wanted);
+    while(s.members.length<wanted){
+     const n=s.members.length+1;
+     s.members.push({userId:'demo-'+(n-1),teamName:'Expansion Club '+n,teamLogo:'EC',displayName:'Manager '+n,role:'manager',faab:100,wins:0,losses:0,pointsFor:0,pointsAgainst:0,auctionBudget:200});
+    }
+    s.roster=[];
+    s.league={...s.league,name:p.name,mode:p.mode,format:p.format,scoringMode:p.scoringMode,inviteCode:Math.random().toString(36).slice(2,9).toUpperCase(),settings:{...s.league.settings,...p.settings,teamCount:wanted}};
+    s.members[0].teamName=p.teamName;
+    s.members[0].teamLogo=initials(p.teamName);
+    s.members[0].displayName=p.managerName;
+    s.futurePicks=[];
+    s.members.forEach((member,index)=>{
+     for(let season=1;season<=3;season++)for(let round=1;round<=13;round++)s.futurePicks.push({id:uid(),season,round,pickNumber:index+1,originalOwnerId:member.userId,currentOwnerId:member.userId});
+    });
+    if(p.mode==='fictional'){
+     s.members.forEach(member=>{
+      const data=member.userId===meId?p.myPlayer:{...p.myPlayer,name:member.displayName+' MyPlayer'};
+      const mp={id:uid(),name:data.name,position:data.position,team:'MY',isMyPlayer:true,archetype:data.archetype,stats:{ppg:data.ppg,rpg:data.rpg,apg:data.apg,spg:.8,bpg:.6,topg:2,fppg:38,overall:data.overall,usage:.23,trueShooting:.57,minutes:32,baseInjuryRisk:.025}};
+      s.players.unshift(mp);
+      s.roster.push({id:uid(),ownerId:member.userId,playerId:mp.id,slot:'BN'});
+     });
+    }
+    persist(s);
+   }
+   setModal(null);setPage('home');notify('League created.');
+  }catch(e){notify(e.message||'Could not create league.');}
+  finally{setBusy(false);}
+ }
  async function joinLeague(code,teamName,myPlayer){try{if(demo){if(code.toUpperCase()!==league.inviteCode)throw new Error('Invite code is not valid for this local demo.');notify('This local demo already has one active manager.');}else{const id=await api.joinOnlineLeague(code,teamName,initials(teamName),myPlayer);const rows=await api.loadMyLeagues(meId);setLeagues(rows);await loadLeague(id,true);}setModal(null);}catch(e){notify(e.message);}}
  async function simulate(){if(state.weekResult)return notify('Finalize this week before simulating another.');setBusy(true);try{if(!demo){await api.simulateOnlineWeek(league.id);await refresh();notify('Week simulated on the league server.');}else{const entries=state.roster.filter(r=>!['BN','IR'].includes(r.slot)).map(r=>({ownerId:r.ownerId,position:r.slot,player:byId.get(r.playerId)})).filter(r=>r.player);const result=runSimulation(entries,league.settings?.scoring||SCORE,league.scoringMode,state.gamePicks||{});result.week=league.week;result.status=league.scoringMode==='lock_in'?'awaiting_locks':'ready';change(s=>{s.weekResult=result;s.gamePicks={};s.lockedGames={};result.injuries.forEach(i=>{const p=s.players.find(x=>x.id===i.playerId);if(p)p.injuryStatus=i.status;});activity(s,'Week '+s.league.week+' simulation is ready to review.');if(result.injuries.length)activity(s,result.injuries.length+' simulated injury event(s) recorded.');});if(league.scoringMode!=='lock_in')finalize(result);else notify('Games simulated. Review and lock player performances.');}}catch(e){notify(e.message||'Simulation failed.');}finally{setBusy(false);}}
  function scoreWeek(r){if(r.scoringMode==='points'){const s={};r.logs.forEach(g=>s[g.ownerId]=(s[g.ownerId]||0)+(g.played?g.fantasyPoints:0));return s;}if(r.scoringMode==='game_pick'){const s={};r.logs.filter(g=>g.gameNumber===Number(r.gamePicks?.[g.playerId]||0)).forEach(g=>s[g.ownerId]=(s[g.ownerId]||0)+(g.played?g.fantasyPoints:0));return s;}return calculateLockInScores(r,state.lockedGames||{});}
