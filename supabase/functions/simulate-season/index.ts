@@ -32,7 +32,7 @@ Deno.serve(async req=>{
     logs:result.logs.map(g=>{const id=g.playerId||g.customPlayerId||null;const custom=customIds.has(id)||Boolean(g.customPlayerId);return {ownerId:g.ownerId,playerId:custom?null:id,customPlayerId:custom?(g.customPlayerId||id):null,gameNumber:g.gameNumber,played:g.played,minutes:g.minutes,stats:{pts:g.pts,reb:g.reb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes},fantasyPoints:g.fantasyPoints,injury:g.injury||null};}),
     injuries:result.injuries.map(i=>{const id=i.playerId||i.customPlayerId||null;const custom=customIds.has(id)||Boolean(i.customPlayerId);return {ownerId:i.ownerId,playerId:custom?null:id,customPlayerId:custom?(i.customPlayerId||id):null,status:i.status,estimatedGames:i.estimatedGames,probability:i.probability};})
    };
-   const {error:saveErr}=await db.rpc('save_week_simulation',{p_league_id:league_id,p_week:league.week,p_season:league.season,p_results:payload});if(saveErr)throw saveErr;
+   const serviceRole=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');if(!serviceRole)throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured.');const admin=createClient(url,serviceRole,{auth:{autoRefreshToken:false,persistSession:false}});const {error:saveErr}=await admin.rpc('save_week_simulation',{p_league_id:league_id,p_week:league.week,p_season:league.season,p_results:payload,p_actor:user.id});if(saveErr)throw saveErr;
    const {error:finalErr}=await db.rpc('finalize_week',{p_league_id:league_id});if(finalErr)throw finalErr;
    completed++;totalInjuries+=payload.injuries.length;
   }
