@@ -421,7 +421,7 @@ async function simulateWholeSeason(){
  {page==='home'&&<Dashboard state={state} me={me} rank={rank} commissioner={commissioner} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}
  {page==='roster'&&<Roster roster={roster} onMove={movePlayer} onDrop={dropPlayer} onEdit={()=>setModal({type:'team'})} scoringMode={league.scoringMode} gamePicks={state.gamePicks} onGamePick={setGamePick}/>}
- {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} onAdd={addPlayer}/>}
+ {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} scoring={league.settings?.scoring||SCORE} onAdd={addPlayer}/>}
  {page==='league'&&<LeagueCenter state={state} me={me} commissioner={commissioner} onGo={setPage} onInvite={invite}/>}
  {page==='injuries'&&<InjuryReport online={!demo}/>}
  {page==='notifications'&&<Notifications state={state}/>}
@@ -614,14 +614,14 @@ function LeagueCenter({state,me,commissioner,onGo,onInvite}){
  </>;
 }
 
-function Players({players,search,setSearch,pos,setPos,sort,setSort,onAdd}){
+function Players({players,search,setSearch,pos,setPos,sort,setSort,scoring={},onAdd}){
  const [view,setView]=useState('available'),[selected,setSelected]=useState(null);
  const read=(player,key,fallback=0)=>Number(stats(player)?.[key]??fallback)||0;
  const list=players.filter(p=>(pos==='All'||p.position===pos||(['PG','SG'].includes(pos)&&p.position==='G')||(['SF','PF'].includes(pos)&&p.position==='F'))&&(p.name.toLowerCase().includes(search.toLowerCase())||(p.team||'').toLowerCase().includes(search.toLowerCase())));
  const sorted=list.slice().sort((a,b)=>{
   const keys={available:sort,overall:'overall',points:'ppg',rebounds:'rpg',assists:'apg',defense:'spg'};
   const key=keys[view]||sort;
-  return key==='name'?a.name.localeCompare(b.name):read(b,key)-read(a,key);
+  return key==='name'?a.name.localeCompare(b.name):key==='fppg'?getProjectedFantasyPoints(b,scoring)-getProjectedFantasyPoints(a,scoring):read(b,key)-read(a,key);
  });
  const detail=selected;
  return <>
@@ -632,7 +632,7 @@ function Players({players,search,setSearch,pos,setPos,sort,setSort,onAdd}){
   <section className="panel player-research-list"><div className="panel-heading"><div><h3>{({available:'Available Players',overall:'Top Rated',points:'Scoring Leaders',rebounds:'Rebounding Leaders',assists:'Playmaking Leaders',defense:'Defensive Leaders'})[view]}</h3><small>Browse the pool and open a profile for more detail.</small></div><Badge>{sorted.length} PLAYERS</Badge></div>
    <div className="player-research-grid">{sorted.slice(0,120).map(p=><article className="player-research-card" key={p.id}>
     <button type="button" className="player-research-main" onClick={()=>setSelected(p)}><PlayerAvatar player={p} size={48}/><span><b>{p.name}</b><small>{p.position} · {p.team||'NBA'}</small><em>OVR {stats(p).overall||'—'} · {p.source?.includes('NBA.com')?'NBA season data':'Seed profile'}</em></span><ChevronRight size={16}/></button>
-    <div className="player-research-stats"><span><b>{read(p,'ppg').toFixed(1)}</b><small>PTS</small></span><span><b>{read(p,'rpg').toFixed(1)}</b><small>REB</small></span><span><b>{read(p,'apg').toFixed(1)}</b><small>AST</small></span><span><b>{read(p,'fppg').toFixed(1)}</b><small>FPTS</small></span></div>
+    <div className="player-research-stats"><span><b>{read(p,'ppg').toFixed(1)}</b><small>PTS</small></span><span><b>{read(p,'rpg').toFixed(1)}</b><small>REB</small></span><span><b>{read(p,'apg').toFixed(1)}</b><small>AST</small></span><span><b>{getProjectedFantasyPoints(p,scoring).toFixed(1)}</b><small>PROJ. FPTS</small></span></div>
     <div className="player-research-actions"><button className="secondary-button small" onClick={()=>setSelected(p)}>View profile</button><button className="primary-button small" onClick={()=>onAdd(p)}><Plus size={14}/> Add player</button></div>
    </article>)}</div>
    {!sorted.length&&<Empty title="No players found" body="Change the search or filters." icon={Search}/>}
@@ -640,8 +640,8 @@ function Players({players,search,setSearch,pos,setPos,sort,setSort,onAdd}){
   </section>
   {detail&&<Modal title={detail.name} subtitle={(detail.position||'UTIL')+' · '+(detail.team||'NBA')+' · '+(detail.source||'Player profile')} onClose={()=>setSelected(null)}>
    <div className="player-profile-overview"><PlayerAvatar player={detail} size={88}/><div><div className="eyebrow">PLAYER PROFILE</div><h2>{detail.name}</h2><p>{detail.position} · {detail.team||'NBA'} · OVR {stats(detail).overall||'—'}</p><Badge>{detail.injuryStatus||'Status unavailable'}</Badge></div></div>
-   <div className="player-profile-grid">{[['PTS',read(detail,'ppg')],['REB',read(detail,'rpg')],['AST',read(detail,'apg')],['STL',read(detail,'spg')],['BLK',read(detail,'bpg')],['3PM',read(detail,'threes')],['TOV',read(detail,'topg')],['MIN',read(detail,'minutes')],['FPTS',read(detail,'fppg')]].map(([label,value])=><div key={label}><b>{Number(value).toFixed(1)}</b><small>{label}</small></div>)}</div>
-   <div className="player-profile-provenance"><b>Data source</b><p>{detail.source||'Illustrative seed profile. Not verified live season data.'}</p><p>Headshot is loaded from the ESPN athlete ID when available. Player availability is shown separately in the Injury Report.</p></div>
+   <div className="player-profile-grid">{[['PTS',read(detail,'ppg')],['REB',read(detail,'rpg')],['AST',read(detail,'apg')],['STL',read(detail,'spg')],['BLK',read(detail,'bpg')],['3PM',read(detail,'threes')],['TOV',read(detail,'topg')],['MIN',read(detail,'minutes')],['PROJ. FPTS',getProjectedFantasyPoints(detail,scoring)]].map(([label,value])=><div key={label}><b>{Number(value).toFixed(1)}</b><small>{label}</small></div>)}</div>
+   <div className="player-profile-provenance"><b>Data source</b><p>{detail.source||'Illustrative seed profile. Not verified live season data.'}</p><p>Projected fantasy points are calculated using this league’s scoring settings. Simulated stat lines are generated around these expected values with game-to-game variance.</p><p>Headshot is loaded from the ESPN athlete ID when available. Player availability is shown separately in the Injury Report.</p></div>
    <button className="primary-button full" onClick={()=>{onAdd(detail);setSelected(null);}}><Plus size={15}/> Add to my team</button>
   </Modal>}
  </>;
