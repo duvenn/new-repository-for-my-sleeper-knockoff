@@ -37,16 +37,20 @@ Deno.serve(async (req)=>{
   if(picksError)throw picksError;
   const gamePickMap:Record<string,number>={};(dbGamePicks||[]).forEach(p=>{const id=p.player_id||p.custom_player_id;if(id)gamePickMap[id]=p.game_number;});
   const botDefaultPicks:any[]=[];
+  const sim=simulateWeek(entries,scoring,league.scoring_mode,gamePickMap);
   if(league.scoring_mode==='game_pick'){
     for(const row of rosterRows){
       if(!botUserSet.has(row.user_id)||['BN','IR'].includes(row.slot))continue;
       const id=row.player_id||row.custom_player_id;
       if(!id||gamePickMap[id])continue;
-      gamePickMap[id]=1;
-      botDefaultPicks.push({league_id,season:league.season,week:league.week,user_id:row.user_id,player_id:row.player_id||null,custom_player_id:row.custom_player_id||null,game_number:1});
+      const best=(sim.logs||[]).filter((log:any)=>log.ownerId===row.user_id&&(log.playerId||log.customPlayerId)===id&&log.played)
+        .sort((a:any,b:any)=>Number(b.fantasyPoints)-Number(a.fantasyPoints))[0];
+      if(!best)continue;
+      gamePickMap[id]=best.gameNumber;
+      botDefaultPicks.push({league_id,season:league.season,week:league.week,user_id:row.user_id,player_id:row.player_id||null,custom_player_id:row.custom_player_id||null,game_number:best.gameNumber});
     }
+    sim.gamePicks={...gamePickMap};
   }
-  const sim=simulateWeek(entries,scoring,league.scoring_mode,gamePickMap);
   const customIds=new Set(entries.filter(e=>e.player.isMyPlayer).map(e=>e.player.id));
   const payload={logs:sim.logs.map((g:any)=>{const id=g.playerId||g.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(g.customPlayerId);return {ownerId:g.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(g.customPlayerId||id):null,gameNumber:g.gameNumber,played:g.played,minutes:g.minutes,stats:{pts:g.pts,reb:g.reb,oreb:g.oreb,dreb:g.dreb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes,threeAtt:g.threeAtt,threeMiss:g.threeMiss,fgm:g.fgm,fga:g.fga,fgmiss:g.fgmiss,ftm:g.ftm,fta:g.fta,ftmiss:g.ftmiss,pf:g.pf,tech:g.tech,flagrant:g.flagrant},fantasyPoints:g.fantasyPoints,injury:g.injury||null};}),injuries:sim.injuries.map((i:any)=>{const id=i.playerId||i.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(i.customPlayerId);return {ownerId:i.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(i.customPlayerId||id):null,status:i.status,estimatedGames:i.estimatedGames,probability:i.probability};})};
   const admin=createClient(url,serviceRole,{auth:{autoRefreshToken:false,persistSession:false}});
