@@ -12,6 +12,18 @@ const num = (value: unknown, fallback = 0): number =>
 const round = (value: number, places = 2): number =>
   Number(value.toFixed(places));
 
+const normalizePosition = (value: unknown): string => {
+  const position = String(value ?? '').trim().toUpperCase();
+  if (position === 'C' || position.includes('CENTER')) return 'C';
+  if (position === 'PG' || position.includes('POINT GUARD')) return 'PG';
+  if (position === 'SG' || position.includes('SHOOTING GUARD')) return 'SG';
+  if (position === 'SF' || position.includes('SMALL FORWARD')) return 'SF';
+  if (position === 'PF' || position.includes('POWER FORWARD')) return 'PF';
+  if (position === 'G' || position.startsWith('G-')) return 'G';
+  if (position === 'F' || position.startsWith('F-')) return 'F';
+  return 'UTIL';
+};
+
 const currentSeason = () => {
   const now = new Date();
   const year = now.getUTCFullYear();
@@ -185,7 +197,7 @@ Deno.serve(async (req) => {
           provider: 'nba.com',
           provider_id: providerId,
           full_name: name,
-          position: String(get(row, 'PLAYER_POSITION', espn?.position || 'UTIL')).toUpperCase(),
+          position: normalizePosition(get(row, 'PLAYER_POSITION', espn?.position || 'UTIL')),
           espn_id: espn?.id || null,
           nba_team: team,
           stats: {
