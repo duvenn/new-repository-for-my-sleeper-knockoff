@@ -42,7 +42,7 @@ export function normalize(bundle,userId){
  const trades=(bundle.trades||[]).map(t=>({
   id:t.id,status:t.status,proposerId:t.proposer_id,notes:t.notes,createdAt:t.created_at,
   participants:(t.trade_participants||[]).map(x=>({userId:x.user_id,status:x.status})),
-  assets:(t.trade_assets||[]).map(x=>({fromUserId:x.from_user_id,toUserId:x.to_user_id,playerId:x.player_id||x.custom_player_id,draftPickId:x.draft_pick_id,assetName:x.asset_name}))
+  assets:(t.trade_assets||[]).map(x=>({fromUserId:x.from_user_id,toUserId:x.to_user_id,playerId:x.player_id||x.custom_player_id,draftPickId:x.draft_pick_id,futurePickId:x.future_pick_id,assetName:x.asset_name}))
  }));
  const matchups=(bundle.matchups||[]).map(m=>({id:m.id,week:m.week,homeUserId:m.home_user_id,awayUserId:m.away_user_id,homeScore:Number(m.home_score||0),awayScore:Number(m.away_score||0),status:m.status}));
  const d=bundle.draft||{};
