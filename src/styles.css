@@ -987,3 +987,10 @@ input:focus,select:focus,textarea:focus{border-color:#b7f36b;box-shadow:0 0 0 3p
  .draft-player-actions{grid-column:1/-1;justify-content:flex-end}
  .panel{padding:14px}
 }
+
+.account-profile-card{display:flex;align-items:center;gap:13px;padding:14px 15px;margin:10px 0 13px;background:#0c1725;border:1px solid #2d435d;border-radius:12px}
+.account-profile-avatar{width:42px;height:42px;font-size:12px;flex:0 0 42px}
+.account-profile-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.account-profile-card b{font-size:13px;color:#edf5fb}
+.account-profile-card small{font-size:10px;color:#91a4ba;overflow-wrap:anywhere}
+.auth-overlay .modal-card{max-width:440px;width:100%;background:#111d2c;border:1px solid #354b64;border-radius:18px}
