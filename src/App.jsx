@@ -712,7 +712,7 @@ function Draft({state,meId,players,commissioner,onStart,onReady,onPick,onAutopic
  const cpuLabel=onClock?.isBot?'AI manager':onClock?.teamName||'Manager';
  const timerLabel=d.paused?'PAUSED':d.deadline?(seconds===0?(liveAuction&&d.nominatedPlayerId?'AUCTION CLOSING':d.autoPickEnabled||onClock?.isBot?'CPU PICK PENDING':'TIME EXPIRED · SOFT TIMER'):Math.floor(seconds/60).toString().padStart(2,'0')+':'+(seconds%60).toString().padStart(2,'0')):'—';
  return <>
-  <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
+  <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&d.status!=='complete'&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
   <section className="panel draft-control-strip">
    <div className="draft-control-main"><div className="eyebrow">DRAFT STATUS</div><div className="draft-control-status"><Badge>{String(d.status||'NOT STARTED').replaceAll('_',' ').toUpperCase()}</Badge>{d.started&&<><b>{liveAuction?(nominee?.name||'Awaiting nomination'):cpuLabel}</b><small>Round {round} · Pick {(d.currentPick||0)+1} · {d.picks?.length||0} completed</small></>}</div></div>
    {d.started&&<div className="draft-clock-mini"><strong>{timerLabel}</strong><small>{d.paused?'Commissioner paused the room':d.autoPickEnabled?'CPU auto-pick on':'Soft timer · no forced pick'}</small></div>}
@@ -723,11 +723,14 @@ function Draft({state,meId,players,commissioner,onStart,onReady,onPick,onAutopic
     {(d.picks?.length||0)>0&&<button className="danger-button small" onClick={()=>{if(window.confirm('Undo the most recent draft pick?'))onUndo();}}><Undo2 size={14}/> Undo pick</button>}
    </div>}
   </section>
-  {!d.started&&<section className="panel draft-setup">
-   <div className="panel-heading"><div><h3>Draft setup</h3><small>The commissioner starts the room when everyone is ready.</small></div></div>
+  {!d.started&&d.status!=='complete'&&<section className="panel draft-setup">
+   <div className="panel-heading"><div><div className="eyebrow">PRE-DRAFT LOBBY</div><h3>Draft setup</h3><small>Check in, set your queue, and get ready for draft night.</small></div><Badge>{readyCount}/{n} READY</Badge></div>
+   <div className="draft-ready-list">{state.members.map(m=><div className="draft-ready-member" key={m.userId}><span className="draft-ready-avatar">{initials(m.teamLogo||m.teamName)}</span><span><b>{m.teamName}</b><small>{m.displayName}{m.isBot?' · AI manager':''}</small></span><Badge tone={m.isBot||m.draftReady?'success':'warning'}>{m.isBot?'CPU READY':m.draftReady?'READY':'NOT READY'}</Badge></div>)}</div>
+   <div className="draft-ready-actions"><button className={myManager?.draftReady?'secondary-button':'primary-button'} onClick={()=>onReady?.(!myManager?.draftReady)}>{myManager?.draftReady?'Undo ready check':'I’m ready'}</button><span>{readyCount===n?'Everyone is ready.':'Mark ready when your setup is done.'}</span></div>
    <div className="form-grid"><Field label="DRAFT TYPE"><select value={type} onChange={e=>setType(e.target.value)}><option value="snake">Snake</option><option value="linear">Linear</option><option value="auction">Auction</option></select></Field><Field label="ROUNDS"><input type="number" min="1" max="20" value={rounds} onChange={e=>setRounds(Number(e.target.value))}/></Field><Field label="PICK TIMER"><select value={timer} onChange={e=>setTimer(Number(e.target.value))}><option value="30">30 seconds</option><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></Field></div>
    {commissioner&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play size={15}/> Begin draft</button>}
   </section>}
+  {d.started&&<section className="panel draft-order-panel"><div className="panel-heading"><div><div className="eyebrow">RANDOMIZED DRAFT ORDER</div><h3>Draft order</h3></div><Badge>{n} MANAGERS</Badge></div><div className="draft-order-list">{draftOrderIds.map((id,i)=>{const member=state.members.find(m=>m.userId===id);return <div className={'draft-order-item '+(id===onClock?.userId?'on-clock':'')} key={id}><strong>{i+1}</strong><span>{member?.teamLogo||initials(member?.teamName)}</span><b>{member?.teamName||'Manager'}</b>{id===onClock?.userId&&<Badge tone="success">ON CLOCK</Badge>}</div>;})}</div></section>}
   <div className="draft-main-grid">
    <section className="panel">
     <div className="panel-heading"><div><div className="eyebrow">AVAILABLE PLAYER POOL</div><h3>Draft board</h3></div><Badge>{available.length} AVAILABLE</Badge></div>
