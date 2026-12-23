@@ -1,145 +1,125 @@
-# Courtside Fantasy Basketball
+# Courtside — Fantasy Basketball
 
-A dark-mode, simulation-first fantasy basketball web app. The current deployment is a playable browser build with local persistence. It intentionally does not claim to provide real multi-user synchronization until Supabase credentials and the SQL schema below are configured.
+Courtside is a Sleeper-inspired, dark-mode fantasy basketball app built around a playable league simulator. It is a separate project from the older Courtside prototype.
 
-## Run
-This is a static app: open `index.html` or deploy the repository to Vercel with Framework Preset **Other** and no build command. Every user can try the game immediately.
+## Run the app locally
 
-## Included
-- Real-Life NBA seed player pool and Fictional / MyCareer league creation
-- Exactly one custom MyPlayer on the commissioner’s team at fictional league creation
-- Team identity and manager customization
-- Weekly statistical simulation, configurable points scoring, box scores, standings and injury events
-- Player free agency, roster management, multi-player trade proposals, trade block
-- Snake draft room with manual picks and autopick
-- League chat, activity feed, season reset, import/export save
+Requirements: Node.js 20+ and npm.
 
-## Simulation model
-For a player, each game stat is sampled around their baseline per-game profile with bounded random variation. Fantasy points are:
-`PTS × points + REB × rebounds + AST × assists + (STL + BLK) × stocks + TO × turnover`.
-Injury risk is a per-game Bernoulli event. Seed values are conservative illustrative priors, not verified medical predictions. A production model should estimate risk from player availability history, age, workload, days rest, prior injury type and current official status, then calibrate probabilities against held-out seasons. Never infer medical details from an unverified report.
+\`\`\`bash
+git clone https://github.com/duvenn/new-repository-for-my-sleeper-knockoff.git
+cd new-repository-for-my-sleeper-knockoff
+npm install
+npm run dev
+\`\`\`
 
-## Production multi-user architecture
-Recommended production stack:
-- Next.js / React client on Vercel
-- Supabase Auth for accounts and invite acceptance
-- Supabase Postgres for league, roster, schedule, draft, trades and player data
-- Supabase Realtime for draft picks, chat, trade state and matchup updates
-- Server-side Node simulation worker / Edge Function for deterministic simulation runs
-- Scheduled provider ingestion for NBA player profiles, team rosters, game logs and injury designations
+Open the Vite URL printed in your terminal (normally \`http://localhost:5173\`). With no Supabase environment variables, the app starts directly in its browser-only local demo. Demo state is stored in \`localStorage\`; it is not shared with another browser or another person.
 
-The Sleeper public API is useful for read-only player metadata and injury status, but it is not an authentication, league-write, draft, or chat backend. For NBA stats and historical injury records, use an appropriately licensed provider or NBA endpoints subject to their terms. Normalize provider payloads into the schema below and keep source timestamps and provenance.
+## What is implemented
 
-## Supabase schema starter
-Run in Supabase SQL editor. Add RLS policies before exposing any tables to clients; the examples below establish the relational structure, not a complete security policy.
+- Real-Life and Fictional / MyCareer league setup, with manager and team identities.
+- 4–16 manager league sizes in the local demo.
+- Player pool search, position filters, stat sorting, free agency and roster management.
+- Nine active lineup slots, bench and injury reserve.
+- Weekly player-game simulation with configurable fantasy scoring and simulated availability/injury events.
+- Points, Lock-In and Game Pick scoring modes, box scores, weekly head-to-head matchups and standings.
+- Commissioner weekly finalization and a Points-mode regular-season sim action.
+- Snake and linear drafts, auction nominations/bids, draft timer and autopick.
+- Multi-manager trade proposal UI, player-for-player packages, future draft-pick assets, commissioner review and trade block.
+- FAAB waiver claims, league chat, activity feed, projected playoff bracket, settings and JSON export.
+- Responsive desktop/mobile layouts.
 
-```sql
-create table profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  display_name text not null,
-  avatar_url text,
-  created_at timestamptz default now()
-);
-create table leagues (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  commissioner_id uuid not null references profiles(id),
-  mode text not null check (mode in ('real','fictional')),
-  format text not null check (format in ('Redraft','Keeper','Dynasty')),
-  scoring_mode text not null check (scoring_mode in ('Points','Lock-In','Game Pick')),
-  settings jsonb not null default '{}',
-  season integer not null default 1,
-  week integer not null default 1,
-  invite_code text unique not null,
-  created_at timestamptz default now()
-);
-create table league_members (
-  league_id uuid references leagues(id) on delete cascade,
-  user_id uuid references profiles(id) on delete cascade,
-  team_name text not null,
-  team_logo text,
-  role text not null default 'manager',
-  faab integer not null default 100,
-  primary key (league_id,user_id)
-);
-create table players (
-  id text primary key,
-  provider text,
-  provider_id text,
-  full_name text not null,
-  position text not null,
-  nba_team text,
-  profile jsonb not null default '{}',
-  injury_profile jsonb not null default '{}',
-  source_updated_at timestamptz
-);
-create table myplayers (
-  id uuid primary key default gen_random_uuid(),
-  league_id uuid not null references leagues(id) on delete cascade,
-  user_id uuid not null references profiles(id) on delete cascade,
-  name text not null,
-  position text not null,
-  height text,
-  archetype text not null,
-  ratings jsonb not null,
-  unique(league_id,user_id)
-);
-create table rosters (
-  league_id uuid references leagues(id) on delete cascade,
-  player_id text references players(id),
-  myplayer_id uuid references myplayers(id),
-  user_id uuid not null references profiles(id),
-  slot text not null default 'BN',
-  acquired_at timestamptz default now(),
-  check ((player_id is not null)::int + (myplayer_id is not null)::int = 1)
-);
-create table draft_picks (
-  id uuid primary key default gen_random_uuid(),
-  league_id uuid references leagues(id) on delete cascade,
-  round integer not null,
-  pick_number integer not null,
-  original_user_id uuid references profiles(id),
-  current_user_id uuid references profiles(id),
-  player_id text references players(id),
-  picked_at timestamptz,
-  unique(league_id,pick_number)
-);
-create table matchups (
-  id uuid primary key default gen_random_uuid(),
-  league_id uuid references leagues(id) on delete cascade,
-  week integer not null,
-  home_user_id uuid references profiles(id),
-  away_user_id uuid references profiles(id),
-  home_score numeric default 0,
-  away_score numeric default 0,
-  status text default 'scheduled'
-);
-create table box_scores (
-  id uuid primary key default gen_random_uuid(),
-  matchup_id uuid references matchups(id) on delete cascade,
-  player_id text references players(id),
-  user_id uuid references profiles(id),
-  stats jsonb not null,
-  fantasy_points numeric not null
-);
-create table trades (
-  id uuid primary key default gen_random_uuid(),
-  league_id uuid references leagues(id) on delete cascade,
-  proposer_id uuid references profiles(id),
-  recipient_id uuid references profiles(id),
-  payload jsonb not null,
-  status text not null default 'pending',
-  veto_deadline timestamptz,
-  created_at timestamptz default now()
-);
-create table league_chat (
-  id bigint generated always as identity primary key,
-  league_id uuid references leagues(id) on delete cascade,
-  user_id uuid references profiles(id),
-  body text not null,
-  created_at timestamptz default now()
-);
-```
+The seeded player pool is **illustrative demo data**, not an authenticated live NBA feed. NBA rosters, stats and injury designations should not be treated as current until a licensed data provider has been configured and verified.
 
-## Important next production step
-Before calling this a true online multiplayer league, connect Supabase Auth and implement server-authorized mutations plus RLS membership checks. Draft turns and simulation should be transactional server operations to prevent duplicate picks and conflicting results. Lock-In must store the selected game score and lock timestamp; Game Pick must store the selected game before its scheduled tipoff. Multi-team trades should be one atomic trade payload with commissioner veto configuration.
+## Build and tests
+
+\`\`\`bash
+npm run build
+npm test
+\`\`\`
+
+GitHub Actions runs both commands on pushes and pull requests to \`main\`. The current tests cover player-game simulation output, Lock-In scoring, Game Pick scoring, round-robin pairings and seed-pool uniqueness.
+
+## Local demo vs. online leagues
+
+The local demo is the quickest way to play. It includes CPU manager teams and browser-local persistence. It does not provide actual accounts, shared invites, cross-device sync, synchronized draft clocks, or server-enforced transactions.
+
+The repository also contains an optional Supabase online architecture. Online mode is activated only when both frontend variables below are configured:
+
+\`\`\`dotenv
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+\`\`\`
+
+Only a Supabase publishable/anon key belongs in \`VITE_*\` browser variables. **Never put a Supabase service-role key in Vercel frontend environment variables, the repository, or client-side code.**
+
+### Set up Supabase
+
+1. Create a Supabase project and install the Supabase CLI.
+2. From the repository root, link the project and apply all migrations:
+
+   \`\`\`bash
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase db push
+   \`\`\`
+
+3. In Supabase Auth, configure email confirmation and add the local URL plus your Vercel production and preview URLs to the redirect allowlist.
+4. Deploy the Edge Functions:
+
+   \`\`\`bash
+   supabase functions deploy simulate-week
+   supabase functions deploy simulate-season
+   supabase functions deploy sync-nba-data
+   \`\`\`
+
+5. Set server-side secrets in Supabase:
+
+   \`\`\`bash
+   supabase secrets set SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   supabase secrets set SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+   supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
+   supabase secrets set SPORTSDATAIO_NBA_KEY=YOUR_PROVIDER_KEY
+   supabase secrets set SPORTSDATAIO_NBA_SEASON=2027REG
+   \`\`\`
+
+   The service-role key is used only by Edge Functions that perform trusted simulation persistence and provider ingestion. Do not copy it into the Vercel frontend.
+6. In a trusted local terminal, optionally seed the illustrative player pool:
+
+   \`\`\`bash
+   SUPABASE_URL=https://YOUR_PROJECT.supabase.co \\
+   SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY \\
+   npm run seed:players
+   \`\`\`
+
+   Seeding is useful for exercising the schema and online league flow before a provider is configured. It is not a replacement for a live data subscription.
+
+The SQL migrations define league membership, profiles, player profiles, custom MyPlayers, roster slots, drafts, auction bidding, future picks, weekly simulations, box scores, Lock-In selections, Game Picks, matchups, trades, trade review, trade block, FAAB waivers, chat and activity. Row-level security is enabled and sensitive writes are routed through narrow RPCs. Weekly simulation results are persisted through authenticated server Edge Functions; the service-role key is never shipped to the browser.
+
+**Online mode still requires a real Supabase project, applied migrations, deployed functions, and correctly set secrets.** The repo can be built and previewed without these services, but online account and league behavior has not been end-to-end verified against your own Supabase project. Before inviting real users, test the RLS policies and transaction paths with multiple independent accounts.
+
+### NBA data provider
+
+The optional adapter at \`supabase/functions/sync-nba-data\` is written for a SportsDataIO NBA subscription. It requests roster/player, season-stat and injury endpoints and normalizes them into the player table. A provider key, subscription coverage, current season identifier and data rights must be confirmed with the provider before relying on the feed. The current default season key is \`2027REG\`; check it against your subscription’s season IDs.
+
+The simulation’s injury risk is a game mechanic, not medical advice or a clinical prediction. Production calibration requires appropriate historical availability data and holdout validation.
+
+## Deploy to Vercel
+
+1. In Vercel, choose **Add New → Project** and import the GitHub repository:
+   \`duvenn/new-repository-for-my-sleeper-knockoff\`.
+2. Use the Vite framework preset.
+3. Build command: \`npm run build\`.
+4. Output directory: \`dist\`.
+5. Install command: \`npm install\`.
+6. To enable online mode, set only \`VITE_SUPABASE_URL\` and \`VITE_SUPABASE_ANON_KEY\` in Vercel (Production and Preview), then redeploy.
+
+The repository is ready for Git-based Vercel deployment. A temporary anonymous preview can be used for evaluation, but it expires and is not a permanent Git-connected project. A permanent Vercel project must be created/claimed in an authenticated Vercel account and linked to this GitHub repository.
+
+## Current boundaries
+
+- Local demo data is intentionally browser-local and does not pretend to be multiplayer.
+- Seed player stats are illustrative until a real provider feed is configured and checked.
+- The online schema and functions are included, but your Supabase project is not provisioned by this repository.
+- The playoff page is a projected bracket; playoff series simulation and season rollover automation remain future work.
+- Auction bidding, trade review, future-pick assets and waiver processing have local-demo and database paths; run real multi-account tests after applying migrations before using a competitive public league.
