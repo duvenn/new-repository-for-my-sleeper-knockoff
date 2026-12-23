@@ -20,12 +20,12 @@ Deno.serve(async (req)=>{
   if(leagueError)throw leagueError;
   const {data:member,error:memberError}=await client.from('league_members').select('user_id').eq('league_id',league_id).eq('user_id',user.id).single();
   if(memberError||!member)throw new Error('You are not a member of this league.');
-  const {data:roster,error:rosterError}=await client.from('roster_entries').select('user_id,player_id,custom_player_id,slot,players(id,full_name,position,nba_team,stats,injury_profile),myplayers(id,name,position,stat_profile,ratings)').eq('league_id',league_id);
+  const {data:roster,error:rosterError}=await client.from('roster_entries').select('user_id,player_id,custom_player_id,slot,players(id,full_name,position,nba_team,stats,injury_profile,injury_status),myplayers(id,name,position,stat_profile,ratings)').eq('league_id',league_id);
   if(rosterError)throw rosterError;
   const rosterRows=(roster||[]) as any[];
   const scoring=league.settings?.scoring||{pts:1,reb:1.2,ast:1.5,stl:3,blk:3,tov:-1,three:0};
   const entries=rosterRows.filter(r=>!['BN','IR'].includes(r.slot)).map(r=>{
-    const p=r.players?{id:r.player_id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryProfile:r.players.injury_profile||{},isMyPlayer:false}:
+    const p=r.players?{id:r.player_id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryProfile:r.players.injury_profile||{},injuryStatus:r.players.injury_status||'Healthy',isMyPlayer:false}:
       {id:r.custom_player_id,name:r.myplayers?.name||'MyPlayer',position:r.myplayers?.position||'SG',team:'MY',stats:r.myplayers?.stat_profile||{},ratings:r.myplayers?.ratings||{},isMyPlayer:true};
     return {ownerId:r.user_id,slot:r.slot,playerId:r.player_id,customPlayerId:r.custom_player_id,player:p};
   });
