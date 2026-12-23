@@ -72,6 +72,11 @@ function App(){
     const id=await api.createOnlineLeague(p);
     const rows=await api.loadMyLeagues(meId);
     setLeagues(rows);
+    const {count:playerCount,error:playerCountError}=await supabase.from('players').select('id',{count:'exact',head:true});
+    if(!playerCountError&&!playerCount){
+     try{const sync=await api.syncNBAPlayers(id);notify('League created. Loaded '+(sync.players_upserted||0)+' NBA players with ESPN headshots.');}
+     catch(syncError){notify('League created, but the player feed needs a retry from League Settings: '+(syncError.message||'sync unavailable'));}
+    }
     await loadLeague(id,true);
    }else{
     const s=fresh(p.managerName);
