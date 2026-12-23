@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Activity,ArrowLeftRight,BarChart3,Bell,CalendarDays,Check,ChevronDown,ChevronRight,Clock,Coins,DraftingCompass,Flame,Home,LogOut,Menu,MessageCircle,Plus,Search,Settings,Sparkles,Trophy,Users,Wallet,X,Zap,Play,Copy,Lock,UserPlus,Trash2,HeartPulse,RefreshCw,Target} from 'lucide-react';
+import {Activity,ArrowLeftRight,BarChart3,Bell,CalendarDays,Check,ChevronDown,ChevronRight,Clock,Coins,DraftingCompass,Flame,Home,LogOut,Menu,MessageCircle,Plus,Search,Settings,Sparkles,Trophy,Users,Wallet,X,Zap,Play,Copy,Lock,UserPlus,Trash2,HeartPulse,RefreshCw,Target,Music2,ExternalLink,Headphones,Radio} from 'lucide-react';
 import {seedPlayers} from './data/players';
 import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation} from './lib/simulation';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
@@ -9,7 +9,7 @@ import ModeHub from './components/ModeHub.jsx';
 import PlayerAvatar from './components/PlayerAvatar.jsx';
 import MatchupLab from './components/MatchupLab.jsx';
 
-const NAV=[['menu','Main Menu',Home],['home','Overview',Home],['matchups','Matchups',CalendarDays],['probability','Matchup Lab',Target],['roster','My Team',Users],['players','Players',Search],['injuries','Injury Report',HeartPulse],['waivers','Waivers',Wallet],['trades','Trades',ArrowLeftRight],['draft','Draft Room',DraftingCompass],['standings','Standings',BarChart3],['playoffs','Playoffs',Trophy],['chat','League Chat',MessageCircle],['settings','League Settings',Settings]];
+const NAV=[['menu','Main Menu',Home],['home','Overview',Home],['matchups','Matchups',CalendarDays],['probability','Matchup Lab',Target],['roster','My Team',Users],['players','Players',Search],['injuries','Injury Report',HeartPulse],['music','Soundtrack',Music2],['waivers','Waivers',Wallet],['trades','Trades',ArrowLeftRight],['draft','Draft Room',DraftingCompass],['standings','Standings',BarChart3],['playoffs','Playoffs',Trophy],['chat','League Chat',MessageCircle],['settings','League Settings',Settings]];
 const STARTERS=['PG','SG','SF','PF','C','G','F','UTIL','UTIL'],SLOTS=[...STARTERS,'BN','BN','BN','BN','BN','IR','IR'];
 const SCORE={pts:1,reb:1.2,ast:1.5,stl:3,blk:3,tov:-1,three:0,doubleDouble:0,tripleDouble:0};
 const TEAMS=[['The Rim Runners','RR','Kev'],['Buckets Department','BD','Marcus'],['Full Court Press','FC','Jordan'],['No Fly Zone','NF','Dre'],['Board Men','BM','Chris'],['Fastbreak Club','FB','Malik'],['Paint Patrol','PP','Trey'],['Fourth Quarter','FQ','Dev']];
@@ -347,15 +347,16 @@ async function simulateWholeSeason(){
  if(isSupabaseConfigured&&!authReady)return <div className="splash"><Activity/><b>COURTSIDE</b><span>Loading…</span></div>;
  if(!isSupabaseConfigured)return <div className="config-screen"><div className="brand"><span className="brand-mark"><Activity/></span> COURTSIDE</div><div><div className="eyebrow">ACCOUNT SERVICES OFFLINE</div><h1>Connect Courtside to its league server.</h1><p>Add the Supabase project URL and publishable key to the deployment environment before creating accounts. Local demo access is disabled.</p></div></div>;
  if(isSupabaseConfigured&&!session)return <Login/>;
- return <div className="app-shell"><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="brand"><span className="brand-mark"><Activity size={18}/></span><b>COURTSIDE</b><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div>{NAV.map(([id,label,Icon],i)=><React.Fragment key={id}>{i===0&&<div className="nav-caption">LEAGUE</div>}{i===13&&<div className="nav-caption">MANAGE</div>}<button disabled={!league.id&&!['menu','injuries'].includes(id)} className={'nav-item '+(page===id?'active':'')} onClick={()=>{setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button></React.Fragment>)}<div className="sidebar-bottom"><button className="league-name" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/><span><b>{league.name||'No league selected'}</b><small>{demo?'LOCAL DEMO':'ONLINE LEAGUE'}</small></span><ChevronDown size={14}/></button><div className="profile-row"><span className="profile-avatar">{initials(me?.displayName)}</span><div><b>{me?.displayName||'Manager'}</b><small>{me?.role||'manager'}</small></div><button onClick={logout}><LogOut size={16}/></button></div></div></aside>{mobile&&<button type="button" className="mobile-nav-overlay" aria-label="Close navigation menu" onClick={()=>setMobile(false)}/>}
+ return <div className="app-shell"><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="brand"><span className="brand-mark"><Activity size={18}/></span><b>COURTSIDE</b><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div>{NAV.map(([id,label,Icon],i)=><React.Fragment key={id}>{i===0&&<div className="nav-caption">LEAGUE</div>}{i===14&&<div className="nav-caption">MANAGE</div>}<button disabled={!league.id&&!['menu','injuries','music'].includes(id)} className={'nav-item '+(page===id?'active':'')} onClick={()=>{setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button></React.Fragment>)}<div className="sidebar-bottom"><button className="league-name" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/><span><b>{league.name||'No league selected'}</b><small>{demo?'LOCAL DEMO':'ONLINE LEAGUE'}</small></span><ChevronDown size={14}/></button><div className="profile-row"><span className="profile-avatar">{initials(me?.displayName)}</span><div><b>{me?.displayName||'Manager'}</b><small>{me?.role||'manager'}</small></div><button onClick={logout}><LogOut size={16}/></button></div></div></aside>{mobile&&<button type="button" className="mobile-nav-overlay" aria-label="Close navigation menu" onClick={()=>setMobile(false)}/>}
  <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><b>{NAV.find(x=>x[0]===page)?.[1]||'Main Menu'}</b></div><div className="topbar-right">{league.id&&<><button className="league-switcher" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/>{league.name}<ChevronDown size={14}/></button><span className="mode-pill">FANTASY LEAGUE</span><button className="icon-button" onClick={()=>setPage('chat')}><Bell size={17}/></button></>}<button className="primary-button small" onClick={()=>setModal({type:'create'})}><Plus/> New League</button></div></header>
- <div className="page-content">{page==='menu'||(!league.id&&page!=='injuries')?<ModeHub leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)}/>:<>
+ <div className="page-content">{page==='menu'||(!league.id&&!['injuries','music'].includes(page))?<ModeHub leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)}/>:<>
  {page==='home'&&<Dashboard state={state} me={me} rank={rank} commissioner={commissioner} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='probability'&&<MatchupLab state={state} meId={meId}/>}
  {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}
  {page==='roster'&&<Roster roster={roster} onMove={movePlayer} onDrop={dropPlayer} onEdit={()=>setModal({type:'team'})} scoringMode={league.scoringMode} gamePicks={state.gamePicks} onGamePick={setGamePick}/>}
  {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} onAdd={addPlayer}/>}
  {page==='injuries'&&<InjuryReport online={!demo}/>}
+ {page==='music'&&<Soundtrack/>}
  {page==='waivers'&&<Waivers state={state} meId={meId} players={available} onClaim={waiverClaim} onProcess={processWaivers} commissioner={commissioner}/>}
  {page==='trades'&&<Trades state={state} meId={meId} commissioner={commissioner} onPropose={()=>setModal({type:'trade'})} onRespond={respondTrade} onReview={reviewTrade} onBlockAdd={addBlockEntry} onBlockRemove={removeBlockEntry}/>}
  {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid}/>}
@@ -498,6 +499,40 @@ function InjuryReport({online}){
   </section>
   {online&&pending.length>0&&<section className="injury-pending"><div><b>{pending.length} team submission{pending.length===1?'':'s'} not filed yet</b><p>NBA report rows marked NOT YET SUBMITTED. These are team-level filing states, not player injury statuses.</p></div><div className="pending-teams">{pending.map(row=><span key={row.id}>{row.team_abbr} · {dateLabel(row.game_date)}</span>)}</div></section>}
   <div className="injury-attribution">Source: NBA official game-day injury reports, structured by SportsDataverse under CC BY 4.0. <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noreferrer">Open NBA injury report <ChevronRight size={13}/></a></div>
+ </>;
+}
+
+
+const SOUNDTRACK_ARTISTS=[
+ {name:'Denzel Curry',lane:'Mainstream',tag:'High energy'},{name:'Osamason',lane:'Mainstream',tag:'Rage'},{name:'Ken Carson',lane:'Mainstream',tag:'Rage'},{name:'Drake',lane:'Mainstream',tag:'Main rotation'},{name:'Don Toliver',lane:'Mainstream',tag:'Melodic'},{name:'Future',lane:'Mainstream',tag:'Prime Future'},{name:'Travis Scott',lane:'Mainstream',tag:'Arena energy'},{name:'Tana',lane:'Underground',tag:'Underground'},{name:'Che',lane:'Underground',tag:'Underground'},{name:'Yeat',lane:'Underground',tag:'Rage'},{name:'Slayr',lane:'Underground',tag:'Underground'},{name:'PradaBagShawty',lane:'Underground',tag:'Underground'}
+];
+const CLEAN_TRACKS=[
+ {title:'Hot One',artist:'Denzel Curry',album:'King Of The Mischievous South Vol. 2',search:'Denzel Curry Hot One clean'},
+ {title:'overseas',artist:'Ken Carson',album:'A Great Chaos',search:'Ken Carson overseas clean'},
+ {title:'Fighting My Demons',artist:'Ken Carson',album:'A Great Chaos',search:'Ken Carson Fighting My Demons clean'},
+ {title:'Jennifer’s Body',artist:'Ken Carson',album:'A Great Chaos',search:'Ken Carson Jennifers Body clean'},
+ {title:'God’s Plan',artist:'Drake',album:'Scorpion',search:'Drake Gods Plan clean'},
+ {title:'Money in the Grave',artist:'Drake',album:'The Best in the World Pack',search:'Drake Money in the Grave clean'},
+ {title:'TORE UP',artist:'Don Toliver',album:'HARDSTONE PSYCHO',search:'Don Toliver Tore Up clean'},
+ {title:'KRYPTONITE',artist:'Don Toliver',album:'HARDSTONE PSYCHO',search:'Don Toliver Kryptonite clean'},
+ {title:'NEW DROP',artist:'Don Toliver',album:'HARDSTONE PSYCHO',search:'Don Toliver New Drop clean'},
+ {title:'Like That',artist:'Future',album:'WE DON’T TRUST YOU',search:'Future Like That clean'},
+ {title:'Type Shit',artist:'Future',album:'WE DON’T TRUST YOU',search:'Future Type Shit clean'},
+ {title:'SICKO MODE',artist:'Travis Scott',album:'ASTROWORLD',search:'Travis Scott Sicko Mode clean'},
+ {title:'FE!N',artist:'Travis Scott',album:'UTOPIA',search:'Travis Scott FEIN clean'}
+];
+function Soundtrack(){
+ const [lane,setLane]=useState('All'),[query,setQuery]=useState('');
+ const artists=SOUNDTRACK_ARTISTS.filter(a=>(lane==='All'||a.lane===lane)&&a.name.toLowerCase().includes(query.toLowerCase()));
+ const tracks=CLEAN_TRACKS.filter(t=>(lane==='All'||SOUNDTRACK_ARTISTS.find(a=>a.name===t.artist)?.lane===lane)&&(!query||(t.title+' '+t.artist).toLowerCase().includes(query.toLowerCase())));
+ const searchUrl=q=>'https://music.youtube.com/search?q='+encodeURIComponent(q);
+ return <>
+  <Title eyebrow="COURTSIDE AUDIO" title="Soundtrack" subtitle="A clean-only rotation built around your mainstream and underground picks."/>
+  <section className="soundtrack-hero"><div className="soundtrack-hero-copy"><div className="soundtrack-kicker"><Radio size={14}/> COURTSIDE RADIO · CLEAN EDITS ONLY</div><h2>Game day sounds<br/><em>different here.</em></h2><p>Browse the rotation by lane. Every track links to a clean or radio-edit search, never an explicit upload.</p><div className="soundtrack-controls"><a className="soundtrack-primary" href="https://music.amazon.com/user-playlists/9746178e6d494f3bba7fa37b6309e848c2a0" target="_blank" rel="noreferrer"><Headphones size={16}/> Open clean rap mix <ExternalLink size={13}/></a><span><i/> CLEAN FILTER ON</span></div></div><div className="soundtrack-disc"><div className="soundtrack-disc-inner"><Music2 size={30}/><b>CS</b><small>RADIO</small></div></div></section>
+  <div className="soundtrack-toolbar"><div className="soundtrack-tabs">{['All','Mainstream','Underground'].map(x=><button key={x} className={lane===x?'active':''} onClick={()=>setLane(x)}>{x}</button>)}</div><div className="search-box"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find an artist or track…"/></div></div>
+  <section className="soundtrack-section"><div className="soundtrack-section-heading"><div><div className="eyebrow">THE ROTATION</div><h3>Artists in the mix</h3></div><Badge>{artists.length} ARTISTS</Badge></div><div className="soundtrack-artists">{artists.map((a,i)=><a className="soundtrack-artist" key={a.name} href={searchUrl(a.name+' clean songs')} target="_blank" rel="noreferrer"><span className="soundtrack-artist-index">{String(i+1).padStart(2,'0')}</span><span><b>{a.name}</b><small>{a.tag} · {a.lane}</small></span><ExternalLink size={15}/></a>)}</div></section>
+  <section className="soundtrack-section"><div className="soundtrack-section-heading"><div><div className="eyebrow">CLEAN EDIT SEARCHES</div><h3>Track rotation</h3><p>Choose the result marked Clean or Radio Edit.</p></div><Badge>{tracks.length} TRACKS</Badge></div><div className="soundtrack-tracks">{tracks.map((t,i)=><div className="soundtrack-track" key={t.title+t.artist}><span className="soundtrack-track-number">{String(i+1).padStart(2,'0')}</span><span className="soundtrack-track-info"><b>{t.title}</b><small>{t.artist} · {t.album}</small></span><span className="clean-pill"><Check size={12}/> CLEAN SEARCH</span><a href={searchUrl(t.search)} target="_blank" rel="noreferrer" aria-label={'Find clean version of '+t.title}><Play size={16}/></a></div>)}</div></section>
+  <section className="soundtrack-note"><Check size={17}/><div><b>Clean-only rule</b><p>Courtside links to clean/radio-edit searches and does not host copyrighted audio. Confirm the selected result is marked Clean or Radio Edit before playing. Underground artists are included in the artist rotation, but their tracks won’t be marked verified until a clean version is confirmed.</p></div></section>
  </>;
 }
 
