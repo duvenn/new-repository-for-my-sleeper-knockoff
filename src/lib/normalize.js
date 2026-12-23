@@ -51,6 +51,7 @@ export function normalize(bundle,userId){
  const tradeBlock=(bundle.trade_block||[]).map(b=>({id:b.id,ownerId:b.user_id,playerId:b.player_id||b.custom_player_id,note:b.note,status:b.status}));
  const waiverClaims=(bundle.waivers||[]).map(w=>({id:w.id,userId:w.user_id,playerId:w.player_id||w.custom_player_id,bid:w.bid,dropPlayerId:w.drop_player_id,status:w.status,createdAt:w.created_at}));
  const activity=(bundle.activity||[]).map(a=>({id:a.id,text:a.payload?.text||a.event_type.replaceAll('_',' '),createdAt:a.created_at}));
+ const futurePicks=(bundle.futurePicks||[]).map(p=>({id:p.id,season:p.season,round:p.round,pickNumber:p.pick_number,originalOwnerId:p.original_owner_id,currentOwnerId:p.current_owner_id}));
  const weekHistory=simulations.filter(s=>s.status==='finalized').map(s=>({week:s.week,logs:logsFor(s),injuries:(bundle.injuries||[]).filter(i=>i.simulation_id===s.id),scores:s.results?.scores||{},mode:s.scoring_mode}));
- return {league,members,players,roster,messages,trades,matchups,draft,tradeBlock,trade_block:tradeBlock,waiverClaims,waivers:waiverClaims,activity,weekHistory,weekResult,lockedGames,gamePicks,currentUserId:userId};
+ return {league,members,players,roster,messages,trades,matchups,draft,tradeBlock,trade_block:tradeBlock,waiverClaims,waivers:waiverClaims,activity,weekHistory,weekResult,lockedGames,gamePicks,futurePicks,currentUserId:userId};
 }
