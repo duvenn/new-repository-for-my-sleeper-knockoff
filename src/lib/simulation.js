@@ -40,11 +40,15 @@ export function simulateWeek(entries,scoring={},scoringMode='points',gamePicks={
  const logs=[],injuries=[];
  entries.forEach(entry=>{
   const games=Math.random()<.34?3:4;
+  let missed=0;
   for(let gameNumber=1;gameNumber<=games;gameNumber++){
-   const result=simulateGame([entry],scoring,gameNumber);
-   const log=result.logs[0];
-   if(result.injuries.length&&injuries.some(i=>i.playerId===result.injuries[0].playerId&&i.customPlayerId===result.injuries[0].customPlayerId))result.injuries.length=0;
-   logs.push(log);injuries.push(...result.injuries);
+   if(missed>0){
+    logs.push({ownerId:entry.ownerId,playerId:entry.customPlayerId?null:(entry.playerId||entry.player.id),customPlayerId:entry.customPlayerId||(entry.player.isMyPlayer?entry.player.id:null),gameNumber,played:false,minutes:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,threes:0,fantasyPoints:0,injury:null});
+    missed--;continue;
+   }
+   const result=simulateGame([entry],scoring,gameNumber),log=result.logs[0];
+   logs.push(log);
+   if(result.injuries.length){injuries.push(...result.injuries);missed=Math.max(0,Number(result.injuries[0].estimatedGames||1));}
   }
  });
  return {logs,injuries,scoringMode,gamePicks:{...gamePicks},createdAt:new Date().toISOString()};
