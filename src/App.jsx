@@ -4,6 +4,7 @@ import {seedPlayers} from './data/players';
 import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation} from './lib/simulation';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
 import * as api from './lib/online';
+import {normalize} from './lib/normalize';
 
 const NAV=[['home','Overview',Home],['matchups','Matchups',CalendarDays],['roster','My Team',Users],['players','Players',Search],['waivers','Waivers',Wallet],['trades','Trades',ArrowLeftRight],['draft','Draft Room',DraftingCompass],['standings','Standings',BarChart3],['playoffs','Playoffs',Trophy],['chat','League Chat',MessageCircle],['settings','League Settings',Settings]];
 const STARTERS=['PG','SG','SF','PF','C','G','F','UTIL','UTIL'],SLOTS=[...STARTERS,'BN','BN','BN','BN','BN','IR','IR'];
