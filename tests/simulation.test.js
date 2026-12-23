@@ -59,3 +59,20 @@ test('illustrative draft pool has enough unique players for a full multi-manager
  const names=seedPlayers.map(p=>p.name.toLowerCase());
  assert.equal(new Set(names).size,names.length);
 });
+
+test('simulated box score contains all 22-category scoring inputs',()=>{
+ const player={id:'full-line',name:'Scoring Test',position:'SG',stats:{
+  ppg:24,rpg:8,apg:5,spg:1.2,bpg:.6,topg:2,threes:3,threeAtt:7,oreb:2,dreb:6,
+  fgm:9,fga:19,ftm:3,fta:4,pf:2,minutes:34,usage:.25,trueShooting:.6,
+ }};
+ const result=simulateWeek([{ownerId:'a',playerId:'full-line',position:'SG',player}],{
+  pts:1,reb:1,oreb:1,dreb:1,ast:1,stl:1,blk:1,tov:-1,doubleDouble:2,tripleDouble:3,
+  tech:-1,flagrant:-2,pf:-.5,fgm:1,fga:0,fgmiss:-.2,ftm:1,ftmiss:-.2,fta:0,three:1,threeAtt:0,threeMiss:-.2
+ },'points',{});
+ const line=result.logs.find(x=>x.played);
+ for(const key of ['oreb','dreb','fgm','fga','fgmiss','ftm','fta','ftmiss','threeAtt','threeMiss','pf','tech','flagrant'])assert.equal(typeof line[key],'number',key);
+ assert.ok(line.fga>=line.fgm);
+ assert.ok(line.fta>=line.ftm);
+ assert.ok(line.threeAtt>=line.threes);
+ assert.ok(Number.isFinite(line.fantasyPoints));
+});
