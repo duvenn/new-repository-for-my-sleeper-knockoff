@@ -1,121 +1,73 @@
-const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-const randn = () => {
-  let u = 0, v = 0;
-  while (!u) u = Math.random();
-  while (!v) v = Math.random();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-};
-const sample = (mean, cv, floor = 0) => Math.max(floor, mean + randn() * Math.max(0.5, mean * cv));
-
-export function injuryProbability(player, context = {}) {
-  const s = player.stats || player;
-  const base = Number(s.baseInjuryRisk ?? 0.02);
-  const age = Number(player.age || 26);
-  const minutes = Number(s.minutes || 30);
-  const workload = Number(context.workload || minutes);
-  const restDays = Number(context.restDays ?? 1);
-  const recentInjury = Number(context.recentInjuryMultiplier || 1);
-  const logit = Math.log(clamp(base, 0.002, 0.25) / (1 - clamp(base, 0.002, 0.25)))
-    + Math.max(0, age - 27) * 0.025
-    + Math.max(0, workload - 32) * 0.025
-    - Math.max(0, restDays - 1) * 0.06
-    + Math.log(clamp(recentInjury, 0.7, 2.5));
-  return clamp(1 / (1 + Math.exp(-logit)), 0.004, 0.12);
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const normal=(mean,sd)=>{const u=Math.max(1e-9,Math.random()),v=Math.random();return mean+sd*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const poisson=lambda=>{if(lambda<=0)return 0;const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=Math.random();}while(p>limit&&k<80);return k-1;};
+const number=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
+function getProfile(player){
+ const s=player.stats||{};
+ return {ppg:number(s.ppg,number(player.ppg,10)),rpg:number(s.rpg,4),apg:number(s.apg,2),spg:number(s.spg,.8),bpg:number(s.bpg,.4),topg:number(s.topg,1.8),threes:number(s.threes,1.5),minutes:number(s.minutes,30),usage:clamp(number(s.usage,.21),.08,.40),efficiency:clamp(number(s.trueShooting??s.efficiency,.57),.35,.75),risk:clamp(number(s.baseInjuryRisk??player.injuryProfile?.baseInjuryRisk,.022),.002,.12)};
 }
-
-export function simulatePlayerGame(player, gameNumber, scoring, context = {}) {
-  const s = player.stats || player;
-  if (player.injuryStatus === 'Out' || player.status === 'OUT') {
-    return { gameNumber, played:false, minutes:0, pts:0, reb:0, ast:0, stl:0, blk:0, tov:0, fantasyPoints:0, injury:null };
-  }
-  const minutes = clamp(sample(Number(s.minutes || 30), 0.10, 8), 8, 42);
-  const minuteFactor = minutes / Math.max(20, Number(s.minutes || 30));
-  const usage = clamp(Number(s.usage || 0.22), 0.10, 0.42);
-  const efficiency = clamp(Number(s.trueShooting || 0.58), 0.40, 0.75);
-  const paceFactor = clamp(Number(context.paceFactor || 1), 0.88, 1.12);
-  const roleFactor = clamp((usage / 0.22) * (0.55 + efficiency), 0.78, 1.3);
-  const pts = Math.round(sample(Number(s.ppg || 10) * minuteFactor * paceFactor * roleFactor, 0.22));
-  const reb = Math.round(sample(Number(s.rpg || 4) * minuteFactor * paceFactor, 0.24));
-  const ast = Math.round(sample(Number(s.apg || 2) * minuteFactor * paceFactor, 0.28));
-  const stl = Math.round(sample(Number(s.spg || 0.8) * minuteFactor, 0.55));
-  const blk = Math.round(sample(Number(s.bpg || 0.4) * minuteFactor, 0.65));
-  const tov = Math.round(sample(Number(s.topg || 1.8) * minuteFactor, 0.35));
-  const f = scoring || {};
-  const fantasyPoints = pts * Number(f.pts ?? 1)
-    + reb * Number(f.reb ?? 1.2)
-    + ast * Number(f.ast ?? 1.5)
-    + stl * Number(f.stl ?? 3)
-    + blk * Number(f.blk ?? 3)
-    + tov * Number(f.tov ?? -1);
-  const pInjury = injuryProbability(player, { workload:minutes, restDays:context.restDays, recentInjuryMultiplier:context.recentInjuryMultiplier });
-  const injured = Math.random() < pInjury;
-  const severity = injured ? (Math.random() < 0.72 ? 'Questionable' : 'Out') : null;
-  return {
-    gameNumber, played:true, minutes:Math.round(minutes), pts, reb, ast, stl, blk, tov,
-    fantasyPoints:Math.round(fantasyPoints * 10) / 10,
-    injury: injured ? { status:severity, estimatedGames:severity === 'Out' ? 2 + Math.floor(Math.random() * 4) : 1, probability:pInjury } : null,
-  };
+function fantasyPoints(x,s){
+ const cats=Number(x.pts>=10)+Number(x.reb>=10)+Number(x.ast>=10)+Number(x.stl>=10)+Number(x.blk>=10);
+ return x.pts*number(s.pts,1)+x.reb*number(s.reb,1.2)+x.ast*number(s.ast,1.5)+x.stl*number(s.stl,3)+x.blk*number(s.blk,3)+x.tov*number(s.tov,-1)+x.threes*number(s.three,0)+Number(cats>=2)*number(s.doubleDouble,0)+Number(cats>=3)*number(s.tripleDouble,0);
 }
-
-export function simulateWeek(rosters, scoring, scoringMode, gamePicks = {}) {
-  const logs = [];
-  const injuries = [];
-  for (const entry of rosters) {
-    const player = entry.player;
-    if (!player) continue;
-    const games = 2 + Math.floor(Math.random() * 3);
-    for (let gameNumber = 1; gameNumber <= games; gameNumber++) {
-      const stat = simulatePlayerGame(player, gameNumber, scoring, { paceFactor:0.96 + Math.random() * 0.08, restDays:gameNumber === 1 ? 2 : 1 });
-      const log = { playerId:player.id, playerName:player.name, ownerId:entry.ownerId, position:entry.position || player.position, ...stat };
-      logs.push(log);
-      if (stat.injury) injuries.push({ playerId:player.id, playerName:player.name, ownerId:entry.ownerId, ...stat.injury, gameNumber });
-    }
+export function simulateGame(entries,scoring={},gameNumber=1){
+ const logs=[],injuries=[];
+ for(const entry of entries){
+  const p=entry.player,b=getProfile(p),playerId=entry.playerId||p.id,customPlayerId=entry.customPlayerId||(p.isMyPlayer?p.id:null);
+  if(p.injuryStatus==='OUT'||p.injuryStatus==='IR'){
+   logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,gameNumber,played:false,minutes:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,threes:0,fantasyPoints:0,injury:{status:p.injuryStatus}});
+   continue;
   }
-  const scores = {};
-  const byPlayer = new Map();
-  for (const log of logs) {
-    if (!byPlayer.has(log.playerId)) byPlayer.set(log.playerId, []);
-    byPlayer.get(log.playerId).push(log);
-  }
-  for (const entry of rosters) {
-    const games = byPlayer.get(entry.player?.id) || [];
-    let counted = [];
-    if (scoringMode === 'points') counted = games;
-    if (scoringMode === 'game_pick') counted = games.filter(g => g.gameNumber === Number(gamePicks[entry.player?.id] || 0));
-    if (scoringMode === 'lock_in') counted = [];
-    const points = counted.reduce((sum, g) => sum + (g.played ? g.fantasyPoints : 0), 0);
-    scores[entry.ownerId] = (scores[entry.ownerId] || 0) + points;
-  }
-  return { logs, injuries, scores, gamePicks, scoringMode, createdAt:new Date().toISOString() };
+  const minutes=clamp(normal(b.minutes,b.minutes*.13),8,42);
+  const load=clamp(minutes/32,.65,1.2),age=clamp(number(p.age,26)/27,.8,1.25),recent=clamp(number(p.injuryProfile?.recentMissedGames,0)/12,0,1);
+  const probability=clamp(b.risk*load*age*(1+recent*.8),.005,.16);
+  const injury=Math.random()<probability;
+  const status=injury?(Math.random()<.70?'QUESTIONABLE':'OUT'):null;
+  const pts=Math.max(0,Math.round(normal(b.ppg*(minutes/Math.max(b.minutes,1))*(.65+.35*b.efficiency/.57)*(.88+.12*b.usage/.21),Math.max(2,b.ppg*.23))));
+  const reb=poisson(Math.max(.1,b.rpg*minutes/Math.max(b.minutes,1)));
+  const ast=poisson(Math.max(.1,b.apg*minutes/Math.max(b.minutes,1)));
+  const stl=poisson(Math.max(.05,b.spg*minutes/Math.max(b.minutes,1)));
+  const blk=poisson(Math.max(.05,b.bpg*minutes/Math.max(b.minutes,1)));
+  const tov=poisson(Math.max(.1,b.topg*minutes/Math.max(b.minutes,1)));
+  const threes=poisson(Math.max(.05,b.threes*minutes/Math.max(b.minutes,1)));
+  const line={pts,reb,ast,stl,blk,tov,threes};
+  logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,gameNumber,played:true,minutes:Number(minutes.toFixed(1)),...line,fantasyPoints:Number(fantasyPoints(line,scoring).toFixed(2)),injury:status?{status,estimatedGames:status==='QUESTIONABLE'?1:3}:null});
+  if(injury)injuries.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,status,estimatedGames:status==='QUESTIONABLE'?1:3,probability:Number(probability.toFixed(4))});
+ }
+ return {logs,injuries,gameNumber};
 }
-
-export function calculateLockInScores(weekResult, lockedGames = {}) {
-  const scores = {};
-  const logsByPlayer = new Map();
-  weekResult.logs.forEach(log => {
-    if (!logsByPlayer.has(log.playerId)) logsByPlayer.set(log.playerId, []);
-    logsByPlayer.get(log.playerId).push(log);
-  });
-  for (const [playerId, gameNumber] of Object.entries(lockedGames)) {
-    const game = (logsByPlayer.get(playerId) || []).find(x => x.gameNumber === Number(gameNumber));
-    if (game?.played) scores[game.ownerId] = (scores[game.ownerId] || 0) + game.fantasyPoints;
+export function simulateWeek(entries,scoring={},scoringMode='points',gamePicks={}){
+ const logs=[],injuries=[];
+ entries.forEach(entry=>{
+  const games=Math.random()<.34?3:4;
+  for(let gameNumber=1;gameNumber<=games;gameNumber++){
+   const result=simulateGame([entry],scoring,gameNumber);
+   const log=result.logs[0];
+   if(result.injuries.length&&injuries.some(i=>i.playerId===result.injuries[0].playerId&&i.customPlayerId===result.injuries[0].customPlayerId))result.injuries.length=0;
+   logs.push(log);injuries.push(...result.injuries);
   }
-  return scores;
+ });
+ return {logs,injuries,scoringMode,gamePicks:{...gamePicks},createdAt:new Date().toISOString()};
 }
-
-export function scheduleMatchups(memberIds, week) {
-  if (memberIds.length < 2) return [];
-  const ids = [...memberIds];
-  const fixed = ids.shift();
-  const rotating = ids;
-  const rounds = memberIds.length % 2 ? memberIds.length : memberIds.length - 1;
-  const round = (Math.max(1, week) - 1) % rounds;
-  for (let i = 0; i < round; i++) rotating.unshift(rotating.pop());
-  const circle = [fixed, ...rotating];
-  const pairs = [];
-  for (let i = 0; i < Math.floor(circle.length / 2); i++) {
-    const a = circle[i], b = circle[circle.length - 1 - i];
-    if (a && b) pairs.push({ home:a, away:b });
-  }
-  return pairs;
+export function calculateLockInScores(result,lockedGames={}){
+ const scores={};
+ (result?.logs||[]).forEach(log=>{const id=log.playerId||log.customPlayerId;if(lockedGames[id]===log.gameNumber&&log.played)scores[log.ownerId]=(scores[log.ownerId]||0)+log.fantasyPoints;});
+ return scores;
+}
+export function scoreGamePick(result,gamePicks={}){
+ const scores={};
+ (result?.logs||[]).forEach(log=>{const id=log.playerId||log.customPlayerId;if(Number(gamePicks[id])===log.gameNumber&&log.played)scores[log.ownerId]=(scores[log.ownerId]||0)+log.fantasyPoints;});
+ return scores;
+}
+export function scheduleMatchups(userIds,week=1){
+ const teams=[...userIds];if(teams.length<2)return [];
+ if(teams.length%2)teams.push(null);
+ const n=teams.length,rotation=[...teams],rounds=[];
+ for(let round=0;round<n-1;round++){
+  const pairs=[];
+  for(let i=0;i<n/2;i++){let home=rotation[i],away=rotation[n-1-i];if(home&&away){if((round+week)%2===0)[home,away]=[away,home];pairs.push({home,away});}}
+  rounds.push(pairs);
+  rotation.splice(1,0,rotation.pop());
+ }
+ return rounds[(Math.max(1,week)-1)%(n-1)];
 }
