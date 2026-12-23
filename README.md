@@ -6,14 +6,14 @@ Courtside is a Sleeper-inspired, dark-mode fantasy basketball app built around a
 
 Requirements: Node.js 20+ and npm.
 
-\`\`\`bash
+```bash
 git clone https://github.com/duvenn/new-repository-for-my-sleeper-knockoff.git
 cd new-repository-for-my-sleeper-knockoff
 npm install
 npm run dev
-\`\`\`
+```
 
-Open the Vite URL printed in your terminal (normally \`http://localhost:5173\`). With no Supabase environment variables, the app starts directly in its browser-only local demo. Demo state is stored in \`localStorage\`; it is not shared with another browser or another person.
+Open the Vite URL printed in your terminal (normally `http://localhost:5173`). With no Supabase environment variables, the app starts directly in its browser-only local demo. Demo state is stored in `localStorage`; it is not shared with another browser or another person.
 
 ## What is implemented
 
@@ -33,12 +33,12 @@ The seeded player pool is **illustrative demo data**, not an authenticated live 
 
 ## Build and tests
 
-\`\`\`bash
+```bash
 npm run build
 npm test
-\`\`\`
+```
 
-GitHub Actions runs both commands on pushes and pull requests to \`main\`. The current tests cover player-game simulation output, Lock-In scoring, Game Pick scoring, round-robin pairings and seed-pool uniqueness.
+GitHub Actions runs both commands on pushes and pull requests to `main`. The current tests cover player-game simulation output, Lock-In scoring, Game Pick scoring, round-robin pairings and seed-pool uniqueness.
 
 ## Local demo vs. online leagues
 
@@ -46,51 +46,51 @@ The local demo is the quickest way to play. It includes CPU manager teams and br
 
 The repository also contains an optional Supabase online architecture. Online mode is activated only when both frontend variables below are configured:
 
-\`\`\`dotenv
+```dotenv
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
-\`\`\`
+```
 
-Only a Supabase publishable/anon key belongs in \`VITE_*\` browser variables. **Never put a Supabase service-role key in Vercel frontend environment variables, the repository, or client-side code.**
+Only a Supabase publishable/anon key belongs in `VITE_*` browser variables. **Never put a Supabase service-role key in Vercel frontend environment variables, the repository, or client-side code.**
 
 ### Set up Supabase
 
 1. Create a Supabase project and install the Supabase CLI.
-2. From the repository root, link the project and apply all migrations:
+2. From the repository root, link the project and apply all migrations to the hosted database:
 
-   \`\`\`bash
+   ```bash
    supabase login
    supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push
-   \`\`\`
+   supabase db push --remote
+   ```
 
 3. In Supabase Auth, configure email confirmation and add the local URL plus your Vercel production and preview URLs to the redirect allowlist.
-4. Deploy the Edge Functions:
+4. Migrations are now applied. Deploy the Edge Functions:
 
-   \`\`\`bash
+   ```bash
    supabase functions deploy simulate-week
    supabase functions deploy simulate-season
    supabase functions deploy sync-nba-data
-   \`\`\`
+   ```
 
 5. Set server-side secrets in Supabase:
 
-   \`\`\`bash
+   ```bash
    supabase secrets set SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    supabase secrets set SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
    supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
    supabase secrets set SPORTSDATAIO_NBA_KEY=YOUR_PROVIDER_KEY
-   supabase secrets set SPORTSDATAIO_NBA_SEASON=2027REG
-   \`\`\`
+   supabase secrets set SPORTSDATAIO_NBA_SEASON=2027
+   ```
 
    The service-role key is used only by Edge Functions that perform trusted simulation persistence and provider ingestion. Do not copy it into the Vercel frontend.
 6. In a trusted local terminal, optionally seed the illustrative player pool:
 
-   \`\`\`bash
+   ```bash
    SUPABASE_URL=https://YOUR_PROJECT.supabase.co \\
    SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY \\
    npm run seed:players
-   \`\`\`
+   ```
 
    Seeding is useful for exercising the schema and online league flow before a provider is configured. It is not a replacement for a live data subscription.
 
@@ -100,19 +100,19 @@ The SQL migrations define league membership, profiles, player profiles, custom M
 
 ### NBA data provider
 
-The optional adapter at \`supabase/functions/sync-nba-data\` is written for a SportsDataIO NBA subscription. It requests roster/player, season-stat and injury endpoints and normalizes them into the player table. A provider key, subscription coverage, current season identifier and data rights must be confirmed with the provider before relying on the feed. The current default season key is \`2027REG\`; check it against your subscription’s season IDs.
+The optional adapter at `supabase/functions/sync-nba-data` is written for a SportsDataIO NBA subscription. It requests roster/player, season-stat and injury endpoints and normalizes them into the player table. A provider key, subscription coverage, current season identifier and data rights must be confirmed with the provider before relying on the feed. The current default season key is `2027REG`; check it against your subscription’s season IDs.
 
 The simulation’s injury risk is a game mechanic, not medical advice or a clinical prediction. Production calibration requires appropriate historical availability data and holdout validation.
 
 ## Deploy to Vercel
 
 1. In Vercel, choose **Add New → Project** and import the GitHub repository:
-   \`duvenn/new-repository-for-my-sleeper-knockoff\`.
+   `duvenn/new-repository-for-my-sleeper-knockoff`.
 2. Use the Vite framework preset.
-3. Build command: \`npm run build\`.
-4. Output directory: \`dist\`.
-5. Install command: \`npm install\`.
-6. To enable online mode, set only \`VITE_SUPABASE_URL\` and \`VITE_SUPABASE_ANON_KEY\` in Vercel (Production and Preview), then redeploy.
+3. Build command: `npm run build`.
+4. Output directory: `dist`.
+5. Install command: `npm install`.
+6. To enable online mode, set only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (Production and Preview), then redeploy.
 
 The repository is ready for Git-based Vercel deployment. A temporary anonymous preview can be used for evaluation, but it expires and is not a permanent Git-connected project. A permanent Vercel project must be created/claimed in an authenticated Vercel account and linked to this GitHub repository.
 
