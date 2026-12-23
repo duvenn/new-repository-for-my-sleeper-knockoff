@@ -390,39 +390,54 @@ function Dashboard({state,me,rank,commissioner,onSimulate,onSimulateSeason,onGo,
  <div className="quick-grid"><button className="panel quick-card" onClick={()=>onGo('roster')}><Users/><span><b>Manage your roster</b><small>Set starters and injury reserve.</small></span><ChevronRight/></button><button className="panel quick-card" onClick={onInvite}><UserPlus/><span><b>Invite your league</b><small>Share the invite link.</small></span><Copy/></button></div></>;
 }
 function Matchups({state,meId,roster,commissioner,onSimulate,onFinalize,onLock,onGamePick,busy}){
- const result=state.weekResult;
- const mode=state.league.scoringMode;
- const grouped=new Map();
- (result?.logs||[]).forEach(g=>{
-  const key=g.playerId||g.customPlayerId;
-  if(!grouped.has(key))grouped.set(key,[]);
-  grouped.get(key).push(g);
- });
+ const result=state.weekResult,mode=state.league.scoringMode;
+ const currentPair=scheduleMatchups(state.members.map(member=>member.userId),state.league.week).find(pair=>pair.home===meId||pair.away===meId);
+ const myIsHome=currentPair?.home===meId;
+ const opponentId=currentPair?(myIsHome?currentPair.away:currentPair.home):null;
+ const me=state.members.find(member=>member.userId===meId),opponent=state.members.find(member=>member.userId===opponentId);
  const member=id=>state.members.find(m=>m.userId===id);
- const missingLocks=roster.filter(e=>!['BN','IR'].includes(e.slot)&&!state.lockedGames?.[e.playerId]);
+ const grouped=new Map();
+ (result?.logs||[]).forEach(log=>{const id=log.playerId||log.customPlayerId;if(!grouped.has(id))grouped.set(id,[]);grouped.get(id).push(log);});
+ const selectedScore=(ownerId)=>{
+  if(!result)return null;
+  return (result.logs||[]).filter(log=>{
+   if(log.ownerId!==ownerId||!log.played)return false;
+   const id=log.playerId||log.customPlayerId;
+   if(mode==='lock_in')return Number(state.lockedGames?.[id])===Number(log.gameNumber);
+   if(mode==='game_pick')return Number(state.gamePicks?.[id]||result.gamePicks?.[id])===Number(log.gameNumber);
+   return true;
+  }).reduce((sum,log)=>sum+Number(log.fantasyPoints||0),0);
+ };
+ const mineScore=selectedScore(meId),opScore=opponentId?selectedScore(opponentId):null;
+ const allRoster=(state.roster||[]).filter(entry=>!['BN','IR'].includes(entry.slot));
+ const myRows=allRoster.filter(entry=>entry.ownerId===meId);
+ const opponentRows=allRoster.filter(entry=>entry.ownerId===opponentId);
+ const missingLocks=myRows.filter(entry=>!state.lockedGames?.[entry.playerId]);
+ const memberName=memberId=>member(memberId)?.teamName||'Team';
+ const scoreLabel=mode==='lock_in'?'LOCKED POINTS':mode==='game_pick'?'PICKED GAME POINTS':'FANTASY POINTS';
+ const playerLine=(entry)=>{
+  const id=entry.playerId||entry.customPlayerId,games=grouped.get(id)||[];
+  const chosen=mode==='lock_in'?state.lockedGames?.[id]:mode==='game_pick'?(state.gamePicks?.[id]||result?.gamePicks?.[id]):null;
+  const relevant=chosen?games.find(game=>Number(game.gameNumber)===Number(chosen)):null;
+  const points=mode==='points'?games.filter(game=>game.played).reduce((sum,g)=>sum+Number(g.fantasyPoints||0),0):relevant?.fantasyPoints;
+  return {chosen,relevant,points};
+ };
+ const lineup=(entries,ownerId)=><div className="matchup-lineup"><div className="matchup-lineup-head"><b>{memberName(ownerId)}</b><span>{entries.length} STARTERS</span></div>{entries.map(entry=>{const line=playerLine(entry);return <div className="matchup-player-row" key={entry.id}><span className="matchup-position">{entry.slot}</span><PlayerAvatar player={entry.player} size={32}/><span className="matchup-player-name"><b>{entry.player?.nickname||entry.nickname||entry.player?.name||'Player'}</b><small>{entry.player?.position} · {entry.player?.team}</small></span><span className="matchup-player-score">{line.points==null?'—':fmt(line.points)}</span></div>;})}</div>;
  return <>
-  <Title eyebrow={'WEEK '+state.league.week} title="Matchups" subtitle="Simulate, review box scores, and finalize weekly head-to-head results." action={<button className="primary-button" disabled={busy||Boolean(result)} onClick={onSimulate}><Play/> Simulate Week</button>}/>
-  {result&&<div className="info-strip"><Clock/> Week {result.week} simulated. {mode==='lock_in'?'Lock one performance per player before finalizing.':'Review the weekly results before posting them.'}{commissioner?<button className="primary-button small" disabled={mode==='lock_in'&&missingLocks.length>0} onClick={onFinalize}>Finalize Week</button>:<small className="muted">Waiting for the commissioner to finalize.</small>}</div>}
-  <section className="panel">
-   <div className="panel-heading"><h3>Completed Matchups</h3><Badge>{state.matchups.length?'FINAL':'WEEK '+state.league.week}</Badge></div>
-   {state.matchups.length?state.matchups.slice().reverse().map(m=><div className="matchup-row" key={m.id}><div><Mark team={member(m.homeUserId)}/><b>{member(m.homeUserId)?.teamName}</b></div><strong>{fmt(m.homeScore)} – {fmt(m.awayScore)}</strong><div><b>{member(m.awayUserId)?.teamName}</b><Mark team={member(m.awayUserId)}/></div><small>WEEK {m.week}</small></div>):<Empty title="No completed matchups" body="Simulate Week 1 to create the first matchups." icon={CalendarDays}/>}
+  <Title eyebrow={'WEEK '+state.league.week+' · '+(mode==='lock_in'?'LOCK-IN':mode==='game_pick'?'GAME PICK':'CLASSIC POINTS')} title="Match" subtitle="Head-to-head fantasy matchup, lineup status, and weekly scoring." action={<div className="header-actions"><button className="secondary-button" onClick={()=>window.dispatchEvent(new CustomEvent('courtside-open-matchup-lab'))}><Target size={15}/> 1,000-run odds</button><button className="primary-button" disabled={busy||Boolean(result)} onClick={onSimulate}><Play/> Simulate Week</button></div>}/>
+  <section className="panel sleeper-matchup-hero">
+   <div className="sleeper-matchup-meta"><span>WEEK {state.league.week}</span><span>{mode==='lock_in'?'ONE GAME PER PLAYER':'HEAD-TO-HEAD'}</span><span>{result?'SIMULATED':'AWAITING SIMULATION'}</span></div>
+   <div className="sleeper-matchup-score"><div className="sleeper-score-team"><Mark team={me}/><b>{me?.teamName||'Your team'}</b><small>{me?.wins||0}-{me?.losses||0}</small></div><div className="sleeper-score-center"><strong>{mineScore==null?'—':fmt(mineScore)}</strong><span>VS</span><strong>{opScore==null?'—':fmt(opScore)}</strong><small>{scoreLabel}</small></div><div className="sleeper-score-team"><Mark team={opponent}/><b>{opponent?.teamName||'Bye week'}</b><small>{opponent?(String(opponent.wins||0)+'-'+String(opponent.losses||0)):'No opponent'}</small></div></div>
+   {result&&mode==='lock_in'&&<div className="matchup-lock-summary"><span>{myRows.length-missingLocks.length}/{myRows.length} of your starters locked</span><span>{missingLocks.length?missingLocks.length+' decisions left':'All starters locked'}</span></div>}
+   <div className="sleeper-matchup-actions">{commissioner&&result&&<button className="primary-button small" disabled={mode==='lock_in'&&missingLocks.length>0} onClick={onFinalize}>Finalize week</button>}<button className="secondary-button small" onClick={()=>window.dispatchEvent(new CustomEvent('courtside-open-matchup-lab'))}>Check win probability <ChevronRight size={14}/></button></div>
   </section>
-  {result&&<section className="panel">
-   <div className="panel-heading"><div><h3>Player Game Logs</h3><small>{mode==='lock_in'?'Lock one score per player.':mode==='game_pick'?'Selections were made before the week started.':'All games count.'}</small></div><Badge>{mode.replace('_',' ').toUpperCase()}</Badge></div>
-   {roster.map(entry=>{
-    const games=grouped.get(entry.playerId)||[];
-    const locked=state.lockedGames?.[entry.playerId];
-    const selected=state.gamePicks?.[entry.playerId]||result.gamePicks?.[entry.playerId];
-    return <div className="game-log-player" key={entry.playerId}>
-     <div className="game-log-head"><b>{entry.player.name}</b><small>{entry.player.position} · {entry.player.team} · {entry.slot}</small>{locked&&<Badge tone="success">LOCKED</Badge>}{selected&&<Badge>GAME {selected} PICKED</Badge>}</div>
-     <div className="game-result-grid">{games.map(game=><div className={'game-result '+(locked===game.gameNumber?'selected':'')} key={game.gameNumber}>
-      <small>GAME {game.gameNumber}</small><strong>{game.played?fmt(game.fantasyPoints):'DNP'}</strong><span>{game.pts} PTS · {game.reb} REB · {game.ast} AST</span>
-      {mode==='lock_in'&&<button className="outline-button small" disabled={Boolean(locked)||!game.played} onClick={()=>onLock(entry.playerId,game.gameNumber)}>{locked===game.gameNumber?'Locked':'Lock score'}</button>}
-     </div>)}</div>
-    </div>;
-   })}
-   <p className="footnote">Lock-In selections are permanent for the week. Review the simulated performances before the commissioner finalizes results.</p>
+  {!result&&<div className="simulation-notice"><Clock size={15}/><span>Courtside uses a weekly simulation for this matchup. Scores are not live NBA fantasy scores.</span></div>}
+  {result&&<section className="panel"><div className="panel-heading"><div><h3>Starting lineups</h3><small>{scoreLabel} by player</small></div><Badge>{mode.replace('_',' ').toUpperCase()}</Badge></div><div className="matchup-lineups-grid">{lineup(myRows,meId)}{opponent&&lineup(opponentRows,opponentId)}</div>{mode==='lock_in'&&<p className="footnote">Lock one completed game for each starter before the player's next game begins. Once locked, that score stays for the matchup week.</p>}{mode==='game_pick'&&<p className="footnote">Game Pick is retained for existing leagues. Select the counted game before the weekly simulation begins.</p>}</section>}
+  {result&&<section className="panel"><div className="panel-heading"><div><h3>Player game log</h3><small>{mode==='lock_in'?'Choose the result you want to lock in.':mode==='game_pick'?'Review the game selected for each player.':'All simulated games count in Classic Points.'}</small></div><Badge>{result.logs?.length||0} GAME LINES</Badge></div>
+   {roster.map(entry=>{const games=grouped.get(entry.playerId||entry.customPlayerId)||[],id=entry.playerId||entry.customPlayerId,locked=state.lockedGames?.[id],selected=state.gamePicks?.[id]||result.gamePicks?.[id];return <div className="game-log-player" key={entry.id}><div className="game-log-head"><PlayerAvatar player={entry.player} size={34}/><b>{entry.player.name}</b><small>{entry.player.position} · {entry.player.team} · {entry.slot}</small>{locked&&<Badge tone="success">LOCKED</Badge>}{selected&&<Badge>GAME {selected} PICKED</Badge>}</div><div className="game-result-grid">{games.map(game=><div className={'game-result '+(locked===game.gameNumber?'selected':'')} key={game.gameNumber}><small>GAME {game.gameNumber}</small><strong>{game.played?fmt(game.fantasyPoints):'DNP'}</strong><span>{game.pts} PTS · {game.reb} REB · {game.ast} AST</span>{mode==='lock_in'&&<button className="outline-button small" disabled={Boolean(locked)||!game.played} onClick={()=>onLock(id,game.gameNumber)}>{locked===game.gameNumber?'Locked':'Lock score'}</button>}{mode==='game_pick'&&<button className="outline-button small" disabled={!game.played} onClick={()=>onGamePick(id,game.gameNumber)}>{selected===game.gameNumber?'Selected':'Pick game'}</button>}</div>)}</div></div>;})}
+   <p className="footnote">These are Courtside's simulated game logs, not official NBA box scores.</p>
   </section>}
+  <section className="panel"><div className="panel-heading"><div><h3>Previous matchups</h3><small>Finalized head-to-head results</small></div><Badge>{state.matchups.length} PLAYED</Badge></div>{state.matchups.length?state.matchups.slice().reverse().map(m=><div className="matchup-row" key={m.id}><div><Mark team={member(m.homeUserId)}/><b>{memberName(m.homeUserId)}</b></div><strong>{fmt(m.homeScore)} – {fmt(m.awayScore)}</strong><div><b>{memberName(m.awayUserId)}</b><Mark team={member(m.awayUserId)}/></div><small>WEEK {m.week}</small></div>):<Empty title="No completed matchups" body="Your finalized weekly results will appear here." icon={CalendarDays}/>}</section>
  </>;
 }
 function Roster({roster,onMove,onDrop,onEdit,scoringMode,gamePicks,onGamePick}){
