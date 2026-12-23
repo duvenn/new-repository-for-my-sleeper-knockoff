@@ -127,3 +127,31 @@ export function simulateMatchup1000(teamAEntries,teamBEntries,scoring={},runs=10
   margin90:percentile(.9),
  };
 }
+
+export function simulateMatchupOdds(teamAEntries,teamBEntries,scoring={},runs=1000,mode='points',lockedGamesA={},lockedGamesB={},gamePicksA={},gamePicksB={}){
+ const trials=Math.max(1,Math.floor(Number(runs)||1000)),ownerA='odds-home',ownerB='odds-away';
+ const entries=[...teamAEntries.map(e=>({...e,ownerId:ownerA})),...teamBEntries.map(e=>({...e,ownerId:ownerB}))];
+ let winsA=0,winsB=0,ties=0,totalA=0,totalB=0;
+ const margins=[];
+ for(let i=0;i<trials;i++){
+  const week=simulateWeek(entries,scoring,'points',{});
+  const pickScore=(owner,locked,picks)=>{
+   const rows=week.logs.filter(x=>x.ownerId===owner&&x.played);
+   if(mode==='lock_in'){
+    const best={};
+    rows.forEach(x=>{const id=x.playerId||x.customPlayerId;if(!best[id]||x.fantasyPoints>best[id].fantasyPoints)best[id]=x;});
+    return Object.values(best).reduce((sum,x)=>sum+x.fantasyPoints,0);
+   }
+   if(mode==='game_pick'){
+    return rows.filter(x=>Number(x.gameNumber)===Number(picks[x.playerId||x.customPlayerId]||1)).reduce((sum,x)=>sum+x.fantasyPoints,0);
+   }
+   return rows.reduce((sum,x)=>sum+x.fantasyPoints,0);
+  };
+  const a=pickScore(ownerA,lockedGamesA,gamePicksA),b=pickScore(ownerB,lockedGamesB,gamePicksB);
+  totalA+=a;totalB+=b;margins.push(a-b);
+  if(a>b)winsA++;else if(b>a)winsB++;else ties++;
+ }
+ margins.sort((a,b)=>a-b);
+ const percentile=p=>margins[Math.min(margins.length-1,Math.max(0,Math.floor((margins.length-1)*p)))];
+ return {runs:trials,teamAWinProbability:100*(winsA+ties*.5)/trials,teamBWinProbability:100*(winsB+ties*.5)/trials,tieProbability:100*ties/trials,averageTeamA:totalA/trials,averageTeamB:totalB/trials,averageMargin:(totalA-totalB)/trials,medianMargin:percentile(.5),margin10:percentile(.1),margin90:percentile(.9)};
+}
