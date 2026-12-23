@@ -105,3 +105,12 @@ export async function nominateAuctionPlayer(leagueId,playerId,openingBid=1){
 export async function placeAuctionBid(leagueId,amount){
  const {data,error}=await supabase.rpc('place_auction_bid',{p_league_id:leagueId,p_amount:Number(amount)});fail(error);return data;
 }
+
+export async function startOnlineDraft(leagueId,draftType='snake',rounds=13,pickTimerSeconds=60){
+ const {data,error}=await supabase.rpc('start_draft',{p_league_id:leagueId,p_draft_type:draftType,p_rounds:Number(rounds),p_pick_timer_seconds:Number(pickTimerSeconds)});fail(error);return data;
+}
+export const startDraft = startOnlineDraft;
+
+export async function processOnlineWaivers(leagueId){
+ const {data,error}=await supabase.rpc('process_waivers',{p_league_id:leagueId});fail(error);return data;
+}
