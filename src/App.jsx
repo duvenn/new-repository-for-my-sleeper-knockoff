@@ -386,7 +386,7 @@ async function simulateWholeSeason(){
  <div className="page-content">{page==='menu'||(!league.id&&!['injuries','music'].includes(page))?<ModeHub leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)}/>:<>
  {page==='home'&&<Dashboard state={state} me={me} rank={rank} commissioner={commissioner} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='probability'&&<MatchupLab state={state} meId={meId}/>}
- {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy} onWinOdds={()=>setPage('probability')}/>}
+ {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}
  {page==='roster'&&<Roster roster={roster} onMove={movePlayer} onDrop={dropPlayer} onEdit={()=>setModal({type:'team'})} scoringMode={league.scoringMode} gamePicks={state.gamePicks} onGamePick={setGamePick}/>}
  {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} onAdd={addPlayer}/>}
  {page==='league'&&<LeagueCenter state={state} me={me} commissioner={commissioner} onGo={setPage} onInvite={invite}/>}
@@ -422,7 +422,7 @@ function Dashboard({state,me,rank,commissioner,onSimulate,onSimulateSeason,onGo,
  <section className="panel"><div className="panel-heading"><div><h3>Top Performers</h3><small>{last?'Week '+last.week+' simulated results':'Your latest performances'}</small></div><button className="text-button" onClick={()=>onGo('players')}>Player pool</button></div>{leaders.length?<div className="table-scroll"><table className="data-table"><thead><tr><th>PLAYER</th><th>TEAM</th><th>PTS</th><th>REB</th><th>AST</th><th>FANTASY</th></tr></thead><tbody>{leaders.map((g,i)=><tr key={i}><td><div className="player-identity"><PlayerAvatar player={state.players.find(p=>p.id===g.playerId)} name={g.playerName} size={34}/><b>{g.playerName}</b></div></td><td>{state.members.find(x=>x.userId===g.ownerId)?.teamName}</td><td>{g.pts}</td><td>{g.reb}</td><td>{g.ast}</td><td className="green-text">{fmt(g.fantasyPoints)}</td></tr>)}</tbody></table></div>:<Empty title="No box scores yet" body="Simulate your first week to generate performances."/>}</section>
  <div className="quick-grid"><button className="panel quick-card" onClick={()=>onGo('roster')}><Users/><span><b>Manage your roster</b><small>Set starters and injury reserve.</small></span><ChevronRight/></button><button className="panel quick-card" onClick={onInvite}><UserPlus/><span><b>Invite your league</b><small>Share the invite link.</small></span><Copy/></button></div></>;
 }
-function Matchups({state,meId,roster,commissioner,onSimulate,onFinalize,onLock,onGamePick,busy,onWinOdds}){
+function Matchups({state,meId,roster,commissioner,onSimulate,onFinalize,onLock,onGamePick,busy}){
  const result=state.weekResult,mode=state.league.scoringMode;
  const currentPair=scheduleMatchups(state.members.map(member=>member.userId),state.league.week).find(pair=>pair.home===meId||pair.away===meId);
  const myIsHome=currentPair?.home===meId;
