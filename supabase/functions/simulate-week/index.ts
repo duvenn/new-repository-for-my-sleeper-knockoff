@@ -7,7 +7,8 @@ Deno.serve(async (req)=>{
  try{
   const url=Deno.env.get('SUPABASE_URL');
   const anon=Deno.env.get('SUPABASE_ANON_KEY');
-  if(!url||!anon)throw new Error('Supabase environment is not configured.');
+  const serviceRole=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if(!url||!anon||!serviceRole)throw new Error('Supabase server environment is not configured.');
   const auth=req.headers.get('Authorization');
   if(!auth)throw new Error('Authorization is required.');
   const client=createClient(url,anon,{global:{headers:{Authorization:auth}}});
@@ -32,7 +33,8 @@ Deno.serve(async (req)=>{
   const picks={};(picks||[]).forEach(p=>{const id=p.player_id||p.custom_player_id;if(id)picks[id]=p.game_number;});
   const sim=simulateWeek(entries,scoring,league.scoring_mode,picks);
   const customIds=new Set(entries.filter(e=>e.player.isMyPlayer).map(e=>e.player.id));\n  const payload={logs:sim.logs.map(g=>{const id=g.playerId||g.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(g.customPlayerId);return {ownerId:g.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(g.customPlayerId||id):null,gameNumber:g.gameNumber,played:g.played,minutes:g.minutes,stats:{pts:g.pts,reb:g.reb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes},fantasyPoints:g.fantasyPoints,injury:g.injury||null};}),injuries:sim.injuries.map(i=>{const id=i.playerId||i.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(i.customPlayerId);return {ownerId:i.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(i.customPlayerId||id):null,status:i.status,estimatedGames:i.estimatedGames,probability:i.probability};})};
-  const {data:simulationId,error:saveError}=await client.rpc('save_week_simulation',{p_league_id:league_id,p_week:league.week,p_season:league.season,p_results:payload});
+  const admin=createClient(url,serviceRole,{auth:{autoRefreshToken:false,persistSession:false}});
+  const {data:simulationId,error:saveError}=await admin.rpc('save_week_simulation',{p_league_id:league_id,p_week:league.week,p_season:league.season,p_results:payload,p_actor:user.id});
   if(saveError)throw saveError;
   return new Response(JSON.stringify({simulation_id:simulationId,week:league.week,status:league.scoring_mode==='lock_in'?'awaiting_locks':'ready',logs:payload.logs.length,injuries:payload.injuries.length}),{headers:{...cors,'Content-Type':'application/json'}});
  }catch(error){
