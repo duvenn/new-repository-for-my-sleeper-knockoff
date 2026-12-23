@@ -265,6 +265,23 @@ async function simulateWholeSeason(){
  async function waiverClaim(id,bid,drop){try{if(!demo){await api.postWaiverClaim(league.id,id,bid,drop);await refresh();}else change(s=>s.waiverClaims.push({id:uid(),userId:meId,playerId:id,bid:Number(bid),dropPlayerId:drop||null,status:'pending'}));notify('Waiver claim submitted.');}catch(e){notify(e.message);}}
  async function processWaivers(){try{if(!demo){const {error}=await supabase.rpc('process_waivers',{p_league_id:league.id});if(error)throw error;await refresh();}else change(s=>{s.waiverClaims.filter(c=>c.status==='pending').sort((a,b)=>b.bid-a.bid).forEach(c=>{const m=s.members.find(x=>x.userId===c.userId),p=s.players.find(x=>x.id===c.playerId);if(!m||!p||s.roster.some(r=>r.playerId===p.id)||m.faab<c.bid){c.status='denied';return;}if(c.dropPlayerId)s.roster=s.roster.filter(r=>!(r.ownerId===m.userId&&r.playerId===c.dropPlayerId));s.roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:'BN'});m.faab-=c.bid;c.status='awarded';});activity(s,'Commissioner processed the waiver run.');});notify('Waivers processed.');}catch(e){notify(e.message);}}
  async function startDraft(type,rounds,timer){try{if(!demo){const {error}=await supabase.rpc('start_draft',{p_league_id:league.id,p_draft_type:type,p_rounds:Number(rounds),p_pick_timer_seconds:Number(timer)});if(error)throw error;await refresh();}else change(s=>{const order=s.members.map(m=>m.userId);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}s.draft={started:true,status:'live',type,rounds:Number(rounds),timer:Number(timer),currentPick:0,picks:[],draftOrder:order,nominatedPlayerId:null,nominationBid:null,nominatedBy:null,deadline:new Date(Date.now()+Number(timer)*1000).toISOString()};s.auctionBids=[];s.members.forEach(m=>{m.draftReady=false;});activity(s,'The commissioner opened the '+type+' draft.');});notify('Draft started.');}catch(e){notify(e.message);}}
+async function resetDraft(){
+  if(!window.confirm('Reset this draft? This removes only players selected in this draft and restores auction budgets.'))return;
+  try{
+   if(!demo){await api.resetOnlineDraft(league.id);await refresh();}
+   else change(s=>{
+    const picks=s.draft.picks||[];
+    picks.forEach(p=>{if(p.bid){const owner=s.members.find(m=>m.userId===p.ownerId);if(owner)owner.auctionBudget=(owner.auctionBudget||0)+Number(p.bid);}});
+    s.roster=s.roster.filter(r=>!picks.some(p=>p.ownerId===r.ownerId&&p.playerId===r.playerId));
+    s.draft={...s.draft,started:false,paused:false,status:'not_started',currentPick:0,picks:[],draftOrder:[],deadline:null,nominatedPlayerId:null,nominationBid:null,nominatedBy:null,autoPickEnabled:false};
+    s.auctionBids=[];
+    s.members.forEach(m=>{m.draftReady=false;});
+    s.league.status='setup';
+    activity(s,'The commissioner reset the draft.');
+   });
+   notify('Draft reset. The room is ready for a new draft.');
+  }catch(e){notify(e.message||'Could not reset the draft.');}
+ }
  async function saveDraftQueue(playerIds){
   try{
    const clean=playerIds.slice(0,100);
@@ -430,7 +447,7 @@ async function simulateWholeSeason(){
  {page==='notifications'&&<Notifications state={state}/>}
  {page==='waivers'&&<Waivers state={state} meId={meId} players={available} onClaim={waiverClaim} onProcess={processWaivers} commissioner={commissioner}/>}
  {page==='trades'&&<Trades state={state} meId={meId} commissioner={commissioner} onPropose={()=>setModal({type:'trade'})} onRespond={respondTrade} onReview={reviewTrade} onBlockAdd={addBlockEntry} onBlockRemove={removeBlockEntry}/>}
- {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onReady={setDraftReady} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid} onSaveQueue={saveDraftQueue} onPause={pauseDraft} onResume={resumeDraft} onUndo={undoDraftPick} onForceAutopick={forceDraftPick} onAutoPickChange={setDraftAutoPick}/>}
+ {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onReady={setDraftReady} onReset={resetDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid} onSaveQueue={saveDraftQueue} onPause={pauseDraft} onResume={resumeDraft} onUndo={undoDraftPick} onForceAutopick={forceDraftPick} onAutoPickChange={setDraftAutoPick}/>}
  {page==='standings'&&<Standings state={state}/>}
  {page==='playoffs'&&<Playoffs state={state}/>}
  {page==='chat'&&<Chat state={state} meId={meId} text={chatText} setText={setChatText} onSend={sendChat} online={!demo}/>}
@@ -676,7 +693,7 @@ function Trades({state,meId,commissioner,onPropose,onRespond,onReview,onBlockAdd
  {state.tradeBlock?.filter(b=>b.status!=='removed').map(b=><div className="activity-row" key={b.id}><ArrowLeftRight/><div><p>{name(b.playerId)}</p><small>{team(b.ownerId)} · {b.note}</small></div>{b.ownerId===meId&&<button className="icon-button" onClick={()=>onBlockRemove(b.id)}><Trash2 size={14}/></button>}</div>)}
  </section></div></>;
 }
-function Draft({state,meId,players,commissioner,onStart,onReady,onPick,onAutopick,onNominate,onBid,onSaveQueue,onPause,onResume,onUndo,onForceAutopick,onAutoPickChange}){
+function Draft({state,meId,players,commissioner,onStart,onReady,onReset,onPick,onAutopick,onNominate,onBid,onSaveQueue,onPause,onResume,onUndo,onForceAutopick,onAutoPickChange}){
  const [tick,setTick]=useState(0),[type,setType]=useState(state.draft?.type||'snake'),[rounds,setRounds]=useState(state.draft?.rounds||13),[timer,setTimer]=useState(state.draft?.timer||60),[query,setQuery]=useState(''),[openingBid,setOpeningBid]=useState(1),[queueIds,setQueueIds]=useState(state.draft?.queue||[]);
  const lastAutoDeadline=useRef('');
  const d=state.draft||{},n=state.members.length,round=Math.floor((d.currentPick||0)/Math.max(n,1))+1,index=(d.currentPick||0)%Math.max(n,1);
@@ -713,7 +730,7 @@ function Draft({state,meId,players,commissioner,onStart,onReady,onPick,onAutopic
  const cpuLabel=onClock?.isBot?'AI manager':onClock?.teamName||'Manager';
  const timerLabel=d.paused?'PAUSED':d.deadline?(seconds===0?(liveAuction&&d.nominatedPlayerId?'AUCTION CLOSING':d.autoPickEnabled||onClock?.isBot?'CPU PICK PENDING':'TIME EXPIRED · SOFT TIMER'):Math.floor(seconds/60).toString().padStart(2,'0')+':'+(seconds%60).toString().padStart(2,'0')):'—';
  return <>
-  <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&d.status!=='complete'&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
+  <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&<div className="header-actions">{d.status==='complete'&&<button className="secondary-button" onClick={onReset}><RefreshCw size={15}/> Reset draft</button>}{d.status!=='complete'&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}</div>}/>
   <section className="panel draft-control-strip">
    <div className="draft-control-main"><div className="eyebrow">DRAFT STATUS</div><div className="draft-control-status"><Badge>{String(d.status||'NOT STARTED').replaceAll('_',' ').toUpperCase()}</Badge>{d.started&&<><b>{liveAuction?(nominee?.name||'Awaiting nomination'):cpuLabel}</b><small>Round {round} · Pick {(d.currentPick||0)+1} · {d.picks?.length||0} completed</small></>}</div></div>
    {d.started&&<div className="draft-clock-mini"><strong>{timerLabel}</strong><small>{d.paused?'Commissioner paused the room':d.autoPickEnabled?'CPU auto-pick on':'Soft timer · no forced pick'}</small></div>}
@@ -722,6 +739,7 @@ function Draft({state,meId,players,commissioner,onStart,onReady,onPick,onAutopic
     <label className="draft-autopick-toggle"><input type="checkbox" checked={Boolean(d.autoPickEnabled)} onChange={e=>onAutoPickChange(e.target.checked)}/><span>CPU autopick</span></label>
     {!d.paused&&seconds===0&&<button className="secondary-button small" onClick={onForceAutopick}><Zap size={14}/> Force CPU pick</button>}
     {(d.picks?.length||0)>0&&<button className="danger-button small" onClick={()=>{if(window.confirm('Undo the most recent draft pick?'))onUndo();}}><Undo2 size={14}/> Undo pick</button>}
+    {(d.picks?.length||0)>0&&<button className="danger-button small" onClick={onReset}><RefreshCw size={14}/> Reset draft</button>}
    </div>}
   </section>
   {!d.started&&d.status!=='complete'&&<section className="panel draft-setup">
