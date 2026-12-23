@@ -31,13 +31,13 @@ export async function loadLeagueBundle(leagueId){
 export async function createOnlineLeague(p){
  const my=p.mode==='fictional'?{
   name:p.myPlayer.name,position:p.myPlayer.position,height:p.myPlayer.height,archetype:p.myPlayer.archetype,
-  ratings:{overall:p.myPlayer.overall},stats:{ppg:p.myPlayer.ppg,rpg:p.myPlayer.rpg,apg:p.myPlayer.apg,overall:p.myPlayer.overall,baseInjuryRisk:.025}
+  ratings:p.myPlayer.ratings||{physical:75,shooting:75,playmaking:75,defense:75,overall:p.myPlayer.overall},stats:{ppg:p.myPlayer.ppg,rpg:p.myPlayer.rpg,apg:p.myPlayer.apg,overall:p.myPlayer.overall,baseInjuryRisk:.025}
  }:null;
  const {data,error}=await supabase.rpc('create_league',{p_name:p.name,p_mode:p.mode,p_format:p.format,p_scoring_mode:p.scoringMode,p_settings:p.settings,p_team_name:p.teamName,p_team_logo:p.teamName.split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase(),p_myplayer:my});
  fail(error);const {error:pickError}=await supabase.rpc('seed_future_picks',{p_league_id:data,p_seasons:3,p_rounds:13});fail(pickError);return data;
 }
 export async function joinOnlineLeague(code,teamName,teamLogo,myPlayer){
- const my=myPlayer?{name:myPlayer.name,position:myPlayer.position,height:myPlayer.height,archetype:myPlayer.archetype,ratings:{overall:myPlayer.overall},stats:{ppg:16,rpg:5,apg:4,overall:myPlayer.overall,baseInjuryRisk:.025}}:null;
+ const my=myPlayer?{name:myPlayer.name,position:myPlayer.position,height:myPlayer.height,archetype:myPlayer.archetype,ratings:myPlayer.ratings||{physical:75,shooting:75,playmaking:75,defense:75,overall:myPlayer.overall},stats:{ppg:16,rpg:5,apg:4,overall:myPlayer.overall,baseInjuryRisk:.025}}:null;
  const {data,error}=await supabase.rpc('join_league',{p_invite_code:code,p_team_name:teamName,p_team_logo:teamLogo,p_myplayer:my});
  fail(error);return data;
 }
