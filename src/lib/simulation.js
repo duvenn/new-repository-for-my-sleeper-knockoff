@@ -145,11 +145,13 @@ function getTeamProjection(entries,generatedLogs,ownerId,mode,lockedGames={},gam
 export function simulateMatchupOdds(teamAEntries,teamBEntries,scoring={},runs=1000,mode='points',lockedGamesA={},lockedGamesB={},gamePicksA={},gamePicksB={},existingLogs=[]){
  const trials=Math.max(1,Math.floor(Number(runs)||1000)),ownerA='odds-home',ownerB='odds-away';
  const entries=[...teamAEntries.map(entry=>({...entry,ownerId:ownerA})),...teamBEntries.map(entry=>({...entry,ownerId:ownerB}))];
+ const teamAOwners=new Set(teamAEntries.map(entry=>entry.ownerId)),teamBOwners=new Set(teamBEntries.map(entry=>entry.ownerId));
+ const mappedExisting=existingLogs.map(log=>({...log,ownerId:teamAOwners.has(log.ownerId)?ownerA:teamBOwners.has(log.ownerId)?ownerB:log.ownerId}));
  let winsA=0,winsB=0,ties=0,totalA=0,totalB=0;const margins=[];
  for(let i=0;i<trials;i++){
   const week=simulateWeek(entries,scoring,'points',{});
-  const scoreA=getTeamProjection(teamAEntries,week.logs,ownerA,mode,lockedGamesA,gamePicksA,existingLogs.map(log=>({...log,ownerId:log.ownerId===teamAEntries[0]?.ownerId?ownerA:log.ownerId})));
-  const scoreB=getTeamProjection(teamBEntries,week.logs,ownerB,mode,lockedGamesB,gamePicksB,existingLogs.map(log=>({...log,ownerId:log.ownerId===teamBEntries[0]?.ownerId?ownerB:log.ownerId})));
+  const scoreA=getTeamProjection(teamAEntries,week.logs,ownerA,mode,lockedGamesA,gamePicksA,mappedExisting);
+  const scoreB=getTeamProjection(teamBEntries,week.logs,ownerB,mode,lockedGamesB,gamePicksB,mappedExisting);
   totalA+=scoreA;totalB+=scoreB;margins.push(scoreA-scoreB);
   if(scoreA>scoreB)winsA++;else if(scoreB>scoreA)winsB++;else ties++;
  }
