@@ -596,3 +596,45 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .draft-queue-panel .secondary-button.full{margin-top:2px}
 @media(max-width:900px){.draft-main-grid{grid-template-columns:1fr}.draft-side-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.draft-control-strip{align-items:stretch;flex-direction:column}.draft-clock-mini{flex-direction:row;align-items:center;justify-content:space-between}.draft-admin-actions{justify-content:flex-start}.draft-main-grid{grid-template-columns:1fr}.draft-side-stack{display:flex}.draft-board-tools{align-items:stretch;flex-direction:column}.sleeper-matchup-score{gap:5px;padding:18px 0}.sleeper-score-team .team-mark{width:40px;height:40px}.sleeper-score-team b{font-size:10px}.sleeper-score-center{gap:5px}.sleeper-score-center strong{font-size:24px}.matchup-lineups-grid{grid-template-columns:1fr}.sleeper-matchup-actions{justify-content:stretch}.sleeper-matchup-actions button{flex:1}}
+
+
+/* Player research cards and profile panels */
+.player-research-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;margin-bottom:15px;border:1px solid #30435f;border-radius:14px;background:linear-gradient(120deg,#1a2b46,#17233a)}
+.player-research-hero h2{font:700 24px 'Space Grotesk';margin:5px 0}
+.player-research-hero p{font-size:10px;color:#9aaec6;margin:0}
+.player-research-stat{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.player-research-stat b{font:700 25px 'Space Grotesk';color:#88d9f3}
+.player-research-stat span{font-size:8px;letter-spacing:1px;color:#8295ae}
+.player-research-tools{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.player-research-tools .search-box{flex:1;min-width:0}
+.player-research-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:11px;margin-bottom:1px;scrollbar-width:thin}
+.player-research-tabs button{flex:none;padding:8px 12px;border:1px solid #30425d;border-radius:8px;background:#17243a;color:#92a5bd;font-size:9px;font-weight:900}
+.player-research-tabs button.active{background:#1a3a52;border-color:#3d8cae;color:#9be3f8}
+.player-research-list{padding:16px}
+.player-research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.player-research-card{min-width:0;padding:11px;border:1px solid #2b3c55;border-radius:11px;background:#152239}
+.player-research-main{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;text-align:left;padding:0;color:inherit}
+.player-research-main>span:nth-child(2){display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.player-research-main b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-research-main small{font-size:9px;color:#90a5bf}
+.player-research-main em{font-size:8px;color:#7c92ad;font-style:normal}
+.player-research-main>svg{flex:none;color:#7890ad}
+.player-research-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:11px 0}
+.player-research-stats>span{display:flex;flex-direction:column;gap:3px;padding:7px 4px;border-radius:7px;background:#1a2b45;text-align:center}
+.player-research-stats b{font-size:11px;font-variant-numeric:tabular-nums}
+.player-research-stats small{font-size:7px;color:#8297b1;letter-spacing:.5px}
+.player-research-actions{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.player-profile-overview{display:flex;align-items:center;gap:15px;margin:5px 0 17px}
+.player-profile-overview h2{font:700 22px 'Space Grotesk';margin:3px 0}
+.player-profile-overview p{font-size:10px;color:var(--muted);margin:4px 0 9px}
+.player-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.player-profile-grid>div{display:flex;flex-direction:column;gap:4px;padding:11px;border-radius:8px;background:#1a2941;text-align:center}
+.player-profile-grid b{font:700 17px 'Space Grotesk';font-variant-numeric:tabular-nums}
+.player-profile-grid small{font-size:8px;color:#94a9c0;letter-spacing:.7px}
+.player-profile-provenance{padding:12px;margin:13px 0;border:1px solid #30425d;border-radius:9px;background:#15243a}
+.player-profile-provenance b{font-size:10px}
+.player-profile-provenance p{font-size:9px;color:#96a8bf;line-height:1.6;margin:6px 0 0}
+.score-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.score-grid .field span{font-size:8px;letter-spacing:.5px}
+@media(max-width:850px){.player-research-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.player-research-tools{align-items:stretch;flex-wrap:wrap}.player-research-tools .search-box{flex-basis:100%}.player-research-tools select{flex:1;min-width:0}.player-research-hero{padding:16px}.player-research-hero h2{font-size:20px}.player-research-list{padding:11px}.player-profile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
