@@ -47,6 +47,9 @@ export async function setOnlineGamePick(leagueId,playerId,gameNumber){
  const {data,error}=await supabase.rpc('set_game_pick',{p_league_id:leagueId,p_player_id:playerId,p_game_number:gameNumber});
  fail(error);return data;
 }
+export async function addFreeAgent(leagueId,playerId){
+ const {data,error}=await supabase.rpc('add_free_agent',{p_league_id:leagueId,p_player_id:playerId});fail(error);return data;
+}
 export async function postChatMessage(leagueId,body){
  const {data:{user},error:userError}=await supabase.auth.getUser();fail(userError);
  const {error}=await supabase.from('league_messages').insert({league_id:leagueId,user_id:user.id,body});fail(error);
