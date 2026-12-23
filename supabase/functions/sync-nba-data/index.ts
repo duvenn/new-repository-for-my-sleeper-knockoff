@@ -131,12 +131,41 @@ Deno.serve(async (req) => {
       return i >= 0 ? row[i] ?? fallback : fallback;
     };
 
+    // Enrich NBA.com player records with ESPN's own athlete IDs for headshots.
+    const espnIdByName = new Map<string, { id: string; position: string }>();
+    try {
+      const teamsResponse = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=40');
+      if (!teamsResponse.ok) throw new Error('ESPN team index unavailable.');
+      const teamsPayload = await teamsResponse.json();
+      const teams = (teamsPayload?.sports ?? []).flatMap((sport: any) => sport?.leagues ?? [])
+        .flatMap((league: any) => league?.teams ?? [])
+        .map((entry: any) => entry?.team ?? entry)
+        .filter((team: any) => team?.id);
+      const uniqueTeams = Array.from(new Map(teams.map((team: any) => [String(team.id), team])).values());
+      const rosterResults = await Promise.all(uniqueTeams.map(async (team: any) => {
+        const response = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/' + encodeURIComponent(String(team.id)) + '/roster');
+        if (!response.ok) return [];
+        const roster = await response.json();
+        return Array.isArray(roster?.athletes) ? roster.athletes : [];
+      }));
+      for (const athlete of rosterResults.flat()) {
+        const id = String(athlete?.id ?? '').trim();
+        const name = String(athlete?.fullName ?? athlete?.displayName ?? '').trim();
+        if (!id || !name) continue;
+        const position = String(athlete?.position?.abbreviation ?? 'UTIL').toUpperCase();
+        espnIdByName.set(name.toLowerCase().replace(/[^a-z0-9]/g, ''), { id, position: ['PG','SG','SF','PF','C'].includes(position) ? position : 'UTIL' });
+      }
+    } catch (error) {
+      console.warn('ESPN roster enrichment unavailable; NBA stats will still sync without photo IDs.', error);
+    }
+
     const rows = data
       .filter((row) => get(row, 'PLAYER_ID') != null && String(get(row, 'PLAYER_NAME', '')).trim())
       .map((row) => {
         const providerId = String(get(row, 'PLAYER_ID'));
         const name = String(get(row, 'PLAYER_NAME')).trim();
         const team = String(get(row, 'TEAM_ABBREVIATION', 'FA')).trim() || 'FA';
+        const espn = espnIdByName.get(name.toLowerCase().replace(/[^a-z0-9]/g, ''));
         const ppg = num(get(row, 'PTS'));
         const rpg = num(get(row, 'REB'));
         const apg = num(get(row, 'AST'));
@@ -156,7 +185,8 @@ Deno.serve(async (req) => {
           provider: 'nba.com',
           provider_id: providerId,
           full_name: name,
-          position: 'UTIL',
+          position: espn?.position || 'UTIL',
+          espn_id: espn?.id || null,
           nba_team: team,
           stats: {
             ppg: round(ppg),
