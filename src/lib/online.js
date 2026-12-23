@@ -38,11 +38,22 @@ export async function createOnlineLeague(p){
  fail(error);const {error:pickError}=await supabase.rpc('seed_future_picks',{p_league_id:data,p_seasons:3,p_rounds:13});fail(pickError);return data;
 }
 export async function joinOnlineLeague(code,teamName,teamLogo,myPlayer){
- const {data:league,error:lookupError}=await supabase.from('leagues').select('mode').eq('invite_code',String(code).trim().toUpperCase()).single();
- fail(lookupError);
- const my=league.mode==='fictional'&&myPlayer?{name:myPlayer.name,position:myPlayer.position,height:myPlayer.height,archetype:myPlayer.archetype,ratings:myPlayer.ratings||{physical:75,shooting:75,playmaking:75,defense:75},stats:{ppg:16,rpg:5,apg:4,overall:myPlayer.overall,baseInjuryRisk:.025}}:null;
- const {data,error}=await supabase.rpc('join_league',{p_invite_code:code,p_team_name:teamName,p_team_logo:teamLogo,p_myplayer:my});
- fail(error);return data;
+ const my=myPlayer?{
+  name:myPlayer.name,
+  position:myPlayer.position,
+  height:myPlayer.height,
+  archetype:myPlayer.archetype,
+  ratings:myPlayer.ratings||{physical:75,shooting:75,playmaking:75,defense:75},
+  stats:{ppg:16,rpg:5,apg:4,overall:myPlayer.overall||75,baseInjuryRisk:.025}
+ }:null;
+ const {data,error}=await supabase.rpc('join_league',{
+  p_invite_code:code,
+  p_team_name:teamName,
+  p_team_logo:teamLogo,
+  p_myplayer:my
+ });
+ fail(error);
+ return data;
 }
 export async function simulateOnlineWeek(leagueId){
  const {data,error}=await supabase.functions.invoke('simulate-week',{body:{league_id:leagueId}});
