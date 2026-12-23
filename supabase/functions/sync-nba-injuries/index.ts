@@ -100,13 +100,17 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (newestError) throw newestError;
 
-    if (!force && newest?.updated_at &&
-      Date.now() - new Date(newest.updated_at).getTime() < 12 * 60 * 1000) {
-      return new Response(JSON.stringify({
-        provider: 'NBA official injury report via SportsDataverse structured archive',
-        cached: true,
-        last_synced_at: newest.updated_at,
-      }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+    if (newest?.updated_at) {
+      const ageMs = Date.now() - new Date(newest.updated_at).getTime();
+      const cacheWindowMs = force ? 60 * 1000 : 12 * 60 * 1000;
+      if (ageMs >= 0 && ageMs < cacheWindowMs) {
+        return new Response(JSON.stringify({
+          provider: 'NBA official injury report via SportsDataverse structured archive',
+          cached: true,
+          last_synced_at: newest.updated_at,
+          retry_after_seconds: Math.ceil((cacheWindowMs - ageMs) / 1000),
+        }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+      }
     }
 
     const endYear = seasonEndYear();
