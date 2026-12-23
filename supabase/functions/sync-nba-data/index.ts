@@ -7,7 +7,7 @@ Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
  try{
   const url=Deno.env.get('SUPABASE_URL'),anon=Deno.env.get('SUPABASE_ANON_KEY'),service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  const key=Deno.env.get('SPORTSDATAIO_NBA_KEY'),season=Deno.env.get('SPORTSDATAIO_NBA_SEASON')||'2026REG';
+  const key=Deno.env.get('SPORTSDATAIO_NBA_KEY'),season=Deno.env.get('SPORTSDATAIO_NBA_SEASON')||'2027REG';
   if(!url||!anon||!service)throw new Error('Supabase server environment is incomplete.');
   if(!key)throw new Error('SPORTSDATAIO_NBA_KEY is not configured. Seed player profiles remain available without it.');
   const auth=req.headers.get('Authorization');if(!auth)throw new Error('Authorization is required.');
@@ -49,7 +49,8 @@ Deno.serve(async req=>{
   if(!rows.length)throw new Error('The provider returned no usable NBA player rows.');
   const admin=createClient(url,service);
   for(let i=0;i<rows.length;i+=400){const {error}=await admin.from('players').upsert(rows.slice(i,i+400),{onConflict:'id'});if(error)throw error;}
-  await admin.from('players').delete().eq('provider','seed');
+  // Keep seed records for existing rosters and historical box scores. The
+  // online client filters stale seed rows when a live provider feed is present.
   return new Response(JSON.stringify({provider:'SportsDataIO',season,players_upserted:rows.length,injury_reports:injuries.length||0,updated_at:new Date().toISOString()}),{headers:{...cors,'Content-Type':'application/json'}});
  }catch(error){return new Response(JSON.stringify({error:error.message||'Provider sync failed'}),{status:400,headers:{...cors,'Content-Type':'application/json'}});}
 });
