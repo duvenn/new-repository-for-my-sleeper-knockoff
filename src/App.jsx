@@ -732,14 +732,14 @@ function Draft({state,meId,players,commissioner,onStart,onReady,onReset,onPick,o
  return <>
   <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&<div className="header-actions">{d.status==='complete'&&<button className="secondary-button" onClick={onReset}><RefreshCw size={15}/> Reset draft</button>}{d.status!=='complete'&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}</div>}/>
   <section className="panel draft-control-strip">
-   <div className="draft-control-main"><div className="eyebrow">DRAFT STATUS</div><div className="draft-control-status"><Badge>{String(d.status||'NOT STARTED').replaceAll('_',' ').toUpperCase()}</Badge>{d.started&&<><b>{liveAuction?(nominee?.name||'Awaiting nomination'):cpuLabel}</b><small>Round {round} · Pick {(d.currentPick||0)+1} · {d.picks?.length||0} completed</small></>}</div></div>
+   <div className="draft-control-main"><div className="eyebrow">DRAFT STATUS</div><div className="draft-control-status"><Badge>{String(d.status||'NOT STARTED').replaceAll('_',' ').toUpperCase()}</Badge>{d.started&&<><b>{liveAuction?(nominee?.name||'Awaiting nomination'):cpuLabel}</b><small>Round {round} · Pick {(d.currentPick||0)+1} · {d.picks?.length||0} completed · On deck: {onDeck?.teamName||'—'}</small></>}</div></div>
    {d.started&&<div className="draft-clock-mini"><strong>{timerLabel}</strong><small>{d.paused?'Commissioner paused the room':d.autoPickEnabled?'CPU auto-pick on':'Soft timer · no forced pick'}</small></div>}
    {commissioner&&d.started&&<div className="draft-admin-actions">
     {d.paused?<button className="secondary-button small" onClick={onResume}><Play size={14}/> Resume</button>:<button className="secondary-button small" onClick={onPause}><Pause size={14}/> Pause</button>}
     <label className="draft-autopick-toggle"><input type="checkbox" checked={Boolean(d.autoPickEnabled)} onChange={e=>onAutoPickChange(e.target.checked)}/><span>CPU autopick</span></label>
     {!d.paused&&seconds===0&&<button className="secondary-button small" onClick={onForceAutopick}><Zap size={14}/> Force CPU pick</button>}
     {(d.picks?.length||0)>0&&<button className="danger-button small" onClick={()=>{if(window.confirm('Undo the most recent draft pick?'))onUndo();}}><Undo2 size={14}/> Undo pick</button>}
-    {(d.picks?.length||0)>0&&<button className="danger-button small" onClick={onReset}><RefreshCw size={14}/> Reset draft</button>}
+    <button className="danger-button small" onClick={onReset}><RefreshCw size={14}/> Reset draft</button>
    </div>}
   </section>
   {!d.started&&d.status!=='complete'&&<section className="panel draft-setup">
