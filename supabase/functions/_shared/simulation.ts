@@ -7,9 +7,28 @@ const normal=(mean:number,sd:number):number=>{const u=Math.max(1e-9,Math.random(
 const poisson=(lambda:number):number=>{if(lambda<=0)return 0;const limit=Math.exp(-lambda);let k=0,p=1;do{k++;p*=Math.random();}while(p>limit&&k<80);return k-1;};
 const asNumber=(value:unknown,fallback=0):number=>Number.isFinite(Number(value))?Number(value):fallback;
 function profile(player:JsonRecord):JsonRecord{
- const s=player.stats||{},ppg=asNumber(s.ppg,asNumber(player.ppg,10)),rpg=asNumber(s.rpg,4),threes=asNumber(s.threes,1.5);
- const ftm=asNumber(s.ftm,ppg*.15),fgm=asNumber(s.fgm,Math.max(0,(ppg-3*threes-ftm)/2));
- return {ppg,rpg,apg:asNumber(s.apg,2),spg:asNumber(s.spg,.8),bpg:asNumber(s.bpg,.4),topg:asNumber(s.topg,1.8),oreb:asNumber(s.oreb,rpg*.25),dreb:asNumber(s.dreb,rpg*.75),fgm,fga:asNumber(s.fga,fgm/.46),ftm,fta:asNumber(s.fta,ftm/.78),threes,threeAtt:asNumber(s.threeAtt,threes/.36),pf:asNumber(s.pf,2),tech:asNumber(s.tech,.02),flagrant:asNumber(s.flagrant,.001),minutes:asNumber(s.minutes,30),usage:clamp(asNumber(s.usage,.21),.08,.4),efficiency:clamp(asNumber(s.trueShooting??s.efficiency,.57),.35,.75),risk:clamp(asNumber(s.baseInjuryRisk??player.injuryProfile?.baseInjuryRisk,.022),.002,.12)};
+ const s=player.stats||{},ppg=Math.max(0,asNumber(s.ppg,asNumber(player.ppg,10))),rpg=Math.max(0,asNumber(s.rpg,4));
+ const usage=clamp(asNumber(s.usage,.21),.08,.40),trueShooting=clamp(asNumber(s.trueShooting??s.true_shooting??s.efficiency,.57),.35,.78);
+ const threePct=clamp(asNumber(s.threePct??s.fg3_pct??s.fg3Pct,.36),.18,.55),ftPct=clamp(asNumber(s.ftPct??s.ft_pct??s.ftPct,.78),.45,.98);
+ const threeAtt=Math.max(0,asNumber(s.threeAtt??s.fg3a,Math.max(.25,ppg*(usage>=.28?.16:.12))));
+ const threes=Math.max(0,asNumber(s.threes??s.fg3m,threeAtt*threePct));
+ const fta=Math.max(0,asNumber(s.fta,ppg*.14)),ftm=Math.max(0,asNumber(s.ftm,fta*ftPct));
+ const fga=Math.max(threeAtt,asNumber(s.fga,Math.max(threeAtt+1,ppg/(2*trueShooting)-.44*fta)));
+ const targetTwoMakes=Math.max(0,(ppg-3*threes-ftm)/2);
+ const twoPct=clamp(asNumber(s.twoPct??s.two_pct,targetTwoMakes/Math.max(1,fga-threeAtt)),.28,.76);
+ return {ppg,rpg,apg:Math.max(0,asNumber(s.apg,2)),spg:Math.max(0,asNumber(s.spg,.8)),bpg:Math.max(0,asNumber(s.bpg,.4)),topg:Math.max(0,asNumber(s.topg,1.8)),
+  oreb:Math.max(0,asNumber(s.oreb,rpg*.25)),dreb:Math.max(0,asNumber(s.dreb,rpg*.75)),fga,fta,ftm,ftPct,threeAtt,threes,threePct,twoPct,
+  pf:Math.max(0,asNumber(s.pf??s.personal_fouls,2)),tech:Math.max(0,asNumber(s.tech??s.technical_fouls,.02)),flagrant:Math.max(0,asNumber(s.flagrant??s.flagrant_fouls,.001)),
+  minutes:clamp(asNumber(s.minutes??s.mpg,30),4,42),usage,trueShooting,risk:clamp(asNumber(s.baseInjuryRisk??player.injuryProfile?.baseInjuryRisk,.018),.001,.12)};
+}
+function sampleBinomial(trials:number,probability:number):number{
+ const n=clamp(Math.floor(asNumber(trials,0)),0,100);let made=0;
+ for(let i=0;i<n;i++)if(Math.random()<probability)made++;
+ return made;
+}
+function emptyGameLog(entry:Entry,gameNumber:number,status:string|null=null):GameLog{
+ const player=entry.player||{},customPlayerId=entry.customPlayerId||(player.isMyPlayer?player.id:null);
+ return {ownerId:entry.ownerId,playerId:customPlayerId?null:(entry.playerId||player.id),customPlayerId,gameNumber,played:false,minutes:0,pts:0,reb:0,oreb:0,dreb:0,ast:0,stl:0,blk:0,tov:0,threes:0,threeAtt:0,threeMiss:0,fgm:0,fga:0,fgmiss:0,ftm:0,fta:0,ftmiss:0,pf:0,tech:0,flagrant:0,fantasyPoints:0,injury:status?{status}:null};
 }
 function fantasyLine(line:JsonRecord,scoring:JsonRecord):number{
  const categories=Number(line.pts>=10)+Number(line.reb>=10)+Number(line.ast>=10)+Number(line.stl>=10)+Number(line.blk>=10);
@@ -18,22 +37,30 @@ function fantasyLine(line:JsonRecord,scoring:JsonRecord):number{
 export function simulateGame(entries:Entry[],scoring:JsonRecord={},gameNumber=1):JsonRecord{
  const logs:GameLog[]=[],injuries:InjuryEvent[]=[];
  for(const entry of entries){
-  const player=entry.player,b=profile(player),playerId=entry.playerId||player.id,customPlayerId=entry.customPlayerId||(player.isMyPlayer?player.id:null);
-  if(player.injuryStatus==='OUT'||player.injuryStatus==='IR'){
-   logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,gameNumber,played:false,minutes:0,pts:0,reb:0,oreb:0,dreb:0,ast:0,stl:0,blk:0,tov:0,threes:0,threeAtt:0,threeMiss:0,fgm:0,fga:0,fgmiss:0,ftm:0,fta:0,ftmiss:0,pf:0,tech:0,flagrant:0,fantasyPoints:0,injury:{status:player.injuryStatus}});
-   continue;
+  const player=entry.player||{},b=profile(player),id=entry.playerId||entry.customPlayerId||player.id;
+  const injuryStatus=String(player.injuryStatus||player.injury_status||'').toUpperCase();
+  if(['OUT','IR','INACTIVE'].includes(injuryStatus)){logs.push(emptyGameLog(entry,gameNumber,injuryStatus));continue;}
+  if(injuryStatus==='DOUBTFUL'&&Math.random()<.65){logs.push(emptyGameLog(entry,gameNumber,'DOUBTFUL'));continue;}
+  if(injuryStatus==='QUESTIONABLE'&&Math.random()<.28){logs.push(emptyGameLog(entry,gameNumber,'QUESTIONABLE'));continue;}
+  const availability=injuryStatus==='QUESTIONABLE'?.88:injuryStatus==='DOUBTFUL'?.72:1;
+  const minutes=clamp(normal(b.minutes*availability,Math.max(2.6,b.minutes*.115)),0,44);
+  if(minutes<4){logs.push(emptyGameLog(entry,gameNumber));continue;}
+  const load=minutes/Math.max(b.minutes,1),form=clamp(normal(1,.13),.62,1.38),usageFactor=clamp(1+(b.usage-.21)*.30,.92,1.06),rateLoad=load*form*usageFactor;
+  const threeAtt=Math.max(0,poisson(b.threeAtt*rateLoad)),fga=Math.max(threeAtt,poisson(b.fga*rateLoad)),fta=poisson(b.fta*rateLoad);
+  const threes=sampleBinomial(threeAtt,b.threePct),twoMakes=sampleBinomial(Math.max(0,fga-threeAtt),b.twoPct),ftm=sampleBinomial(fta,b.ftPct);
+  const fgm=twoMakes+threes,pts=2*twoMakes+3*threes+ftm;
+  const oreb=poisson(Math.max(0,b.oreb*load*form)),dreb=poisson(Math.max(0,b.dreb*load*form)),reb=oreb+dreb;
+  const ast=poisson(Math.max(0,b.apg*rateLoad)),stl=poisson(Math.max(0,b.spg*load*form)),blk=poisson(Math.max(0,b.bpg*load*form)),tov=poisson(Math.max(0,b.topg*rateLoad));
+  const line={pts,reb,oreb,dreb,ast,stl,blk,tov,threes,threeAtt,threeMiss:threeAtt-threes,fgm,fga,fgmiss:fga-fgm,ftm,fta,ftmiss:fta-ftm,pf:poisson(Math.max(0,b.pf*load)),tech:poisson(b.tech*load),flagrant:poisson(b.flagrant*load)};
+  const customPlayerId=entry.customPlayerId||(player.isMyPlayer?player.id:null);
+  logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:id,customPlayerId,gameNumber,played:true,minutes:Number(minutes.toFixed(1)),...line,fantasyPoints:Number(fantasyLine(line,scoring).toFixed(2)),injury:null});
+  const age=clamp(asNumber(player.age,26)/27,.8,1.25),recent=clamp(asNumber(player.injuryProfile?.recentMissedGames,0)/12,0,1);
+  const injuryProbability=clamp(b.risk*clamp(load,.65,1.2)*age*(1+recent*.65),.002,.12);
+  if(Math.random()<injuryProbability){
+   const status=Math.random()<.72?'QUESTIONABLE':'OUT',estimatedGames=status==='QUESTIONABLE'?1:3;
+   logs[logs.length-1].injury={status,estimatedGames};
+   injuries.push({ownerId:entry.ownerId,playerId:customPlayerId?null:id,customPlayerId,status,estimatedGames,probability:Number(injuryProbability.toFixed(4))});
   }
-  const minutes=clamp(normal(b.minutes,b.minutes*.13),8,42),load=minutes/Math.max(b.minutes,1),age=clamp(asNumber(player.age,26)/27,.8,1.25),recent=clamp(asNumber(player.injuryProfile?.recentMissedGames,0)/12,0,1);
-  const probability=clamp(b.risk*clamp(load,.65,1.2)*age*(1+recent*.8),.005,.16),injured=Math.random()<probability,status=injured?(Math.random()<.70?'QUESTIONABLE':'OUT'):null;
-  const pts=Math.max(0,Math.round(normal(b.ppg*load*(.65+.35*b.efficiency/.57)*(.88+.12*b.usage/.21),Math.max(2,b.ppg*.23))));
-  const oreb=poisson(Math.max(.05,b.oreb*load)),dreb=poisson(Math.max(.1,b.dreb*load)),reb=oreb+dreb;
-  const ast=poisson(Math.max(.1,b.apg*load)),stl=poisson(Math.max(.05,b.spg*load)),blk=poisson(Math.max(.05,b.bpg*load)),tov=poisson(Math.max(.1,b.topg*load));
-  const threes=poisson(Math.max(.05,b.threes*load)),ftm=poisson(Math.max(.05,b.ftm*load));
-  const fgm=Math.max(0,Math.round((pts-threes-ftm)/2)),fga=Math.max(fgm,poisson(Math.max(fgm,b.fga*load)));
-  const fta=Math.max(ftm,poisson(Math.max(ftm,b.fta*load))),threeAtt=Math.max(threes,poisson(Math.max(threes,b.threeAtt*load)));
-  const line={pts,reb,oreb,dreb,ast,stl,blk,tov,threes,threeAtt,threeMiss:threeAtt-threes,fgm,fga,fgmiss:fga-fgm,ftm,fta,ftmiss:fta-ftm,pf:poisson(Math.max(.1,b.pf*load)),tech:poisson(b.tech*load),flagrant:poisson(b.flagrant*load)};
-  logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,gameNumber,played:true,minutes:Number(minutes.toFixed(1)),...line,fantasyPoints:Number(fantasyLine(line,scoring).toFixed(2)),injury:status?{status,estimatedGames:status==='QUESTIONABLE'?1:3}:null});
-  if(injured)injuries.push({ownerId:entry.ownerId,playerId:customPlayerId?null:playerId,customPlayerId,status,estimatedGames:status==='QUESTIONABLE'?1:3,probability:Number(probability.toFixed(4))});
  }
  return {logs,injuries,gameNumber};
 }
@@ -42,14 +69,13 @@ export function simulateWeek(entries:Entry[],scoring:JsonRecord={},scoringMode='
  entries.forEach(entry=>{
   const games=Math.random()<.34?3:4;let missed=0;
   for(let gameNumber=1;gameNumber<=games;gameNumber++){
-   if(missed>0){logs.push({ownerId:entry.ownerId,playerId:entry.customPlayerId?null:(entry.playerId||entry.player.id),customPlayerId:entry.customPlayerId||(entry.player.isMyPlayer?entry.player.id:null),gameNumber,played:false,minutes:0,pts:0,reb:0,oreb:0,dreb:0,ast:0,stl:0,blk:0,tov:0,threes:0,threeAtt:0,threeMiss:0,fgm:0,fga:0,fgmiss:0,ftm:0,fta:0,ftmiss:0,pf:0,tech:0,flagrant:0,fantasyPoints:0,injury:null});missed--;continue;}
+   if(missed>0){logs.push(emptyGameLog(entry,gameNumber));missed--;continue;}
    const result=simulateGame([entry],scoring,gameNumber),log=result.logs[0];logs.push(log);
    if(result.injuries.length){injuries.push(...result.injuries);missed=Math.max(0,Number(result.injuries[0].estimatedGames||1));}
   }
  });
  return {logs,injuries,scoringMode,gamePicks:{...gamePicks},createdAt:new Date().toISOString()};
 }
-
 export function calculateLockInScores(result: JsonRecord, lockedGames: Record<string, number> = {}): Record<string, number> {
   const scores: Record<string, number> = {};
   for (const log of result.logs || []) {
