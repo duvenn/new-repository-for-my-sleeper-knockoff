@@ -27,9 +27,9 @@ Deno.serve(async (req)=>{
       {id:r.custom_player_id,name:r.myplayers?.name||'MyPlayer',position:r.myplayers?.position||'SG',team:'MY',stats:r.myplayers?.stat_profile||{},ratings:r.myplayers?.ratings||{},isMyPlayer:true};
     return {ownerId:r.user_id,slot:r.slot,playerId:r.player_id,customPlayerId:r.custom_player_id,player:p};
   });
-  const {data:picks,error:picksError}=await client.from('game_picks').select('player_id,game_number').eq('league_id',league_id).eq('season',league.season).eq('week',league.week);
+  const {data:picks,error:picksError}=await client.from('game_picks').select('player_id,custom_player_id,game_number').eq('league_id',league_id).eq('season',league.season).eq('week',league.week);
   if(picksError)throw picksError;
-  const picks={};(picks||[]).forEach(p=>{if(p.player_id)picks[p.player_id]=p.game_number;});
+  const picks={};(picks||[]).forEach(p=>{const id=p.player_id||p.custom_player_id;if(id)picks[id]=p.game_number;});
   const sim=simulateWeek(entries,scoring,league.scoring_mode,picks);
   const customIds=new Set(entries.filter(e=>e.player.isMyPlayer).map(e=>e.player.id));\n  const payload={logs:sim.logs.map(g=>{const id=g.playerId||g.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(g.customPlayerId);return {ownerId:g.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(g.customPlayerId||id):null,gameNumber:g.gameNumber,played:g.played,minutes:g.minutes,stats:{pts:g.pts,reb:g.reb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes},fantasyPoints:g.fantasyPoints,injury:g.injury||null};}),injuries:sim.injuries.map(i=>{const id=i.playerId||i.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(i.customPlayerId);return {ownerId:i.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(i.customPlayerId||id):null,status:i.status,estimatedGames:i.estimatedGames,probability:i.probability};})};
   const {data:simulationId,error:saveError}=await client.rpc('save_week_simulation',{p_league_id:league_id,p_week:league.week,p_season:league.season,p_results:payload});
