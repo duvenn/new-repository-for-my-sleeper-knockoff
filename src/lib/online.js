@@ -83,3 +83,7 @@ export async function addTradeBlockEntry(leagueId,playerId,note){
 export async function removeTradeBlockEntry(entryId){
  const {error}=await supabase.from('trade_block').update({status:'removed'}).eq('id',entryId);fail(error);
 }
+
+export async function autopickDraftPlayer(leagueId){
+ const {data,error}=await supabase.rpc('autopick_draft',{p_league_id:leagueId});fail(error);return data;
+}
