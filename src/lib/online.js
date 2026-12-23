@@ -76,9 +76,9 @@ export async function pickDraftPlayer(leagueId,playerId,bid){
 export async function reviewOnlineTrade(tradeId,approve){
  const {data,error}=await supabase.rpc('review_trade',{p_trade_id:tradeId,p_approve:approve});fail(error);return data;
 }
-export async function addTradeBlockEntry(leagueId,playerId,note){
+export async function addTradeBlockEntry(leagueId,playerId,note,customPlayer=false){
  const {data:{user},error:userError}=await supabase.auth.getUser();fail(userError);
- const {data,error}=await supabase.from('trade_block').insert({league_id:leagueId,user_id:user.id,player_id:playerId,note:note||'Open to offers'}).select().single();fail(error);return data;
+ const {data,error}=await supabase.from('trade_block').insert({league_id:leagueId,user_id:user.id,player_id:customPlayer?null:playerId,custom_player_id:customPlayer?playerId:null,note:note||'Open to offers'}).select().single();fail(error);return data;
 }
 export async function removeTradeBlockEntry(entryId){
  const {error}=await supabase.from('trade_block').update({status:'removed'}).eq('id',entryId);fail(error);
