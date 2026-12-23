@@ -632,6 +632,7 @@ function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNomi
  const available=players.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>stats(b).overall-stats(a).overall);
  const availableIds=new Set(available.map(p=>p.id));
  const queue=queueIds.filter(id=>availableIds.has(id)).map(id=>players.find(p=>p.id===id)).filter(Boolean);
+ const queueDirty=queueIds.join('|')!==(d.queue||[]).join('|');
  const nominee=players.find(p=>p.id===d.nominatedPlayerId);
  const highBidder=state.members.find(m=>m.userId===d.nominatedBy);
  const myBudget=state.members.find(m=>m.userId===meId)?.auctionBudget||0;
@@ -669,7 +670,7 @@ function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNomi
    <div className="form-grid"><Field label="DRAFT TYPE"><select value={type} onChange={e=>setType(e.target.value)}><option value="snake">Snake</option><option value="linear">Linear</option><option value="auction">Auction</option></select></Field><Field label="ROUNDS"><input type="number" min="1" max="20" value={rounds} onChange={e=>setRounds(Number(e.target.value))}/></Field><Field label="PICK TIMER"><select value={timer} onChange={e=>setTimer(Number(e.target.value))}><option value="30">30 seconds</option><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></Field></div>
    {commissioner&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play size={15}/> Begin draft</button>}
   </section>}
-  {d.started&&<div className="draft-main-grid">
+  <div className="draft-main-grid">
    <section className="panel">
     <div className="panel-heading"><div><div className="eyebrow">AVAILABLE PLAYER POOL</div><h3>Draft board</h3></div><Badge>{available.length} AVAILABLE</Badge></div>
     <div className="draft-board-tools"><div className="search-box"><Search/><input placeholder="Search players or teams…" value={query} onChange={e=>setQuery(e.target.value)}/></div>{liveAuction&&!d.nominatedPlayerId&&myTurn&&<Field label="OPENING BID"><input type="number" min="1" max={myBudget} value={openingBid} onChange={e=>setOpeningBid(Number(e.target.value))}/></Field>}</div>
@@ -686,11 +687,11 @@ function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNomi
     <section className="panel draft-queue-panel">
      <div className="panel-heading"><div><div className="eyebrow">YOUR PERSONAL LIST</div><h3>Draft queue</h3></div><Badge>{queue.length}</Badge></div>
      {queue.length?<div className="draft-queue-list">{queue.map((p,i)=><div className="draft-queue-row" key={p.id}><span>{i+1}</span><PlayerAvatar player={p} size={29}/><b>{p.name}</b><div><button className="icon-button" title="Move up" disabled={i===0} onClick={()=>shiftQueue(i,-1)}><ChevronUp size={14}/></button><button className="icon-button" title="Move down" disabled={i===queue.length-1} onClick={()=>shiftQueue(i,1)}><ChevronDown size={14}/></button><button className="icon-button" title="Remove" onClick={()=>pushQueue(p.id)}><X size={14}/></button></div></div>)}</div>:<div className="draft-queue-empty"><ListOrdered size={22}/><b>Your queue is empty</b><span>Add players from the draft board. CPU picks will use this list first.</span></div>}
-     <button className="secondary-button full" disabled={queueIds.length===0} onClick={()=>onSaveQueue(queueIds)}><Save size={14}/> Save queue</button>
+     <button className="secondary-button full" disabled={!queueDirty} onClick={()=>onSaveQueue(queueIds)}><Save size={14}/> Save queue</button>
     </section>
     {liveAuction&&<section className="panel auction-current">{nominee?<><div className="eyebrow">LIVE AUCTION</div><h3>{nominee.name}</h3><div className="auction-high-bid"><span>CURRENT BID</span><strong>{'$'}{d.nominationBid||1}</strong><small>{highBidder?.teamName||'Manager'}</small></div><p className="footnote">Your auction budget: {'$'}{myBudget}</p><button className="primary-button full" disabled={d.paused||myBudget<=Number(d.nominationBid||0)} onClick={()=>onBid(Number(d.nominationBid||0)+1)}>Bid +$1</button></>:<p className="notice">The manager on the clock can nominate a player.</p>}</section>}
    </aside>
-  </div>}
+  </div>
   <section className="panel"><div className="panel-heading"><div><h3>Draft results</h3><small>Every completed pick in order</small></div><Badge>{d.picks?.length||0} PICKS</Badge></div>{d.picks?.length?<div className="table-scroll"><table className="data-table"><thead><tr><th>PICK</th><th>ROUND</th><th>TEAM</th><th>PLAYER</th><th>BID</th></tr></thead><tbody>{d.picks.map((p,i)=><tr key={p.id||i}><td>{p.pickNumber||i+1}</td><td>{p.round||1}</td><td>{state.members.find(m=>m.userId===p.ownerId)?.teamName}</td><td>{state.players.find(x=>x.id===p.playerId)?.name}</td><td>{p.bid?'$'+p.bid:'—'}</td></tr>)}</tbody></table></div>:<Empty title="Draft board is empty" body="Start the draft to make picks." icon={DraftingCompass}/>}</section>
  </>;
 }
