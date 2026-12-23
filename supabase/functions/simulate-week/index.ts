@@ -40,12 +40,14 @@ Deno.serve(async (req)=>{
   const sim=simulateWeek(entries,scoring,league.scoring_mode,gamePickMap);
   if(league.scoring_mode==='game_pick'){
     for(const row of rosterRows){
-      if(!botUserSet.has(row.user_id)||['BN','IR'].includes(row.slot))continue;
+      if(['BN','IR'].includes(row.slot))continue;
       const id=row.player_id||row.custom_player_id;
       if(!id||gamePickMap[id])continue;
-      const best=(sim.logs||[]).filter((log:any)=>log.ownerId===row.user_id&&(log.playerId||log.customPlayerId)===id&&log.played)
-        .sort((a:any,b:any)=>Number(b.fantasyPoints)-Number(a.fantasyPoints))[0];
-      if(!best)continue;
+      const candidates=(sim.logs||[]).filter((log:any)=>log.ownerId===row.user_id&&(log.playerId||log.customPlayerId)===id&&log.played);
+      if(!candidates.length)continue;
+      const best=botUserSet.has(row.user_id)
+        ?candidates.slice().sort((a:any,b:any)=>Number(b.fantasyPoints)-Number(a.fantasyPoints))[0]
+        :candidates.slice().sort((a:any,b:any)=>Number(a.gameNumber)-Number(b.gameNumber))[0];
       gamePickMap[id]=best.gameNumber;
       botDefaultPicks.push({league_id,season:league.season,week:league.week,user_id:row.user_id,player_id:row.player_id||null,custom_player_id:row.custom_player_id||null,game_number:best.gameNumber});
     }
