@@ -18,7 +18,7 @@ const fmt=n=>Number(n||0).toFixed(1),initials=s=>String(s||'TM').split(/\s+/).fi
 const stats=p=>p?.stats||{ppg:p?.ppg||10,rpg:p?.rpg||4,apg:p?.apg||2,spg:.8,bpg:.4,topg:1.8,fppg:p?.fppg||25,overall:p?.overall||70,usage:.22,trueShooting:.57,minutes:30,baseInjuryRisk:.02};
 const eligible=(p,s)=>s==='BN'||s==='IR'||s==='UTIL'||p.position===s||(s==='G'&&['PG','SG','G'].includes(p.position))||(s==='F'&&['SF','PF','F'].includes(p.position))||(['PG','SG'].includes(s)&&p.position==='G')||(['SF','PF'].includes(s)&&p.position==='F');
 function fresh(name='Kev'){
- const members=TEAMS.map((t,i)=>({userId:'demo-'+i,teamName:t[0],teamLogo:t[1],displayName:i===0?name:t[2],role:i===0?'commissioner':'manager',faab:100,wins:0,losses:0,pointsFor:0,pointsAgainst:0,auctionBudget:200}));
+ const members=TEAMS.map((t,i)=>({userId:'demo-'+i,teamName:t[0],teamLogo:t[1],displayName:i===0?name:t[2],role:i===0?'commissioner':'manager',isBot:i!==0,botStrategy:'balanced',draftReady:i!==0,faab:100,wins:0,losses:0,pointsFor:0,pointsAgainst:0,auctionBudget:200}));
  const players=seedPlayers.map(p=>({...p,position:p.position||p.pos}));
  const roster=[];let index=0;
  members.forEach((m,i)=>{for(let j=0;j<(i===0?9:5)&&index<players.length;j++,index++){const p=players[index];roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:j<5?p.position:'BN'});}});
@@ -113,7 +113,7 @@ function App(){
     s.members=s.members.slice(0,wanted);
     while(s.members.length<wanted){
      const n=s.members.length+1;
-     s.members.push({userId:'demo-'+(n-1),teamName:'Expansion Club '+n,teamLogo:'EC',displayName:'Manager '+n,role:'manager',faab:100,wins:0,losses:0,pointsFor:0,pointsAgainst:0,auctionBudget:200});
+     s.members.push({userId:'demo-'+(n-1),teamName:'Expansion Club '+n,teamLogo:'EC',displayName:'Manager '+n,role:'manager',isBot:true,botStrategy:p.settings?.botStrategy||'balanced',draftReady:true,faab:100,wins:0,losses:0,pointsFor:0,pointsAgainst:0,auctionBudget:200});
     }
     s.roster=[];
     s.league={...s.league,name:p.name,mode:p.mode,format:p.format,scoringMode:p.scoringMode,inviteCode:Math.random().toString(36).slice(2,9).toUpperCase(),settings:{...s.league.settings,...p.settings,teamCount:wanted}};
@@ -340,10 +340,11 @@ async function simulateWholeSeason(){
     if(d.type==='auction'){
      if(!d.nominatedPlayerId){
       const round=Math.floor(d.currentPick/n)+1,index=d.currentPick%n;
-      const managerIndex=round%2===0?n-1-index:index;
-      const nominator=snapshot.members[managerIndex];
+      const managerIndex=index,draftOrder=d.draftOrder?.length===n?d.draftOrder:snapshot.members.map(m=>m.userId);
+      const nominator=snapshot.members.find(m=>m.userId===draftOrder[managerIndex]);
       const draftPool=snapshot.players.filter(p=>!snapshot.roster.some(r=>r.playerId===p.id));
-      const top=rankDraftCandidates(draftPool,snapshot.league.settings?.scoring||{},d.queue||[])[0];
+      const personalQueue=nominator?.userId===meId?(d.queue||[]):[];
+      const top=rankDraftCandidates(draftPool,snapshot.league.settings?.scoring||{},personalQueue)[0];
       if(!top)return;
       change(s=>{
        s.draft.nominatedPlayerId=top.id;s.draft.nominationBid=1;s.draft.nominatedBy=nominator.userId;
@@ -380,7 +381,9 @@ async function simulateWholeSeason(){
      return;
     }
     const draftPool=snapshot.players.filter(p=>!snapshot.roster.some(r=>r.playerId===p.id));
-    const top=rankDraftCandidates(draftPool,snapshot.league.settings?.scoring||{},d.queue||[])[0];
+    const currentRound=Math.floor(d.currentPick/Math.max(n,1))+1,currentIndex=d.currentPick%Math.max(n,1),draftOrder=d.draftOrder?.length===n?d.draftOrder:snapshot.members.map(m=>m.userId),managerOrder=d.type==='snake'&&currentRound%2===0?n-1-currentIndex:currentIndex,currentManager=snapshot.members.find(m=>m.userId===draftOrder[managerOrder]);
+     const personalQueue=currentManager?.userId===meId?(d.queue||[]):[];
+     const top=rankDraftCandidates(draftPool,snapshot.league.settings?.scoring||{},personalQueue)[0];
     if(top)await draftPick(top.id,0);
    }catch(e){notify(e.message||'Autopick failed.');}
   }
@@ -703,11 +706,11 @@ function Draft({state,meId,players,commissioner,onStart,onReady,onPick,onAutopic
    }
   },1000);
   return()=>window.clearInterval(interval);
- },[d.started,d.paused,d.deadline,d.autoPickEnabled,onClock?.userId,onClock?.isBot,onAutopick]);
+ },[d.started,d.paused,d.deadline,d.autoPickEnabled,d.type,d.nominatedPlayerId,onClock?.userId,onClock?.isBot,onAutopick]);
  const pushQueue=id=>setQueueIds(list=>list.includes(id)?list.filter(x=>x!==id):list.length>=100?list:[...list,id]);
  const shiftQueue=(index,direction)=>setQueueIds(list=>{const next=[...list],target=index+direction;if(target<0||target>=next.length)return list;[next[index],next[target]]=[next[target],next[index]];return next;});
  const cpuLabel=onClock?.isBot?'AI manager':onClock?.teamName||'Manager';
- const timerLabel=d.paused?'PAUSED':d.deadline?(seconds===0?(d.autoPickEnabled||onClock?.isBot?'CPU PICK PENDING':'TIME EXPIRED · SOFT TIMER'):Math.floor(seconds/60).toString().padStart(2,'0')+':'+(seconds%60).toString().padStart(2,'0')):'—';
+ const timerLabel=d.paused?'PAUSED':d.deadline?(seconds===0?(liveAuction&&d.nominatedPlayerId?'AUCTION CLOSING':d.autoPickEnabled||onClock?.isBot?'CPU PICK PENDING':'TIME EXPIRED · SOFT TIMER'):Math.floor(seconds/60).toString().padStart(2,'0')+':'+(seconds%60).toString().padStart(2,'0')):'—';
  return <>
   <Title eyebrow="LEAGUE EVENT" title="Draft Room" subtitle="Draft board, player queue, soft timer, and commissioner controls." action={commissioner&&!d.started&&d.status!=='complete'&&<button className="primary-button" onClick={()=>onStart(type,rounds,timer)}><Play/> Start Draft</button>}/>
   <section className="panel draft-control-strip">
