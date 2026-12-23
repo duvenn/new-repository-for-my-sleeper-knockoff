@@ -1,13 +1,13 @@
 export function normalize(bundle,userId){
  const members=(bundle.members||[]).map(m=>({
   userId:m.user_id,teamName:m.team_name,teamLogo:m.team_logo||String(m.team_name||'TM').split(/\s+/).map(x=>x[0]).join('').slice(0,3),
-  displayName:m.profiles?.display_name||'Manager',role:m.role,faab:m.faab_remaining??100,
+  displayName:m.profiles?.display_name||'Manager',role:m.role,isBot:Boolean(m.is_bot),botStrategy:m.bot_strategy||'balanced',faab:m.faab_remaining??100,
   wins:m.wins||0,losses:m.losses||0,pointsFor:Number(m.points_for||0),pointsAgainst:Number(m.points_against||0),auctionBudget:m.auction_budget||200
  }));
  const providerRows=bundle.players||[];
  const hasLiveProvider=providerRows.some(p=>p.provider&&p.provider!=='seed');
  const players=(hasLiveProvider?providerRows.filter(p=>p.provider!=='seed'):providerRows).map(p=>({
-  id:p.id,name:p.full_name,position:p.position,team:p.nba_team,stats:p.stats||{
+  id:p.id,name:p.full_name,position:p.position,team:p.nba_team,espnId:p.espn_id||null,stats:p.stats||{
    ppg:p.ppg||10,rpg:p.rpg||4,apg:p.apg||2,spg:p.spg||.8,bpg:p.bpg||.4,topg:p.topg||1.8,
    fppg:p.fppg||25,overall:p.overall||70,usage:p.usage||.22,trueShooting:p.true_shooting||.57,
    minutes:p.minutes||30,baseInjuryRisk:p.base_injury_risk||.02
@@ -15,7 +15,7 @@ export function normalize(bundle,userId){
  }));
  const roster=(bundle.roster||[]).map(r=>({
   id:r.id,ownerId:r.user_id,playerId:r.player_id||r.custom_player_id,customPlayerId:r.custom_player_id||null,slot:r.slot,nickname:r.nickname||'',
-  player:r.players?{id:r.players.id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryStatus:r.players.injury_status}:
+  player:r.players?{id:r.players.id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,espnId:r.players.espn_id||null,stats:r.players.stats||{},injuryStatus:r.players.injury_status}:
    r.myplayers?{id:r.myplayers.id,name:r.myplayers.name,position:r.myplayers.position,team:'MY',stats:r.myplayers.stat_profile||{},isMyPlayer:true}:null
  })).filter(r=>r.player);
  const playerMap=new Map(players.map(p=>[p.id,p]));
