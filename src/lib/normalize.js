@@ -49,7 +49,7 @@ export function normalize(bundle,userId){
  }));
  const matchups=(bundle.matchups||[]).map(m=>({id:m.id,week:m.week,homeUserId:m.home_user_id,awayUserId:m.away_user_id,homeScore:Number(m.home_score||0),awayScore:Number(m.away_score||0),status:m.status}));
  const d=bundle.draft||{};
- const draftQueue=(bundle.draftQueue||[]).map(row=>row.player_id);
+ const draftQueue=(bundle.draftQueue||[]).filter(row=>!userId||row.user_id===userId).sort((a,b)=>a.queue_order-b.queue_order).map(row=>row.player_id);
  const draft={id:d.id,started:['live','paused'].includes(d.status),paused:d.status==='paused',status:d.status||'not_started',type:d.draft_type||'snake',rounds:d.rounds||13,timer:d.pick_timer_seconds||60,currentPick:d.current_pick||0,deadline:d.deadline,draftOrder:Array.isArray(d.draft_order)?d.draft_order:[],autoPickEnabled:Boolean(d.auto_pick_enabled),queue:draftQueue,nominatedPlayerId:d.nominated_player_id||null,nominationBid:d.nomination_bid||null,nominatedBy:d.nominated_by||null,
   picks:(d.draft_picks||[]).slice().sort((a,b)=>a.pick_number-b.pick_number).map(p=>({id:p.id,pickNumber:p.pick_number,round:p.round,ownerId:p.user_id,playerId:p.player_id||p.custom_player_id,bid:p.bid}))};
  const tradeBlock=(bundle.trade_block||[]).map(b=>({id:b.id,ownerId:b.user_id,playerId:b.player_id||b.custom_player_id,note:b.note,status:b.status}));
