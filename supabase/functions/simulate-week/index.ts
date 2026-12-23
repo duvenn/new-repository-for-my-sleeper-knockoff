@@ -22,16 +22,17 @@ Deno.serve(async (req)=>{
   if(memberError||!member)throw new Error('You are not a member of this league.');
   const {data:roster,error:rosterError}=await client.from('roster_entries').select('user_id,player_id,custom_player_id,slot,players(id,full_name,position,nba_team,stats,injury_profile),myplayers(id,name,position,stat_profile,ratings)').eq('league_id',league_id);
   if(rosterError)throw rosterError;
+  const rosterRows=(roster||[]) as any[];
   const scoring=league.settings?.scoring||{pts:1,reb:1.2,ast:1.5,stl:3,blk:3,tov:-1,three:0};
-  const entries=(roster||[]).filter(r=>!['BN','IR'].includes(r.slot)).map(r=>{
+  const entries=rosterRows.filter(r=>!['BN','IR'].includes(r.slot)).map(r=>{
     const p=r.players?{id:r.player_id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryProfile:r.players.injury_profile||{},isMyPlayer:false}:
       {id:r.custom_player_id,name:r.myplayers?.name||'MyPlayer',position:r.myplayers?.position||'SG',team:'MY',stats:r.myplayers?.stat_profile||{},ratings:r.myplayers?.ratings||{},isMyPlayer:true};
     return {ownerId:r.user_id,slot:r.slot,playerId:r.player_id,customPlayerId:r.custom_player_id,player:p};
   });
-  const {data:picks,error:picksError}=await client.from('game_picks').select('player_id,custom_player_id,game_number').eq('league_id',league_id).eq('season',league.season).eq('week',league.week);
+  const {data:dbGamePicks,error:picksError}=await client.from('game_picks').select('player_id,custom_player_id,game_number').eq('league_id',league_id).eq('season',league.season).eq('week',league.week);
   if(picksError)throw picksError;
-  const picks={};(picks||[]).forEach(p=>{const id=p.player_id||p.custom_player_id;if(id)picks[id]=p.game_number;});
-  const sim=simulateWeek(entries,scoring,league.scoring_mode,picks);
+  const gamePickMap:Record<string,number>={};(dbGamePicks||[]).forEach(p=>{const id=p.player_id||p.custom_player_id;if(id)gamePickMap[id]=p.game_number;});
+  const sim=simulateWeek(entries,scoring,league.scoring_mode,gamePickMap);
   const customIds=new Set(entries.filter(e=>e.player.isMyPlayer).map(e=>e.player.id));
   const payload={logs:sim.logs.map(g=>{const id=g.playerId||g.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(g.customPlayerId);return {ownerId:g.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(g.customPlayerId||id):null,gameNumber:g.gameNumber,played:g.played,minutes:g.minutes,stats:{pts:g.pts,reb:g.reb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes},fantasyPoints:g.fantasyPoints,injury:g.injury||null};}),injuries:sim.injuries.map(i=>{const id=i.playerId||i.customPlayerId||null;const isCustom=customIds.has(id)||Boolean(i.customPlayerId);return {ownerId:i.ownerId,playerId:isCustom?null:id,customPlayerId:isCustom?(i.customPlayerId||id):null,status:i.status,estimatedGames:i.estimatedGames,probability:i.probability};})};
   const admin=createClient(url,serviceRole,{auth:{autoRefreshToken:false,persistSession:false}});
@@ -39,6 +40,7 @@ Deno.serve(async (req)=>{
   if(saveError)throw saveError;
   return new Response(JSON.stringify({simulation_id:simulationId,week:league.week,status:league.scoring_mode==='lock_in'?'awaiting_locks':'ready',logs:payload.logs.length,injuries:payload.injuries.length}),{headers:{...cors,'Content-Type':'application/json'}});
  }catch(error){
-  return new Response(JSON.stringify({error:error.message||'Simulation failed'}),{status:400,headers:{...cors,'Content-Type':'application/json'}});
+  const message=error instanceof Error?error.message:'Simulation failed';
+  return new Response(JSON.stringify({error:message}),{status:400,headers:{...cors,'Content-Type':'application/json'}});
  }
 });
