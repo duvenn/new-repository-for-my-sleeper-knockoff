@@ -5,8 +5,8 @@ const cors = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-const num = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-const perGame = (total, games) => num(total, 0) / Math.max(1, num(games, 1));
+const num = (value: unknown, fallback = 0): number => Number.isFinite(Number(value)) ? Number(value) : fallback;
+const perGame = (total: unknown, games: unknown): number => num(total, 0) / Math.max(1, num(games, 1));
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
     if (!playersResponse.ok) throw new Error('SportsDataIO Players feed returned HTTP ' + playersResponse.status + '.');
     if (!statsResponse.ok) throw new Error('SportsDataIO PlayerSeasonStats/' + season + ' feed returned HTTP ' + statsResponse.status + '.');
 
-    const [players, seasonStats] = await Promise.all([playersResponse.json(), statsResponse.json()]);
+    const [players, seasonStats] = await Promise.all([playersResponse.json(), statsResponse.json()]) as [any[], any[]];
     if (!Array.isArray(players) || !Array.isArray(seasonStats)) throw new Error('SportsDataIO returned an unexpected response shape.');
 
     const statsById = new Map(seasonStats.filter(p => p.PlayerID != null).map(p => [String(p.PlayerID), p]));
@@ -129,7 +129,8 @@ Deno.serve(async (req) => {
       updated_at: new Date().toISOString(),
     }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error?.message || 'Provider sync failed.' }), {
+    const message = error instanceof Error ? error.message : 'Provider sync failed.';
+    return new Response(JSON.stringify({ error: message }), {
       status: 400,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
