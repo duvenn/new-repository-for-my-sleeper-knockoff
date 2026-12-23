@@ -166,6 +166,10 @@ export async function saveOnlineDraftQueue(leagueId,playerIds=[]){
  const {data,error}=await supabase.rpc('save_draft_queue',{p_league_id:leagueId,p_player_ids:playerIds});
  fail(error);return data;
 }
+export async function setOnlineDraftReady(leagueId,ready){
+ const {data,error}=await supabase.rpc('set_draft_ready',{p_league_id:leagueId,p_ready:Boolean(ready)});
+ fail(error);return data;
+}
 export async function pauseOnlineDraft(leagueId){
  const {data,error}=await supabase.rpc('pause_draft',{p_league_id:leagueId});
  fail(error);return data;
