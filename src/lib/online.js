@@ -151,3 +151,12 @@ export async function syncInjuryReports(force = false) {
  fail(error);
  return data;
 }
+
+export async function fillOnlineBotTeams(leagueId,teamCount,strategy='balanced'){
+ const {data,error}=await supabase.functions.invoke('manage-bot-teams',{body:{league_id:leagueId,team_count:Number(teamCount),strategy}});
+ fail(error);if(data?.error)throw new Error(data.error);return data;
+}
+export async function syncNBAPlayers(leagueId){
+ const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{league_id:leagueId}});
+ fail(error);if(data?.error)throw new Error(data.error);return data;
+}
