@@ -95,6 +95,37 @@ function App(){
  }
  async function joinLeague(code,teamName,myPlayer){try{if(demo){if(code.toUpperCase()!==league.inviteCode)throw new Error('Invite code is not valid for this local demo.');notify('This local demo already has one active manager.');}else{const id=await api.joinOnlineLeague(code,teamName,initials(teamName),myPlayer);const rows=await api.loadMyLeagues(meId);setLeagues(rows);await loadLeague(id,true);}setModal(null);}catch(e){notify(e.message);}}
  async function simulate(){if(state.weekResult)return notify('Finalize this week before simulating another.');setBusy(true);try{if(!demo){await api.simulateOnlineWeek(league.id);await refresh();notify('Week simulated on the league server.');}else{const entries=state.roster.filter(r=>!['BN','IR'].includes(r.slot)).map(r=>({ownerId:r.ownerId,position:r.slot,player:byId.get(r.playerId)})).filter(r=>r.player);const result=runSimulation(entries,league.settings?.scoring||SCORE,league.scoringMode,state.gamePicks||{});result.week=league.week;result.status=league.scoringMode==='lock_in'?'awaiting_locks':'ready';change(s=>{s.weekResult=result;s.gamePicks={};s.lockedGames={};result.injuries.forEach(i=>{const p=s.players.find(x=>x.id===i.playerId);if(p)p.injuryStatus=i.status;});activity(s,'Week '+s.league.week+' simulation is ready to review.');if(result.injuries.length)activity(s,result.injuries.length+' simulated injury event(s) recorded.');});if(league.scoringMode!=='lock_in')finalize(result);else notify('Games simulated. Review and lock player performances.');}}catch(e){notify(e.message||'Simulation failed.');}finally{setBusy(false);}}
+ async function simulateWholeSeason(){
+  if(league.scoringMode!=='points')return notify('Full-season simulation is available in Points mode. Lock-In and Game Pick need weekly decisions.');
+  if(state.weekResult)return notify('Finalize the current week first.');
+  setBusy(true);
+  try{
+   if(!demo){await api.simulateOnlineSeason(league.id);await refresh();notify('Regular season simulated.');}
+   else{
+    const s=JSON.parse(JSON.stringify(state));
+    const finalWeek=Number(s.league.settings?.regularSeasonWeeks||14);
+    let weeks=0;
+    while(s.league.week<=finalWeek){
+     const entries=s.roster.filter(r=>!['BN','IR'].includes(r.slot)).map(r=>({ownerId:r.ownerId,position:r.slot,player:s.players.find(p=>p.id===r.playerId)})).filter(r=>r.player);
+     const result=runSimulation(entries,s.league.settings?.scoring||SCORE,'points',{});
+     const scores={};result.logs.forEach(g=>{if(g.played)scores[g.ownerId]=(scores[g.ownerId]||0)+g.fantasyPoints;});
+     scheduleMatchups(s.members.map(m=>m.userId),s.league.week).forEach(pair=>{
+      const home=s.members.find(m=>m.userId===pair.home),away=s.members.find(m=>m.userId===pair.away);if(!home||!away)return;
+      const hs=scores[pair.home]||0,as=scores[pair.away]||0;
+      home.pointsFor+=hs;home.pointsAgainst+=as;away.pointsFor+=as;away.pointsAgainst+=hs;
+      if(hs>as)home.wins++;else if(as>hs)away.wins++;
+      s.matchups.push({id:uid(),week:s.league.week,homeUserId:pair.home,awayUserId:pair.away,homeScore:hs,awayScore:as});
+     });
+     s.weekHistory.unshift({week:s.league.week,logs:result.logs,injuries:result.injuries,scores,mode:'points'});
+     result.injuries.forEach(i=>{const p=s.players.find(x=>x.id===(i.playerId||i.customPlayerId));if(p)p.injuryStatus=i.status;});
+     s.league.week++;weeks++;
+    }
+    activity(s,'Commissioner simulated '+weeks+' regular-season weeks.');
+    persist(s);notify('Full regular season simulated · '+weeks+' weeks.');
+   }
+  }catch(e){notify(e.message||'Season simulation failed.');}
+  finally{setBusy(false);}
+ }
  function scoreWeek(r){if(r.scoringMode==='points'){const s={};r.logs.forEach(g=>s[g.ownerId]=(s[g.ownerId]||0)+(g.played?g.fantasyPoints:0));return s;}if(r.scoringMode==='game_pick'){const s={};r.logs.filter(g=>g.gameNumber===Number(r.gamePicks?.[g.playerId]||0)).forEach(g=>s[g.ownerId]=(s[g.ownerId]||0)+(g.played?g.fantasyPoints:0));return s;}return calculateLockInScores(r,state.lockedGames||{});}
  function finalize(r=state.weekResult){if(!r)return;const scores=scoreWeek(r);if(!demo){supabase.rpc('finalize_week',{p_league_id:league.id}).then(({error})=>error?notify(error.message):refresh());return;}const pairs=scheduleMatchups(state.members.map(m=>m.userId),r.week);change(s=>{pairs.forEach(pair=>{const h=s.members.find(m=>m.userId===pair.home),a=s.members.find(m=>m.userId===pair.away);if(!h||!a)return;const hs=scores[pair.home]||0,as=scores[pair.away]||0;h.pointsFor+=hs;h.pointsAgainst+=as;a.pointsFor+=as;a.pointsAgainst+=hs;if(hs>as)h.wins++;else if(as>hs)a.wins++;s.matchups.push({id:uid(),week:r.week,homeUserId:pair.home,awayUserId:pair.away,homeScore:hs,awayScore:as});});s.weekHistory.unshift({week:r.week,logs:r.logs,injuries:r.injuries,scores,mode:r.scoringMode});s.weekResult=null;s.league.week++;activity(s,'Week '+r.week+' finalized. Standings updated.');});notify('Week finalized.');}
  async function lock(id,game){if(!demo){const g=state.weekResult?.logs?.find(x=>x.playerId===id&&x.gameNumber===game);if(g){await api.setOnlineLockIn(league.id,id,g.id);await refresh();}return;}if(state.lockedGames?.[id])return notify('One performance is already locked.');change(s=>s.lockedGames[id]=game);notify('Performance locked.');}
@@ -123,7 +154,7 @@ function App(){
  return <div className="app-shell"><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="brand"><span className="brand-mark"><Activity size={18}/></span><b>COURTSIDE</b><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div>{NAV.map(([id,label,Icon],i)=><React.Fragment key={id}>{i===0&&<div className="nav-caption">LEAGUE</div>}{i===10&&<div className="nav-caption">MANAGE</div>}<button disabled={!league.id} className={'nav-item '+(page===id?'active':'')} onClick={()=>{setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button></React.Fragment>)}<div className="sidebar-bottom"><button className="league-name" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/><span><b>{league.name||'No league selected'}</b><small>{demo?'LOCAL DEMO':'ONLINE LEAGUE'}</small></span><ChevronDown size={14}/></button><div className="profile-row"><span className="profile-avatar">{initials(me?.displayName)}</span><div><b>{me?.displayName||'Manager'}</b><small>{me?.role||'manager'}</small></div><button onClick={logout}><LogOut size={16}/></button></div></div></aside>
  <main className="main-area"><header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><b>{NAV.find(x=>x[0]===page)?.[1]||'Overview'}</b></div><div className="topbar-right"><button className="league-switcher" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/>{league.name}<ChevronDown size={14}/></button><span className="mode-pill">{league.mode==='fictional'?'MYCAREER MODE':'REAL-LIFE MODE'}</span><button className="icon-button" onClick={()=>setPage('chat')}><Bell size={17}/></button><button className="primary-button small" onClick={()=>setModal({type:'create'})}><Plus/> New League</button></div></header>
  <div className="page-content">{!league.id?<div className="no-league"><Trophy/><h1>Pick your league.</h1><button className="primary-button" onClick={()=>setModal({type:'create'})}>Create League</button><button className="secondary-button" onClick={()=>setModal({type:'join'})}>Join League</button></div>:<>
- {page==='home'&&<Dashboard state={state} me={me} rank={rank} onSimulate={simulate} onGo={setPage} busy={busy} onInvite={invite}/>}
+ {page==='home'&&<Dashboard state={state} me={me} rank={rank} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}
  {page==='roster'&&<Roster roster={roster} onMove={movePlayer} onDrop={dropPlayer} onEdit={()=>setModal({type:'team'})} scoringMode={league.scoringMode} gamePicks={state.gamePicks} onGamePick={setGamePick}/>}
  {page==='players'&&<Players players={available} search={search} setSearch={setSearch} pos={pos} setPos={setPos} sort={sort} setSort={setSort} onAdd={addPlayer}/>}
@@ -144,9 +175,9 @@ function App(){
  </div>;
 }
 
-function Dashboard({state,me,rank,onSimulate,onGo,busy,onInvite}){
+function Dashboard({state,me,rank,onSimulate,onSimulateSeason,onGo,busy,onInvite}){
  const last=state.weekHistory?.[0],leaders=(last?.logs||[]).slice().sort((a,b)=>b.fantasyPoints-a.fantasyPoints).slice(0,5),matches=state.matchups.filter(m=>m.homeUserId===me.userId||m.awayUserId===me.userId),match=matches.at(-1),op=state.members.find(m=>m.userId===(match?(match.homeUserId===me.userId?match.awayUserId:match.homeUserId):''))||state.members.find(m=>m.userId!==me.userId),a=match?(match.homeUserId===me.userId?match.homeScore:match.awayScore):null,b=match?(match.homeUserId===me.userId?match.awayScore:match.homeScore):null;
- return <><Title eyebrow={'SEASON '+state.league.season+' · WEEK '+state.league.week} title={'Welcome back, '+me.displayName+'.'} subtitle={state.league.name+' · '+state.league.format+' · '+state.league.scoringMode.replace('_',' ')+' scoring'} action={<button className="primary-button" disabled={busy||Boolean(state.weekResult)} onClick={onSimulate}><Play/>{state.weekResult?'Review Week':'Simulate Week'}</button>}/>
+ return <><Title eyebrow={'SEASON '+state.league.season+' · WEEK '+state.league.week} title={'Welcome back, '+me.displayName+'.'} subtitle={state.league.name+' · '+state.league.format+' · '+state.league.scoringMode.replace('_',' ')+' scoring'} action={<div className="header-actions"><button className="secondary-button" disabled={busy||Boolean(state.weekResult)||state.league.scoringMode!=='points'} onClick={onSimulateSeason}><Zap/> Simulate Season</button><button className="primary-button" disabled={busy||Boolean(state.weekResult)} onClick={onSimulate}><Play/>{state.weekResult?'Review Week':'Simulate Week'}</button></div>}/>
  {state.league.mode==='fictional'&&<div className="info-strip purple"><Sparkles/> Fictional / MyCareer · one custom MyPlayer per manager.</div>}
  {state.weekResult&&<div className="info-strip"><Clock/> Week {state.weekResult.week} is waiting for review. <button className="text-button" onClick={()=>onGo('matchups')}>Review game logs →</button></div>}
  <div className="stat-grid"><Stat label="TEAM RECORD" value={me.wins+'–'+me.losses} detail="Regular season" icon={Trophy}/><Stat label="POINTS FOR" value={fmt(me.pointsFor)} detail="Season fantasy points" icon={Flame}/><Stat label="LEAGUE RANK" value={'#'+rank} detail={'Of '+state.members.length+' teams'} icon={BarChart3}/><Stat label="FAAB LEFT" value={'$'+me.faab} detail="Waiver budget" icon={Coins}/></div>
