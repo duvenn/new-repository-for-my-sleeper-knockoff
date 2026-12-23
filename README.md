@@ -27,7 +27,7 @@ Open the Vite URL printed in your terminal (normally `http://localhost:5173`). W
 - Snake and linear drafts, auction nominations/bids, draft timer and autopick.
 - Multi-manager trade proposal UI, player-for-player packages, future draft-pick assets, commissioner review and trade block.
 - FAAB waiver claims, league chat, activity feed, projected playoff bracket, settings and JSON export.
-- Responsive desktop/mobile layouts.
+- Responsive phone, tablet and desktop layouts, touch-safe navigation, install metadata and a cached app shell for supported browsers.
 
 The seeded player pool is **illustrative demo data**, not an authenticated live NBA feed. NBA rosters, stats and injury designations should not be treated as current until a licensed data provider has been configured and verified.
 
@@ -38,11 +38,11 @@ npm run build
 npm test
 ```
 
-GitHub Actions runs both commands on pushes and pull requests to `main`. The current tests cover player-game simulation output, Lock-In scoring, Game Pick scoring, round-robin pairings and seed-pool uniqueness.
+GitHub Actions runs the Vite production build, Node test suite and Deno type-checks for the Supabase Edge Functions on pushes and pull requests to `main`. The tests cover player-game simulation output, Lock-In scoring, Game Pick scoring, round-robin pairings and seed-pool uniqueness.
 
 ## Local demo vs. online leagues
 
-The local demo is the quickest way to play. It includes CPU manager teams and browser-local persistence. It does not provide actual accounts, shared invites, cross-device sync, synchronized draft clocks, or server-enforced transactions.
+The local demo is the quickest way to play. It includes CPU manager teams and browser-local persistence. It does not provide actual accounts, shared invites, cross-device sync, synchronized draft clocks, or server-enforced transactions. The installable app shell can cache the site entry page and built assets for return visits, but does not cache live league data or make multiplayer available offline.
 
 The repository also contains an optional Supabase online architecture. Online mode is activated only when both frontend variables below are configured:
 
