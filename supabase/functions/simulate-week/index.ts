@@ -33,23 +33,31 @@ Deno.serve(async (req)=>{
       {id:r.custom_player_id,name:r.myplayers?.name||'MyPlayer',position:r.myplayers?.position||'SG',team:'MY',stats:r.myplayers?.stat_profile||{},ratings:r.myplayers?.ratings||{},isMyPlayer:true};
     return {ownerId:r.user_id,slot:r.slot,playerId:r.player_id,customPlayerId:r.custom_player_id,player:p};
   });
-  const {data:dbGamePicks,error:picksError}=await client.from('game_picks').select('player_id,custom_player_id,game_number').eq('league_id',league_id).eq('season',league.season).eq('week',league.week);
+  const {data:dbGamePicks,error:picksError}=await client.from('game_picks').select('id,player_id,custom_player_id,game_number').eq('league_id',league_id).eq('season',league.season).eq('week',league.week);
   if(picksError)throw picksError;
-  const gamePickMap:Record<string,number>={};(dbGamePicks||[]).forEach(p=>{const id=p.player_id||p.custom_player_id;if(id)gamePickMap[id]=p.game_number;});
-  const botDefaultPicks:any[]=[];
+  const gamePickMap:Record<string,number>={};
+  const gamePickRows=new Map<string,any>();
+  (dbGamePicks||[]).forEach(p=>{const id=p.player_id||p.custom_player_id;if(id){gamePickMap[id]=p.game_number;gamePickRows.set(id,p);}});
+  const picksToUpdate:any[]=[];
+  const picksToInsert:any[]=[];
   const sim=simulateWeek(entries,scoring,league.scoring_mode,gamePickMap);
   if(league.scoring_mode==='game_pick'){
     for(const row of rosterRows){
       if(['BN','IR'].includes(row.slot))continue;
       const id=row.player_id||row.custom_player_id;
-      if(!id||gamePickMap[id])continue;
+      if(!id)continue;
       const candidates=(sim.logs||[]).filter((log:any)=>log.ownerId===row.user_id&&(log.playerId||log.customPlayerId)===id&&log.played);
       if(!candidates.length)continue;
+      const current=gamePickMap[id];
+      if(current&&candidates.some((log:any)=>Number(log.gameNumber)===Number(current)))continue;
       const best=botUserSet.has(row.user_id)
         ?candidates.slice().sort((a:any,b:any)=>Number(b.fantasyPoints)-Number(a.fantasyPoints))[0]
         :candidates.slice().sort((a:any,b:any)=>Number(a.gameNumber)-Number(b.gameNumber))[0];
       gamePickMap[id]=best.gameNumber;
-      botDefaultPicks.push({league_id,season:league.season,week:league.week,user_id:row.user_id,player_id:row.player_id||null,custom_player_id:row.custom_player_id||null,game_number:best.gameNumber});
+      const replacement={game_number:best.gameNumber};
+      const existing=gamePickRows.get(id);
+      if(existing?.id)picksToUpdate.push({id:existing.id,...replacement});
+      else picksToInsert.push({league_id,season:league.season,week:league.week,user_id:row.user_id,player_id:row.player_id||null,custom_player_id:row.custom_player_id||null,...replacement});
     }
     sim.gamePicks={...gamePickMap};
   }
@@ -80,10 +88,18 @@ Deno.serve(async (req)=>{
       autoLocked=lockRows.length;
     }
   }
-  if(league.scoring_mode==='game_pick'&&botDefaultPicks.length){
-    const {error:pickInsertError}=await admin.from('game_picks').insert(botDefaultPicks);
-    if(pickInsertError)throw pickInsertError;
-    autoPicked=botDefaultPicks.length;
+  if(league.scoring_mode==='game_pick'){
+    for(const row of picksToUpdate){
+      const {id,...values}=row;
+      const {error:pickUpdateError}=await admin.from('game_picks').update(values).eq('id',id);
+      if(pickUpdateError)throw pickUpdateError;
+      autoPicked++;
+    }
+    if(picksToInsert.length){
+      const {error:pickInsertError}=await admin.from('game_picks').insert(picksToInsert);
+      if(pickInsertError)throw pickInsertError;
+      autoPicked+=picksToInsert.length;
+    }
   }
   return new Response(JSON.stringify({simulation_id:simulationId,week:league.week,status:league.scoring_mode==='lock_in'?'awaiting_locks':'ready',logs:payload.logs.length,injuries:payload.injuries.length,botLocks:autoLocked,botGamePicks:autoPicked}),{headers:{...cors,'Content-Type':'application/json'}});
  }catch(error){
