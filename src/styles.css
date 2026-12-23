@@ -7,3 +7,12 @@
 .team-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .header-actions{display:flex;align-items:center;gap:8px}
 .trade-team-label{display:block;color:var(--green);font-size:9px;font-weight:800;letter-spacing:.5px;padding:8px 0 4px;border-top:1px solid var(--line)}
+
+.notice{background:#1c302b;border:1px solid #2c5748;border-radius:9px;padding:11px 12px;color:#a9e8d0;font-size:10px;line-height:1.5;margin:10px 0}
+.auction-current{background:#151c26;border:1px solid #3a4a5e;border-radius:10px;padding:13px;margin-top:12px}
+.auction-current h3{font-size:17px;margin:2px 0 10px}
+.auction-high-bid{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.auction-high-bid span{font-size:9px;color:var(--muted);letter-spacing:.8px}
+.auction-high-bid strong{font:700 22px 'Space Grotesk';color:var(--green)}
+.auction-high-bid small{font-size:9px;color:var(--muted)}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
