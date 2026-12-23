@@ -129,10 +129,14 @@ export async function processOnlineWaivers(leagueId){
 
 export async function loadInjuryReports() {
  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+ const throughDate = new Date(today + 'T12:00:00Z');
+ throughDate.setUTCDate(throughDate.getUTCDate() + 3);
+ const through = throughDate.toISOString().slice(0, 10);
  const { data, error } = await supabase
   .from('nba_injury_reports')
   .select('*')
   .gte('game_date', today)
+  .lte('game_date', through)
   .order('game_date', { ascending: true })
   .order('game_time', { ascending: true })
   .order('team_abbr', { ascending: true });
