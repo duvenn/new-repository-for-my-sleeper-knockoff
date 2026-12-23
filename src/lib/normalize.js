@@ -25,7 +25,7 @@ export function normalize(bundle,userId){
  const logsFor=sim=>((sim?.player_game_stats)||[]).map(g=>{
   const id=g.player_id||g.custom_player_id,p=playerMap.get(id);
   return {id:g.id,playerId:id,playerName:p?.name||'Player',team:p?.team||'MY',ownerId:g.user_id,gameNumber:g.game_number,
-   played:g.played,minutes:Number(g.minutes||0),pts:g.pts,reb:g.reb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes,
+   played:g.played,minutes:Number(g.minutes||0),pts:g.pts,reb:g.reb,oreb:g.oreb||0,dreb:g.dreb||0,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes,threeAtt:g.three_att||0,threeMiss:g.three_missed||0,fgm:g.fgm||0,fga:g.fga||0,fgmiss:g.fgmiss||0,ftm:g.ftm||0,fta:g.fta||0,ftmiss:g.ftmiss||0,pf:g.personal_fouls||0,tech:g.technical_fouls||0,flagrant:g.flagrant_fouls||0,
    fantasyPoints:Number(g.fantasy_points||0),injury:g.injury_status?{status:g.injury_status,estimatedGames:g.injury_games}:null};
  });
  const league={...bundle.league,scoringMode:bundle.league.scoring_mode,commissionerId:bundle.league.commissioner_id,inviteCode:bundle.league.invite_code};
