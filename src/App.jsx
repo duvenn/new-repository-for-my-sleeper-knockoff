@@ -404,7 +404,7 @@ function Draft({state,meId,players,commissioner,onStart,onPick,onAutopick,onNomi
       {commissioner&&<button className="primary-button full" onClick={()=>onStart(type,rounds,timer)}>Start Draft</button>}
      </>}
     {liveAuction&&<div className="auction-current">
-      {nominee?<><div className="eyebrow">NOMINATED PLAYER</div><h3>{nominee.name}</h3><div className="auction-high-bid"><span>CURRENT BID</span><strong>{'$'}{d.nominationBid||1}</strong><small>{highBidder?.teamName||'Manager'}</small></div><p className="footnote">Your auction budget: {'$'}{myBudget}</p><button className="primary-button full" disabled={myBudget<=Number(d.nominationBid||0)} onClick={()=>onBid(Number(d.nominationBid||0)+1)}>Bid +$1</button>:<p className="notice">The manager on the clock can nominate. When the timer expires, the highest-rated available player is nominated automatically.</p>}
+      {nominee?<><div className="eyebrow">NOMINATED PLAYER</div><h3>{nominee.name}</h3><div className="auction-high-bid"><span>CURRENT BID</span><strong>{'$'}{d.nominationBid||1}</strong><small>{highBidder?.teamName||'Manager'}</small></div><p className="footnote">Your auction budget: {'$'}{myBudget}</p><button className="primary-button full" disabled={myBudget<=Number(d.nominationBid||0)} onClick={()=>onBid(Number(d.nominationBid||0)+1)}>Bid +$1</button></>:<p className="notice">The manager on the clock can nominate. When the timer expires, the highest-rated available player is nominated automatically.</p>}
      </div>}
    </section>
    <section className="panel">
