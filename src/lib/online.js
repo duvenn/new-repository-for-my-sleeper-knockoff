@@ -91,3 +91,7 @@ export async function autopickDraftPlayer(leagueId){
 export async function simulateOnlineSeason(leagueId){
  const {data,error}=await supabase.functions.invoke('simulate-season',{body:{league_id:leagueId}});fail(error);return data;
 }
+
+export async function moveRosterEntry(entryId,slot){
+ const {data,error}=await supabase.rpc('set_roster_slot',{p_roster_entry_id:entryId,p_slot:slot});fail(error);return data;
+}
