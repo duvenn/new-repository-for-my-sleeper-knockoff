@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {simulateWeek,calculateLockInScores,scoreGamePick,scheduleMatchups} from '../src/lib/simulation.js';
+import {seedPlayers} from '../src/data/players.js';
 
 const profile={ppg:20,rpg:7,apg:5,spg:1,bpg:.5,topg:2,threes:2,minutes:34,usage:.24,trueShooting:.57,overall:82,baseInjuryRisk:.02};
 
@@ -49,4 +50,12 @@ test('round robin schedule never creates self-matchups or repeats a team in a we
   assert.equal(new Set(flat).size,ids.length);
   for(const pair of pairs)assert.notEqual(pair.home,pair.away);
  }
+});
+
+test('illustrative draft pool has enough unique players for a full multi-manager draft',()=>{
+ assert.ok(seedPlayers.length>=120);
+ const ids=seedPlayers.map(p=>p.id);
+ assert.equal(new Set(ids).size,ids.length);
+ const names=seedPlayers.map(p=>p.name.toLowerCase());
+ assert.equal(new Set(names).size,names.length);
 });
