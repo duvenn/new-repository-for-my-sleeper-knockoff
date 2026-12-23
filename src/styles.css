@@ -360,3 +360,90 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .injury-tools .search-box{flex-basis:100%}
   .injury-table{min-width:770px}
 }
+
+/* Mode hub, ESPN player portraits, and probability lab */
+.mode-hub{max-width:1180px;margin:10px auto 25px}
+.mode-hub-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:23px}
+.mode-hub-heading h1,.matchup-lab-hero h1{font:800 clamp(34px,5vw,52px) 'Space Grotesk';letter-spacing:-2px;margin:0}
+.mode-hub-heading p,.matchup-lab-hero p{color:var(--muted);font-size:13px;margin:8px 0 0}
+.mode-hub-mark{display:flex;align-items:center;gap:10px;font:800 12px 'Space Grotesk';letter-spacing:1.6px;color:#bac6d4}
+.mode-hub-mark svg{color:var(--green)}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mode-card{position:relative;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;border:1px solid var(--line);border-radius:17px;padding:22px;background:linear-gradient(145deg,#202934,#171d27 70%);overflow:hidden}
+.mode-card-active{border-color:#3e665b;background:radial-gradient(circle at 90% 0,#25473c 0,transparent 45%),linear-gradient(145deg,#202e2d,#171d27 70%)}
+.mode-card-locked{opacity:.78;background:linear-gradient(145deg,#202631,#171c25)}
+.mode-card-top{display:flex;justify-content:space-between;align-items:center}
+.mode-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#293744;color:#aebed0}
+.mode-card-active .mode-icon{background:#264a3d;color:var(--green)}
+.mode-tag{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:800;letter-spacing:1px;padding:6px 9px;border-radius:999px}
+.mode-tag.available{background:#17372d;color:#80e7b8}
+.mode-tag.locked{background:#34313a;color:#c4af9c}
+.mode-card h2{font:700 24px 'Space Grotesk';margin:0 0 7px}
+.mode-card p{max-width:470px;color:#a7b3c2;font-size:12px;line-height:1.65;margin:0}
+.mode-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mode-locked-note{display:flex;align-items:center;gap:8px;font-size:10px;color:#a8b0bc;border-top:1px solid #ffffff10;padding-top:14px}
+.mode-leagues{margin-top:16px}
+.mode-league-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mode-league-row{display:flex;align-items:center;gap:11px;text-align:left;padding:11px;border-radius:11px;border:1px solid var(--line);background:#141b25}
+.mode-league-row:hover{border-color:#4c6a61;background:#1a2927}
+.mode-league-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#263b39;color:var(--green);font-weight:800;font-size:10px}
+.mode-league-row>span:nth-child(2){display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.mode-league-row b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode-league-row small{color:var(--muted);font-size:9px}
+.mode-league-row>svg{color:var(--muted)}
+.mode-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:26px;color:var(--muted);text-align:center}
+.mode-empty svg{color:#8392a6}
+.mode-empty b{color:#e6ecf2;font-size:12px}.mode-empty span{font-size:10px}
+.mode-footnote{display:flex;align-items:center;gap:7px;color:#8997a8;font-size:10px;margin:15px 3px}
+.mode-footnote svg{color:var(--green)}
+.config-screen{min-height:100vh;display:flex;flex-direction:column;padding:34px max(22px,7vw);background:radial-gradient(circle at 75% 35%,#233b3b 0,transparent 42%),#12151c}
+.config-screen>div:last-child{margin:auto 0;max-width:570px}
+.config-screen h1{font:700 clamp(32px,5vw,48px) 'Space Grotesk';letter-spacing:-1.5px}
+.config-screen p{color:var(--muted);line-height:1.7}
+.player-avatar-photo{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#33475a,#1b2734);border:1px solid #4b5a6b;color:#d8e2ed;font:800 10px 'Space Grotesk';vertical-align:middle}
+.player-avatar-photo img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.player-avatar-photo>span{display:grid;place-items:center}
+.player-identity{display:flex;align-items:center;gap:9px;min-width:0}
+.player-identity>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.player-identity b{font-size:11px;line-height:1.2}
+.player-identity small{font-size:9px;color:var(--muted)}
+.lineup-slot .player-avatar-photo,.bench-player .player-avatar-photo{margin-right:1px}
+.matchup-lab{max-width:1120px;margin:0 auto}
+.matchup-lab-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+.lab-mark{display:flex;align-items:center;gap:9px;color:var(--green);font:800 10px 'Space Grotesk';letter-spacing:1.2px}
+.lab-setup{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:end;gap:16px;margin-bottom:16px}
+.lab-team-pick{display:flex;flex-direction:column;gap:7px;min-width:0}
+.lab-team-pick strong{font:700 18px 'Space Grotesk'}
+.lab-team-pick small{color:var(--muted);font-size:10px}
+.lab-team-pick select{width:100%}
+.lab-vs{font:800 12px 'Space Grotesk';color:#8d9aaa;padding-bottom:10px}
+.lab-run{white-space:nowrap}
+.lab-error{grid-column:1/-1}
+.lab-result-hero{padding:22px;margin-bottom:14px}
+.lab-result-title{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.lab-result-title h2{font:700 24px 'Space Grotesk';margin:0}
+.lab-result-title p{color:var(--muted);font-size:11px;margin:7px 0 0}
+.lab-runs{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.lab-runs b{font:700 25px 'Space Grotesk';color:var(--green)}
+.lab-runs span{color:var(--muted);font-size:8px;letter-spacing:1px}
+.probability-bar{height:13px;display:flex;overflow:hidden;border-radius:999px;background:#313a46;margin:23px 0 14px}
+.probability-a{background:#00c98b}.probability-b{background:#7895ff}.probability-tie{background:#d3ae67}
+.probability-labels{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.probability-labels>div{display:flex;flex-direction:column;gap:3px}
+.probability-labels>div:nth-child(2){text-align:center}
+.probability-labels>div:nth-child(3){text-align:right}
+.probability-labels b{font:700 22px 'Space Grotesk'}
+.probability-labels span{font-size:9px;color:var(--muted);letter-spacing:.5px}
+.lab-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.lab-interpretation{display:flex;align-items:flex-start;gap:12px}
+.lab-interpretation>svg{color:var(--green);flex:none}
+.lab-interpretation>div{flex:1}
+.lab-interpretation b{font-size:11px}
+.lab-interpretation p{color:#aab5c4;font-size:10px;line-height:1.6;margin:5px 0 0}
+.lab-empty{min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--muted)}
+.lab-empty svg{color:var(--green)}.lab-empty b{color:#e9eef4;font-size:14px}.lab-empty span{max-width:430px;font-size:11px;line-height:1.6}
+.lab-disclaimer{color:#8492a4;font-size:9px;line-height:1.6;margin-top:15px}
+.settings-savebar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:16px 0;padding:14px 16px;border:1px solid #3a4a58;background:#1b242c;border-radius:13px}
+.settings-savebar>div{display:flex;flex-direction:column;gap:4px}.settings-savebar b{font-size:11px}.settings-savebar small{color:var(--muted);font-size:9px}
+@media(max-width:900px){.lab-setup{grid-template-columns:1fr auto 1fr}.lab-run{grid-column:1/-1}.lab-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.mode-grid,.mode-league-list{grid-template-columns:1fr}.mode-hub-heading{align-items:flex-start}.mode-hub-mark{display:none}.mode-card{min-height:200px}.lab-setup{grid-template-columns:1fr}.lab-vs{display:none}.lab-run{grid-column:auto}.lab-stat-grid{gap:8px}.lab-result-title{align-items:flex-start}.lab-interpretation{flex-wrap:wrap}.lab-interpretation .secondary-button{width:100%}.settings-savebar{align-items:stretch;flex-direction:column}.matchup-lab-hero{align-items:flex-start}}
