@@ -21,7 +21,8 @@ Deno.serve(async req=>{
    const {data:league,error:leagueErr}=await db.from('leagues').select('*').eq('id',league_id).single();if(leagueErr)throw leagueErr;
    const {data:roster,error:rosterErr}=await db.from('roster_entries').select('user_id,player_id,custom_player_id,slot,players(id,full_name,position,nba_team,stats,injury_profile),myplayers(id,name,position,stat_profile,ratings)').eq('league_id',league_id).not('slot','in','("BN","IR")');
    if(rosterErr)throw rosterErr;
-   const entries=(roster||[]).map(r=>{
+   const rosterRows=(roster||[]) as any[];
+   const entries=rosterRows.map(r=>{
     const custom=Boolean(r.custom_player_id);
     const p=r.players?{id:r.player_id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryProfile:r.players.injury_profile||{},isMyPlayer:false}:{id:r.custom_player_id,name:r.myplayers?.name||'MyPlayer',position:r.myplayers?.position||'SG',team:'MY',stats:r.myplayers?.stat_profile||{},ratings:r.myplayers?.ratings||{},isMyPlayer:true};
     return {ownerId:r.user_id,slot:r.slot,playerId:r.player_id,customPlayerId:r.custom_player_id,player:p};
@@ -38,5 +39,5 @@ Deno.serve(async req=>{
   }
   const {data:updated,error:updateErr}=await db.from('leagues').select('week,season,status').eq('id',league_id).single();if(updateErr)throw updateErr;
   return new Response(JSON.stringify({weeks_simulated:completed,injury_events:totalInjuries,season:updated.season,next_week:updated.week,status:updated.status}),{headers:{...cors,'Content-Type':'application/json'}});
- }catch(error){return new Response(JSON.stringify({error:error.message||'Season simulation failed'}),{status:400,headers:{...cors,'Content-Type':'application/json'}});}
+ }catch(error){const message=error instanceof Error?error.message:'Season simulation failed';return new Response(JSON.stringify({error:message}),{status:400,headers:{...cors,'Content-Type':'application/json'}});}
 });
