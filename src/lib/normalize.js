@@ -1,27 +1,56 @@
 export function normalize(bundle,userId){
  const members=(bundle.members||[]).map(m=>({
-  userId:m.user_id,teamName:m.team_name,teamLogo:m.team_logo||String(m.team_name||'TM').split(/\\s+/).map(x=>x[0]).join('').slice(0,3),
+  userId:m.user_id,teamName:m.team_name,teamLogo:m.team_logo||String(m.team_name||'TM').split(/\s+/).map(x=>x[0]).join('').slice(0,3),
   displayName:m.profiles?.display_name||'Manager',role:m.role,faab:m.faab_remaining??100,
-  wins:m.wins||0,losses:m.losses||0,pointsFor:Number(m.points_for||0),pointsAgainst:Number(m.points_against||0),auctionBudget:m.auction_budget||200,
+  wins:m.wins||0,losses:m.losses||0,pointsFor:Number(m.points_for||0),pointsAgainst:Number(m.points_against||0),auctionBudget:m.auction_budget||200
  }));
  const players=(bundle.players||[]).map(p=>({
-  id:p.id,name:p.full_name,position:p.position,team:p.nba_team,
-  stats:p.stats||{ppg:p.ppg||10,rpg:p.rpg||4,apg:p.apg||2,spg:p.spg||.8,bpg:p.bpg||.4,topg:p.topg||1.8,fppg:p.fppg||25,overall:p.overall||70,usage:p.usage||.22,trueShooting:p.true_shooting||.57,minutes:p.minutes||30,baseInjuryRisk:p.base_injury_risk||.02},
-  injuryStatus:p.injury_status||'Healthy',provider:p.provider,source:p.source||'database',
+  id:p.id,name:p.full_name,position:p.position,team:p.nba_team,stats:p.stats||{
+   ppg:p.ppg||10,rpg:p.rpg||4,apg:p.apg||2,spg:p.spg||.8,bpg:p.bpg||.4,topg:p.topg||1.8,
+   fppg:p.fppg||25,overall:p.overall||70,usage:p.usage||.22,trueShooting:p.true_shooting||.57,
+   minutes:p.minutes||30,baseInjuryRisk:p.base_injury_risk||.02
+  },injuryStatus:p.injury_status||'Healthy',source:p.source||'database'
  }));
  const roster=(bundle.roster||[]).map(r=>({
   id:r.id,ownerId:r.user_id,playerId:r.player_id||r.custom_player_id,slot:r.slot,
-  player:r.players?{id:r.players.id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{}}:
-   r.myplayers?{id:r.myplayers.id,name:r.myplayers.name,position:r.myplayers.position,team:'MY',stats:r.myplayers.stat_profile||{},isMyPlayer:true}:null,
- }));
+  player:r.players?{id:r.players.id,name:r.players.full_name,position:r.players.position,team:r.players.nba_team,stats:r.players.stats||{},injuryStatus:r.players.injury_status}:
+   r.myplayers?{id:r.myplayers.id,name:r.myplayers.name,position:r.myplayers.position,team:'MY',stats:r.myplayers.stat_profile||{},isMyPlayer:true}:null
+ })).filter(r=>r.player);
+ const playerMap=new Map(players.map(p=>[p.id,p]));
+ roster.forEach(r=>playerMap.set(r.playerId,r.player));
+ const simulations=(bundle.simulations||[]).slice().sort((a,b)=>(b.season-a.season)||(b.week-a.week));
+ const logsFor=sim=>((sim?.player_game_stats)||[]).map(g=>{
+  const id=g.player_id||g.custom_player_id,p=playerMap.get(id);
+  return {id:g.id,playerId:id,playerName:p?.name||'Player',team:p?.team||'MY',ownerId:g.user_id,gameNumber:g.game_number,
+   played:g.played,minutes:Number(g.minutes||0),pts:g.pts,reb:g.reb,ast:g.ast,stl:g.stl,blk:g.blk,tov:g.tov,threes:g.threes,
+   fantasyPoints:Number(g.fantasy_points||0),injury:g.injury_status?{status:g.injury_status,estimatedGames:g.injury_games}:null};
+ });
  const league={...bundle.league,scoringMode:bundle.league.scoring_mode,commissionerId:bundle.league.commissioner_id,inviteCode:bundle.league.invite_code};
+ const current=simulations.find(s=>s.season===league.season&&s.week===league.week&&s.status!=='cancelled');
+ const weekResult=current&&current.status!=='finalized'?{
+  id:current.id,week:current.week,status:current.status,scoringMode:current.scoring_mode,
+  logs:logsFor(current),injuries:(bundle.injuries||[]).filter(i=>i.simulation_id===current.id).map(i=>({
+   playerId:i.player_id||i.custom_player_id,ownerId:i.user_id,status:i.status,estimatedGames:i.estimated_games,probability:i.probability
+  }))
+ }:null;
+ const currentLockIns=(bundle.lockIns||[]).filter(x=>x.season===league.season&&x.week===league.week);
+ const currentLogs=logsFor(current);
+ const logById=new Map(currentLogs.map(g=>[g.id,g.gameNumber]));
+ const lockedGames={};currentLockIns.forEach(x=>{const key=x.player_id||x.custom_player_id;lockedGames[key]=logById.get(x.game_stat_id)||1;});
+ const gamePicks={};(bundle.gamePicks||[]).filter(x=>x.season===league.season&&x.week===league.week).forEach(x=>{gamePicks[x.player_id||x.custom_player_id]=x.game_number;});
  const messages=(bundle.messages||[]).map(m=>({id:m.id,userId:m.user_id,displayName:m.profiles?.display_name||'Manager',body:m.body,createdAt:m.created_at}));
  const trades=(bundle.trades||[]).map(t=>({
   id:t.id,status:t.status,proposerId:t.proposer_id,notes:t.notes,createdAt:t.created_at,
   participants:(t.trade_participants||[]).map(x=>({userId:x.user_id,status:x.status})),
-  assets:(t.trade_assets||[]).map(x=>({fromUserId:x.from_user_id,toUserId:x.to_user_id,playerId:x.player_id,draftPickId:x.draft_pick_id,assetName:x.asset_name})),
+  assets:(t.trade_assets||[]).map(x=>({fromUserId:x.from_user_id,toUserId:x.to_user_id,playerId:x.player_id||x.custom_player_id,draftPickId:x.draft_pick_id,assetName:x.asset_name}))
  }));
  const matchups=(bundle.matchups||[]).map(m=>({id:m.id,week:m.week,homeUserId:m.home_user_id,awayUserId:m.away_user_id,homeScore:Number(m.home_score||0),awayScore:Number(m.away_score||0),status:m.status}));
- const draft=bundle.draft?{...bundle.draft,started:bundle.draft.status==='live',currentPick:bundle.draft.current_pick||0,type:bundle.draft.draft_type||'snake',rounds:bundle.draft.rounds||13,timer:bundle.draft.pick_timer_seconds||60,picks:(bundle.draft.draft_picks||[]).map(p=>({id:p.id,pickNumber:p.pick_number,round:p.round,ownerId:p.user_id,playerId:p.player_id,bid:p.bid}))}:{started:false,status:'not_started',type:'snake',rounds:13,timer:60,currentPick:0,picks:[]};
- return {league,members,players,roster,messages,trades,matchups,draft,activity:[],weekHistory:[],weekResult:null,lockedGames:{},gamePicks:{},tradeBlock:bundle.trade_block||[],waiverClaims:bundle.waivers||[],currentUserId:userId};
+ const d=bundle.draft||{};
+ const draft={id:d.id,started:d.status==='live',status:d.status||'not_started',type:d.draft_type||'snake',rounds:d.rounds||13,timer:d.pick_timer_seconds||60,currentPick:d.current_pick||0,deadline:d.deadline,
+  picks:(d.draft_picks||[]).slice().sort((a,b)=>a.pick_number-b.pick_number).map(p=>({id:p.id,pickNumber:p.pick_number,round:p.round,ownerId:p.user_id,playerId:p.player_id||p.custom_player_id,bid:p.bid}))};
+ const tradeBlock=(bundle.trade_block||[]).map(b=>({id:b.id,ownerId:b.user_id,playerId:b.player_id||b.custom_player_id,note:b.note,status:b.status}));
+ const waiverClaims=(bundle.waivers||[]).map(w=>({id:w.id,userId:w.user_id,playerId:w.player_id||w.custom_player_id,bid:w.bid,dropPlayerId:w.drop_player_id,status:w.status,createdAt:w.created_at}));
+ const activity=(bundle.activity||[]).map(a=>({id:a.id,text:a.payload?.text||a.event_type.replaceAll('_',' '),createdAt:a.created_at}));
+ const weekHistory=simulations.filter(s=>s.status==='finalized').map(s=>({week:s.week,logs:logsFor(s),injuries:(bundle.injuries||[]).filter(i=>i.simulation_id===s.id),scores:s.results?.scores||{},mode:s.scoring_mode}));
+ return {league,members,players,roster,messages,trades,matchups,draft,tradeBlock,trade_block:tradeBlock,waiverClaims,waivers:waiverClaims,activity,weekHistory,weekResult,lockedGames,gamePicks,currentUserId:userId};
 }
