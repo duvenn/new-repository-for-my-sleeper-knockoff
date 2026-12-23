@@ -122,13 +122,13 @@ function getTeamProjection(entries,generatedLogs,ownerId,mode,lockedGames={},gam
  for(const entry of entries){
   const id=entry.playerId||entry.customPlayerId||entry.player?.id;
   if(!id)continue;
-  const logs=generatedLogs.filter(log=>(log.playerId||log.customPlayerId)===id&&log.ownerId===ownerId&&log.played);
+  const saved=existingLogs.filter(log=>(log.playerId||log.customPlayerId)===id&&log.ownerId===ownerId);
+  const logs=(saved.length?saved:generatedLogs.filter(log=>(log.playerId||log.customPlayerId)===id&&log.ownerId===ownerId)).filter(log=>log.played);
   if(mode==='lock_in'){
    const lockedGame=lockedGames[id];
    if(lockedGame!==undefined&&lockedGame!==null){
-    const actual=existingLogs.find(log=>log.ownerId===ownerId&&(log.playerId||log.customPlayerId)===id&&Number(log.gameNumber)===Number(lockedGame)&&log.played);
-    const projected=logs.find(log=>Number(log.gameNumber)===Number(lockedGame));
-    total+=Number((actual||projected)?.fantasyPoints||0);
+    const fixed=logs.find(log=>Number(log.gameNumber)===Number(lockedGame));
+    total+=Number(fixed?.fantasyPoints||0);
    }else if(logs.length){
     total+=Math.max(...logs.map(log=>Number(log.fantasyPoints||0)));
    }
