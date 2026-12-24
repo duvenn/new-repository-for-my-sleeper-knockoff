@@ -71,7 +71,7 @@ function App(){
  const persist=s=>{setState(s);if(demo)localStorage.setItem('courtside-react-v1',JSON.stringify(s));};
  const change=fn=>{const s=JSON.parse(JSON.stringify(state));fn(s);persist(s);};
  const activity=(s,text)=>s.activity.unshift({id:uid(),text,createdAt:new Date().toISOString()});
- const activeLeagueRef=useRef(activeLeague),meIdRef=useRef(meId);
+ const activeLeagueRef=useRef(activeLeague),meIdRef=useRef(meId),playerSyncAttempted=useRef(new Set());
  useEffect(()=>{activeLeagueRef.current=activeLeague;},[activeLeague]);
  useEffect(()=>{meIdRef.current=meId;},[meId]);
  const refresh=async()=>{const id=activeLeagueRef.current;if(!supabase||demo||!id)return;try{const b=await api.loadLeagueBundle(id);if(activeLeagueRef.current===id)setState(normalize(b,meIdRef.current));}catch(error){console.warn('Courtside sync:',error.message||error);}};
@@ -86,7 +86,30 @@ function App(){
   return()=>window.clearInterval(timer);
  },[session?.user?.id,demo]);
 
- async function loadLeague(id,quiet=false){setBusy(true);try{const b=await api.loadLeagueBundle(id);setState(normalize(b,meId));setActiveLeague(id);setPage('matchups');if(!quiet)notify('League loaded.');}catch(e){notify(e.message);}finally{setBusy(false);}}
+ async function loadLeague(id,quiet=false){
+  setBusy(true);
+  try{
+   let bundle=await api.loadLeagueBundle(id);
+   setState(normalize(bundle,meId));setActiveLeague(id);setPage('matchups');
+   let syncNotice='';
+   const isCommissioner=bundle.league?.commissioner_id===meId;
+   if(supabase&&!demo&&isCommissioner&&!playerSyncAttempted.current.has(id)){
+    playerSyncAttempted.current.add(id);
+    const {count,error:countError}=await supabase.from('players').select('id',{count:'exact',head:true});
+    if(!countError&&!count){
+     try{
+      const sync=await api.syncNBAPlayers(id);
+      bundle=await api.loadLeagueBundle(id);
+      setState(normalize(bundle,meId));
+      syncNotice=' Player pool loaded with '+Number(sync.players_upserted||0)+' ESPN players.';
+     }catch(syncError){
+      syncNotice=' Player pool sync needs a retry from League Settings → Sync NBA players: '+(syncError.message||'feed unavailable');
+     }
+    }
+   }
+   if(!quiet||syncNotice)notify('League loaded.'+syncNotice);
+  }catch(e){notify(e.message);}finally{setBusy(false);}
+ }
  useEffect(()=>{if(!activeLeague||demo||!supabase)return;const channel=supabase.channel('league-'+activeLeague).on('postgres_changes',{event:'*',schema:'public',table:'league_messages',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'league_members',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'players'},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trade_block',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'roster_entries',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'drafts',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'draft_queue',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'auction_bids',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'trades',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'matchups',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'lock_ins',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'game_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'waiver_claims',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'injury_events',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'week_simulations',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'player_game_stats',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'future_draft_picks',filter:'league_id=eq.'+activeLeague},refresh).on('postgres_changes',{event:'*',schema:'public',table:'league_activity',filter:'league_id=eq.'+activeLeague},refresh).subscribe((status)=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('Courtside realtime status:',status);});const poll=window.setInterval(()=>refresh(),45000);const onFocus=()=>{if(document.visibilityState==='visible')refresh();};document.addEventListener('visibilitychange',onFocus);return()=>{window.clearInterval(poll);document.removeEventListener('visibilitychange',onFocus);supabase.removeChannel(channel);};},[activeLeague,demo]);
  async function demoMode(){setDemo(true);setSession(null);setActiveLeague(null);setLeagues([]);setModal(null);persist(fresh());setPage('matchups');notify('Local demo loaded.');}
  async function logout(){if(supabase)await supabase.auth.signOut();setSession(null);setDemo(false);setActiveLeague(null);setLeagues([]);setPage('menu');}
