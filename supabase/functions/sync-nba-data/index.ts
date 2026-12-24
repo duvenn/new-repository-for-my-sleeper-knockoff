@@ -231,7 +231,7 @@ Deno.serve(async (req: Request) => {
 
     const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
     const existingResult = await admin.from('players')
-      .select('id,provider_id,espn_id,stats,overall,injury_status,injury_profile')
+      .select('id,provider_id,espn_id,stats,overall,injury_status,injury_profile,source_updated_at')
       .eq('provider', 'espn');
     if (existingResult.error) throw existingResult.error;
     const existingByEspn = new Map((existingResult.data ?? []).map((row: Json) => [String(row.espn_id || row.provider_id), row]));
@@ -266,9 +266,17 @@ Deno.serve(async (req: Request) => {
 
     // The individual ESPN v3 season-stats endpoint returns full per-player categories,
     // including shooting splits, rebounds, assists, steals, blocks and turnovers.
-    const statsById = new Map<string, Json>();
+    const statsById = new Map<string, PlayerStats>();
+    const nowMs = Date.now();
+    const needsStats = athletes.filter(({ athlete }) => {
+      const prior = existingByEspn.get(String(athlete.id));
+      const age = prior?.source_updated_at ? nowMs - new Date(prior.source_updated_at).getTime() : Infinity;
+      const fresh = prior?.stats?.statsAvailable && age >= 0 && age < 6 * 60 * 60 * 1000;
+      if (fresh) statsById.set(String(athlete.id), prior.stats as PlayerStats);
+      return !fresh;
+    });
     let individualStats = 0;
-    const individual = await mapLimit(athletes, 8, async row => {
+    const individual = await mapLimit(needsStats, 8, async row => {
       const id = String(row.athlete.id);
       try {
         const payload = await fetchJson(
@@ -276,20 +284,19 @@ Deno.serve(async (req: Request) => {
           12000,
         );
         individualStats++;
-        return [id, payload] as const;
+        return [id, parseStats(payload)] as const;
       } catch (error) {
         console.warn('[sync-nba-data] stats unavailable for athlete ' + id + ':', error);
         return [id, null] as const;
       }
     });
-    for (const [id, payload] of individual) if (payload) statsById.set(id, payload);
+    for (const [id, parsed] of individual) if (parsed) statsById.set(id, parsed);
 
     const now = new Date().toISOString();
     const rows = athletes.map(({ athlete, team }) => {
       const providerId = String(athlete.id);
       const prior = existingByEspn.get(providerId);
-      const rawStats = statsById.get(providerId) ?? null;
-      const parsed = rawStats ? parseStats(rawStats) : null;
+      const parsed = statsById.get(providerId) ?? null;
       const stats = parsed?.statsAvailable
         ? parsed
         : prior?.stats?.statsAvailable
