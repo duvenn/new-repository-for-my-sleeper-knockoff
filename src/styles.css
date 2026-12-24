@@ -994,3 +994,17 @@ input:focus,select:focus,textarea:focus{border-color:#b7f36b;box-shadow:0 0 0 3p
 .account-profile-card b{font-size:13px;color:#edf5fb}
 .account-profile-card small{font-size:10px;color:#91a4ba;overflow-wrap:anywhere}
 .auth-overlay .modal-card{max-width:440px;width:100%;background:#111d2c;border:1px solid #354b64;border-radius:18px}
+
+.playoff-series{display:flex;flex-direction:column;gap:5px}
+.playoff-series .bracket-team{min-width:0}
+.playoff-series .bracket-team>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.playoff-winner{color:#9de8c3;background:#1b332d;border-radius:7px;padding-left:8px}
+.playoff-game-history{margin-top:6px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.playoff-game-history>div{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+.playoff-sim-button{width:100%;margin-top:8px}
+.playoff-waiting,.playoff-advance,.playoff-qualification{font-size:10px;color:var(--muted);padding-top:8px}
+.playoff-advance{color:#9de8c3;font-weight:700}
+.playoff-champion{margin-bottom:16px;text-align:center;border-color:#38725a;background:#1a302b}
+.playoff-champion h2{font:700 28px 'Space Grotesk';margin:6px 0}
+.playoff-champion p{color:var(--muted);margin:0}
+.playoff-error{margin-bottom:14px}
