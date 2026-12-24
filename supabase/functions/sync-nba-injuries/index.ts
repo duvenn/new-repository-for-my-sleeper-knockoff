@@ -16,11 +16,11 @@ function clean(value: unknown): string {
   return String(value ?? '').trim();
 }
 function normalizedName(value: unknown): string {
-  return clean(value).normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '')
+  return clean(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 function normalizedStatus(value: unknown): string {
-  const status = clean(value).toLowerCase().replace(/[_\\s]+/g, '-');
+  const status = clean(value).toLowerCase().replace(/[_\s]+/g, '-');
   if (status === 'out' || status.includes('injured-reserve') || status === 'ir') return 'OUT';
   if (status === 'doubtful') return 'DOUBTFUL';
   if (status === 'questionable' || status === 'gtd') return 'QUESTIONABLE';
@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
 
     return new Response(JSON.stringify({
       provider: 'ESPN public NBA league-wide injury feed',
-      season: '2026-27',
+      season: String(new Date().getUTCMonth() >= 8 ? new Date().getUTCFullYear() : new Date().getUTCFullYear() - 1) + '-' + String(new Date().getUTCMonth() >= 8 ? new Date().getUTCFullYear() + 1 : new Date().getUTCFullYear()).slice(-2),
       source_timestamp: new Date().toISOString(),
       listed_injuries: injuries.length,
       player_statuses_updated: updated,
