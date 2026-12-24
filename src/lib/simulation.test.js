@@ -12,6 +12,15 @@ test('players marked OUT never receive an active simulated box score',()=>{
  assert.equal(result.logs[0].fantasyPoints,0);
 });
 
+test('players without verified season stats do not receive generated box scores',()=>{
+ const noStats=player('no-stats',{stats:{ppg:0,rpg:0,apg:0,spg:0,bpg:0,topg:0,minutes:0,statsAvailable:false}});
+ const result=simulateGame([{ownerId:'team-a',playerId:'no-stats',player:noStats}],scoring);
+ assert.equal(result.logs.length,1);
+ assert.equal(result.logs[0].played,false);
+ assert.equal(result.logs[0].fantasyPoints,0);
+ assert.equal(result.logs[0].injury.status,'NO SEASON STATS');
+});
+
 test('simulated shooting box scores remain mathematically consistent',()=>{
  const entries=Array.from({length:30},(_,i)=>({ownerId:'team-a',playerId:'p'+i,player:player('p'+i)}));
  const result=simulateGame(entries,scoring);
