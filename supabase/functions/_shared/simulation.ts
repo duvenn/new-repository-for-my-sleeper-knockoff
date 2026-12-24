@@ -41,10 +41,11 @@ export function simulateGame(entries:Entry[],scoring:JsonRecord={},gameNumber=1)
  for(const entry of entries){
   const player=entry.player||{},b=profile(player),id=entry.playerId||entry.customPlayerId||player.id;
   const injuryStatus=String(player.injuryStatus||player.injury_status||'').toUpperCase();
+  if(player.stats?.statsAvailable===false){logs.push(emptyGameLog(entry,gameNumber,'NO SEASON STATS'));continue;}
   if(['OUT','IR','INACTIVE'].includes(injuryStatus)){logs.push(emptyGameLog(entry,gameNumber,injuryStatus));continue;}
   if(injuryStatus==='DOUBTFUL'&&Math.random()<.65){logs.push(emptyGameLog(entry,gameNumber,'DOUBTFUL'));continue;}
-  if(injuryStatus==='QUESTIONABLE'&&Math.random()<.28){logs.push(emptyGameLog(entry,gameNumber,'QUESTIONABLE'));continue;}
-  const availability=injuryStatus==='QUESTIONABLE'?.88:injuryStatus==='DOUBTFUL'?.72:1;
+  if(['QUESTIONABLE','DAY-TO-DAY'].includes(injuryStatus)&&Math.random()<.28){logs.push(emptyGameLog(entry,gameNumber,injuryStatus));continue;}
+  const availability=['QUESTIONABLE','DAY-TO-DAY'].includes(injuryStatus)?.88:injuryStatus==='DOUBTFUL'?.72:1;
   const minutes=clamp(normal(b.minutes*availability,Math.max(2.6,b.minutes*.115)),0,44);
   if(minutes<4){logs.push(emptyGameLog(entry,gameNumber));continue;}
   const load=minutes/Math.max(b.minutes,1),form=clamp(normal(1,.13),.62,1.38),usageFactor=clamp(1+(b.usage-.21)*.30,.92,1.06),rateLoad=load*form*usageFactor;

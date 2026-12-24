@@ -452,7 +452,7 @@ async function resetDraft(){
  {page==='playoffs'&&<Playoffs state={state}/>}
  {page==='chat'&&<Chat state={state} meId={meId} text={chatText} setText={setChatText} onSend={sendChat} online={!demo}/>}
  {page==='settings'&&<SettingsPage state={state} me={me} commissioner={commissioner} onSave={saveSettings} onTeam={saveTeam} onInvite={invite} onExport={exportSave} onFillBots={fillBotTeams} onSyncPlayers={syncPlayerPool}/>}
- </>}</div><footer className="app-footer"><span>COURTSIDE SIM ENGINE · {demo?'LOCAL DEMO':'ONLINE LEAGUE'}</span><span>{demo?'Local demo · no live NBA data':'NBA.com player stats · NBA official availability reports'}</span></footer></main>
+ </>}</div><footer className="app-footer"><span>COURTSIDE SIM ENGINE · {demo?'LOCAL DEMO':'ONLINE LEAGUE'}</span><span>{demo?'Local demo · no live NBA data':'ESPN NBA season stats · ESPN player availability feed'}</span></footer></main>
  <nav className="mobile-bottom-nav" aria-label="Main navigation">{[['matchups','Match',CalendarDays],['roster','Team',Users],['players','Players',Search],['league','League',Trophy]].map(([id,label,Icon])=><button type="button" key={id} className={page===id?'active':''} onClick={()=>{setPage(id);setMobile(false);}} disabled={!league.id}><Icon size={18}/><span>{label}</span></button>)}</nav>
  {modal?.type==='profile'&&session&&<Modal title="Your account" subtitle="Your Courtside account stays signed in on this device." onClose={()=>setModal(null)}><div className="account-profile-card"><span className="account-avatar account-profile-avatar">{initials(session.user.user_metadata?.display_name||session.user.email)}</span><div><b>{session.user.user_metadata?.display_name||'Courtside Manager'}</b><small>{session.user.email}</small></div></div><p className="footnote">Your session is stored securely by Supabase and restored when you reopen Courtside.</p><button className="danger-button full" onClick={()=>{setModal(null);logout();}}><LogOut size={15}/> Sign out</button></Modal>}
  {modal?.type==='auth'&&<Login onClose={()=>setModal(null)} initialMode={authMode}/>}
@@ -577,15 +577,18 @@ function Roster({roster,onMove,onDrop,onEdit,scoringMode,gamePicks,onGamePick}){
 
 function InjuryReport({online}){
  const [rows,setRows]=useState([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[filter,setFilter]=useState('ALL'),[query,setQuery]=useState('');
+ async function loadStatuses(){
+  setRows(await api.loadPlayerInjuryStatuses());
+ }
  async function refresh(force=false){
   if(!online)return;
   setLoading(true);setError('');
   try{
    await api.syncInjuryReports(force);
-   setRows(await api.loadInjuryReports());
+   await loadStatuses();
   }catch(e){
-   setError(e.message||'Could not refresh the official injury report.');
-   try{setRows(await api.loadInjuryReports());}catch{}
+   setError(e.message||'Could not refresh ESPN player availability.');
+   try{await loadStatuses();}catch(loadError){setError(loadError.message||e.message||'Could not load player availability.');}
   }finally{setLoading(false);}
  }
  useEffect(()=>{
@@ -594,38 +597,37 @@ function InjuryReport({online}){
   const timer=window.setInterval(()=>refresh(false),15*60*1000);
   return()=>window.clearInterval(timer);
  },[online]);
- const playerRows=rows.filter(row=>row.player_name);
- const pending=rows.filter(row=>!row.player_name);
- const statusOf=row=>String(row.current_status||'PENDING').toUpperCase();
- const counts=['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].reduce((all,status)=>({...all,[status]:playerRows.filter(row=>statusOf(row)===status).length}),{});
- const visible=playerRows.filter(row=>{
-  const status=statusOf(row),name=String(row.player_name||'').toLowerCase(),team=String(row.team_abbr||'').toLowerCase(),matchup=String(row.matchup||'').toLowerCase();
-  return (filter==='ALL'||status===filter)&&(!query||name.includes(query)||team.includes(query)||matchup.includes(query));
+ const statusOf=row=>String(row.current_status||'UNKNOWN').toUpperCase();
+ const filters=['ALL','OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','DAY-TO-DAY','SUSPENDED','AVAILABLE'];
+ const counts=filters.slice(1).reduce((all,status)=>({...all,[status]:rows.filter(row=>statusOf(row)===status).length}),{});
+ const visible=rows.filter(row=>{
+  const status=statusOf(row),name=String(row.player_name||'').toLowerCase(),team=String(row.team_abbr||'').toLowerCase(),reason=String(row.reason||'').toLowerCase();
+  return (filter==='ALL'||status===filter)&&(!query||name.includes(query)||team.includes(query)||reason.includes(query));
  });
- const playerName=value=>String(value||'').includes(',')?String(value).split(',').reverse().map(x=>x.trim()).join(' '):value;
- const dateLabel=value=>value?new Date(String(value).slice(0,10)+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'—';
- const timeLabel=value=>value?String(value).replace('T',' ').slice(0,16)+' ET':'—';
- const titleStatus=value=>String(value||'').toLowerCase().replace(/\\b\\w/g,letter=>letter.toUpperCase());
+ const statusLabel=value=>value==='DAY-TO-DAY'?'Day to day':String(value||'Unknown').toLowerCase().replace(/\b\w/g,letter=>letter.toUpperCase());
+ const dateLabel=value=>{
+  if(!value)return '—';
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?String(value):date.toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ };
  return <>
-  <Title eyebrow="LEAGUE INTELLIGENCE" title="Injury Report" subtitle="Official player availability, tied to each game and report version." action={<button className="secondary-button" onClick={()=>refresh(true)} disabled={!online||loading}><RefreshCw size={15} className={loading?'is-spinning':''}/>{loading?'Updating':'Refresh report'}</button>}/>
+  <Title eyebrow="LEAGUE INTELLIGENCE" title="Injury Report" subtitle="Player availability and injury notes from ESPN's league-wide NBA feed." action={<button className="secondary-button" onClick={()=>refresh(true)} disabled={!online||loading}><RefreshCw size={15} className={loading?'is-spinning':''}/>{loading?'Updating':'Refresh report'}</button>}/>
   <section className="injury-hero">
-   <div className="injury-hero-copy"><div className="eyebrow">THE AVAILABILITY BOARD</div><h2>Know who's<br/><em>taking the floor.</em></h2><p>Game-specific statuses from the NBA's official injury reports. A player missing from a report is not automatically healthy.</p><div className="injury-source-line"><span className="live-pip"/>{online?'NBA report feed · refreshes every 15 minutes':'Local demo · official feed unavailable'}</div></div>
+   <div className="injury-hero-copy"><div className="eyebrow">THE AVAILABILITY BOARD</div><h2>Know who's<br/><em>taking the floor.</em></h2><p>Current player statuses and reported injury details. A status here is not a guarantee that a player will be active for a specific game.</p><div className="injury-source-line"><span className="live-pip"/>{online?'ESPN NBA availability feed · refreshes every 15 minutes':'Local demo · live availability unavailable'}</div></div>
    <div className="injury-counts">
-    {['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].map(status=><div className={'injury-count '+status.toLowerCase()} key={status}><span>{status}</span><b>{online?counts[status]||0:'—'}</b></div>)}
+    {['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','DAY-TO-DAY','SUSPENDED'].map(status=><div className={'injury-count '+status.toLowerCase().replaceAll('-','-')} key={status}><span>{statusLabel(status)}</span><b>{online?counts[status]||0:'—'}</b></div>)}
    </div>
   </section>
-  {!online&&<div className="injury-notice"><HeartPulse/><div><b>Connect to an online league to view live reports.</b><p>The local demo uses simulated league data and does not download official availability reports.</p></div></div>}
-  {online&&error&&<div className="injury-error">{error} {rows.length?'Showing the last successfully synced report.':''}</div>}
+  {!online&&<div className="injury-notice"><HeartPulse/><div><b>Connect to an online league to view current availability.</b><p>The local demo keeps its simulated data separate from live NBA feeds.</p></div></div>}
+  {online&&error&&<div className="injury-error">{error} {rows.length?'Showing the last successfully synced player statuses.':''}</div>}
   <section className="panel injury-board">
-   <div className="panel-heading"><div><div className="eyebrow">GAME STATUS</div><h3>Player availability</h3><small>{online?visible.length+' player listings across '+new Set(rows.map(r=>r.game_date)).size+' game dates':'Official listings appear here when online'}</small></div><span className="badge">{online?pending.length+' TEAM REPORTS PENDING':'OFFLINE'}</span></div>
-   <div className="injury-tools"><div className="search-box"><Search/><input placeholder="Search player, team, matchup…" value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="injury-filters">{['ALL','OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].map(status=><button key={status} className={filter===status?'selected':''} onClick={()=>setFilter(status)}>{status==='ALL'?'All':titleStatus(status)}</button>)}</div></div>
-   {online&&visible.length>0?<div className="table-scroll"><table className="data-table injury-table"><thead><tr><th>PLAYER</th><th>GAME</th><th>TEAM</th><th>STATUS</th><th>REASON</th><th>REPORTED (ET)</th></tr></thead><tbody>{visible.map(row=><tr key={row.id}><td><b>{playerName(row.player_name)}</b><small className="table-sub">{dateLabel(row.game_date)}{row.game_time?' · '+row.game_time:''}</small></td><td><span className="matchup-tag">{row.matchup||'—'}</span></td><td>{row.team_abbr||'—'}</td><td><span className={'injury-status '+statusOf(row).toLowerCase()}>{titleStatus(statusOf(row))}</span></td><td className="injury-reason">{row.reason||'No reason listed'}</td><td className="injury-time">{timeLabel(row.report_datetime)}</td></tr>)}</tbody></table></div>:online?<div className="injury-empty"><HeartPulse/><b>{loading?'Loading official availability…':'No player listings for the selected filters.'}</b><p>{rows.length?'Try another status or clear your search.':'The official report may not have been published for the upcoming games yet.'}</p></div>:<div className="injury-empty"><HeartPulse/><b>Official availability is an online feature.</b><p>Explore the rest of the local demo while keeping the league data separate.</p></div>}
+   <div className="panel-heading"><div><div className="eyebrow">PLAYER STATUS</div><h3>Current availability</h3><small>{online?visible.length+' player listings':'Live player listings appear here when online'}</small></div><span className="badge">{online?rows.length+' LISTED PLAYERS':'OFFLINE'}</span></div>
+   <div className="injury-tools"><div className="search-box"><Search/><input placeholder="Search player, team, or injury… " value={query} onChange={e=>setQuery(e.target.value)}/></div><div className="injury-filters">{filters.map(status=><button key={status} className={filter===status?'selected':''} onClick={()=>setFilter(status)}>{status==='ALL'?'All':statusLabel(status)}</button>)}</div></div>
+   {online&&visible.length>0?<div className="table-scroll"><table className="data-table injury-table"><thead><tr><th>PLAYER</th><th>TEAM</th><th>STATUS</th><th>INJURY / UPDATE</th><th>REPORTED</th></tr></thead><tbody>{visible.map(row=><tr key={row.id}><td><b>{row.player_name}</b></td><td>{row.team_abbr||'—'}</td><td><span className={'injury-status '+statusOf(row).toLowerCase()}>{statusLabel(statusOf(row))}</span></td><td className="injury-reason">{row.reason||'No additional details listed'}</td><td className="injury-time">{dateLabel(row.report_datetime)}</td></tr>)}</tbody></table></div>:online?<div className="injury-empty"><HeartPulse/><b>{loading?'Loading player availability…':error?'Could not load the ESPN availability feed':'No active injury listings are currently published.'}</b><p>{rows.length?'Try another status or clear your search.':'The player list must be synced from League Settings before statuses can be matched.'}</p></div>:<div className="injury-empty"><HeartPulse/><b>Live availability is an online feature.</b><p>Explore the local demo while keeping its data separate.</p></div>}
   </section>
-  {online&&pending.length>0&&<section className="injury-pending"><div><b>{pending.length} team submission{pending.length===1?'':'s'} not filed yet</b><p>NBA report rows marked NOT YET SUBMITTED. These are team-level filing states, not player injury statuses.</p></div><div className="pending-teams">{pending.map(row=><span key={row.id}>{row.team_abbr} · {dateLabel(row.game_date)}</span>)}</div></section>}
-  <div className="injury-attribution">Source: NBA official game-day injury reports, structured by SportsDataverse under CC BY 4.0. <a href="https://www.nba.com/players/injury-report" target="_blank" rel="noreferrer">Open NBA injury report <ChevronRight size={13}/></a></div>
+  <div className="injury-attribution">Source: ESPN public NBA roster and injury endpoints. <a href="https://www.espn.com/nba/injuries" target="_blank" rel="noreferrer">Open ESPN NBA injuries <ChevronRight size={13}/></a></div>
  </>;
 }
-
 
 function LeagueCenter({state,me,commissioner,onGo,onInvite}){
  const cards=[['draft','Draft Room','Draft board, player queue, timer, and CPU picks',DraftingCompass],['waivers','Waivers & Free Agency','FAAB claims and free-agent pickups',Wallet],['trades','Trade Center','Offers, multi-team packages, and trade block',ArrowLeftRight],['standings','Standings','Records, points for, and playoff seeding',BarChart3],['playoffs','Playoffs','Projected postseason bracket',Trophy],['chat','League Chat','Talk with league managers',MessageCircle],['injuries','Injury Report','NBA game-day player availability',HeartPulse],['settings','Commissioner Settings','Scoring, schedule, rosters, and league controls',Settings]];
@@ -790,7 +792,7 @@ function SettingsPage({state,me,commissioner,onSave,onTeam,onInvite,onExport,onR
   <section className="panel"><h3>Scoring · 22 categories</h3><p className="footnote">Every stat category below is included in the simulation scoring calculation.</p><Field label="SCORING MODE"><select value={mode} onChange={e=>setMode(e.target.value)} disabled={!commissioner}><option value="points">Points</option><option value="lock_in">Lock-In</option><option value="game_pick">Game Pick</option></select></Field><div className="score-grid">{[['pts','Points'],['reb','Rebounds'],['oreb','Offensive rebounds'],['dreb','Defensive rebounds'],['ast','Assists'],['stl','Steals'],['blk','Blocks'],['tov','Turnovers'],['doubleDouble','Double-double'],['tripleDouble','Triple-double'],['tech','Technical fouls'],['flagrant','Flagrant fouls'],['pf','Personal fouls'],['fgm','Field goals made'],['fga','Field goals attempted'],['fgmiss','Field goals missed'],['ftm','Free throws made'],['ftmiss','Free throws missed'],['fta','Free throws attempted'],['three','3-pointers made'],['threeAtt','3-pointers attempted'],['threeMiss','3-pointers missed']].map(([k,l])=><Field label={l.toUpperCase()} key={k}><input type="number" step=".1" value={score[k]??0} disabled={!commissioner} onChange={e=>setScore({...score,[k]:Number(e.target.value)})}/></Field>)}</div></section>
   <section className="panel"><h3>Season & Transactions</h3><Field label="TEAM COUNT TARGET"><select value={teamCount} onChange={e=>setTeamCount(Number(e.target.value))} disabled={!commissioner}>{[4,6,8,10,12,14,16].map(n=><option key={n} value={n}>{n} teams</option>)}</select></Field><Field label="PLAYOFF TEAMS"><select value={playoffs} onChange={e=>setPlayoffs(Number(e.target.value))} disabled={!commissioner}>{[2,4,6,8].map(n=><option key={n} value={n}>{n} teams</option>)}</select></Field><Field label="REGULAR SEASON WEEKS"><select value={regularWeeks} onChange={e=>setRegularWeeks(Number(e.target.value))} disabled={!commissioner}>{[10,12,14,16,18,20].map(n=><option key={n} value={n}>{n} weeks</option>)}</select></Field><Field label="TRADE DEADLINE WEEK"><select value={tradeDeadline} onChange={e=>setTradeDeadline(Number(e.target.value))} disabled={!commissioner}>{[8,10,12,14,16,18,20].map(n=><option key={n} value={n}>Week {n}</option>)}</select></Field><Field label="WAIVER TYPE"><select value={waiverMode} onChange={e=>setWaiverMode(e.target.value)} disabled={!commissioner}><option value="faab">FAAB bidding</option><option value="rolling">Rolling priority</option><option value="daily">Daily waivers</option></select></Field><Toggle label="Allow commissioner review on trades" value={veto} setValue={setVeto} disabled={!commissioner}/><Toggle label="Simulated injuries" value={injuries} setValue={setInjuries} disabled={!commissioner}/></section>
   <section className="panel"><h3>Draft & Rosters</h3><Field label="DEFAULT DRAFT"><select value={draft} onChange={e=>setDraft(e.target.value)} disabled={!commissioner}><option value="snake">Snake</option><option value="linear">Linear</option><option value="auction">Auction</option></select></Field><Field label="STARTING FAAB"><input type="number" value={faab} onChange={e=>setFaab(e.target.value)} disabled={!commissioner}/></Field><Toggle label="Auto-fill unclaimed slots with AI managers" value={botFill} setValue={setBotFill} disabled={!commissioner}/><Field label="AI DRAFT STRATEGY"><select value={botStrategy} onChange={e=>setBotStrategy(e.target.value)} disabled={!commissioner}><option value="balanced">Balanced roster</option><option value="best_available">Best player available</option><option value="upside">High-upside picks</option></select></Field><button className="secondary-button full" disabled={!commissioner} onClick={()=>onFillBots({teamCount:Number(teamCount),strategy:botStrategy})}><Users/> Fill open team slots with AI</button><small className="muted">{state.members.filter(m=>m.isBot).length} AI managers currently in this league.</small></section>
-  <section className="panel"><h3>Commissioner Tools</h3><button className="secondary-button full" onClick={onExport}><Copy/> Export league backup</button><button className="secondary-button full" onClick={onInvite}><UserPlus/> Copy manager invite</button><button className="secondary-button full" onClick={onSyncPlayers}><RefreshCw/> Sync NBA players + ESPN headshots</button><p className="footnote">Player sync pulls NBA player stats and attaches ESPN athlete IDs for player photography.</p></section>
+  <section className="panel"><h3>Commissioner Tools</h3><button className="secondary-button full" onClick={onExport}><Copy/> Export league backup</button><button className="secondary-button full" onClick={onInvite}><UserPlus/> Copy manager invite</button><button className="secondary-button full" onClick={onSyncPlayers}><RefreshCw/> Sync NBA players + ESPN headshots</button><p className="footnote">Player sync loads current ESPN NBA rosters, season statistics, and athlete IDs for player photography.</p></section>
  </div>
  {commissioner&&<div className="settings-savebar"><div><b>Save league configuration</b><small>Changes apply to this league and its managers.</small></div><button className="primary-button" onClick={()=>{onSave({name,format,scoringMode:mode,settings:{...state.league.settings,teamCount:Number(teamCount),regularSeasonWeeks:Number(regularWeeks),tradeDeadlineWeek:Number(tradeDeadline),waiverMode,playoffTeams:Number(playoffs),faabBudget:Number(faab),draftType:draft,injuriesEnabled:injuries,tradeVeto:veto,botTeamsEnabled:botFill,botStrategy,scoring:score}});onTeam(team,initials(team));}}>Save Settings</button></div>}
  </>;
