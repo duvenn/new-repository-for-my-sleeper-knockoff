@@ -290,9 +290,10 @@ Deno.serve(async (req: Request) => {
       throw new Error('ESPN returned only ' + athletes.length + ' unique NBA roster players. No player records were changed.');
     }
 
-    // The individual ESPN v3 season-stats endpoint returns full per-player categories,
-    // including shooting splits, rebounds, assists, steals, blocks and turnovers.
+    // ESPN's by-athlete leaderboard returns hundreds of players per request.
+    // Pull stat groups in bulk instead of issuing one request for every rostered athlete.
     const statsById = new Map<string, PlayerStats>();
+    const rawStatsById = new Map<string, Record<string, number>>();
     const nowMs = Date.now();
     const needsStats = athletes.filter(({ athlete }) => {
       const prior = existingByEspn.get(String(athlete.id));
@@ -301,22 +302,52 @@ Deno.serve(async (req: Request) => {
       if (fresh) statsById.set(String(athlete.id), prior.stats as PlayerStats);
       return !fresh;
     });
-    let individualStats = 0;
-    const individual = await mapLimit(needsStats, 8, async row => {
-      const id = String(row.athlete.id);
+    const statGroups = ['offensive', 'defensive', 'rebounding', 'shooting', 'general', 'miscellaneous'];
+    let leaderboardRequests = 0;
+    for (const group of statGroups) {
       try {
-        const payload = await fetchJson(
-          'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/' + encodeURIComponent(id) + '/stats?season=' + END_YEAR + '&seasontype=2',
-          12000,
-        );
-        individualStats++;
-        return [id, parseStats(payload)] as const;
+        const base = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete';
+        const query = 'region=us&lang=en&contentorigin=espn&season=' + END_YEAR
+          + '&seasontype=2&limit=500&page=1&category=' + encodeURIComponent(group);
+        const first = await fetchJson(base + '?' + query);
+        if (!Array.isArray(first?.athletes)) {
+          throw new Error('ESPN leaderboard response did not contain an athlete list.');
+        }
+        leaderboardRequests++;
+        const pages = Math.max(1, Math.min(10, number(first?.pagination?.pages, 1)));
+        const payloads = [first];
+        if (pages > 1) {
+          const more = await mapLimit(
+            Array.from({ length: pages - 1 }, (_, index) => index + 2),
+            3,
+            page => fetchJson(base + '?' + query.replace('page=1', 'page=' + page)),
+          );
+          payloads.push(...more);
+          leaderboardRequests += more.length;
+        }
+        for (const payload of payloads) {
+          for (const row of payload?.athletes ?? []) {
+            const id = String(row?.athlete?.id ?? '').trim();
+            if (!id) continue;
+            const merged = rawStatsById.get(id) ?? {};
+            for (const statistic of row?.statistics ?? []) {
+              if (statistic?.name) {
+                merged[String(statistic.name)] = number(statistic.displayValue ?? statistic.value);
+              }
+            }
+            rawStatsById.set(id, merged);
+          }
+        }
       } catch (error) {
-        console.warn('[sync-nba-data] stats unavailable for athlete ' + id + ':', error);
-        return [id, null] as const;
+        console.warn('[sync-nba-data] leaderboard group ' + group + ' unavailable:', error);
       }
-    });
-    for (const [id, parsed] of individual) if (parsed) statsById.set(id, parsed);
+    }
+    for (const [id, raw] of rawStatsById) {
+      const parsed = parseStats({ statistics: { names: Object.keys(raw), values: Object.values(raw) } });
+      if (parsed.statsAvailable) statsById.set(id, parsed);
+    }
+    const individualStats = 0;
+    const leaderboardPlayers = rawStatsById.size;
 
     const now = new Date().toISOString();
     const rows = athletes.map(({ athlete, team }) => {
@@ -371,7 +402,9 @@ Deno.serve(async (req: Request) => {
       players_upserted: rows.length,
       players_with_season_stats: rowsWithStats,
       players_without_season_stats: rows.length - rowsWithStats,
-      individual_stats_requests: individualStats,
+      leaderboard_requests: leaderboardRequests,
+      leaderboard_players: leaderboardPlayers,
+      cached_player_stats: athletes.length - needsStats.length,
       updated_at: now,
     }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   } catch (error) {
