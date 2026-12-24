@@ -157,9 +157,12 @@ function parseStats(payload: Json | null): PlayerStats {
   const ftPct = fta > 0 ? ftm / fta : 0;
   const trueShooting = ppg > 0 && fga + fta * 0.44 > 0
     ? ppg / (2 * (fga + 0.44 * fta))
-    : (value(map, 'FG%', 'fieldGoalPct') || 0) * 0.5;
+    : (value(map, 'FG%', 'fieldGoalPct') || 0) > 1
+        ? (value(map, 'FG%', 'fieldGoalPct') || 0) / 100
+        : (value(map, 'FG%', 'fieldGoalPct') || 0);
   const fppg = ppg + rpg * 1.2 + apg * 1.5 + spg * 3 + bpg * 3 - topg;
-  const statsAvailable = gamesPlayed > 0 || ppg > 0 || rpg > 0 || apg > 0 || minutes > 0;
+  const statsAvailable = gamesPlayed > 0 || ppg > 0 || rpg > 0 || apg > 0 || minutes > 0
+    || fga > 0 || threeAtt > 0 || fta > 0;
   return {
     gamesPlayed, minutes, ppg, rpg, oreb, dreb, apg, spg, bpg, topg, fgm, fga,
     threes, threeAtt, ftm, fta, pf, threePct, ftPct,
@@ -261,37 +264,11 @@ Deno.serve(async (req: Request) => {
       throw new Error('ESPN returned only ' + athletes.length + ' unique NBA roster players. No player records were changed.');
     }
 
-    // ESPN's NBA leaderboard endpoint returns the current-season stat rows in pages.
+    // The individual ESPN v3 season-stats endpoint returns full per-player categories,
+    // including shooting splits, rebounds, assists, steals, blocks and turnovers.
     const statsById = new Map<string, Json>();
-    try {
-      const base = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete';
-      const first = await fetchJson(base + '?season=' + END_YEAR + '&seasontype=2&limit=500&page=1');
-      const pages = Math.max(1, Math.min(20, number(first?.pagination?.pages, 1)));
-      const pagesPayload = [first];
-      if (pages > 1) {
-        const more = await mapLimit(Array.from({ length: pages - 1 }, (_, index) => index + 2), 4,
-          page => fetchJson(base + '?season=' + END_YEAR + '&seasontype=2&limit=500&page=' + page));
-        pagesPayload.push(...more);
-      }
-      for (const payload of pagesPayload) {
-        for (const row of payload?.athletes ?? []) {
-          const athlete = row?.athlete;
-          const id = String(athlete?.id ?? row?.athlete?.id ?? '').trim();
-          if (!id) continue;
-          const raw: Json = {};
-          for (const statistic of row?.statistics ?? []) {
-            if (statistic?.name) raw[statistic.name] = number(statistic.value ?? statistic.displayValue);
-          }
-          statsById.set(id, { statistics: { names: Object.keys(raw), values: Object.values(raw) } });
-        }
-      }
-    } catch (error) {
-      console.warn('[sync-nba-data] leaderboard unavailable; fetching player stats individually:', error);
-    }
-
     let individualStats = 0;
-    const missingStats = athletes.filter(row => !statsById.has(String(row.athlete.id)));
-    const individual = await mapLimit(missingStats, 8, async row => {
+    const individual = await mapLimit(athletes, 8, async row => {
       const id = String(row.athlete.id);
       try {
         const payload = await fetchJson(
