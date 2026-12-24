@@ -145,6 +145,27 @@ export async function loadInjuryReports() {
  return data || [];
 }
 
+export async function loadPlayerInjuryStatuses() {
+ const { data, error } = await supabase
+  .from('players')
+  .select('id,full_name,nba_team,injury_status,injury_profile,source_updated_at')
+  .eq('provider','espn')
+  .order('full_name',{ascending:true});
+ fail(error);
+ return (data||[])
+  .filter(row=>!['HEALTHY','UNKNOWN',''].includes(String(row.injury_status||'').toUpperCase()))
+  .map(row=>({
+   id:row.id,
+   player_name:row.full_name,
+   team_abbr:row.nba_team,
+   current_status:row.injury_status,
+   reason:row.injury_profile?.reason||row.injury_profile?.detail||row.injury_profile?.type||'No additional details listed',
+   injury_type:row.injury_profile?.type||null,
+   report_datetime:row.injury_profile?.reportDate||row.source_updated_at,
+   source_updated_at:row.source_updated_at,
+  }));
+}
+
 export async function syncInjuryReports(force = false) {
  const { data, error } = await supabase.functions.invoke('sync-nba-injuries', {
   body: { force: Boolean(force) },
