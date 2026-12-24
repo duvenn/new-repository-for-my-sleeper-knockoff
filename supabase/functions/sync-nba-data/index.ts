@@ -31,7 +31,7 @@ function number(value: unknown, fallback = 0): number {
   return Number.isFinite(Number(value)) ? Number(value) : fallback;
 }
 function splitMadeAttempted(value: unknown): [number, number] {
-  const match = String(value ?? '').match(/([0-9.]+)\\s*[-/]\\s*([0-9.]+)/);
+  const match = String(value ?? '').match(/([0-9.]+)\s*[-/]\s*([0-9.]+)/);
   return match ? [number(match[1]), number(match[2])] : [0, 0];
 }
 function normalizePosition(value: unknown): string {
