@@ -1,7 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Activity,ArrowLeftRight,BarChart3,Bell,CalendarDays,Check,ChevronDown,ChevronRight,Clock,Coins,DraftingCompass,Flame,Home,LogOut,Menu,MessageCircle,Plus,Search,Settings,Sparkles,Trophy,Users,Wallet,X,Zap,Play,Copy,Lock,UserPlus,Trash2,HeartPulse,RefreshCw,Target,ExternalLink,ListOrdered,Save,Pause,Undo2,ChevronUp} from 'lucide-react';
 import {seedPlayers} from './data/players';
-import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation,simulateMatchupOdds,getProjectedFantasyPoints,rankDraftCandidates} from './lib/simulation';
+import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation,simulateGame,simulateMatchupOdds,getProjectedFantasyPoints,rankDraftCandidates} from './lib/simulation';
+import {createPlayoffBracket,recordPlayoffGame} from './lib/playoffs';
 import Landing from './components/Landing.jsx';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
 import * as api from './lib/online';
@@ -449,6 +450,15 @@ async function resetDraft(){
    }catch(e){notify(e.message||'Draft pick failed.');}
   }
   async function saveSettings(p){try{if(!demo){const {error}=await supabase.from('leagues').update({name:p.name,format:p.format,scoring_mode:p.scoringMode,settings:p.settings}).eq('id',league.id);if(error)throw error;await refresh();}else change(s=>{s.league.name=p.name;s.league.format=p.format;s.league.scoringMode=p.scoringMode;s.league.settings=p.settings;});notify('Settings saved.');}catch(e){notify(e.message);}}
+ async function savePlayoffBracket(bracket){
+  const settings={...(league.settings||{}),playoffBracket:bracket};
+  if(!demo){
+   const {error}=await supabase.from('leagues').update({settings}).eq('id',league.id);
+   if(error)throw error;
+   setState(current=>({...current,league:{...current.league,settings}}));
+   await refresh();
+  }else change(s=>{s.league.settings={...(s.league.settings||{}),playoffBracket:bracket};});
+ }
  async function fillBotTeams(p){try{const result=await api.fillOnlineBotTeams(league.id,p.teamCount,p.strategy);await refresh();notify((result.created||0)+' AI manager(s) added to the league.');}catch(e){notify(e.message||'Could not fill open team slots.');}}
  async function syncPlayerPool(){try{const result=await api.syncNBAPlayers(league.id);await refresh();notify('Updated '+(result.players_upserted||0)+' NBA players and ESPN photo IDs.');}catch(e){notify(e.message||'Could not sync NBA players.');}}
  async function saveTeam(name,logo){try{if(!demo){const {error}=await supabase.from('league_members').update({team_name:name,team_logo:logo}).eq('league_id',league.id).eq('user_id',meId);if(error)throw error;await refresh();}else change(s=>{const m=s.members.find(x=>x.userId===meId);m.teamName=name;m.teamLogo=logo;});notify('Team identity saved.');}catch(e){notify(e.message);}}
@@ -472,7 +482,7 @@ async function resetDraft(){
  {page==='trades'&&<Trades state={state} meId={meId} commissioner={commissioner} onPropose={()=>setModal({type:'trade'})} onRespond={respondTrade} onReview={reviewTrade} onBlockAdd={addBlockEntry} onBlockRemove={removeBlockEntry}/>}
  {page==='draft'&&<Draft state={state} meId={meId} players={available} commissioner={commissioner} onStart={startDraft} onReady={setDraftReady} onReset={resetDraft} onPick={draftPick} onAutopick={autoDraftPick} onNominate={nominateAuction} onBid={submitAuctionBid} onSaveQueue={saveDraftQueue} onPause={pauseDraft} onResume={resumeDraft} onUndo={undoDraftPick} onForceAutopick={forceDraftPick} onAutoPickChange={setDraftAutoPick}/>}
  {page==='standings'&&<Standings state={state}/>}
- {page==='playoffs'&&<Playoffs state={state}/>}
+ {page==='playoffs'&&<Playoffs state={state} meId={meId} commissioner={commissioner} onPersist={savePlayoffBracket}/>}
  {page==='chat'&&<Chat state={state} meId={meId} text={chatText} setText={setChatText} onSend={sendChat} online={!demo}/>}
  {page==='settings'&&<SettingsPage state={state} me={me} commissioner={commissioner} onSave={saveSettings} onTeam={saveTeam} onInvite={invite} onExport={exportSave} onFillBots={fillBotTeams} onSyncPlayers={syncPlayerPool}/>}
  </>}</div><footer className="app-footer"><span>COURTSIDE SIM ENGINE · {demo?'LOCAL DEMO':'ONLINE LEAGUE'}</span><span>{demo?'Local demo · no live NBA data':'ESPN NBA season stats · ESPN player availability feed'}</span></footer></main>
@@ -804,7 +814,106 @@ function Draft({state,meId,players,commissioner,onStart,onReady,onReset,onPick,o
  </>;
 }
 function Standings({state}){const rows=state.members.slice().sort((a,b)=>b.wins-a.wins||((b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst)));return <><Title eyebrow="LEAGUE TABLE" title="Standings" subtitle="Season records, points for, and points differential."/><section className="panel"><div className="table-scroll"><table className="data-table"><thead><tr><th>RANK</th><th>TEAM</th><th>W</th><th>L</th><th>WIN %</th><th>PF</th><th>PA</th><th>DIFF</th></tr></thead><tbody>{rows.map((m,i)=><tr key={m.userId}><td>#{i+1}</td><td><b>{m.teamName} {m.isBot&&<Badge>AI</Badge>}</b><small className="table-sub">{m.displayName}</small></td><td>{m.wins}</td><td>{m.losses}</td><td>{(100*m.wins/Math.max(1,m.wins+m.losses)).toFixed(1)}%</td><td>{fmt(m.pointsFor)}</td><td>{fmt(m.pointsAgainst)}</td><td>{fmt(m.pointsFor-m.pointsAgainst)}</td></tr>)}</tbody></table></div></section></>;}
-function Playoffs({state}){const ranked=state.members.slice().sort((a,b)=>b.wins-a.wins||((b.pointsFor-b.pointsAgainst)-(a.pointsFor-a.pointsAgainst))),teams=ranked.slice(0,Number(state.league.settings?.playoffTeams||4)),pairs=[];for(let i=0;i<Math.floor(teams.length/2);i++)pairs.push([teams[i],teams[teams.length-1-i]]);return <><Title eyebrow="POSTSEASON" title="Playoff Bracket" subtitle="Projected bracket based on regular-season standings."/><div className="info-strip"><Trophy/> Bracket preview only. Playoffs start after the regular season.</div><section className="panel"><h3>First Round</h3><div className="bracket-grid">{pairs.map((p,i)=><div className="bracket-match" key={i}><small>QUARTERFINAL {i+1}</small>{p.map(t=><div className="bracket-team" key={t.userId}><span>#{ranked.indexOf(t)+1}</span><b>{t.teamName}</b><small>{t.wins}-{t.losses}</small></div>)}</div>)}</div></section></>;}
+function Playoffs({state,meId,commissioner,onPersist}){
+ const [working,setWorking]=useState(false),[error,setError]=useState('');
+ const settings=state.league?.settings||{},bracket=settings.playoffBracket||null;
+ const playoffCount=Number(settings.playoffTeams||4),regularWeeks=Number(settings.regularSeasonWeeks||14);
+ const completedWeeks=Math.max(Number(state.league?.week||1)-1,Number(state.weekHistory?.length||0));
+ const seasonComplete=completedWeeks>=regularWeeks;
+ const ranked=state.members.slice().sort((a,b)=>Number(b.wins||0)-Number(a.wins||0)
+  ||((Number(b.pointsFor||0)-Number(b.pointsAgainst||0))-(Number(a.pointsFor||0)-Number(a.pointsAgainst||0))));
+ const seeds=bracket?.seeds||ranked.slice(0,playoffCount).map((team,index)=>({
+  seed:index+1,userId:team.userId,teamName:team.teamName,displayName:team.displayName,wins:team.wins,losses:team.losses,
+ }));
+ const playersById=new Map((state.players||[]).map(player=>[player.id,player]));
+ const activePlayersFor=userId=>(state.roster||[])
+  .filter(entry=>entry.ownerId===userId&&!['BN','IR'].includes(String(entry.slot||'').toUpperCase()))
+  .map(entry=>({...entry,player:entry.player||playersById.get(entry.playerId||entry.customPlayerId)}))
+  .filter(entry=>entry.player&&entry.player.stats?.statsAvailable!==false);
+ const readyTeams=ranked.slice(0,playoffCount).filter(team=>activePlayersFor(team.userId).length>0).length;
+ const champion=bracket?.seeds?.find(team=>team.userId===bracket.championId);
+ const teamById=userId=>bracket?.seeds?.find(team=>team.userId===userId)||ranked.find(team=>team.userId===userId);
+ async function startPlayoffs(){
+  setWorking(true);setError('');
+  try{
+   if(!commissioner)throw new Error('Only the commissioner can start the playoffs.');
+   if(!seasonComplete)throw new Error('Finish all '+regularWeeks+' regular-season weeks before starting the playoffs.');
+   if(ranked.length<playoffCount)throw new Error('There are not enough managers to fill this playoff bracket.');
+   if(readyTeams<playoffCount)throw new Error('Every playoff team needs at least one active roster player with usable season stats.');
+   const next=createPlayoffBracket(ranked,playoffCount);
+   await onPersist(next);
+  }catch(e){setError(e.message||'Could not start the playoffs.');}
+  finally{setWorking(false);}
+ }
+ async function simulateSeriesGame(game){
+  setWorking(true);setError('');
+  try{
+   if(!commissioner)throw new Error('Only the commissioner can simulate playoff games.');
+   const home=teamById(game.homeUserId),away=teamById(game.awayUserId);
+   if(!home||!away)throw new Error('Both teams must be set before this series can be played.');
+   const homeEntries=activePlayersFor(home.userId),awayEntries=activePlayersFor(away.userId);
+   if(!homeEntries.length||!awayEntries.length)throw new Error('Both teams need active roster players with usable season stats.');
+   const scoring=settings.scoring||SCORE,gameNumber=(game.games||[]).length+1;
+   const simulateTeam=entries=>{
+    const result=simulateGame(entries,scoring,gameNumber);
+    return {score:result.logs.reduce((sum,log)=>sum+(log.played?Number(log.fantasyPoints||0):0),0),logs:result.logs};
+   };
+   let homeResult=simulateTeam(homeEntries),awayResult=simulateTeam(awayEntries),overtime=0;
+   while(homeResult.score===awayResult.score&&overtime<8){
+    homeResult=simulateTeam(homeEntries);awayResult=simulateTeam(awayEntries);overtime++;
+   }
+   if(homeResult.score===awayResult.score)throw new Error('The simulation could not break the tie after overtime. Try simulating this game again.');
+   const topPlayers=(logs)=>logs.filter(log=>log.played).sort((a,b)=>Number(b.fantasyPoints||0)-Number(a.fantasyPoints||0)).slice(0,3).map(log=>{
+    const id=log.playerId||log.customPlayerId,player=playersById.get(id);
+    return {name:player?.name||player?.fullName||player?.full_name||'Player',fantasyPoints:Number(Number(log.fantasyPoints||0).toFixed(2))};
+   });
+   const next=JSON.parse(JSON.stringify(bracket));
+   recordPlayoffGame(next,game.id,homeResult.score,awayResult.score,{
+    overtimeGames:overtime,
+    homeTopPlayers:topPlayers(homeResult.logs),
+    awayTopPlayers:topPlayers(awayResult.logs),
+   });
+   await onPersist(next);
+  }catch(e){setError(e.message||'Could not simulate this playoff game.');}
+  finally{setWorking(false);}
+ }
+ const statusText=bracket?.status==='complete'?'CHAMPIONS CROWNED':bracket?'POSTSEASON LIVE':seasonComplete?'READY FOR PLAYOFFS':'REGULAR SEASON';
+ return <>
+  <Title eyebrow="POSTSEASON" title="Playoff Bracket" subtitle={bracket?'A persistent best-of-three postseason using each team’s fantasy roster.':'The top teams qualify when the regular season is complete.'} action={bracket?null:<button className="primary-button small" onClick={startPlayoffs} disabled={!commissioner||!seasonComplete||ranked.length<playoffCount||readyTeams<playoffCount||working}>{working?'Preparing…':seasonComplete?'Start Playoffs':'Season in Progress'}</button>}/>
+  <div className="info-strip"><Trophy/> {statusText} · {completedWeeks}/{regularWeeks} regular-season weeks complete · {playoffCount} playoff teams · best-of-three series.</div>
+  {error&&<div className="form-error playoff-error">{error}</div>}
+  {bracket?.status==='complete'&&champion&&<section className="panel playoff-champion"><div className="eyebrow">COURTSIDE CHAMPIONS</div><h2>{champion.teamName}</h2><p>{champion.displayName} wins the league championship.</p></section>}
+  {bracket?<div className="playoff-rounds">
+   {bracket.rounds.map(round=><section className="panel playoff-round" key={round.id}>
+    <div className="panel-heading"><div><div className="eyebrow">POSTSEASON ROUND</div><h3>{round.name}</h3></div><span className="badge">{round.games.filter(game=>game.winnerId).length}/{round.games.length} SERIES COMPLETE</span></div>
+    <div className="bracket-grid">
+     {round.games.map((game,index)=>{
+      const home=teamById(game.homeUserId),away=teamById(game.awayUserId),winner=teamById(game.winnerId);
+      return <div className="bracket-match playoff-series" key={game.id}>
+       <small>{round.name.toUpperCase()} {index+1} · BEST OF THREE</small>
+       <div className={'bracket-team '+(game.winnerId===game.homeUserId?'playoff-winner':'')}>
+        <span>#{home?.seed??'—'}</span><b>{home?.teamName||'Waiting for opponent'}</b><small>{game.homeWins||0} W</small>
+       </div>
+       <div className={'bracket-team '+(game.winnerId===game.awayUserId?'playoff-winner':'')}>
+        <span>#{away?.seed??'—'}</span><b>{away?.teamName||'Waiting for opponent'}</b><small>{game.awayWins||0} W</small>
+       </div>
+       {(game.games||[]).length>0&&<div className="playoff-game-history">{game.games.map(result=><div key={result.gameNumber}><b>G{result.gameNumber}</b><span>{Number(result.homeScore).toFixed(1)} - {Number(result.awayScore).toFixed(1)}</span></div>)}</div>}
+       {game.status==='ready'&&commissioner&&<button className="secondary-button playoff-sim-button" disabled={working} onClick={()=>simulateSeriesGame(game)}>{working?'Simulating…':'Simulate game '+((game.games||[]).length+1)}</button>}
+       {game.status==='waiting'&&<div className="playoff-waiting">Waiting for previous series</div>}
+       {game.status==='complete'&&winner&&<div className="playoff-advance">{winner.teamName} advances</div>}
+      </div>;
+     })}
+    </div>
+   </section>)}
+  </div>:<>
+   <section className="panel"><div className="panel-heading"><div><div className="eyebrow">PROJECTED SEEDING</div><h3>Current standings</h3></div><span className="badge">{Math.min(playoffCount,ranked.length)} OF {playoffCount} TEAMS</span></div>
+    <div className="bracket-grid">{ranked.slice(0,playoffCount).map((team,index)=><div className="bracket-match" key={team.userId}><small>SEED #{index+1}</small><div className="bracket-team"><span>#{index+1}</span><b>{team.teamName}</b><small>{team.wins||0}-{team.losses||0}</small></div><div className="playoff-qualification">{activePlayersFor(team.userId).length} active roster players</div></div>)}</div>
+    {!seasonComplete?<p className="footnote">The playoff bracket locks after the regular season. Finish the remaining {Math.max(0,regularWeeks-completedWeeks)} week(s) to start the postseason.</p>:readyTeams<playoffCount?<p className="footnote">Each qualifying team needs at least one active player with usable season stats before the bracket can start.</p>:<p className="footnote">The commissioner can start the playoffs now. Each series is best-of-three and persists for the whole league.</p>}
+   </section>
+  </>}
+  <div className="injury-attribution">Playoff performances are Courtside simulations using the league scoring settings and rostered player season stats, not live NBA box scores.</div>
+ </>;
+}
 function Chat({state,meId,text,setText,onSend,online}){return <><Title eyebrow="THE GROUP CHAT" title="League Chat" subtitle="Talk trades, matchups, drafts, and league news."/><section className="panel chat-panel"><div className="chat-status"><i className="online-dot"/> {online?'Live league channel':'Local demo chat'} · {state.messages.length} messages</div><div className="chat-messages">{[...state.messages].reverse().map(m=><div className={'chat-message '+(m.userId===meId?'mine':'')} key={m.id}><span className="profile-avatar">{initials(m.displayName)}</span><div><div className="chat-meta"><b>{m.displayName}</b><small>{new Date(m.createdAt||m.created_at).toLocaleString()}</small></div><div className="chat-bubble">{m.body}</div></div></div>)}</div><form className="chat-compose" onSubmit={onSend}><input value={text} onChange={e=>setText(e.target.value)} placeholder="Message your league…" maxLength={2000}/><button className="primary-button" disabled={!text.trim()}><MessageCircle/> Send</button></form></section></>;}
 function SettingsPage({state,me,commissioner,onSave,onTeam,onInvite,onExport,onReset,onFillBots,onSyncPlayers}){
  const [name,setName]=useState(state.league.name),[team,setTeam]=useState(me?.teamName||''),[format,setFormat]=useState(state.league.format),[mode,setMode]=useState(state.league.scoringMode),[playoffs,setPlayoffs]=useState(state.league.settings?.playoffTeams||4),[faab,setFaab]=useState(state.league.settings?.faabBudget||100),[draft,setDraft]=useState(state.league.settings?.draftType||'snake'),[injuries,setInjuries]=useState(state.league.settings?.injuriesEnabled!==false),[veto,setVeto]=useState(state.league.settings?.tradeVeto!==false),[score,setScore]=useState({...SCORE,...state.league.settings?.scoring}),[teamCount,setTeamCount]=useState(state.league.settings?.teamCount||state.members.length||8),[botStrategy,setBotStrategy]=useState(state.league.settings?.botStrategy||'balanced'),[botFill,setBotFill]=useState(state.league.settings?.botTeamsEnabled!==false),[regularWeeks,setRegularWeeks]=useState(state.league.settings?.regularSeasonWeeks||14),[tradeDeadline,setTradeDeadline]=useState(state.league.settings?.tradeDeadlineWeek||12),[waiverMode,setWaiverMode]=useState(state.league.settings?.waiverMode||'faab');
