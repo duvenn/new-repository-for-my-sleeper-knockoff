@@ -604,7 +604,7 @@ function InjuryReport({online}){
   const status=statusOf(row),name=String(row.player_name||'').toLowerCase(),team=String(row.team_abbr||'').toLowerCase(),reason=String(row.reason||'').toLowerCase();
   return (filter==='ALL'||status===filter)&&(!query||name.includes(query)||team.includes(query)||reason.includes(query));
  });
- const statusLabel=value=>value==='DAY-TO-DAY'?'Day to day':String(value||'Unknown').toLowerCase().replace(/\\b\\w/g,letter=>letter.toUpperCase());
+ const statusLabel=value=>value==='DAY-TO-DAY'?'Day to day':String(value||'Unknown').toLowerCase().replace(/\b\w/g,letter=>letter.toUpperCase());
  const dateLabel=value=>{
   if(!value)return '—';
   const date=new Date(value);
