@@ -83,14 +83,29 @@ function rosterAthletes(payload: Json): Json[] {
 }
 function statMap(payload: Json): Record<string, number> {
   const result: Record<string, number> = {};
-  for (const category of payload?.categories ?? []) {
-    const labels = category?.labels ?? [];
-    const values = category?.totals ?? category?.values ?? [];
-    labels.forEach((label: unknown, index: number) => {
-      const key = String(label ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (key) result[key] = number(values[index]);
-    });
+  for (const category of payload?.categories ?? payload?.statCategories ?? []) {
+    const labels: unknown[] = category?.labels ?? category?.names ?? [];
+    const directValues = category?.totals ?? category?.values;
+    if (Array.isArray(directValues)) {
+      labels.forEach((label, index) => {
+        const key = String(label ?? '').trim();
+        if (key) result[key] = number(directValues[index]);
+      });
+    }
     for (const item of category?.statistics ?? []) {
+      const values = item?.stats ?? item?.values ?? item?.totals;
+      if (Array.isArray(values)) {
+        labels.forEach((label, index) => {
+          const key = String(label ?? '').trim();
+          if (key) result[key] = number(values[index]);
+        });
+      }
+      if (Array.isArray(item?.names) && Array.isArray(item?.stats)) {
+        item.names.forEach((label: unknown, index: number) => {
+          const key = String(label ?? '').trim();
+          if (key) result[key] = number(item.stats[index]);
+        });
+      }
       if (item?.name) result[String(item.name)] = number(item.value ?? item.displayValue);
     }
   }
@@ -107,6 +122,19 @@ function statMap(payload: Json): Record<string, number> {
   }
   return result;
 }
+function categoryValues(payload: Json | null, ...names: string[]): unknown[] {
+  for (const categoryName of names) {
+    const category = (payload?.categories ?? payload?.statCategories ?? [])
+      .find((item: Json) => String(item?.name ?? '').toLowerCase() === categoryName.toLowerCase());
+    if (!category) continue;
+    if (Array.isArray(category.totals)) return category.totals;
+    if (Array.isArray(category.values)) return category.values;
+    if (Array.isArray(category.statistics?.[0]?.stats)) return category.statistics[0].stats;
+    if (Array.isArray(category.statistics?.[0]?.values)) return category.statistics[0].values;
+  }
+  return [];
+}
+
 function value(map: Record<string, number>, ...names: string[]): number {
   for (const name of names) {
     if (Object.prototype.hasOwnProperty.call(map, name)) return map[name];
@@ -121,21 +149,19 @@ function parseStats(payload: Json | null): PlayerStats {
     baseInjuryRisk: 0.022, statsAvailable: false,
   };
   const map = statMap(payload);
-  const [fgmPair, fgaPair] = splitMadeAttempted(
-    payload?.categories?.find((c: Json) => c?.name === 'averages' || c?.name === 'general')?.totals?.[
-      (payload?.categories?.find((c: Json) => c?.name === 'averages' || c?.name === 'general')?.labels ?? []).indexOf('FG')
-    ],
-  );
-  const [threePair, threeAttPair] = splitMadeAttempted(
-    payload?.categories?.find((c: Json) => c?.name === 'averages' || c?.name === 'general')?.totals?.[
-      (payload?.categories?.find((c: Json) => c?.name === 'averages' || c?.name === 'general')?.labels ?? []).indexOf('3PT')
-    ],
-  );
-  const [ftPair, ftAttPair] = splitMadeAttempted(
-    payload?.categories?.find((c: Json) => c?.name === 'averages' || c?.name === 'general')?.totals?.[
-      (payload?.categories?.find((c: Json) => c?.name === 'averages' || c?.name === 'general')?.labels ?? []).indexOf('FT')
-    ],
-  );
+  const averageLabels: string[] = (payload?.categories ?? payload?.statCategories ?? [])
+    .find((category: Json) => ['averages', 'general'].includes(String(category?.name ?? '').toLowerCase()))?.labels
+    ?? (payload?.categories ?? payload?.statCategories ?? [])
+      .find((category: Json) => ['averages', 'general'].includes(String(category?.name ?? '').toLowerCase()))?.names
+    ?? [];
+  const averageValues = categoryValues(payload, 'averages', 'general');
+  const splitValue = (label: string) => {
+    const index = averageLabels.findIndex(value => String(value).toUpperCase() === label);
+    return index >= 0 ? averageValues[index] : null;
+  };
+  const [fgmPair, fgaPair] = splitMadeAttempted(splitValue('FG'));
+  const [threePair, threeAttPair] = splitMadeAttempted(splitValue('3PT'));
+  const [ftPair, ftAttPair] = splitMadeAttempted(splitValue('FT'));
   const gamesPlayed = value(map, 'GP', 'gamesPlayed', 'avgGamesPlayed');
   const ppg = value(map, 'PTS', 'avgPoints', 'pointsPerGame');
   const rpg = value(map, 'REB', 'avgRebounds', 'reboundsPerGame');
