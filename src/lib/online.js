@@ -179,10 +179,16 @@ export async function fillOnlineBotTeams(leagueId,teamCount,strategy='balanced')
  fail(error);if(data?.error)throw new Error(data.error);return data;
 }
 export async function syncNBAPlayers(leagueId,onProgress){
- const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{league_id:leagueId}});
- fail(error);if(data?.error)throw new Error(data.error);
- if(typeof onProgress==='function')onProgress(data);
- return data;
+ let result=null,passes=0;
+ do{
+  const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{league_id:leagueId}});
+  fail(error);if(data?.error)throw new Error(data.error);
+  result=data;passes++;
+  if(typeof onProgress==='function')onProgress(data);
+  if(Number(data?.stats_requests_failed||0)>0)break;
+  if(passes>=20&&data?.has_more_stats)throw new Error('NBA stats sync reached its safety limit. Completed batches are saved; run Sync NBA players again to continue.');
+ }while(result?.has_more_stats);
+ return result;
 }
 
 export async function saveOnlineDraftQueue(leagueId,playerIds=[]){
