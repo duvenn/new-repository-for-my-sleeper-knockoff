@@ -10,7 +10,7 @@ export async function loadLeagueBundle(leagueId){
  const queries=await Promise.all([
   supabase.from('leagues').select('*').eq('id',leagueId).single(),
   supabase.from('league_members').select('*,profiles(display_name,avatar_url)').eq('league_id',leagueId).order('created_at'),
-  supabase.from('players').select('*').order('full_name'),
+  supabase.from('players').select('*').neq('provider','legacy').order('full_name'),
   supabase.from('roster_entries').select('*,players(*),myplayers(*)').eq('league_id',leagueId),
   supabase.from('league_messages').select('*,profiles(display_name)').eq('league_id',leagueId).order('created_at',{ascending:true}).limit(250),
   supabase.from('trades').select('*,trade_participants(*),trade_assets(*)').eq('league_id',leagueId).order('created_at',{ascending:false}).limit(100),
