@@ -5,8 +5,9 @@ export function normalize(bundle,userId){
   wins:m.wins||0,losses:m.losses||0,pointsFor:Number(m.points_for||0),pointsAgainst:Number(m.points_against||0),auctionBudget:m.auction_budget||200
  }));
  const providerRows=bundle.players||[];
- const hasLiveProvider=providerRows.some(p=>p.provider&&p.provider!=='seed');
- const players=(hasLiveProvider?providerRows.filter(p=>p.provider!=='seed'):providerRows).map(p=>({
+ const courtsideRows=providerRows.filter(p=>p.provider==='courtside');
+ const availableRows=courtsideRows.length?courtsideRows:providerRows.filter(p=>p.provider!=='legacy');
+ const players=availableRows.map(p=>({
   id:p.id,name:p.full_name,position:p.position,team:p.nba_team,espnId:p.espn_id||null,headshotUrl:p.headshot_url||null,stats:p.stats||{
    ppg:p.ppg||10,rpg:p.rpg||4,apg:p.apg||2,spg:p.spg||.8,bpg:p.bpg||.4,topg:p.topg||1.8,
    fppg:p.fppg||25,overall:p.overall||70,usage:p.usage||.22,trueShooting:p.true_shooting||.57,
