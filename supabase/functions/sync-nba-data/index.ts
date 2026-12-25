@@ -195,14 +195,14 @@ Deno.serve(async (req: Request) => {
     }
 
     const nowMs = Date.now();
-    const sixHours = 6 * 60 * 60 * 1000;
+    const cacheWindowMs = 23 * 60 * 60 * 1000;
     const pending: Row[] = [];
     const byId = new Map<string, Row>();
     for (const athlete of directory) {
       const id = clean(athlete.id);
       const prior = existing.get(id) as Row | undefined;
       const updated = prior?.source_updated_at ? new Date(prior.source_updated_at).getTime() : 0;
-      const fresh = updated > 0 && nowMs - updated >= 0 && nowMs - updated < sixHours;
+      const fresh = updated > 0 && nowMs - updated >= 0 && nowMs - updated < cacheWindowMs;
       if (!fresh) pending.push(athlete);
       byId.set(id, { athlete, prior, fresh });
     }
