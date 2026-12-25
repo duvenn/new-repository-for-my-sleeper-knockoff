@@ -302,7 +302,9 @@ Deno.serve(async (req: Request) => {
       if (fresh) statsById.set(String(athlete.id), prior.stats as PlayerStats);
       return !fresh;
     });
-    const statGroups = ['offensive', 'defensive', 'rebounding', 'shooting', 'general', 'miscellaneous'];
+    // ESPN's NBA by-athlete endpoint accepts the NBA leaderboard category `offensive`.
+    // The other category names used previously are not valid NBA categories and return HTTP 400.
+    const statGroups = ['offensive'];
     let leaderboardRequests = 0;
     for (const group of statGroups) {
       try {
