@@ -251,9 +251,8 @@ Deno.serve(async (req: Request) => {
       .eq('provider','courtside').range(0,1499);
     if (currentError) throw currentError;
     let currentRows = (currentData ?? []) as Row[];
-    const oldestUpdatedAt = currentRows.length
-      ? Math.min(...currentRows.map(row => row.source_updated_at ? new Date(row.source_updated_at).getTime() : 0).filter((x:number)=>x>0))
-      : 0;
+    const updateTimes = currentRows.map(row => row.source_updated_at ? new Date(row.source_updated_at).getTime() : 0).filter((x:number)=>x>0);
+    const oldestUpdatedAt = updateTimes.length ? Math.min(...updateTimes) : 0;
     const rosterIsFresh = currentRows.length >= 300 && oldestUpdatedAt > 0
       && Date.now() - oldestUpdatedAt < ROSTER_TTL_MS;
 
