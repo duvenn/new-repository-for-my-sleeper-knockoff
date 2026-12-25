@@ -329,16 +329,28 @@ Deno.serve(async (req: Request) => {
         }
         for (const payload of payloads) {
           for (const row of payload?.athletes ?? []) {
-            const id = String(row?.athlete?.id ?? '').trim();
+            const id = String(row?.athlete?.id ?? row?.id ?? '').trim();
             if (!id) continue;
             const merged = rawStatsById.get(id) ?? {};
-            for (const statistic of row?.statistics ?? []) {
-              if (statistic?.name) {
-                merged[String(statistic.name)] = number(statistic.displayValue ?? statistic.value);
+            const statRows = row?.statistics ?? row?.stats ?? row?.statistics?.items ?? [];
+            if (Array.isArray(statRows)) {
+              for (const statistic of statRows) {
+                const statName = statistic?.name ?? statistic?.abbreviation ?? statistic?.shortDisplayName;
+                if (statName) merged[String(statName)] = number(statistic.displayValue ?? statistic.value ?? statistic.displayValue);
               }
+            } else if (statRows && typeof statRows === 'object') {
+              for (const [key, val] of Object.entries(statRows)) merged[key] = number(val);
             }
             rawStatsById.set(id, merged);
           }
+        }
+        if (rawStatsById.size === 0) {
+          console.warn('[sync-nba-data] ESPN leaderboard shape:', JSON.stringify({
+            category: group,
+            payloadKeys: Object.keys(first ?? {}),
+            firstAthleteKeys: Object.keys(first?.athletes?.[0] ?? {}),
+            firstAthleteSample: first?.athletes?.[0] ?? null,
+          }).slice(0, 3500));
         }
       } catch (error) {
         console.warn('[sync-nba-data] leaderboard group ' + group + ' unavailable:', error);
