@@ -151,7 +151,8 @@ function addStat(stats: Row, name: unknown, raw: unknown): void {
 }
 function readCategoryStats(payload: Row): Row {
   const stats: Row = { baseInjuryRisk: 0.022 };
-  const categories = payload?.categories ?? payload?.statCategories ?? [];
+  const categorySource = payload?.categories ?? payload?.statCategories ?? [];
+  const categories = Array.isArray(categorySource) ? categorySource : Object.values(categorySource);
   const visitStats = (raw: any): void => {
     if (!raw) return;
     if (Array.isArray(raw)) {
