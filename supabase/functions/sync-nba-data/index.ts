@@ -91,7 +91,7 @@ function parseGameLog(payload: Row): { stats: Row; games: number } {
   if (stats.fga > 0 && stats.fta !== undefined && stats.ppg !== undefined) {
     stats.trueShooting = Number((stats.ppg / (2 * (stats.fga + 0.44 * stats.fta))).toFixed(4));
   }
-  const required = ['ppg','rpg','apg'];
+  const required = ['ppg','rpg','apg','spg','bpg','topg','minutes'];
   stats.statsAvailable = required.every(key => typeof stats[key] === 'number');
   if (stats.statsAvailable && ['spg','bpg','topg'].every(key => typeof stats[key] === 'number')) {
     stats.fppg = Number((stats.ppg + stats.rpg * 1.2 + stats.apg * 1.5
