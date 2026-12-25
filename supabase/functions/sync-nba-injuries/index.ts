@@ -17,6 +17,11 @@ function normalizedName(value: unknown): string {
   return clean(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]/g, '');
 }
+function normalizedTeam(value: unknown): string {
+  const team = clean(value).toUpperCase();
+  const aliases: Record<string,string> = { GS:'GSW', NY:'NYK', NO:'NOP', SA:'SAS', UTAH:'UTA', WSH:'WAS' };
+  return aliases[team] || team;
+}
 function normalizedStatus(value: unknown): string {
   const status = clean(value).toLowerCase().replace(/[_\s]+/g, '-');
   if (status === 'out' || status.includes('injured-reserve') || status === 'ir') return 'OUT';
@@ -25,7 +30,8 @@ function normalizedStatus(value: unknown): string {
   if (status === 'probable') return 'PROBABLE';
   if (status.includes('day-to-day')) return 'DAY-TO-DAY';
   if (status.includes('suspend')) return 'SUSPENDED';
-  if (status === 'available' || status === 'active' || status === 'healthy') return 'Healthy';
+  if (status === 'available' || status === 'active') return 'AVAILABLE';
+  if (status === 'healthy') return 'Healthy';
   return status ? status.toUpperCase() : 'QUESTIONABLE';
 }
 async function fetchInjuries(): Promise<{ injuries: Row[]; teamGroups: number }> {
@@ -47,7 +53,7 @@ async function fetchInjuries(): Promise<{ injuries: Row[]; teamGroups: number }>
       if (!playerName) continue;
       flattened.push({
         player_name: playerName,
-        team_abbr: clean(injury?.team?.abbreviation ?? team?.abbreviation).toUpperCase() || null,
+        team_abbr: normalizedTeam(injury?.team?.abbreviation ?? team?.abbreviation) || null,
         status: normalizedStatus(injury?.status ?? injury?.type?.description),
         raw_status: clean(injury?.status ?? injury?.type?.description) || 'Unknown',
         injury_type: clean(injury?.details?.type ?? injury?.type?.description ?? injury?.type?.name),
@@ -81,8 +87,8 @@ Deno.serve(async (req: Request) => {
     if (userError || !user) throw new Error('Invalid user session.');
 
     const { injuries, teamGroups } = await fetchInjuries();
-    if (teamGroups < 25) {
-      throw new Error('ESPN returned only ' + teamGroups + ' NBA team groups. Existing player statuses were preserved.');
+    if (teamGroups < 1 || injuries.length === 0) {
+      throw new Error('ESPN returned an empty NBA injury snapshot. Existing player statuses were preserved.');
     }
     const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: players, error: playersError } = await admin
