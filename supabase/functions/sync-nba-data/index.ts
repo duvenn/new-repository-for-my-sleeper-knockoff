@@ -10,7 +10,7 @@ const BBS_BASE = 'https://api.bigballsdata.com';
 const SEASON = new Date().getUTCMonth() >= 8
   ? new Date().getUTCFullYear()
   : new Date().getUTCFullYear() - 1;
-const BATCH_SIZE = 120;
+const BATCH_SIZE = 35;
 const teamCodes: Record<string, string> = {
   'atlanta hawks':'ATL','boston celtics':'BOS','brooklyn nets':'BKN','new york knicks':'NYK',
   'philadelphia 76ers':'PHI','toronto raptors':'TOR','chicago bulls':'CHI','cleveland cavaliers':'CLE',
@@ -117,7 +117,7 @@ function makePacer() {
   return async () => {
     const now = Date.now();
     const start = Math.max(now, nextAt);
-    nextAt = start + 620;
+    nextAt = start + 1000;
     if (start > now) await new Promise(resolve => setTimeout(resolve, start - now));
   };
 }
