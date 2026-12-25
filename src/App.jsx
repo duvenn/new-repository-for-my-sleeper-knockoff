@@ -457,10 +457,11 @@ async function resetDraft(){
   setBusy(true);
   try{
    const result=await api.syncNBAPlayers(league.id,progress=>{
-    if(progress?.has_more_stats)notify('NBA stats loaded for '+Math.max(0,Number(progress.players_upserted||0)-Number(progress.stats_requests_remaining||0))+' of '+Number(progress.players_upserted||0)+' players. Continuing…');
+    if(progress?.has_more_stats)notify('Saved stats for '+Number(progress.stats_requests_this_batch||0)+' players · '+Number(progress.stats_requests_remaining||0)+' profiles remaining.');
    });
    await refresh();
-   notify('Updated '+(result.players_upserted||0)+' NBA players · '+(result.players_with_season_stats||0)+' with current-season stats.');
+   const failed=Number(result.stats_requests_failed||0);
+   notify('Updated '+(result.players_upserted||0)+' NBA players · '+(result.players_with_season_stats||0)+' with season stats.'+(failed?' '+failed+' player stat requests need another sync.':''));
   }catch(e){notify(e.message||'Could not sync NBA players.');}
   finally{setBusy(false);}
  }
