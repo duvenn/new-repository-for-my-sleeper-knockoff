@@ -8,7 +8,9 @@ const cors = {
 type Row = Record<string, any>;
 const ESPN_SITE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
 const ESPN_WEB = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba';
-const STAT_CATEGORIES = ['general', 'offensive', 'defensive', 'rebounding', 'shooting', 'misc'];
+const STAT_BATCH_SIZE = 45;
+const STATS_TTL_MS = 23 * 60 * 60 * 1000;
+const ROSTER_TTL_MS = 20 * 60 * 1000;
 const requestHeaders = {
   Accept: 'application/json, text/plain, */*',
   'User-Agent': 'CourtsideFantasy/1.0 (NBA data sync)',
@@ -74,62 +76,6 @@ function readRoster(payload: Row, team: Row): Row[] {
   visit(source);
   return out.filter(player => player.id && player.name && player.team);
 }
-function statEntries(value: any, out: Row[] = []): Row[] {
-  if (Array.isArray(value)) { for (const child of value) statEntries(child, out); return out; }
-  if (!value || typeof value !== 'object') return out;
-  if (value.name && (value.displayValue !== undefined || value.value !== undefined)) out.push(value);
-  for (const [key, child] of Object.entries(value)) {
-    if (key === 'athlete' || key === 'team' || key === 'position') continue;
-    if (Array.isArray(child) || (child && typeof child === 'object')) statEntries(child, out);
-  }
-  return out;
-}
-function putStat(target: Row, entry: Row): void {
-  const key = clean(entry.name).toLowerCase().replace(/[^a-z0-9]/g, '');
-  const text = clean(entry.displayValue ?? entry.value);
-  const parsed = number(text);
-  const pair = text.match(/^\s*([\d,.]+)\s*[-/]\s*([\d,.]+)\s*$/);
-  if (pair) {
-    const made = number(pair[1]), attempted = number(pair[2]);
-    if (key.includes('threepoint') || key.includes('3point')) {
-      if (made !== null) target.threes = made;
-      if (attempted !== null) target.threeAtt = attempted;
-    } else if (key.includes('freethrow')) {
-      if (made !== null) target.ftm = made;
-      if (attempted !== null) target.fta = attempted;
-    } else if (key.includes('fieldgoal')) {
-      if (made !== null) target.fgm = made;
-      if (attempted !== null) target.fga = attempted;
-    }
-    return;
-  }
-  if (parsed === null) return;
-  const keys: Record<string,string> = {
-    avgminutes:'minutes', minutespergame:'minutes',
-    gamesplayed:'gamesPlayed', gamesstarted:'gamesStarted',
-    avgpoints:'ppg', pointspergame:'ppg',
-    avgrebounds:'rpg', reboundspergame:'rpg',
-    avgassists:'apg', assistspergame:'apg',
-    avgsteals:'spg', stealspergame:'spg',
-    avgblocks:'bpg', blockspergame:'bpg',
-    avgturnovers:'topg', turnoverspergame:'topg',
-    avgoffensiverebounds:'oreb', avgdefensiverebounds:'dreb',
-    avgfouls:'pf', avgpersonalfouls:'pf',
-    threepointfieldgoalpct:'threePct', fieldgoalpct:'fgPct',
-    freethrowpct:'ftPct',
-    avgthreepointfieldgoalsmade:'threes',
-    avgthreepointfieldgoalsattempted:'threeAtt',
-    avgfieldgoalsmade:'fgm', avgfieldgoalsattempted:'fga',
-    avgfreethrowsmade:'ftm', avgfreethrowsattempted:'fta',
-  };
-  const mapped = keys[key];
-  if (mapped) target[mapped] = parsed;
-}
-function readLeaderboardAthletes(payload: Row): Row[] {
-  if (Array.isArray(payload?.athletes)) return payload.athletes;
-  if (Array.isArray(payload?.items)) return payload.items;
-  return [];
-}
 function makePacer() {
   let nextAt = 0;
   return async () => {
@@ -173,73 +119,83 @@ async function mapLimit<T,R>(items: T[], limit: number, work: (item:T)=>Promise<
   await Promise.all(workers);
   return out;
 }
-async function fetchLeaderboard(category: string, season?: number): Promise<{rows:Row[]; season:number; requests:number}> {
-  const all: Row[] = [];
-  let page = 1;
-  let pages = 1;
-  let seasonYear = season ?? 0;
-  let requests = 0;
-  do {
-    const url = new URL(ESPN_WEB + '/statistics/byathlete');
-    url.searchParams.set('category', category);
-    url.searchParams.set('limit', '500');
-    url.searchParams.set('page', String(page));
-    url.searchParams.set('seasontype', '2');
-    if (seasonYear) url.searchParams.set('season', String(seasonYear));
-    const payload = await espnJson(url.toString());
-    requests++;
-    const athletes = readLeaderboardAthletes(payload);
-    if (!athletes.length && page === 1) {
-      throw new Error('ESPN returned an empty ' + category + ' player-stat leaderboard.');
-    }
-    all.push(...athletes);
-    if (!seasonYear) seasonYear = Number(payload?.currentSeason?.year) || 0;
-    const pagination = payload?.pagination ?? {};
-    const reportedPages = Number(pagination.pages);
-    const reportedLimit = Number(pagination.limit);
-    const reportedCount = Number(pagination.count);
-    pages = Number.isFinite(reportedPages) && reportedPages > 0
-      ? Math.min(12, reportedPages)
-      : (reportedCount > 0 && reportedLimit > 0 ? Math.min(12, Math.ceil(reportedCount / reportedLimit)) : 1);
-    page++;
-  } while (page <= pages);
-  if (!seasonYear) throw new Error('ESPN did not identify the current NBA season.');
-  return { rows: all, season: seasonYear, requests };
+function statKey(value: unknown): string {
+  return clean(value).toLowerCase().replace(/[^a-z0-9]/g, '');
 }
-function buildStatsMap(categories: Map<string, Row[]>): Map<string, Row> {
-  const out = new Map<string, Row>();
-  for (const rows of categories.values()) {
-    for (const entry of rows) {
-      const athlete = entry?.athlete ?? entry;
-      const id = clean(athlete?.id);
-      if (!id) continue;
-      const stats = out.get(id) ?? { baseInjuryRisk: 0.022 };
-      for (const item of statEntries(entry?.statistics ?? entry?.stats ?? [])) putStat(stats, item);
-      out.set(id, stats);
+const statFields: Record<string,string> = {
+  gamesplayed:'gamesPlayed', gamesstarted:'gamesStarted',
+  avgminutes:'minutes', minutespergame:'minutes',
+  avgpoints:'ppg', pointspergame:'ppg',
+  avgrebounds:'rpg', reboundspergame:'rpg',
+  avgassists:'apg', assistspergame:'apg',
+  avgsteals:'spg', stealspergame:'spg',
+  avgblocks:'bpg', blockspergame:'bpg',
+  avgturnovers:'topg', turnoverspergame:'topg',
+  avgoffensiverebounds:'oreb', avgdefensiverebounds:'dreb',
+  avgfouls:'pf', avgpersonalfouls:'pf',
+  avgfieldgoalsmade:'fgm', avgfieldgoalsattempted:'fga',
+  fieldgoalpercentage:'fgPct', fieldgoalpct:'fgPct',
+  avgthreepointfieldgoalsmade:'threes', avgthreepointfieldgoalsattempted:'threeAtt',
+  threepointfieldgoalpercentage:'threePct', threepointfieldgoalpct:'threePct',
+  avgfreethrowsmade:'ftm', avgfreethrowsattempted:'fta',
+  freethrowpercentage:'ftPct', freethrowpct:'ftPct',
+  doubledouble:'doubleDouble', tripledouble:'tripleDouble',
+  technicalfouls:'technicalFouls', flagrantfouls:'flagrantFouls',
+};
+function addStat(stats: Row, name: unknown, raw: unknown): void {
+  const key = statKey(name);
+  const target = statFields[key];
+  if (!target) return;
+  const value = number((raw as Row)?.displayValue ?? (raw as Row)?.value ?? raw);
+  if (value !== null) stats[target] = value;
+}
+function readCategoryStats(payload: Row): Row {
+  const stats: Row = { baseInjuryRisk: 0.022 };
+  const categories = payload?.categories ?? payload?.statCategories ?? [];
+  const visitStats = (raw: any): void => {
+    if (!raw) return;
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (!item || typeof item !== 'object') continue;
+        if (item.name || item.abbreviation || item.displayName) {
+          addStat(stats, item.name ?? item.abbreviation ?? item.displayName, item.displayValue ?? item.value ?? item);
+        } else if (item.names && item.values) {
+          const names = item.names;
+          const values = item.values;
+          if (Array.isArray(names) && Array.isArray(values)) names.forEach((name:string,index:number)=>addStat(stats,name,values[index]));
+        }
+      }
+      return;
+    }
+    if (typeof raw === 'object') {
+      if (Array.isArray(raw.names) && Array.isArray(raw.values)) {
+        raw.names.forEach((name:string,index:number)=>addStat(stats,name,raw.values[index]));
+      } else {
+        for (const [name,value] of Object.entries(raw)) addStat(stats,name,value);
+      }
+    }
+  };
+  if (Array.isArray(categories)) {
+    for (const category of categories) {
+      visitStats(category?.stats ?? category?.statistics ?? category?.values ?? []);
     }
   }
-  for (const stats of out.values()) {
-    const required = ['ppg','rpg','apg','spg','bpg','topg','minutes'];
-    stats.statsAvailable = required.every(key => typeof stats[key] === 'number')
-      && Number(stats.gamesPlayed ?? 0) > 0;
-    if (stats.threeAtt > 0 && stats.threes !== undefined && stats.threePct === undefined) {
-      stats.threePct = round(stats.threes / stats.threeAtt, 4);
-    }
-    if (stats.fga > 0 && stats.fgm !== undefined && stats.fgPct === undefined) {
-      stats.fgPct = round(stats.fgm / stats.fga, 4);
-    }
-    if (stats.fta > 0 && stats.ftm !== undefined && stats.ftPct === undefined) {
-      stats.ftPct = round(stats.ftm / stats.fta, 4);
-    }
-    if (stats.fga > 0 && stats.fta !== undefined && stats.ppg !== undefined) {
-      stats.trueShooting = round(stats.ppg / (2 * (stats.fga + 0.44 * stats.fta)), 4);
-    }
-    if (stats.statsAvailable) {
-      stats.fppg = round(stats.ppg + stats.rpg * 1.2 + stats.apg * 1.5
-        + stats.spg * 3 + stats.bpg * 3 - stats.topg, 2);
-    }
+  // Some ESPN responses place the first statistics group outside categories.
+  if (payload?.statistics) visitStats(payload.statistics);
+  if (payload?.stats) visitStats(payload.stats);
+  const required = ['gamesPlayed','minutes','ppg','rpg','apg','spg','bpg','topg'];
+  stats.statsAvailable = required.every(key => typeof stats[key] === 'number')
+    && Number(stats.gamesPlayed) > 0;
+  if (stats.fga > 0 && stats.fgm !== undefined && stats.fgPct === undefined) stats.fgPct = round(stats.fgm / stats.fga,4);
+  if (stats.threeAtt > 0 && stats.threes !== undefined && stats.threePct === undefined) stats.threePct = round(stats.threes / stats.threeAtt,4);
+  if (stats.fta > 0 && stats.ftm !== undefined && stats.ftPct === undefined) stats.ftPct = round(stats.ftm / stats.fta,4);
+  if (stats.fga > 0 && stats.fta !== undefined && stats.ppg !== undefined) {
+    stats.trueShooting = round(stats.ppg / (2 * (stats.fga + 0.44 * stats.fta)),4);
   }
-  return out;
+  if (stats.statsAvailable) {
+    stats.fppg = round(stats.ppg + stats.rpg * 1.2 + stats.apg * 1.5 + stats.spg * 3 + stats.bpg * 3 - stats.topg,2);
+  }
+  return stats;
 }
 function overall(stats: Row): number {
   const score = 47 + Number(stats.ppg || 0) * 0.55 + Number(stats.rpg || 0) * 0.65
@@ -252,7 +208,20 @@ function normalizedTeam(value: unknown): string {
   const aliases: Record<string,string> = { GS:'GSW', NY:'NYK', NO:'NOP', SA:'SAS', UTAH:'UTA', WSH:'WAS' };
   return aliases[team] || team;
 }
-
+function seasonEndYear(): number {
+  const now = new Date();
+  return now.getUTCMonth() >= 8 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+}
+async function fetchPlayerStats(athleteId: string, season: number): Promise<Row> {
+  const path = ESPN_WEB + '/athletes/' + encodeURIComponent(athleteId)
+    + '/stats?season=' + season + '&seasontype=2';
+  const payload = await espnJson(path);
+  const parsed = readCategoryStats(payload);
+  parsed.statsFetchedAt = new Date().toISOString();
+  parsed.statsSeason = season;
+  parsed.statsSource = 'ESPN NBA athlete stats endpoint';
+  return parsed;
+}
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return new Response(JSON.stringify({error:'Use POST.'}), {
@@ -277,127 +246,145 @@ Deno.serve(async (req: Request) => {
     if (league.commissioner_id !== user.id) throw new Error('Only the commissioner may refresh this league player feed.');
 
     const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
-    const { data: currentRows, error: currentError } = await admin.from('players')
-      .select('id,full_name,position,nba_team,espn_id,headshot_url,stats,overall,injury_status,injury_profile,source_updated_at')
+    const { data: currentData, error: currentError } = await admin.from('players')
+      .select('id,provider,provider_id,full_name,position,nba_team,espn_id,headshot_url,stats,overall,injury_status,injury_profile,source_updated_at')
       .eq('provider','courtside').range(0,1499);
     if (currentError) throw currentError;
-    const cachedRows = (currentRows ?? []) as Row[];
-    const statsCount = cachedRows.filter(row => row.stats?.statsAvailable === true).length;
-    const latestUpdate = cachedRows.reduce((latest,row) => {
-      const value = row.source_updated_at ? new Date(row.source_updated_at).getTime() : 0;
-      return Math.max(latest,value);
-    },0);
-    if (!body?.force && cachedRows.length >= 300 && statsCount >= 100
-      && latestUpdate > 0 && Date.now() - latestUpdate < 20 * 60 * 1000) {
-      return new Response(JSON.stringify({
-        provider:'Courtside NBA data engine',
-        season:cachedRows[0]?.source || 'Current season',
-        players_upserted:cachedRows.length,
-        players_with_season_stats:statsCount,
-        players_without_season_stats:cachedRows.length-statsCount,
-        cached:true, has_more_stats:false, updated_at:new Date(latestUpdate).toISOString(),
-      }),{headers:{...cors,'Content-Type':'application/json'}});
+    let currentRows = (currentData ?? []) as Row[];
+    const oldestUpdatedAt = currentRows.length
+      ? Math.min(...currentRows.map(row => row.source_updated_at ? new Date(row.source_updated_at).getTime() : 0).filter((x:number)=>x>0))
+      : 0;
+    const rosterIsFresh = currentRows.length >= 300 && oldestUpdatedAt > 0
+      && Date.now() - oldestUpdatedAt < ROSTER_TTL_MS;
+
+    if (!rosterIsFresh || body?.force) {
+      const teamsPayload = await espnJson(ESPN_SITE + '/teams?limit=100');
+      const teams = readTeams(teamsPayload);
+      if (teams.length < 25) throw new Error('ESPN returned only ' + teams.length + ' NBA teams. Existing player data was left unchanged.');
+      const rosterPages = await mapLimit(teams,4,async (team) => {
+        const rosterPayload = await espnJson(ESPN_SITE + '/teams/' + encodeURIComponent(clean(team.id)) + '/roster');
+        return readRoster(rosterPayload,team);
+      });
+      const rosterById = new Map<string,Row>();
+      for (const roster of rosterPages) for (const player of roster) rosterById.set(player.id,player);
+      const rosterPlayers = Array.from(rosterById.values());
+      if (rosterPlayers.length < 300) {
+        throw new Error('ESPN returned only ' + rosterPlayers.length + ' current roster players. Existing player data was left unchanged.');
+      }
+      const {data:legacyData,error:legacyError}=await admin.from('players')
+        .select('id,full_name,nba_team,injury_status,injury_profile').eq('provider','bigballs').range(0,1999);
+      if (legacyError) throw legacyError;
+      const legacyRows=(legacyData??[]) as Row[];
+      const currentByEspnId = new Map(currentRows.map(row=>[String(row.provider_id),row]));
+      const legacyByNameTeam = new Map<string,Row[]>();
+      for (const row of legacyRows) {
+        const key=norm(row.full_name)+':'+normalizedTeam(row.nba_team);
+        legacyByNameTeam.set(key,[...(legacyByNameTeam.get(key)??[]),row]);
+      }
+      const now = new Date().toISOString();
+      const nextRows = rosterPlayers.map(player => {
+        const key=norm(player.name)+':'+normalizedTeam(player.team);
+        const matches=legacyByNameTeam.get(key)??[];
+        const old=currentByEspnId.get(player.id);
+        const priorId=old?.id || (matches.length===1 ? matches[0].id : 'espn:'+player.id);
+        const stats=old?.stats || {statsAvailable:false,baseInjuryRisk:0.022};
+        return {
+          id:priorId,
+          provider:'courtside',
+          provider_id:player.id,
+          espn_id:player.id,
+          headshot_url:player.headshot||null,
+          full_name:player.name,
+          position:player.position,
+          nba_team:normalizedTeam(player.team),
+          stats,
+          overall:stats?.statsAvailable ? overall(stats) : 45,
+          injury_status:old?.injury_status || 'Healthy',
+          injury_profile:old?.injury_profile || {status:null,baseInjuryRisk:0.022,source:'Awaiting current ESPN injury snapshot'},
+          source:'Courtside · ESPN NBA roster; season stats pending',
+          source_updated_at:now,
+        };
+      }).filter(row=>row.full_name&&row.provider_id);
+      if (nextRows.length < 300) throw new Error('Normalized ESPN roster was too small. Existing player records were left unchanged.');
+      for (let i=0;i<nextRows.length;i+=300) {
+        const {error}=await admin.from('players').upsert(nextRows.slice(i,i+300),{onConflict:'id'});
+        if (error) throw error;
+      }
+      const {error:archiveError}=await admin.from('players').update({
+        provider:'legacy',
+        source:'Archived legacy player record; not in the current ESPN NBA roster feed',
+      }).eq('provider','bigballs');
+      if (archiveError) throw archiveError;
+      const {data:refreshed,error:refreshedError}=await admin.from('players')
+        .select('id,provider_id,full_name,position,nba_team,espn_id,headshot_url,stats,overall,injury_status,injury_profile,source_updated_at')
+        .eq('provider','courtside').range(0,1499);
+      if (refreshedError) throw refreshedError;
+      currentRows=(refreshed??[]) as Row[];
     }
 
-    const teamsPayload = await espnJson(ESPN_SITE + '/teams?limit=100');
-    const teams = readTeams(teamsPayload);
-    if (teams.length < 25) throw new Error('ESPN returned only ' + teams.length + ' NBA teams. Existing player data was left unchanged.');
-    const rosterPages = await mapLimit(teams, 4, async (team) => {
-      const rosterPayload = await espnJson(ESPN_SITE + '/teams/' + encodeURIComponent(clean(team.id)) + '/roster');
-      return readRoster(rosterPayload, team);
+    const season = seasonEndYear();
+    const nowMs = Date.now();
+    const pending = currentRows.filter(row => {
+      const fetched = row.stats?.statsFetchedAt ? new Date(row.stats.statsFetchedAt).getTime() : 0;
+      return !fetched || nowMs - fetched >= STATS_TTL_MS;
     });
-    const rosterById = new Map<string, Row>();
-    for (const roster of rosterPages) {
-      for (const player of roster) rosterById.set(player.id, player);
-    }
-    const rosterPlayers = Array.from(rosterById.values());
-    if (rosterPlayers.length < 300) {
-      throw new Error('ESPN returned only ' + rosterPlayers.length + ' current roster players. Existing player data was left unchanged.');
-    }
-
-    const statCategories = new Map<string, Row[]>();
-    let seasonYear = 0;
-    let statRequests = 0;
-    for (const category of STAT_CATEGORIES) {
-      const result = await fetchLeaderboard(category, seasonYear || undefined);
-      if (!seasonYear) seasonYear = result.season;
-      statCategories.set(category, result.rows);
-      statRequests += result.requests;
-    }
-    const statsById = buildStatsMap(statCategories);
-    const seasonLabel = String(seasonYear - 1) + '-' + String(seasonYear).slice(-2);
-
-    const { data: legacyRows, error: legacyError } = await admin.from('players')
-      .select('id,full_name,nba_team,overall,injury_status,injury_profile')
-      .eq('provider','bigballs').range(0,1999);
-    if (legacyError) throw legacyError;
-    const priorRows = (legacyRows ?? []) as Row[];
-    const byNameTeam = new Map<string, Row>();
-    const byName = new Map<string, Row[]>();
-    for (const row of priorRows) {
-      const name = norm(row.full_name);
-      const team = normalizedTeam(row.nba_team);
-      if (!name) continue;
-      const key = name + ':' + team;
-      if (team && !byNameTeam.has(key)) byNameTeam.set(key,row);
-      byName.set(name,[...(byName.get(name) ?? []),row]);
+    const batch = pending.slice(0,STAT_BATCH_SIZE);
+    const results = await mapLimit(batch,4,async (player) => {
+      try {
+        const stats = await fetchPlayerStats(String(player.provider_id),season);
+        return {player,stats,error:null};
+      } catch (error) {
+        return {player,stats:null,error:error instanceof Error?error.message:'ESPN stats request failed'};
+      }
+    });
+    const fetchedAt = new Date().toISOString();
+    const successfulRows = results.filter(result=>result.stats).map(result => ({
+      id:result.player.id,
+      provider:'courtside',
+      provider_id:result.player.provider_id,
+      espn_id:result.player.espn_id,
+      headshot_url:result.player.headshot_url,
+      full_name:result.player.full_name,
+      position:result.player.position,
+      nba_team:result.player.nba_team,
+      stats:result.stats,
+      overall:result.stats?.statsAvailable ? overall(result.stats) : 45,
+      injury_status:result.player.injury_status || 'Healthy',
+      injury_profile:result.player.injury_profile || {},
+      source:result.stats?.statsAvailable
+        ? 'Courtside · ESPN NBA ' + (season-1) + '-' + String(season).slice(-2) + ' regular-season player stats'
+        : 'Courtside · ESPN NBA roster; season stats unavailable for this player',
+      source_updated_at:fetchedAt,
+    }));
+    for (let i=0;i<successfulRows.length;i+=300) {
+      const {error}=await admin.from('players').upsert(successfulRows.slice(i,i+300),{onConflict:'id'});
+      if(error) throw error;
     }
 
-    const updatedAt = new Date().toISOString();
-    const rows = rosterPlayers.map(player => {
-      const key = norm(player.name) + ':' + normalizedTeam(player.team);
-      const nameMatches = byName.get(norm(player.name)) ?? [];
-      const prior = byNameTeam.get(key) ?? (nameMatches.length === 1 ? nameMatches[0] : undefined);
-      const liveStats = statsById.get(player.id);
-      const stats = liveStats ?? {statsAvailable:false,baseInjuryRisk:0.022};
-      const statsAvailable = stats.statsAvailable === true;
-      const id = prior?.id || 'espn:' + player.id;
-      return {
-        id,
-        provider:'courtside',
-        provider_id:player.id,
-        espn_id:player.id,
-        headshot_url:player.headshot || null,
-        full_name:player.name,
-        position:player.position,
-        nba_team:normalizedTeam(player.team),
-        stats,
-        overall:statsAvailable ? overall(stats) : 45,
-        injury_status:'Healthy',
-        injury_profile:{status:null,baseInjuryRisk:0.022,source:'Awaiting current ESPN injury snapshot'},
-        source:'Courtside · ESPN NBA ' + seasonLabel + ' regular-season stats',
-        source_updated_at:updatedAt,
-      };
-    }).filter(row => row.full_name && row.provider_id);
-
-    const playersWithStats = rows.filter(row => row.stats.statsAvailable === true).length;
-    if (rows.length < 300 || playersWithStats < 100) {
-      throw new Error('ESPN supplied only ' + playersWithStats + ' complete season stat lines for ' + rows.length + ' roster players. No player rows were changed.');
-    }
-
-    for (let i=0;i<rows.length;i+=300) {
-      const {error} = await admin.from('players').upsert(rows.slice(i,i+300),{onConflict:'id'});
-      if (error) throw error;
-    }
-    // Keep old IDs available to existing roster foreign keys, but remove stale rows from the active player pool.
-    const {error:archiveError} = await admin.from('players').update({
-      provider:'legacy',
-      source:'Archived legacy player record; not in the current ESPN NBA roster feed',
-    }).eq('provider','bigballs');
-    if (archiveError) throw archiveError;
-
+    const playersWithStats=currentRows.length
+      ? currentRows.reduce((count,row)=>{
+          const changed=successfulRows.find(entry=>entry.id===row.id);
+          return count + ((changed?.stats?.statsAvailable ?? row.stats?.statsAvailable)===true?1:0);
+        },0)
+      : 0;
+    const failedCount=results.filter(result=>result.error).length;
+    const pendingAfterBatch=Math.max(0,pending.length-successfulRows.length-failedCount);
+    const hasMoreStats=pendingAfterBatch>0 && failedCount===0;
     return new Response(JSON.stringify({
       provider:'Courtside NBA data engine',
-      data_source:'ESPN public NBA roster and season-stat feeds',
-      season:seasonLabel,
-      teams:teams.length,
-      players_upserted:rows.length,
+      data_source:'ESPN NBA team roster and per-athlete season stats',
+      season:String(season-1)+'-'+String(season).slice(-2),
+      teams:30,
+      players_upserted:currentRows.length,
       players_with_season_stats:playersWithStats,
-      players_without_season_stats:rows.length-playersWithStats,
-      stats_requests:statRequests,
-      has_more_stats:false,
-      cached:false,
-      updated_at:updatedAt,
+      players_without_season_stats:currentRows.length-playersWithStats,
+      stats_requests_this_batch:results.length,
+      stats_requests_failed:failedCount,
+      stats_requests_remaining:pendingAfterBatch,
+      has_more_stats:hasMoreStats,
+      roster_cached:rosterIsFresh,
+      updated_at:fetchedAt,
+      errors:results.filter(result=>result.error).slice(0,3).map(result=>result.error),
     }),{headers:{...cors,'Content-Type':'application/json'}});
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Courtside NBA sync failed.';
