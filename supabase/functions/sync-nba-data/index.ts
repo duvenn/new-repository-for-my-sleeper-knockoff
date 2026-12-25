@@ -144,8 +144,13 @@ async function fetchPlayers(apiKey: string): Promise<Row[]> {
     const page = readArray(payload);
     if (!Array.isArray(page)) throw new Error('Big Balls player directory did not return a player array.');
     all.push(...page);
-    total = Number(payload?.pagination?.total ?? all.length);
-    if (!page.length) break;
+    const totalValue = n(payload?.pagination?.total);
+    if (totalValue === null) throw new Error('Big Balls player directory did not include pagination.total. No player records were changed.');
+    total = totalValue;
+    if (!page.length) {
+      if (offset < total) throw new Error('Big Balls player directory ended before pagination.total. No player records were changed.');
+      break;
+    }
     offset += page.length;
   } while (offset < total && offset < 2000);
   const current = new Map<string, Row>();
