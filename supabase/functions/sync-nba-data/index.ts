@@ -363,8 +363,8 @@ Deno.serve(async (req: Request) => {
         nba_team:normalizedTeam(player.team),
         stats,
         overall:statsAvailable ? overall(stats) : 45,
-        injury_status:prior?.injury_status || 'Healthy',
-        injury_profile:prior?.injury_profile || {status:null,baseInjuryRisk:0.022,source:'ESPN NBA injury feed'},
+        injury_status:'Healthy',
+        injury_profile:{status:null,baseInjuryRisk:0.022,source:'Awaiting current ESPN injury snapshot'},
         source:'Courtside · ESPN NBA ' + seasonLabel + ' regular-season stats',
         source_updated_at:updatedAt,
       };
