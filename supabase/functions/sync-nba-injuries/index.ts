@@ -92,10 +92,10 @@ Deno.serve(async (req: Request) => {
     }
     const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: players, error: playersError } = await admin
-      .from('players').select('id,full_name,nba_team').eq('provider', 'bigballs');
+      .from('players').select('id,full_name,nba_team').eq('provider', 'courtside');
     if (playersError) throw playersError;
     const rows = (players ?? []) as Row[];
-    if (!rows.length) throw new Error('The Big Balls player pool is empty. Sync NBA players before injury statuses can be matched.');
+    if (!rows.length) throw new Error('The Courtside NBA player pool is empty. Sync NBA players before injury statuses can be matched.');
 
     const byNameTeam = new Map<string, Row>();
     const byName = new Map<string, Row[]>();
@@ -124,9 +124,9 @@ Deno.serve(async (req: Request) => {
       injury_status: 'Healthy',
       injury_profile: {
         status: null, baseInjuryRisk: 0.022,
-        source: 'ESPN league-wide NBA injury feed', sourceUpdatedAt: updatedAt,
+        source: 'ESPN NBA injury feed', sourceUpdatedAt: updatedAt,
       },
-    }).eq('provider', 'bigballs');
+    }).eq('provider', 'courtside');
     if (resetError) throw resetError;
 
     const updates = Array.from(latestByPlayer.entries());
@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
           side: injury.side || null,
           reportDate: injury.report_date || null,
           returnDate: injury.return_date || null,
-          source: 'ESPN league-wide NBA injury feed',
+          source: 'ESPN NBA injury feed',
           sourceUpdatedAt: updatedAt,
           baseInjuryRisk: 0.022,
         };
@@ -165,7 +165,7 @@ Deno.serve(async (req: Request) => {
       player_statuses_updated: updated,
       unmatched_injuries: unmatched,
       players_in_pool: rows.length,
-      note: 'ESPN injury statuses are matched to Big Balls player records by normalized player name and NBA team.',
+      note: 'ESPN injury statuses are matched to Courtside player records by normalized player name and NBA team.',
     }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'NBA injury sync failed.';
