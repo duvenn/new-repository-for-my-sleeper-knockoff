@@ -149,7 +149,7 @@ export async function loadPlayerInjuryStatuses() {
  const { data, error } = await supabase
   .from('players')
   .select('id,full_name,nba_team,injury_status,injury_profile,source_updated_at')
-  .eq('provider','espn')
+  .eq('provider','bigballs')
   .order('full_name',{ascending:true});
  fail(error);
  return (data||[])
@@ -178,9 +178,16 @@ export async function fillOnlineBotTeams(leagueId,teamCount,strategy='balanced')
  const {data,error}=await supabase.functions.invoke('manage-bot-teams',{body:{league_id:leagueId,team_count:Number(teamCount),strategy}});
  fail(error);if(data?.error)throw new Error(data.error);return data;
 }
-export async function syncNBAPlayers(leagueId){
- const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{league_id:leagueId}});
- fail(error);if(data?.error)throw new Error(data.error);return data;
+export async function syncNBAPlayers(leagueId,onProgress){
+ let result=null,passes=0;
+ do{
+  const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{league_id:leagueId}});
+  fail(error);if(data?.error)throw new Error(data.error);
+  result=data;passes++;
+  if(typeof onProgress==='function')onProgress(data);
+  if(passes>8&&data?.has_more_stats)throw new Error('Big Balls sync is still incomplete. Run Sync NBA players again to continue without re-fetching completed player logs.');
+ }while(result?.has_more_stats);
+ return result;
 }
 
 export async function saveOnlineDraftQueue(leagueId,playerIds=[]){
