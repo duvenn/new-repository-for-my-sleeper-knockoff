@@ -185,7 +185,8 @@ export async function syncNBAPlayers(leagueId,onProgress){
   fail(error);if(data?.error)throw new Error(data.error);
   result=data;passes++;
   if(typeof onProgress==='function')onProgress(data);
-  if(passes>8&&data?.has_more_stats)throw new Error('Big Balls sync is still incomplete. Run Sync NBA players again to continue without re-fetching completed player logs.');
+  if(data?.has_more_stats)await new Promise(resolve=>window.setTimeout(resolve,65000));
+  if(passes>12&&data?.has_more_stats)throw new Error('Big Balls sync is still incomplete. Run Sync NBA players again to continue without re-fetching completed player logs.');
  }while(result?.has_more_stats);
  return result;
 }
