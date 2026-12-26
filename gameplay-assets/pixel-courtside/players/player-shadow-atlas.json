@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "frameWidth": 32,
+  "frameHeight": 10,
+  "columns": 8,
+  "rows": 1,
+  "frames": [
+    {
+      "frame": 0,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 1
+    },
+    {
+      "frame": 1,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 0.9166666666666666
+    },
+    {
+      "frame": 2,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 0.8333333333333334
+    },
+    {
+      "frame": 3,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 0.75
+    },
+    {
+      "frame": 4,
+      "x": 128,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 0.75
+    },
+    {
+      "frame": 5,
+      "x": 160,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 0.8333333333333334
+    },
+    {
+      "frame": 6,
+      "x": 192,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 0.9166666666666666
+    },
+    {
+      "frame": 7,
+      "x": 224,
+      "y": 0,
+      "width": 32,
+      "height": 10,
+      "widthScale": 1
+    }
+  ],
+  "animations": {
+    "jump": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "note": "Render at court floor position, independently from player height and player sprite."
+}
