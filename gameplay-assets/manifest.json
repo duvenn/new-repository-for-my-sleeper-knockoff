@@ -1,0 +1,28 @@
+{
+  "pack": "Courtside Gameplay Asset Pack",
+  "release": "foundation-01",
+  "branch": "assets/gameplay-pack-foundation",
+  "root": "gameplay-assets/",
+  "format": "SVG + JSON",
+  "standalone": true,
+  "appIntegration": false,
+  "assets": [
+    "courts/half-court.svg",
+    "courts/full-court.svg",
+    "materials/wood-floor-tile.svg",
+    "equipment/basketball.svg",
+    "equipment/hoop-assembly.svg",
+    "players/actions/idle.svg",
+    "players/actions/dribble.svg",
+    "players/actions/crossover.svg",
+    "players/actions/jump-shot.svg",
+    "players/actions/layup.svg",
+    "players/actions/dunk.svg",
+    "players/actions/contest-block.svg",
+    "players/actions/defensive-slide.svg",
+    "players/uniform-template.svg",
+    "animations/player-actions.json",
+    "animations/ball-actions.json",
+    "preview/asset-atlas.svg"
+  ]
+}
