@@ -434,7 +434,7 @@ Deno.serve(async (req: Request) => {
 
     const playersWithStats=currentRows.length
       ? currentRows.reduce((count,row)=>{
-          const changed=successfulRows.find(entry=>entry.id===row.id);
+          const changed=successfulRows.find(entry=>entry.id===row.id) as Row | undefined;
           return count + ((changed?.stats?.statsAvailable ?? row.stats?.statsAvailable)===true?1:0);
         },0)
       : 0;
