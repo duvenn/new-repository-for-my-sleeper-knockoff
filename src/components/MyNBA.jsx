@@ -1,23 +1,14 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {Activity,ArrowLeft,ArrowRight,CalendarDays,ChevronRight,Clock,Pause,Play,RotateCcw,Trophy,Zap} from 'lucide-react';
 
-const TEAMS=[
-['ATL','Atlanta Hawks',79],['BOS','Boston Celtics',91],['BKN','Brooklyn Nets',76],['CHA','Charlotte Hornets',75],['CHI','Chicago Bulls',78],['CLE','Cleveland Cavaliers',88],['DAL','Dallas Mavericks',85],['DEN','Denver Nuggets',91],['DET','Detroit Pistons',79],['GSW','Golden State Warriors',84],['HOU','Houston Rockets',86],['IND','Indiana Pacers',82],['LAC','LA Clippers',84],['LAL','Los Angeles Lakers',87],['MEM','Memphis Grizzlies',82],['MIA','Miami Heat',83],['MIL','Milwaukee Bucks',86],['MIN','Minnesota Timberwolves',89],['NOP','New Orleans Pelicans',80],['NYK','New York Knicks',89],['OKC','Oklahoma City Thunder',94],['ORL','Orlando Magic',85],['PHI','Philadelphia 76ers',83],['PHX','Phoenix Suns',84],['POR','Portland Trail Blazers',76],['SAC','Sacramento Kings',82],['SAS','San Antonio Spurs',86],['TOR','Toronto Raptors',78],['UTA','Utah Jazz',75],['WAS','Washington Wizards',73]
-];
-const seed=()=>({season:2026,day:1,week:1,paused:false,franchise:'CHA',wins:{},losses:{},games:[],news:[{id:1,text:'Welcome to your new NBA universe. The league is ready for opening night.'}]});
-const load=()=>{try{return JSON.parse(localStorage.getItem('courtside-mynba-v1'))||seed()}catch{return seed()}};
-const clamp=n=>Math.max(68,Math.min(132,Math.round(n)));
-function simulate(state,teamRows){
- const games=[];for(let i=0;i<15;i++){const a=teamRows[i],b=teamRows[29-i];const home=clamp(103+(a[2]-80)*.48+(Math.random()-.5)*25),away=clamp(101+(b[2]-80)*.48+(Math.random()-.5)*25);games.push({id:state.season+'-'+state.day+'-'+i,home:a[0],away:b[0],homeScore:home,awayScore:away,final:true});}
- const wins={...state.wins},losses={...state.losses};games.forEach(g=>{const w=g.homeScore>g.awayScore?g.home:g.away,l=w===g.home?g.away:g.home;wins[w]=(wins[w]||0)+1;losses[l]=(losses[l]||0)+1;});
- return {...state,wins,losses,games:[...games,...state.games].slice(0,60),news:[{id:Date.now(),text:'Game day '+state.day+' is in the books. 15 matchups have gone final.'},...state.news].slice(0,12)};
-}
+import {NBA_TEAMS as TEAMS,createUniverse,advanceUniverse} from '../lib/mynba.js';
+const load=()=>{try{return JSON.parse(localStorage.getItem('courtside-mynba-v1'))||createUniverse()}catch{return createUniverse()}};
 export default function MyNBA({onBack}){
  const [universe,setUniverse]=useState(load),[showTeams,setShowTeams]=useState(false),[watch,setWatch]=useState(null);
  useEffect(()=>{localStorage.setItem('courtside-mynba-v1',JSON.stringify(universe));},[universe]);
  const team=TEAMS.find(t=>t[0]===universe.franchise)||TEAMS[3],recent=universe.games.slice(0,5),standings=useMemo(()=>TEAMS.map(t=>({...t,w:universe.wins[t[0]]||0,l:universe.losses[t[0]]||0})).sort((a,b)=>b.w-a.w||a.l-b.l),[universe]);
- const advance=days=>{setUniverse(s=>{let next=s;for(let d=0;d<days;d++){next=simulate({...next,day:next.day+d},TEAMS);}return {...next,day:s.day+days,week:Math.ceil((s.day+days)/7),paused:false};});};
- const reset=()=>{if(confirm('Start a new NBA universe? Your current local save will be replaced.'))setUniverse(seed());};
+ const advance=days=>setUniverse(s=>advanceUniverse(s,days,TEAMS));
+ const reset=()=>{if(window.confirm('Start a new NBA universe? Your current local save will be replaced.'))setUniverse(createUniverse());};
  return <div className="mynba">
   <div className="mynba-hero"><div className="mynba-hero-shade"/><div className="mynba-hero-content"><div className="mynba-kicker"><span className="mynba-live-dot"/> MYNBA UNIVERSE · SEASON {universe.season}</div><h1>BUILD YOUR<br/><em>LEGACY.</em></h1><p>Every game. Every move. Every season. Your league never stops.</p><div className="mynba-hero-actions"><button className="mynba-cta" onClick={()=>advance(1)}><Play size={16} fill="currentColor"/> PLAY NEXT DAY</button><button className="mynba-glass" onClick={()=>setShowTeams(v=>!v)}> {showTeams?'CLOSE':'CHOOSE FRANCHISE'} <ChevronRight size={15}/></button></div></div><div className="mynba-season-stamp"><b>{String(universe.day).padStart(2,'0')}</b><span>DAY OF<br/>82+</span></div></div>
   {showTeams&&<section className="mynba-panel mynba-team-picker"><div className="mynba-section-head"><div><small>TAKE CONTROL</small><h2>Select your franchise</h2></div><button className="mynba-close" onClick={()=>setShowTeams(false)}>Done</button></div><div className="mynba-team-grid">{TEAMS.map(t=><button className={universe.franchise===t[0]?'selected':''} key={t[0]} onClick={()=>{setUniverse(s=>({...s,franchise:t[0],news:[{id:Date.now(),text:'You are now controlling the '+t[1]+'.'},...s.news]}));setShowTeams(false);}}><b>{t[0]}</b><span>{t[1]}</span><small>OVR {t[2]}</small></button>)}</div></section>}
