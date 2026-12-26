@@ -75,7 +75,8 @@ function makePlayByPlay(home,away,homeScore,awayScore,homePlayers,awayPlayers) {
    const roster=event.team==='home'?homePlayers:awayPlayers;
    const player=roster[Math.floor(Math.random()*Math.max(1,Math.min(roster.length,5)))];
    const descriptions=event.points===3?['knocks down a three','hits from deep','buries the corner three']:event.points===2?['finishes at the rim','pulls up and hits','gets the bucket in transition']:event.points===1?['splits the free throws','converts at the line']:['forces a turnover','gets a defensive stop','misses the contested jumper'];
-   plays.push({id:'q'+(q+1)+'p'+i,quarter:q+1,clock:(11-i*1.3).toFixed(1).replace('.',':'),team:event.team,player:player?.name||'Team offense',text:event.points?((player?.name||'The offense')+' '+descriptions[Math.floor(Math.random()*descriptions.length)]):descriptions[Math.floor(Math.random()*descriptions.length)],points:event.points,homeScore:hs,awayScore:as});
+   const seconds=Math.max(0,11*60-i*88),clock=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+   plays.push({id:'q'+(q+1)+'p'+i,quarter:q+1,clock,team:event.team,player:player?.name||'Team offense',text:event.points?((player?.name||'The offense')+' '+descriptions[Math.floor(Math.random()*descriptions.length)]):((player?.name||'The defense')+' '+descriptions[Math.floor(Math.random()*descriptions.length)]),points:event.points,homeScore:hs,awayScore:as});
   });
  }
  if(hs!==homeScore||as!==awayScore){const last=plays[plays.length-1];last.homeScore=homeScore;last.awayScore=awayScore;}
@@ -119,6 +120,14 @@ export function advanceUniverse(state,requestedDays=1,teams=NBA_TEAMS,players=se
  next.week=Math.min(12,Math.max(1,Math.ceil(Math.min(82,next.day)/7)));next.paused=false;
  return next;
 }
+export function prepareLiveSimulation(state,teams=NBA_TEAMS,players=seedPlayers) {
+ const franchise=state.franchise||'CHA';
+ const nextState=advanceUniverse(state,1,teams,players);
+ const game=nextState.games.find(item=>item.day===state.day&&item.season===state.season&&(item.home===franchise||item.away===franchise));
+ if(!game)throw new Error('Could not generate the franchise game for this day.');
+ return {nextState,game};
+}
+
 export function trainPlayer(state,playerId,focus,players=seedPlayers) {
  const player=players.find(p=>p.id===playerId);if(!player)return state;
  const old=state.playerDevelopment?.[playerId]||{overallBoost:0,trainingSessions:0,focus:{}};
