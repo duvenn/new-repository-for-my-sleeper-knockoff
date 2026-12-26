@@ -1,8 +1,11 @@
 import { seedPlayers } from '../data/players.js';
+import { calculateNBAOverall, potentialForPlayer } from './playerRatings.js';
 
 export const NBA_TEAMS = [
  ['ATL','Atlanta Hawks',80],['BOS','Boston Celtics',91],['BKN','Brooklyn Nets',77],['CHA','Charlotte Hornets',76],['CHI','Chicago Bulls',78],['CLE','Cleveland Cavaliers',88],['DAL','Dallas Mavericks',86],['DEN','Denver Nuggets',91],['DET','Detroit Pistons',80],['GSW','Golden State Warriors',84],['HOU','Houston Rockets',87],['IND','Indiana Pacers',83],['LAC','LA Clippers',83],['LAL','Los Angeles Lakers',88],['MEM','Memphis Grizzlies',83],['MIA','Miami Heat',83],['MIL','Milwaukee Bucks',85],['MIN','Minnesota Timberwolves',90],['NOP','New Orleans Pelicans',80],['NYK','New York Knicks',90],['OKC','Oklahoma City Thunder',95],['ORL','Orlando Magic',86],['PHI','Philadelphia 76ers',84],['PHX','Phoenix Suns',85],['POR','Portland Trail Blazers',77],['SAC','Sacramento Kings',82],['SAS','San Antonio Spurs',87],['TOR','Toronto Raptors',79],['UTA','Utah Jazz',75],['WAS','Washington Wizards',74]
 ];
+export const EAST_TEAMS = ['ATL','BOS','BKN','CHA','CHI','CLE','DET','IND','MIA','MIL','NYK','ORL','PHI','TOR','WAS'];
+export const WEST_TEAMS = ['DAL','DEN','GSW','HOU','LAC','LAL','MEM','MIN','NOP','OKC','PHX','POR','SAC','SAS','UTA'];
 export const teamLogo = abbr => {
  const codes={ATL:'atl',BOS:'bos',BKN:'bkn',CHA:'cha',CHI:'chi',CLE:'cle',DAL:'dal',DEN:'den',DET:'det',GSW:'gs',HOU:'hou',IND:'ind',LAC:'lac',LAL:'lal',MEM:'mem',MIA:'mia',MIL:'mil',MIN:'min',NOP:'no',NYK:'ny',OKC:'okc',ORL:'orl',PHI:'phi',PHX:'phx',POR:'por',SAC:'sac',SAS:'sa',TOR:'tor',UTA:'utah',WAS:'wsh'};
  return 'https://a.espncdn.com/i/teamlogos/nba/500/'+(codes[abbr]||String(abbr||'nba').toLowerCase())+'.png';
@@ -10,17 +13,40 @@ export const teamLogo = abbr => {
 export const teamInfo = abbr => NBA_TEAMS.find(t=>t[0]===abbr) || NBA_TEAMS[0];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const rand=(min,max)=>min+Math.random()*(max-min);
-export const getPlayerRating = (player,development={}) => {const source=Number(player?.overall??player?.stats?.overall);const base=Number.isFinite(source)&&source>=55&&source<=99?source:70;return clamp(Math.round(base+Number(development?.overallBoost||0)),55,99);};
-export function getTeamRoster(abbr,development={},players=seedPlayers) {
- return players.filter(p=>(p.team||p.nba_team||'').toUpperCase()===abbr)
-  .map(p=>{const dev=development[p.id]||{},focus=dev.focus||{},base=p.stats||{};const stats={...base,ppg:Number(base.ppg||10)+(focus.Shooting||0)*.35,rpg:Number(base.rpg||4)+(focus.Rebounding||0)*.22,apg:Number(base.apg||2)+(focus.Playmaking||0)*.2,spg:Number(base.spg||.7)+(focus.Defense||0)*.08,bpg:Number(base.bpg||.4)+(focus.Defense||0)*.04,minutes:Number(base.minutes||30)+(focus.Athleticism||0)*.2};return {...p,position:p.position||p.pos||'G',stats,overall:getPlayerRating(p,dev)};})
-  .sort((a,b)=>b.overall-a.overall || String(a.name).localeCompare(String(b.name))).slice(0,15);
+const playerTeam=(p,transactions={})=>transactions?.[p.id]?.team || p.team || p.nba_team || '';
+const validAge=value=>Number.isFinite(Number(value))&&Number(value)>=18&&Number(value)<=50?Number(value):null;
+
+export const getPlayerRating = (player,development={}) => {
+ const stats=player?.stats||{};
+ const base=stats.statsAvailable===true
+  ? calculateNBAOverall(stats,player?.position)
+  : clamp(Math.round(Number(player?.overall??stats.overall??65)||65),55,96);
+ const boost=Number(development?.overallBoost||0);
+ return clamp(Math.round(base+boost),55,99);
+};
+export function getTeamRoster(abbr,development={},players=seedPlayers,transactions={}) {
+ return players.filter(p=>String(playerTeam(p,transactions)).toUpperCase()===abbr)
+  .map(p=>{
+   const dev=development[p.id]||{},focus=dev.focus||{},base=p.stats||{};
+   const add=(key,focusKey,scale=0)=>Number(base[key]||0)+Number(focus[focusKey]||0)*scale;
+   const age=validAge(dev.age??p.age??base.age);
+   const overall=getPlayerRating(p,dev);
+   const potential=clamp(Number(dev.potential??p.potential??base.potential??potentialForPlayer(overall,age)),overall,99);
+   const stats={...base,
+    ppg:add('ppg','Shooting',.12),rpg:add('rpg','Rebounding',.10),
+    apg:add('apg','Playmaking',.10),spg:add('spg','Defense',.03),
+    bpg:add('bpg','Defense',.02),minutes:add('minutes','Athleticism',.1),
+   };
+   return {...p,position:p.position||p.pos||'G',age,potential,overall,stats};
+  })
+  .sort((a,b)=>b.overall-a.overall||String(a.name).localeCompare(String(b.name))).slice(0,15);
 }
-export function getTeamStrength(abbr,development={},players=seedPlayers) {
- const roster=getTeamRoster(abbr,development,players);
+export function getTeamStrength(abbr,development={},players=seedPlayers,transactions={}) {
+ const roster=getTeamRoster(abbr,development,players,transactions);
  if(!roster.length)return teamInfo(abbr)[2];
  const top=roster.slice(0,8);
- return Math.round(top.reduce((sum,p)=>sum+p.overall,0)/top.length);
+ const average=top.reduce((sum,p)=>sum+p.overall,0)/top.length;
+ return Math.round(average*.88+teamInfo(abbr)[2]*.12);
 }
 function makeSlate(day,teams=NBA_TEAMS) {
  const round=(day-1)%29,rotating=teams.slice(1),offset=round%rotating.length;
@@ -33,107 +59,373 @@ function makeSlate(day,teams=NBA_TEAMS) {
  }
  return games;
 }
-export function getUpcomingMatchup(state,teams=NBA_TEAMS) {
+function regularOpponent(state,teams=NBA_TEAMS) {
  const slate=makeSlate(Math.max(1,Number(state.day)||1),teams);
  return slate.find(g=>g.home===state.franchise||g.away===state.franchise)||slate[0];
 }
-function generatePlayerBox(abbr,score,development={},players=seedPlayers) {
- const roster=getTeamRoster(abbr,development,players).slice(0,10);
- if(!roster.length)return [];
- const raw=roster.map((p,i)=>{
-  const s=p.stats||{},minutes=i<5?rand(25,37):rand(7,22);
-  const ppg=Number(s.ppg||10),reb=Number(s.rpg||4),ast=Number(s.apg||2);
-  return {id:p.id,name:p.name,position:p.position,overall:p.overall,minutes:Number(minutes.toFixed(1)),pts:Math.max(0,Math.round(ppg*(minutes/32)*rand(.62,1.42))),reb:Math.max(0,Math.round(reb*(minutes/32)*rand(.55,1.45))),ast:Math.max(0,Math.round(ast*(minutes/32)*rand(.5,1.5))),stl:Math.max(0,Math.round(Number(s.spg||.7)*(minutes/32)*rand(.3,1.8))),blk:Math.max(0,Math.round(Number(s.bpg||.4)*(minutes/32)*rand(.2,1.9))),tov:Math.max(0,Math.round(Number(s.topg||1.5)*(minutes/32)*rand(.4,1.6)))};
- });
- const sum=raw.reduce((n,p)=>n+p.pts,0)||1,leading=raw.slice().sort((a,b)=>b.pts-a.pts)[0];
- raw.forEach(p=>p.pts=Math.max(0,Math.round(p.pts*score/sum)));
- const diff=score-raw.reduce((n,p)=>n+p.pts,0);leading.pts+=diff;
- return raw;
-}
-function splitQuarter(total) {
- const weights=[rand(.22,.28),rand(.22,.28),rand(.22,.28),0];weights[3]=1-weights[0]-weights[1]-weights[2];
- const values=weights.map(w=>Math.round(total*w));
- values[3]+=total-values.reduce((a,b)=>a+b,0);
- return values;
-}
-function makePlayByPlay(home,away,homeScore,awayScore,homePlayers,awayPlayers) {
- const hq=splitQuarter(homeScore),aq=splitQuarter(awayScore),plays=[];
- let hs=0,as=0;
- for(let q=0;q<4;q++){
-  const events=Array.from({length:8},(_,i)=>({team:i%2===0?'home':'away',points:0}));
-  let hLeft=hq[q],aLeft=aq[q];
-  for(let i=0;i<events.length;i++){
-   const event=events[i],left=event.team==='home'?hLeft:aLeft;
-   const pts=left<=0?0:left===1?1:left===2?2:([0,1,2,3].includes(i%4)?2:3);
-   event.points=Math.min(left,pts);
-   if(event.team==='home')hLeft-=event.points;else aLeft-=event.points;
-  }
-  if(hLeft>0){events[6].team='home';events[6].points+=hLeft;}
-  if(aLeft>0){events[7].team='away';events[7].points+=aLeft;}
-  events.forEach((event,i)=>{
-   if(event.team==='home')hs+=event.points;else as+=event.points;
-   const roster=event.team==='home'?homePlayers:awayPlayers;
-   const player=roster[Math.floor(Math.random()*Math.max(1,Math.min(roster.length,5)))];
-   const descriptions=event.points===3?['knocks down a three','hits from deep','buries the corner three']:event.points===2?['finishes at the rim','pulls up and hits','gets the bucket in transition']:event.points===1?['splits the free throws','converts at the line']:['forces a turnover','gets a defensive stop','misses the contested jumper'];
-   const seconds=Math.max(0,11*60-i*88),clock=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-   plays.push({id:'q'+(q+1)+'p'+i,quarter:q+1,clock,team:event.team,player:player?.name||'Team offense',text:event.points?((player?.name||'The offense')+' '+descriptions[Math.floor(Math.random()*descriptions.length)]):((player?.name||'The defense')+' '+descriptions[Math.floor(Math.random()*descriptions.length)]),points:event.points,homeScore:hs,awayScore:as});
-  });
+export function getUpcomingMatchup(state,teams=NBA_TEAMS) {
+ if(state.phase==='playoffs'&&state.playoffs){
+  const active=state.playoffs.rounds?.[state.playoffs.roundIndex]?.series||[];
+  const series=active.find(item=>item.status==='ready'&&(item.homeTeam===state.franchise||item.awayTeam===state.franchise));
+  if(series)return {home:series.homeTeam,away:series.awayTeam,playoff:true,series};
  }
- if(hs!==homeScore||as!==awayScore){const last=plays[plays.length-1];last.homeScore=homeScore;last.awayScore=awayScore;}
- return plays;
+ return regularOpponent(state,teams);
 }
-function createGame(state,home,away,day,players=seedPlayers) {
- const homeStrength=getTeamStrength(home,state.playerDevelopment,players),awayStrength=getTeamStrength(away,state.playerDevelopment,players);
- const homeScore=clamp(Math.round(108+(homeStrength-82)*.62+(Math.random()-.5)*25),78,145);
- const awayScore=clamp(Math.round(106+(awayStrength-82)*.62+(Math.random()-.5)*25),78,145);
- const homePlayers=generatePlayerBox(home,homeScore,state.playerDevelopment,players),awayPlayers=generatePlayerBox(away,awayScore,state.playerDevelopment,players);
- return {id:state.season+'-'+day+'-'+home+'-'+away,season:state.season,day,home,away,homeScore,awayScore,homeStrength,awayStrength,homePlayers,awayPlayers,quarterScores:{home:splitQuarter(homeScore),away:splitQuarter(awayScore)},playByPlay:makePlayByPlay(home,away,homeScore,awayScore,homePlayers,awayPlayers),final:true};
+function choosePlayer(roster) {
+ if(!roster.length)return null;
+ const weights=roster.map(p=>Math.max(1,Number(p.stats?.ppg||0)*1.7+Number(p.overall||65)*.2));
+ const total=weights.reduce((a,b)=>a+b,0);
+ let roll=Math.random()*total;
+ for(let i=0;i<roster.length;i++){roll-=weights[i];if(roll<=0)return roster[i];}
+ return roster[0];
 }
-function nextSeason(state) {
- const standings=NBA_TEAMS.map(t=>({team:t[0],wins:state.wins[t[0]]||0,losses:state.losses[t[0]]||0})).sort((a,b)=>b.wins-a.wins||a.losses-b.losses);
- const summary={season:state.season,champion:null,regularSeasonLeader:standings[0]?.team||null,gamesSimulated:state.gamesSimulated||0,standings};
- return {...state,season:state.season+1,day:1,week:1,wins:{},losses:{},gamesSimulated:0,games:[],playerSeasonStats:{},seasonHistory:[summary,...(state.seasonHistory||[])].slice(0,25),gmTrust:clamp((state.gmTrust||75)+Math.round((standings.find(x=>x.team===state.franchise)?.wins||0)/82*10)-4,45,99),news:[{id:'season-'+(state.season+1),text:'Season '+state.season+' finished. A new NBA campaign is underway.'},...state.news].slice(0,40)};
+function pickRandom(roster) {return roster.length?roster[Math.floor(Math.random()*roster.length)]:null;}
+function lineFor(player) {
+ return {id:player?.id||'team',name:player?.name||'Team offense',position:player?.position||'G',overall:player?.overall||65,minutes:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,fgm:0,fga:0,threes:0,ftm:0,fta:0};
+}
+function formatClock(seconds) {
+ const value=Math.max(0,Math.floor(seconds));
+ return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+}
+function createGame(state,home,away,day,players=seedPlayers,options={}) {
+ const homeStrength=getTeamStrength(home,state.playerDevelopment,players,state.playerTransactions),awayStrength=getTeamStrength(away,state.playerDevelopment,players,state.playerTransactions);
+ const homeRoster=getTeamRoster(home,state.playerDevelopment,players,state.playerTransactions).slice(0,10);
+ const awayRoster=getTeamRoster(away,state.playerDevelopment,players,state.playerTransactions).slice(0,10);
+ const makeFallback=(abbr,strength)=>{
+  const fallback=players.filter(p=>String(playerTeam(p,state.playerTransactions)).toUpperCase()===abbr).slice(0,10);
+  if(fallback.length)return fallback;
+  return [{id:'team-'+abbr,name:teamInfo(abbr)[1]+' Rotation',team:abbr,position:'G',overall:strength,stats:{ppg:12,rpg:4,apg:3}}];
+ };
+ const hRoster=homeRoster.length?homeRoster:makeFallback(home,homeStrength);
+ const aRoster=awayRoster.length?awayRoster:makeFallback(away,awayStrength);
+ const hLines=new Map(hRoster.map(p=>[p.id,lineFor(p)]));
+ const aLines=new Map(aRoster.map(p=>[p.id,lineFor(p)]));
+ const setMinutes=roster=>roster.forEach((p,i)=>{const line=(roster===hRoster?hLines:aLines).get(p.id);line.minutes=i<5?34:14;});
+ setMinutes(hRoster);setMinutes(aRoster);
+ let homeScore=0,awayScore=0;
+ const quarterScores={home:[],away:[]},playByPlay=[];
+ const quarterCount={regular:4,playoff:4};
+ const playPeriod=(period,secondsPerPeriod,possessionsPerTeam)=>{
+  let hs=0,as=0;
+  const total=possessionsPerTeam*2;
+  for(let i=0;i<total;i++){
+   const side=i%2===0?'home':'away';
+   const offense=side==='home'?hRoster:aRoster;
+   const defense=side==='home'?aRoster:hRoster;
+   const offLines=side==='home'?hLines:aLines;
+   const defLines=side==='home'?aLines:hLines;
+   const shooter=choosePlayer(offense)||offense[0];
+   const shooterLine=offLines.get(shooter.id);
+   const roll=Math.random();
+   let points=0,description='';
+   if(roll<.12){
+    shooterLine.tov++;description=shooter.name+' loses the handle and turns it over.';
+    const defender=pickRandom(defense);if(defender&&Math.random()<.42)defLines.get(defender.id).stl++;
+   }else if(roll<.40){
+    shooterLine.fga++;description=shooter.name+' misses the jumper.';
+    const defender=pickRandom(defense);
+    if(defender&&Math.random()<.10){defLines.get(defender.id).blk++;description=defender.name+' meets the shot at the rim.';}
+    const reboundTeam=Math.random()<.78?defense:offense;
+    const reboundLines=reboundTeam===defense?defLines:offLines;
+    const rebounder=pickRandom(reboundTeam);
+    if(rebounder)reboundLines.get(rebounder.id).reb++;
+    if(rebounder&&reboundTeam===defense)description+=' '+rebounder.name+' grabs the defensive board.';
+   }else if(roll<.72){
+    points=2;shooterLine.fga++;shooterLine.fgm++;description=shooter.name+' finishes inside for two.';
+   }else if(roll<.90){
+    points=3;shooterLine.fga++;shooterLine.fgm++;shooterLine.threes++;description=shooter.name+' knocks down a three.';
+   }else{
+    points=Math.random()<.55?2:1;shooterLine.fta+=2;shooterLine.ftm+=points;description=shooter.name+' gets to the line and converts '+points+' free throw'+(points===1?'':'s')+'.';
+   }
+   if(points>0){
+    shooterLine.pts+=points;
+    if(points>=2&&Math.random()<.58){
+     const helper=pickRandom(offense.filter(p=>p.id!==shooter.id));
+     if(helper)offLines.get(helper.id).ast++;
+    }
+    if(side==='home'){homeScore+=points;hs+=points;}else{awayScore+=points;as+=points;}
+   }
+   const clockSeconds=secondsPerPeriod-Math.ceil((i+1)*(secondsPerPeriod/total));
+   playByPlay.push({
+    id:'p'+period+'-'+i,quarter:period,clock:formatClock(clockSeconds),
+    team:side,player:shooter.name,playerId:shooter.id,text:description,points,
+    homeScore,awayScore,
+   });
+  }
+  return {home:hs,away:as};
+ };
+ for(let quarter=1;quarter<=4;quarter++){
+  const result=playPeriod(quarter,12*60,20);
+  quarterScores.home.push(result.home);quarterScores.away.push(result.away);
+ }
+ let overtime=0;
+ while(homeScore===awayScore&&overtime<3){
+  overtime++;
+  const result=playPeriod(4+overtime,5*60,8);
+  quarterScores.home.push(result.home);quarterScores.away.push(result.away);
+ }
+ if(homeScore===awayScore){homeScore+=1;}
+ const homePlayers=[...hLines.values()],awayPlayers=[...aLines.values()];
+ const id=options.id||state.season+'-'+day+'-'+home+'-'+away;
+ return {
+  id,season:state.season,day,home,away,homeScore,awayScore,homeStrength,awayStrength,
+  homePlayers,awayPlayers,quarterScores,playByPlay,final:true,phase:options.phase||'regular',
+  createdAt:new Date().toISOString(),attendance:Math.round(16000+Math.random()*4000),
+ };
+}
+function addGameToSeasonStats(state,game) {
+ [...game.homePlayers,...game.awayPlayers].forEach(player=>{
+  const team=game.homePlayers.some(p=>p.id===player.id)?game.home:game.away;
+  const row=state.playerSeasonStats[player.id]||{id:player.id,name:player.name,team,gp:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,minutes:0};
+  row.name=player.name;row.team=team;row.gp++;
+  for(const key of ['pts','reb','ast','stl','blk','tov','minutes'])row[key]+=Number(player[key]||0);
+  state.playerSeasonStats[player.id]=row;
+ });
+}
+function buildNewsForGame(game,teams=NBA_TEAMS) {
+ const favorite=game.homeStrength>=game.awayStrength?game.home:game.away;
+ const underdog=favorite===game.home?game.away:game.home;
+ const favoriteScore=favorite===game.home?game.homeScore:game.awayScore;
+ const underdogScore=underdog===game.home?game.homeScore:game.awayScore;
+ const top=[...game.homePlayers,...game.awayPlayers].sort((a,b)=>b.pts-a.pts)[0];
+ const items=[];
+ if((favoriteScore<underdogScore)&&Math.max(game.homeStrength,game.awayStrength)-Math.min(game.homeStrength,game.awayStrength)>=5){
+  items.push({id:'upset-'+game.id,type:'upset',text:'UPSET: '+teamInfo(underdog)[1]+' take down '+teamInfo(favorite)[1]+' '+underdogScore+'-'+favoriteScore+'.'});
+ }
+ if(top&&top.pts>=35)items.push({id:'star-'+game.id,type:'player',text:top.name+' erupts for '+top.pts+' points in '+teamInfo(top.team||game.home)[1]+' matchup.'});
+ if(!items.length)items.push({id:'game-'+game.id,type:'game',text:teamInfo(game.home)[1]+' defeat '+teamInfo(game.away)[1]+' '+game.homeScore+'-'+game.awayScore+'.'});
+ return items;
+}
+function cloneState(state) {
+ return {
+  ...createUniverse(),...state,wins:{...(state.wins||{})},losses:{...(state.losses||{})},
+  pointsFor:{...(state.pointsFor||{})},pointsAgainst:{...(state.pointsAgainst||{})},
+  games:[...(state.games||[])],news:[...(state.news||[])],seasonHistory:[...(state.seasonHistory||[])],
+  playerSeasonStats:{...(state.playerSeasonStats||{})},playerDevelopment:{...(state.playerDevelopment||{})},
+  playerTransactions:{...(state.playerTransactions||{})},transactions:[...(state.transactions||[])],
+ };
+}
+function updateTeamRecords(state,game) {
+ state.pointsFor[game.home]=(state.pointsFor[game.home]||0)+game.homeScore;
+ state.pointsAgainst[game.home]=(state.pointsAgainst[game.home]||0)+game.awayScore;
+ state.pointsFor[game.away]=(state.pointsFor[game.away]||0)+game.awayScore;
+ state.pointsAgainst[game.away]=(state.pointsAgainst[game.away]||0)+game.homeScore;
+ if(game.homeScore>game.awayScore){state.wins[game.home]=(state.wins[game.home]||0)+1;state.losses[game.away]=(state.losses[game.away]||0)+1;}
+ else{state.wins[game.away]=(state.wins[game.away]||0)+1;state.losses[game.home]=(state.losses[game.home]||0)+1;}
+}
+function standingsForConference(state,codes,development={},players=seedPlayers,transactions={}) {
+ return codes.map(code=>{
+  const wins=state.wins[code]||0,losses=state.losses[code]||0,games=wins+losses;
+  const differential=(state.pointsFor[code]||0)-(state.pointsAgainst[code]||0);
+  return {team:code,wins,losses,winPct:games?wins/games:0,pointDiff:differential,ovr:getTeamStrength(code,development,players,transactions)};
+ }).sort((a,b)=>b.winPct-a.winPct||b.pointDiff-a.pointDiff||b.wins-a.wins||b.ovr-a.ovr);
+}
+function makeSeries(homeTeam,awayTeam,homeSeed,awaySeed,roundName) {
+ return {id:roundName.toLowerCase().replace(/\s+/g,'-')+'-'+homeTeam+'-'+awayTeam,homeTeam,awayTeam,homeSeed,awaySeed,homeWins:0,awayWins:0,games:[],winner:null,status:'ready'};
+}
+function beginPlayoffs(state,teams=NBA_TEAMS) {
+ const east=standingsForConference(state,EAST_TEAMS,state.playerDevelopment,seedPlayers,state.playerTransactions);
+ const west=standingsForConference(state,WEST_TEAMS,state.playerDevelopment,seedPlayers,state.playerTransactions);
+ const pairs=[];
+ [east,west].forEach(conference=>{
+  pairs.push(makeSeries(conference[0].team,conference[7].team,1,8,'First Round'));
+  pairs.push(makeSeries(conference[3].team,conference[4].team,4,5,'First Round'));
+  pairs.push(makeSeries(conference[1].team,conference[6].team,2,7,'First Round'));
+  pairs.push(makeSeries(conference[2].team,conference[5].team,3,6,'First Round'));
+ });
+ state.phase='playoffs';
+ state.day=83;
+ state.playoffs={status:'active',roundIndex:0,rounds:[{name:'First Round',series:pairs}],eastSeeds:east,westSeeds:west,champion:null,bestOf:7};
+ state.news=[{id:'playoffs-start-'+state.season,type:'playoffs',text:'THE PLAYOFFS ARE HERE. Sixteen teams begin the chase for the championship.'},...state.news].slice(0,80);
+ return state;
+}
+function appendPlayoffRound(state) {
+ const playoffs=state.playoffs,completed=playoffs.rounds[playoffs.roundIndex];
+ const winners=completed.series.map(series=>series.winner);
+ let nextSeries=[],name='';
+ if(playoffs.roundIndex===0){
+  name='Conference Semifinals';
+  for(let i=0;i<8;i+=2)nextSeries.push(makeSeries(winners[i],winners[i+1],0,0,name));
+ }else if(playoffs.roundIndex===1){
+  name='Conference Finals';
+  nextSeries=[makeSeries(winners[0],winners[1],0,0,name),makeSeries(winners[2],winners[3],0,0,name)];
+ }else if(playoffs.roundIndex===2){
+  name='NBA Finals';
+  nextSeries=[makeSeries(winners[0],winners[1],0,0,name)];
+ }else{
+  playoffs.status='complete';playoffs.champion=winners[0];state.phase='offseason';
+  const summary=state.seasonHistory.find(item=>item.season===state.season);
+  if(summary)summary.champion=winners[0];
+  state.news=[{id:'champion-'+state.season,type:'champion',text:teamInfo(winners[0])[1]+' are your NBA champions. The dynasty conversation starts now.'},...state.news].slice(0,80);
+  return;
+ }
+ playoffs.roundIndex++;
+ playoffs.rounds.push({name,series:nextSeries});
+ state.news=[{id:'round-'+state.season+'-'+playoffs.roundIndex,type:'playoffs',text:name+' begin. The bracket has advanced to the next round.'},...state.news].slice(0,80);
+}
+function simulatePlayoffDay(state,teams=NBA_TEAMS,players=seedPlayers) {
+ const playoffs=state.playoffs;
+ const round=playoffs.rounds[playoffs.roundIndex];
+ if(!round)return state;
+ const dayGames=[];
+ for(const series of round.series.filter(item=>item.status==='ready')){
+  const gameNumber=series.games.length+1;
+  const homeOnThisGame=[1,2,5,7].includes(gameNumber);
+  const home=homeOnThisGame?series.homeTeam:series.awayTeam;
+  const away=homeOnThisGame?series.awayTeam:series.homeTeam;
+  const game=createGame(state,home,away,state.day,players,{phase:'playoffs',id:'PO-'+state.season+'-'+playoffs.roundIndex+'-'+series.id+'-'+gameNumber});
+  game.seriesId=series.id;game.seriesGame=gameNumber;
+  series.games.push(game);
+  dayGames.push(game);
+  if(game.homeScore>game.awayScore){
+   if(home===series.homeTeam)series.homeWins++;else series.awayWins++;
+  }else{
+   if(away===series.homeTeam)series.homeWins++;else series.awayWins++;
+  }
+  if(series.homeWins>=4){series.winner=series.homeTeam;series.status='complete';}
+  if(series.awayWins>=4){series.winner=series.awayTeam;series.status='complete';}
+  addGameToSeasonStats(state,game);
+  state.games=[game,...state.games].slice(0,300);
+  state.news=[{id:'po-game-'+game.id,type:'playoffs',text:teamInfo(game.home)[1]+' '+game.homeScore+', '+teamInfo(game.away)[1]+' '+game.awayScore+'. '+series.homeTeam+' lead '+series.homeWins+'-'+series.awayWins+'.'},...state.news];
+ }
+ if(dayGames.length)state.gamesSimulated+=dayGames.length;
+ state.playoffs.lastSlate=dayGames.map(game=>game.id);
+ state.day++;
+ if(round.series.every(item=>item.status==='complete'))appendPlayoffRound(state);
+ state.news=state.news.slice(0,80);
+ return state;
+}
+function agePlayersForOffseason(state,players=seedPlayers) {
+ const development={...(state.playerDevelopment||{})},stories=[];
+ for(const player of players){
+  const old=development[player.id]||{};
+  const currentAge=validAge(old.age??player.age??player.stats?.age);
+  if(currentAge===null)continue;
+  const age=currentAge+1;
+  const currentRating=getPlayerRating(player,old);
+  const potential=clamp(Number(old.potential??player.potential??player.stats?.potential??potentialForPlayer(currentRating,currentAge)),currentRating,99);
+  let boost=Number(old.overallBoost||0),change=0;
+  if(age<=22&&currentRating<potential){change=Math.min(2,potential-currentRating);boost+=change;}
+  else if(age<=25&&currentRating<potential){change=Math.min(1,potential-currentRating);boost+=change;}
+  else if(age>=30&&age<=32){change=-1;boost+=change;}
+  else if(age>=33&&age<=35){change=-2;boost+=change;}
+  else if(age>=36){change=-3;boost+=change;}
+  development[player.id]={...old,age,potential,overallBoost:clamp(boost,-20,35),lastOffseasonSeason:state.season};
+  if(change>=2)stories.push(player.name+' improved to '+(currentRating+change)+' OVR at age '+age+'.');
+  else if(change<=-2)stories.push(player.name+' begins to regress at age '+age+'.');
+ }
+ state.playerDevelopment=development;
+ return stories;
+}
+function nextSeason(state,players=seedPlayers) {
+ const standings=NBA_TEAMS.map(t=>({team:t[0],wins:state.wins[t[0]]||0,losses:state.losses[t[0]]||0,pointDiff:(state.pointsFor[t[0]]||0)-(state.pointsAgainst[t[0]]||0)})).sort((a,b)=>b.wins-a.wins||b.pointDiff-a.pointDiff);
+ const summary=state.seasonHistory.find(item=>item.season===state.season)||{
+  season:state.season,champion:state.playoffs?.champion||null,regularSeasonLeader:standings[0]?.team||null,
+  gamesSimulated:state.gamesSimulated||0,standings,playerLeaders:getSeasonLeaders(state,'pts').slice(0,5),
+ };
+ summary.champion=state.playoffs?.champion||summary.champion||null;
+ const ageStories=agePlayersForOffseason(state,players);
+ const franchiseWins=state.wins[state.franchise]||0;
+ const franchiseLosses=state.losses[state.franchise]||0;
+ return {
+  ...state,season:state.season+1,day:1,week:1,phase:'regular',paused:false,
+  wins:{},losses:{},pointsFor:{},pointsAgainst:{},gamesSimulated:0,games:[],
+  playerSeasonStats:{},playoffs:null,seasonHistory:[summary,...(state.seasonHistory||[]).filter(item=>item.season!==summary.season)].slice(0,25),
+  gmTrust:clamp((state.gmTrust||75)+Math.round((franchiseWins-franchiseLosses)*.12)-4,45,99),
+  news:[...ageStories.slice(0,5).map((text,i)=>({id:'aging-'+state.season+'-'+i,type:'development',text})),{id:'season-'+(state.season+1),type:'season',text:'Season '+(state.season+1)+' is underway. Rosters, player ages and ratings have advanced.'},...state.news].slice(0,80),
+ };
 }
 export function createUniverse() {
- return {season:2026,day:1,week:1,paused:false,franchise:'CHA',wins:{},losses:{},gamesSimulated:0,games:[],seasonHistory:[],playerSeasonStats:{},playerDevelopment:{},gmTrust:78,chemistry:76,news:[{id:'welcome',text:'Welcome to your new NBA universe. The front office is yours.'}],introSeen:false};
+ return {
+  season:2026,day:1,week:1,phase:'regular',paused:false,franchise:'CHA',
+  wins:{},losses:{},pointsFor:{},pointsAgainst:{},gamesSimulated:0,games:[],
+  seasonHistory:[],playerSeasonStats:{},playerDevelopment:{},playerTransactions:{},transactions:[],
+  playoffs:null,gmTrust:78,chemistry:76,
+  news:[{id:'welcome',type:'league',text:'Welcome to your new NBA universe. The front office is yours.'}],introSeen:false,
+ };
+}
+function simulateRegularDay(state,teams=NBA_TEAMS,players=seedPlayers) {
+ const slate=makeSlate(state.day,teams),games=slate.map(item=>createGame(state,item.home,item.away,state.day,players));
+ games.forEach(game=>{
+  updateTeamRecords(state,game);addGameToSeasonStats(state,game);
+  const top=[...game.homePlayers,...game.awayPlayers].sort((a,b)=>b.pts-a.pts)[0];
+  const news=buildNewsForGame(game,teams);
+  state.news=[...news,...state.news];
+  if(top&&top.pts>=35)state.news.unshift({id:'player-'+game.id,type:'player',text:top.name+' drops '+top.pts+' points in tonight\'s game.'});
+ });
+ state.gamesSimulated+=games.length;
+ state.games=[...games,...state.games].slice(0,300);
+ const franchise=state.franchise;
+ const record=(state.wins[franchise]||0)+'-'+(state.losses[franchise]||0);
+ state.gmTrust=clamp(72+Math.round(((state.wins[franchise]||0)-(state.losses[franchise]||0))*.35),45,99);
+ state.news=[{id:'day-'+state.season+'-'+state.day,type:'league',text:'Regular-season day '+state.day+' is final. '+record+' is your franchise record.'},...state.news].slice(0,80);
+ state.day++;
+ state.week=Math.min(12,Math.max(1,Math.ceil(Math.min(82,state.day)/7)));
+ if(state.day>82){
+  const east=standingsForConference(state,EAST_TEAMS,state.playerDevelopment,players,state.playerTransactions);
+  const west=standingsForConference(state,WEST_TEAMS,state.playerDevelopment,players,state.playerTransactions);
+  const standings=[...east.map((team,index)=>({...team,conference:'East',conferenceSeed:index+1})),...west.map((team,index)=>({...team,conference:'West',conferenceSeed:index+1}))];
+  state.seasonHistory=[{season:state.season,champion:null,regularSeasonLeader:standings.slice().sort((a,b)=>b.winPct-a.winPct||b.pointDiff-a.pointDiff)[0]?.team||null,gamesSimulated:state.gamesSimulated,standings,playerLeaders:getSeasonLeaders(state,'pts').slice(0,10)},...(state.seasonHistory||[])].slice(0,25);
+  beginPlayoffs(state,teams);
+ }
+ return state;
 }
 export function advanceUniverse(state,requestedDays=1,teams=NBA_TEAMS,players=seedPlayers) {
  const days=Math.max(1,Math.min(820,Math.floor(Number(requestedDays)||1)));
- let next={...createUniverse(),...state,wins:{...(state.wins||{})},losses:{...(state.losses||{})},games:[...(state.games||[])],news:[...(state.news||[])],seasonHistory:[...(state.seasonHistory||[])],playerSeasonStats:{...(state.playerSeasonStats||{})},playerDevelopment:{...(state.playerDevelopment||{})}};
+ let next=cloneState(state);
  for(let index=0;index<days;index++){
-  if(next.day>82)next=nextSeason(next);
-  const slate=makeSlate(next.day,teams),games=slate.map(g=>createGame(next,g.home,g.away,next.day,players));
-  games.forEach(g=>{
-   const winner=g.homeScore>g.awayScore?g.home:g.away,loser=winner===g.home?g.away:g.home;
-   next.wins[winner]=(next.wins[winner]||0)+1;next.losses[loser]=(next.losses[loser]||0)+1;
-   [...g.homePlayers,...g.awayPlayers].forEach(p=>{
-    const row=next.playerSeasonStats[p.id]||{id:p.id,name:p.name,team:g.homePlayers.some(x=>x.id===p.id)?g.home:g.away,gp:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,minutes:0};
-    row.gp++;row.pts+=p.pts;row.reb+=p.reb;row.ast+=p.ast;row.stl+=p.stl;row.blk+=p.blk;row.tov+=p.tov;row.minutes+=p.minutes;
-    next.playerSeasonStats[p.id]=row;
-   });
-  });
-  next.gamesSimulated+=games.length;next.games=[...games,...next.games].slice(0,150);next.day++;
-  const teamRecord=(next.wins[next.franchise]||0)-(next.losses[next.franchise]||0);
-  next.gmTrust=clamp(78+Math.round(teamRecord*.45),45,99);
-  next.news=[{id:next.season+'-day-'+(next.day-1),text:'Day '+(next.day-1)+' is final. All 15 games are in the books.'},...next.news].slice(0,40);
+  if(next.phase==='offseason'){next=nextSeason(next,players);continue;}
+  if(next.phase==='playoffs'){next=simulatePlayoffDay(next,teams,players);continue;}
+  next=simulateRegularDay(next,teams,players);
  }
- next.week=Math.min(12,Math.max(1,Math.ceil(Math.min(82,next.day)/7)));next.paused=false;
+ next.paused=false;
  return next;
 }
 export function prepareLiveSimulation(state,teams=NBA_TEAMS,players=seedPlayers) {
- const franchise=state.franchise||'CHA';
- const nextState=advanceUniverse(state,1,teams,players);
- const game=nextState.games.find(item=>item.day===state.day&&item.season===state.season&&(item.home===franchise||item.away===franchise));
- if(!game)throw new Error('Could not generate the franchise game for this day.');
+ let nextState,game;
+ if(state.phase==='playoffs'){
+  nextState=advanceUniverse(state,1,teams,players);
+  const ids=nextState.playoffs?.lastSlate||[];
+  game=nextState.games.find(item=>ids.includes(item.id)&&(item.home===state.franchise||item.away===state.franchise));
+ }else{
+  nextState=advanceUniverse(state,1,teams,players);
+  game=nextState.games.find(item=>item.day===state.day&&item.season===state.season&&(item.home===state.franchise||item.away===state.franchise));
+ }
+ if(!game)throw new Error('No franchise game was found for the current league date.');
  return {nextState,game};
 }
-
+export function tradePlayer(state,playerId,targetTeam,players=seedPlayers) {
+ const player=players.find(item=>item.id===playerId);
+ if(!player)throw new Error('Player is not in the player pool.');
+ const fromTeam=String(playerTeam(player,state.playerTransactions)).toUpperCase();
+ const toTeam=String(targetTeam||'').toUpperCase();
+ if(!NBA_TEAMS.some(team=>team[0]===toTeam)||toTeam===fromTeam)throw new Error('Choose a different valid NBA team.');
+ const fromRoster=getTeamRoster(fromTeam,state.playerDevelopment,players,state.playerTransactions);
+ const toRoster=getTeamRoster(toTeam,state.playerDevelopment,players,state.playerTransactions);
+ if(!fromRoster.some(item=>item.id===playerId))throw new Error('Player is no longer on the sending roster.');
+ if(toRoster.length>=15)throw new Error(teamInfo(toTeam)[1]+' roster is full. Clear a roster spot first.');
+ const transaction={id:'trade-'+state.season+'-'+state.day+'-'+playerId+'-'+Date.now(),type:'trade',playerId,playerName:player.name,fromTeam,toTeam,season:state.season,day:state.day,createdAt:new Date().toISOString()};
+ return {
+  ...state,playerTransactions:{...(state.playerTransactions||{}),[playerId]:{team:toTeam,previousTeam:fromTeam,acquiredAt:transaction.createdAt}},
+  transactions:[transaction,...(state.transactions||[])].slice(0,200),
+  news:[{id:transaction.id,type:'trade',text:teamInfo(fromTeam)[1]+' trade '+player.name+' to '+teamInfo(toTeam)[1]+'.'},...(state.news||[])].slice(0,80),
+ };
+}
 export function trainPlayer(state,playerId,focus,players=seedPlayers) {
  const player=players.find(p=>p.id===playerId);if(!player)return state;
  const old=state.playerDevelopment?.[playerId]||{overallBoost:0,trainingSessions:0,focus:{}};
  if(old.trainingSessions>=15||getPlayerRating(player,old)>=99)return state;
- return {...state,playerDevelopment:{...(state.playerDevelopment||{}),[playerId]:{...old,overallBoost:Math.min(99-getPlayerRating(player,{}),(old.overallBoost||0)+1),trainingSessions:(old.trainingSessions||0)+1,focus:{...(old.focus||{}),[focus]:((old.focus||{})[focus]||0)+1}}},news:[{id:'train-'+playerId+'-'+Date.now(),text:player.name+' completed a '+focus+' development session.'},...(state.news||[])].slice(0,40)};
+ return {...state,playerDevelopment:{...(state.playerDevelopment||{}),[playerId]:{...old,overallBoost:Math.min(99-getPlayerRating(player,{}),(old.overallBoost||0)+1),trainingSessions:(old.trainingSessions||0)+1,focus:{...(old.focus||{}),[focus]:((old.focus||{})[focus]||0)+1}}},news:[{id:'train-'+playerId+'-'+Date.now(),type:'development',text:player.name+' completed a '+focus+' development session.'},...(state.news||[])].slice(0,80)};
 }
 export function getSeasonLeaders(state,category='pts') {
- return Object.values(state.playerSeasonStats||{}).filter(p=>p.gp>0).map(p=>({...p,avg:Number((p[category]/p.gp).toFixed(1))})).sort((a,b)=>b.avg-a.avg).slice(0,20);
+ return Object.values(state.playerSeasonStats||{}).filter(player=>player.gp>0)
+  .map(player=>({...player,avg:Number((player[category]/player.gp).toFixed(1))}))
+  .sort((a,b)=>b.avg-a.avg).slice(0,20);
+}
+export function getSeasonAverage(player,category='pts') {
+ const gp=Number(player?.gp||0);
+ return gp>0?Number((Number(player?.[category]||0)/gp).toFixed(1)):0;
+}
+export function getMyNBAPlayerAge(player,development={}) {
+ return validAge(development?.age??player?.age??player?.stats?.age);
 }
