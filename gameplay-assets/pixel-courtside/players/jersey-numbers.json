@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "frameWidth": 12,
+  "frameHeight": 12,
+  "columns": 5,
+  "rows": 2,
+  "glyphs": [
+    {
+      "digit": 0,
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 1,
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 2,
+      "x": 24,
+      "y": 0,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 3,
+      "x": 36,
+      "y": 0,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 4,
+      "x": 48,
+      "y": 0,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 5,
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 6,
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 7,
+      "x": 24,
+      "y": 12,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 8,
+      "x": 36,
+      "y": 12,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "digit": 9,
+      "x": 48,
+      "y": 12,
+      "width": 12,
+      "height": 12
+    }
+  ],
+  "note": "Five-by-seven pixel numerals for jersey numbers; tint the white glyphs to match team trim."
+}
