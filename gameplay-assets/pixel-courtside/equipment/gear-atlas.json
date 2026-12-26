@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "columns": 5,
+  "rows": 2,
+  "items": [
+    {
+      "id": "high-top",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "low-top",
+      "x": 24,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "headband",
+      "x": 48,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "wristband",
+      "x": 72,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "arm-sleeve",
+      "x": 96,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "knee-pad",
+      "x": 0,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "crew-socks",
+      "x": 24,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "ankle-brace",
+      "x": 48,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "compression-top",
+      "x": 72,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "shorts",
+      "x": 96,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    }
+  ]
+}
