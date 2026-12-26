@@ -21,4 +21,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
       - name: Type-check Supabase Edge Functions
-        run: deno check --no-lock supabase/functions/simulate-week/index.ts supabase/functions/simulate-season/index.ts supabase/functions/sync-nba-data/index.ts supabase/functions/sync-nba-injuries/index.ts
+        run: deno check --no-lock supabase/functions/simulate-week/index.ts supabase/functions/simulate-season/index.ts supabase/functions/sync-nba-data/index.ts supabase/functions/sync-nba-injuries/index.ts supabase/functions/dev-console/index.ts
