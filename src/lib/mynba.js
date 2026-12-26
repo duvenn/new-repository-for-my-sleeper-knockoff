@@ -486,11 +486,15 @@ export function tradePlayer(state,playerId,targetTeam,players=seedPlayers) {
  if(!returnPlayer)throw new Error(teamInfo(toTeam)[1]+' do not have a player they would exchange for this offer.');
  return tradePackage(state,fromTeam,toTeam,[playerId],[returnPlayer.id],players);
 }
+// Training is once a week for each player, and a week with training in it is played day by day.
+export const trainingWeek=state=>state.season+'-'+state.phase+'-'+Math.ceil(Math.min(82,state.day||1)/7);
+export const trainedThisWeek=(state,playerId)=>state.playerDevelopment?.[playerId]?.trainedWeek===trainingWeek(state);
+export const anyTrainedThisWeek=state=>state.phase==='regular'&&Object.values(state.playerDevelopment||{}).some(row=>row?.trainedWeek===trainingWeek(state));
 export function trainPlayer(state,playerId,focus,players=seedPlayers) {
  const player=players.find(p=>p.id===playerId);if(!player)return state;
  const old=state.playerDevelopment?.[playerId]||{overallBoost:0,trainingSessions:0,focus:{}};
- if(old.trainingSessions>=15||getPlayerRating(player,old)>=99)return state;
- return {...state,playerDevelopment:{...(state.playerDevelopment||{}),[playerId]:{...old,overallBoost:Math.min(99-getPlayerRating(player,{}),(old.overallBoost||0)+1),trainingSessions:(old.trainingSessions||0)+1,focus:{...(old.focus||{}),[focus]:((old.focus||{})[focus]||0)+1}}},news:[{id:'train-'+playerId+'-'+Date.now(),type:'development',text:player.name+' completed a '+focus+' development session.'},...(state.news||[])].slice(0,80)};
+ if(old.trainingSessions>=15||trainedThisWeek(state,playerId)||getPlayerRating(player,old)>=99)return state;
+ return {...state,playerDevelopment:{...(state.playerDevelopment||{}),[playerId]:{...old,overallBoost:Math.min(99-getPlayerRating(player,{}),(old.overallBoost||0)+1),trainingSessions:(old.trainingSessions||0)+1,trainedWeek:trainingWeek(state),focus:{...(old.focus||{}),[focus]:((old.focus||{})[focus]||0)+1}}},news:[{id:'train-'+playerId+'-'+Date.now(),type:'development',text:player.name+' completed a '+focus+' development session.'},...(state.news||[])].slice(0,80)};
 }
 export function getSeasonLeaders(state,category='pts') {
  return Object.values(state.playerSeasonStats||{}).filter(player=>player.gp>0)

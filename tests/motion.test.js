@@ -1,17 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {judge} from '../src/lib/motion.js';
-import {POSES,athleteSvg,cardAthlete,poseFor} from '../src/lib/athleteArt.js';
 test('effects step down only when frames are really slow',()=>{
  assert.equal(judge(Array(30).fill(16.7),2),0);
  assert.equal(judge(Array(30).fill(33),2),-1);
  assert.equal(judge([...Array(20).fill(16),...Array(10).fill(60)],2),-1);
  assert.equal(judge(Array(30).fill(50),0),0,'already at the lightest level');
  assert.equal(judge(Array(5).fill(90),2),0,'too few frames to judge');
-});
-test('every pose draws, and a player always keeps the same pose',()=>{
- for(const pose of Object.keys(POSES)){const svg=athleteSvg({pose});assert.match(svg,/^<svg/);assert.doesNotMatch(svg,/NaN|undefined/);}
- assert.equal(poseFor('Stephen Curry','PG'),poseFor('Stephen Curry','PG'));
- const url=cardAthlete({rarity:'GOLD',player:{name:'A B',position:'C',team:'???'}});assert.ok(url.startsWith('data:image/svg+xml'));
 });
 import {isWinter,winterOn} from '../src/lib/season.js';import {isAudio,parseName} from '../src/lib/music.js';
 test('winter turns itself off, and the setting always wins',()=>{

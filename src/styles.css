@@ -2458,7 +2458,7 @@ html[data-compact-mode="true"] .mnba-stat-tile{padding:9px}
 @keyframes mtCardFlip{0%{opacity:0;transform:perspective(800px) rotateY(90deg) scale(.86)}58%{opacity:1;transform:perspective(800px) rotateY(-9deg) scale(1.03)}100%{opacity:1;transform:perspective(800px) rotateY(0) scale(1)}}
 @keyframes mtGalaxyReveal{0%{opacity:0;transform:perspective(900px) rotateY(90deg) scale(.72);filter:brightness(2.5) drop-shadow(0 0 0 #b678f2)}45%{opacity:1;transform:perspective(900px) rotateY(-12deg) scale(1.08);filter:brightness(1.65) drop-shadow(0 0 32px #b678f2)}100%{opacity:1;transform:perspective(900px) rotateY(0) scale(1);filter:brightness(1) drop-shadow(0 0 23px #b678f28a)}}
 @keyframes mtRevealBeam{0%{opacity:0;transform:scaleX(.05)}40%{opacity:1;transform:scaleX(1)}100%{opacity:.65;transform:scaleX(.85)}}
-@keyframes courtsideModeEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes courtsideModeEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 @media(hover:hover) and (pointer:fine){
  .cs-mode-tile:not(:disabled),.cs-feature-card,.cs-future-card,.cs-dev-stat-grid article,
@@ -2472,7 +2472,7 @@ html[data-compact-mode="true"] .mnba-stat-tile{padding:9px}
  .mnba-player-row:hover,.mnba-train-row:hover{background:#ffffff07}
  .mt-card:hover{transform:translateY(-3px);box-shadow:0 14px 27px #0008}
 }
-.page-content>.mt-mode,.page-content>.mnba-upgraded,.page-content>.cs-dev-page,.page-content>.cs-myleague-hub{animation:courtsideModeEnter .38s cubic-bezier(.18,.8,.24,1) both}
+.page-content>.mt-mode,.page-content>.mnba-upgraded,.page-content>.cs-dev-page,.page-content>.cs-myleague-hub{animation:courtsideModeEnter .38s cubic-bezier(.18,.8,.24,1) backwards}
 .cs-mode-tile:not(:disabled):active,.mt-pack-option:active,.mt-card:active{transform:scale(.985)}
 @media(max-width:760px){
  .cs-dev-health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

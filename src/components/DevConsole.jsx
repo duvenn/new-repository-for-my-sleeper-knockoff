@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {Activity,ClipboardList,Database,FlaskConical,ListOrdered,Megaphone,Play,RefreshCw,Save,Search,Server,Trash2} from 'lucide-react';
+import {Activity,ClipboardList,Database,FlaskConical,Inbox,ListOrdered,Megaphone,PartyPopper,Play,RefreshCw,Save,Search,Server,Trash2} from 'lucide-react';
 import AdminEvents from './AdminEvents.jsx';
+import DevPlayground,{FeedbackInbox} from './DevPlayground.jsx';
 import {ReleaseList} from './UpdateLog.jsx';
 import {APP_BUILD,APP_VERSION,fetchDeployedRelease} from '../lib/release.js';
 import {compareVersions} from '../lib/version.js';
@@ -46,9 +47,9 @@ async function testRelease(notes){
  }catch(error){return {status:'fail',detail:error.message};}
 }
 
-export default function DevConsole({supabase,live,onLaunchTestLeague}){
+export default function DevConsole({supabase,live,userId,startTab='play',onLaunchTestLeague}){
  const [data,setData]=useState(null),[error,setError]=useState(null),[loading,setLoading]=useState(true),[local,setLocal]=useState({}),[checkedAt,setCheckedAt]=useState(null);
- const [tab,setTab]=useState('status'),[query,setQuery]=useState(''),[open,setOpen]=useState(''),[launching,setLaunching]=useState(false),[note,setNote]=useState('');
+ const [tab,setTab]=useState(startTab),[query,setQuery]=useState(''),[open,setOpen]=useState(''),[launching,setLaunching]=useState(false),[note,setNote]=useState('');
  const run=useRef(0);
  const load=useCallback(async()=>{
   const id=++run.current;
@@ -83,8 +84,8 @@ export default function DevConsole({supabase,live,onLaunchTestLeague}){
  const Missing=()=><div className="ui-empty"><b>{loading?'Checking…':'No data'}</b><p>{loading?'Waiting for the diagnostics service.':error?.message||'The diagnostics service did not return this.'}</p></div>;
 
  return <main className="dv ui-mode">
-  <header className="ui-modebar"><h1 className="ui-wordmark">Dev<em>Tools</em></h1><button type="button" className="ui-btn" onClick={load} disabled={loading}><RefreshCw size={17} className={loading?'cs-spin':''}/>{loading?'Checking':'Run checks'}</button></header>
-  <nav className="ui-tabs" aria-label="Developer Tools">{[['status','Status',Activity],['events','Events',Megaphone],['saves','Saves',Save],['database','Database',Database],['functions','Functions',Server],['updates','Updates',ListOrdered]].map(([id,label,Icon])=><button type="button" key={id} className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
+  <header className="ui-modebar"><h1 className="ui-wordmark">Dev<em>Menu</em></h1><button type="button" className="ui-btn" onClick={load} disabled={loading}><RefreshCw size={17} className={loading?'cs-spin':''}/>{loading?'Checking':'Run checks'}</button></header>
+  <nav className="ui-tabs" aria-label="Developer Tools">{[['play','Play',PartyPopper],['inbox','Inbox',Inbox],['events','Events',Megaphone],['status','Status',Activity],['saves','Saves',Save],['database','Database',Database],['functions','Functions',Server],['updates','Updates',ListOrdered]].map(([id,label,Icon])=><button type="button" key={id} className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
 
   {tab==='status'&&<>
    <section className={'dv-summary '+(loading?'checking':problems?'fail':warnings?'warn':'ok')} role="status"><b>{loading?'Running checks…':problems?problems+(problems===1?' problem found':' problems found'):warnings?'No failures, '+warnings+' to look at':'Every check passed'}</b><span>{checkedAt&&!loading?'Checked at '+checkedAt.toLocaleTimeString():'Results appear as each check answers.'}</span></section>
@@ -95,6 +96,8 @@ export default function DevConsole({supabase,live,onLaunchTestLeague}){
     <button type="button" onClick={clearPlayers}><Trash2 size={20}/><span><b>Clear stored player list</b><small>Only on this device. It downloads again next time.</small></span></button>
    </section></>}
 
+  {tab==='play'&&<DevPlayground supabase={supabase} live={live} userId={userId}/>}
+  {tab==='inbox'&&<FeedbackInbox supabase={supabase}/>}
   {tab==='events'&&<AdminEvents supabase={supabase} live={live}/>}
 
   {tab==='saves'&&(data?<>

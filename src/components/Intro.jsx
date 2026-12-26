@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {drawGlow,isCalm,runCanvas} from '../lib/motion.js';
+import {introSound,unlockSound,waitingForTap} from '../lib/sound.js';
+import {askForIntroSong} from '../lib/introSong.js';
 
 const TAU=Math.PI*2,SLAM=2.15,END=4.7;
 const THEMES={
@@ -103,10 +105,9 @@ const SCENES={
   c.save();c.strokeStyle='#ffffff14';c.lineWidth=2;for(let i=0;i<9;i++){const k=((i/9+t*.4)%1),q=1+k*k*7;c.strokeRect(cx-dw*q/2,base-dh*q*.86,dw*q,dh*q);}
   const g=c.createLinearGradient(0,base-dh,0,base);g.addColorStop(0,'#fff');g.addColorStop(1,th.a);c.save();c.globalCompositeOperation='lighter';drawGlow(c,th.a,cx,base-dh*.5,dh*.95,.75);c.restore();c.fillStyle=g;c.beginPath();c.roundRect(cx-dw/2,base-dh,dw,dh,[dw*.4,dw*.4,0,0]);c.fill();
   for(let i=0;i<9;i++)if(Math.sin(t*23+i*11.3)>.93){c.fillStyle='#fff';c.beginPath();c.arc(cx+Math.sin(i*9.7)*dw*.42,base-dh*(.4+.4*Math.abs(Math.sin(i*4.1))),dw*.05,0,TAU);c.fill();}
-  const s=mix(h*.36,h*.5,p),step=Math.sin(t*8)*s*.012,fx=cx,fy=h*.93+step;c.fillStyle='#050506';
-  c.beginPath();c.arc(fx,fy-s*.92,s*.062,0,TAU);c.fill();
-  c.beginPath();c.moveTo(fx-s*.035,fy-s*.86);c.lineTo(fx+s*.035,fy-s*.86);c.lineTo(fx+s*.145,fy-s*.79);c.lineTo(fx+s*.175,fy-s*.5);c.lineTo(fx+s*.125,fy-s*.5);c.lineTo(fx+s*.1,fy-s*.68);c.lineTo(fx+s*.115,fy-s*.42);c.lineTo(fx+s*.105+step*2,fy);c.lineTo(fx+s*.03+step*2,fy);c.lineTo(fx,fy-s*.36);c.lineTo(fx-s*.03-step*2,fy);c.lineTo(fx-s*.105-step*2,fy);c.lineTo(fx-s*.115,fy-s*.42);c.lineTo(fx-s*.1,fy-s*.68);c.lineTo(fx-s*.125,fy-s*.5);c.lineTo(fx-s*.175,fy-s*.5);c.lineTo(fx-s*.145,fy-s*.79);c.closePath();c.fill();
-  c.fillStyle=th.a;c.font=`800 ${s*.16}px "Barlow Condensed","Arial Narrow",sans-serif`;c.textAlign='center';c.fillText(String(meta??''),fx,fy-s*.6);c.restore();
+  // Your jersey hangs in the light at the end of the tunnel.
+  const s=mix(h*.2,h*.4,p),fx=cx,fy=base-dh*.5+Math.sin(t*2)*s*.02;c.translate(fx,fy);c.rotate(Math.sin(t*1.6)*.05);c.scale(s/196,s/196);c.translate(-88,-98);c.fillStyle='#050506';const body=new Path2D('M52 18Q60 62 88 64 116 62 124 18L146 26Q140 76 160 94L156 186Q88 198 20 186L16 94Q36 76 30 26Z');c.fill(body);c.lineWidth=6;c.strokeStyle=th.a;c.stroke(body);
+  c.fillStyle=th.a;c.font='800 92px "Barlow Condensed","Arial Narrow",sans-serif';c.textAlign='center';c.fillText(String(meta??''),88,158);c.restore();
  },
  // Picks slam onto the board.
  fantasy(c,w,h,t,th,art){
@@ -123,18 +124,23 @@ const SCENES={
 };
 
 // One stage for every opening. `ready` holds the last frame until loading is done.
-export default function Intro({theme='boot',images=[],meta,ready=true,progress=null,status='',onDone}){
+export default function Intro({theme='boot',images=[],meta,ready=true,progress=null,status='',replay=false,onDone}){
  const th=THEMES[theme],canvasRef=useRef(null),readyRef=useRef(ready),doneRef=useRef(onDone),leaving=useRef(false);
  const [slam,setSlam]=useState(false),[out,setOut]=useState(false);
+ // Browsers keep a page silent until it is tapped, so the first opening waits for that tap.
+ const first=(theme==='boot'||theme==='dev')&&!replay,[gate,setGate]=useState(()=>first&&!isCalm()&&waitingForTap());
+ const begin=()=>{unlockSound();setGate(false);};
+ useEffect(()=>{if(!gate)return;const timer=window.setTimeout(()=>setGate(false),9000),key=event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();begin();}};window.addEventListener('keydown',key);return()=>{window.clearTimeout(timer);window.removeEventListener('keydown',key);};},[gate]);
  readyRef.current=ready;doneRef.current=onDone;
  const leave=useRef(()=>{if(leaving.current)return;leaving.current=true;setOut(true);window.setTimeout(()=>doneRef.current?.(),420);}).current;
  useEffect(()=>{
+  if(gate)return;
   const still=isCalm();
   document.documentElement.classList.add('ui-locked');
   const art=images.slice(0,30).map(src=>{const img=new Image();img.decoding='async';img.src=src;return img;});
   const field=Array.from({length:110},(_,i)=>({i,a:Math.random()*TAU,z:Math.random(),v:.5+Math.random()}));
   const dust=Array.from({length:still?0:130},(_,i)=>({a:Math.random()*TAU,s:.25+Math.random()*1.5,r:1+Math.random()*3.4,i}));
-  let slammed=false,settled=false;const start=performance.now();
+  let slammed=false,settled=false;const start=performance.now(),hush=still?()=>{}:introSound(theme,SLAM,{music:askForIntroSong(first)});
   const stop=runCanvas(canvasRef.current,(c,w,h,now,_,q)=>{
    const t=still?SLAM+1:(now-start)/1000,after=t-SLAM;
    if(settled)return;
@@ -159,12 +165,13 @@ export default function Intro({theme='boot',images=[],meta,ready=true,progress=n
   const reduced=still?window.setInterval(()=>{if(performance.now()-start>1200&&readyRef.current)leave();},200):0;
   const onKey=event=>{if(['Escape','Enter',' '].includes(event.key)&&readyRef.current){event.preventDefault();leave();}};
   window.addEventListener('keydown',onKey);
-  return()=>{stop();window.clearInterval(reduced);window.removeEventListener('keydown',onKey);document.documentElement.classList.remove('ui-locked');};
- },[]);
- return createPortal(<div className={'in in-'+theme+(slam?' slam':'')+(out?' out':'')} style={{'--a':th.a,'--b':th.b}} role="dialog" aria-label={th.word.join('')+' opening'} onClick={()=>{if(readyRef.current)leave();}}>
+  return()=>{stop();hush();window.clearInterval(reduced);window.removeEventListener('keydown',onKey);document.documentElement.classList.remove('ui-locked');};
+ },[gate]);
+ return createPortal(<div className={'in in-'+theme+(slam?' slam':'')+(out?' out':'')} style={{'--a':th.a,'--b':th.b}} role="dialog" aria-label={th.word.join('')+' opening'} data-sfx="none" onClick={()=>{if(gate){begin();return;}if(readyRef.current)leave();}}>
   <canvas ref={canvasRef} aria-hidden="true"/>
   <div className="in-title"><h1><span>{th.word[0]}</span><em>{th.word[1]}</em></h1><p>{th.line}</p></div>
   {progress!==null&&<div className="in-load"><span>{status}</span><b>{progress}%</b><i><u style={{width:progress+'%'}}/></i></div>}
-  {ready&&<button type="button" className="in-skip" onClick={leave}>{slam?'Continue':'Skip'}</button>}
+  {gate&&<button type="button" className="in-gate" onClick={event=>{event.stopPropagation();begin();}}><strong>COURT<em>SIDE</em></strong><b>Tap to start</b></button>}
+  {ready&&!gate&&<button type="button" className="in-skip" onClick={leave}>{slam?'Continue':'Skip'}</button>}
  </div>,document.body);
 }
