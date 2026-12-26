@@ -2392,3 +2392,93 @@ html[data-compact-mode="true"] .mnba-stat-tile{padding:9px}
 .mnba-trade-modal>h2{margin:0;color:#f4f4f6;font:800 24px 'Barlow Condensed'}
 .mnba-team-logo,.mnba-logo{aspect-ratio:1/1;object-fit:contain;flex:0 0 auto}
 @media(max-width:760px){.mnba-playoff-preview,.mnba-series-grid{grid-template-columns:1fr}.mnba-champion-banner{align-items:flex-start;flex-wrap:wrap}.mnba-champion-banner>button{width:100%;justify-content:center}.mnba-player-context>button{margin-left:0}}
+
+
+/* Courtside systems refresh: fixed portraits, smoother motion and seasonal MyTeam reveals */
+.mnba-player-avatar{
+  position:relative;flex:0 0 34px;overflow:hidden;aspect-ratio:1/1;
+  border-radius:50%;isolation:isolate;
+}
+.mnba-player-avatar img{
+  display:block;width:100%;height:100%;max-width:none;max-height:none;
+  aspect-ratio:1/1;object-fit:cover;object-position:50% 14%;
+}
+.mnba-player-avatar.large{flex-basis:58px;width:58px;height:58px}
+.mnba-player-avatar.large img{width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+
+.cs-dev-health-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cs-dev-health-grid article{display:flex;flex-direction:column;gap:7px;min-width:0;padding:11px;border:1px solid #2f323d;border-radius:8px;background:linear-gradient(145deg,#151821,#0e1117)}
+.cs-dev-health-grid article>span{display:flex;align-items:center;gap:6px;color:#a1a5b0;font-size:7px;font-weight:1000;letter-spacing:.8px}
+.cs-dev-health-grid article>span svg{color:#a9c77b}
+.cs-dev-health-grid article>b{font:900 13px 'Space Grotesk';letter-spacing:.3px}
+.cs-dev-health-grid article>b.is-online{color:#8ee2ae}
+.cs-dev-health-grid article>b.is-waiting{color:#e7ba74}
+.cs-dev-health-grid article>small{color:#888e9a;font-size:7px;line-height:1.5}
+.cs-dev-diagnostics-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid #2c3039;color:#9398a3;font-size:8px}
+.cs-dev-diagnostics-foot span{display:flex;align-items:center;gap:6px}
+.cs-dev-diagnostics-foot b{color:#c9d8a8;font:800 8px 'Space Grotesk'}
+.cs-dev-table-search{display:flex;align-items:center;gap:8px;max-width:390px;margin:0 0 10px;padding:9px 10px;border:1px solid #363b46;border-radius:7px;background:#11141b;color:#8f97a4}
+.cs-dev-table-search input{width:100%;border:0;outline:0;background:transparent;color:#f1f2f4;font:500 9px 'DM Sans'}
+.cs-dev-table-search input::placeholder{color:#717986}
+.cs-dev-error{line-height:1.55}
+
+.mt-pack-option-art.christmas{border-color:#5b9c9b;background:radial-gradient(circle at 50% 30%,#63c4c733,transparent 70%),linear-gradient(145deg,#163a3b,#102023);color:#a9f4e8}
+.mt-pack-option-art.newyears{border-color:#bd9550;background:radial-gradient(circle at 50% 30%,#f5d26a55,transparent 70%),linear-gradient(145deg,#44301a,#171321);color:#ffe49b}
+.mt-pack-art-christmas{border-color:#397c77!important;background:radial-gradient(ellipse at 82% 18%,#4ecbc42f,transparent 40%),linear-gradient(145deg,#102c2b,#101923 68%,#121319)!important}
+.mt-pack-art-newyears{border-color:#9b7544!important;background:radial-gradient(ellipse at 78% 10%,#ffd77a38,transparent 42%),radial-gradient(ellipse at 12% 85%,#a65acb25,transparent 38%),linear-gradient(145deg,#332516,#171421 72%)!important}
+.mt-pack-art-christmas .mt-pack-symbol{border-color:#87d8ca;color:#baf7e9;box-shadow:0 0 34px #4bc4b533}
+.mt-pack-art-newyears .mt-pack-symbol{border-color:#e3be73;color:#ffe4a0;box-shadow:0 0 34px #f2c4664a}
+.mt-pack-art-christmas>button{background:linear-gradient(100deg,#277d75,#42a99a);color:#071c1b}
+.mt-pack-art-newyears>button{background:linear-gradient(100deg,#96713d,#d6ad60);color:#1b150c}
+.mt-pack-reveal{position:relative;overflow:hidden;animation:mtPackEntrance .55s cubic-bezier(.18,.82,.2,1) both}
+.mt-pack-reveal-christmas{border-color:#397c77;background:radial-gradient(ellipse at 50% 0%,#43c6b02b,transparent 46%),#10191b}
+.mt-pack-reveal-newyears{border-color:#9b7544;background:radial-gradient(ellipse at 50% 0%,#f3c45a2b,transparent 46%),#18151d}
+.mt-reveal-cinematic{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;overflow:hidden;margin:0 0 13px;padding:13px;border:1px solid #ffffff14;border-radius:8px;background:linear-gradient(110deg,#171923,#24212b,#151820);text-align:center}
+.mt-reveal-cinematic span{color:#9ea5b0;font-size:6px;font-weight:1000;letter-spacing:2px}
+.mt-reveal-cinematic b{color:#fff;font:900 20px 'Barlow Condensed';letter-spacing:1px}
+.mt-reveal-cinematic i{position:absolute;bottom:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#b9e87b,#d9c5ff,#f6d27b,transparent);transform:scaleX(.15);transform-origin:center;animation:mtRevealBeam 1.2s ease-out both}
+.mt-pack-reveal-christmas .mt-reveal-cinematic{background:radial-gradient(circle at 50% 0%,#6ad5c52c,transparent 65%),linear-gradient(110deg,#102b2b,#17242d)}
+.mt-pack-reveal-newyears .mt-reveal-cinematic{background:radial-gradient(circle at 50% 0%,#f2cd7a35,transparent 65%),linear-gradient(110deg,#332517,#1f1727)}
+.mt-reveal-card.is-revealed{position:relative;isolation:isolate;transform-style:preserve-3d;animation:mtCardFlip .72s cubic-bezier(.16,.84,.26,1) var(--reveal-delay,0s) both}
+.mt-reveal-card.rarity-bronze.is-revealed{filter:drop-shadow(0 7px 13px #9a6c4720)}
+.mt-reveal-card.rarity-silver.is-revealed{filter:drop-shadow(0 7px 14px #c7d1e12b)}
+.mt-reveal-card.rarity-gold.is-revealed{filter:drop-shadow(0 7px 16px #f1c75c45)}
+.mt-reveal-card.rarity-diamond.is-revealed{filter:drop-shadow(0 7px 20px #62d7f15c)}
+.mt-reveal-card.rarity-galaxy.is-revealed{filter:drop-shadow(0 0 23px #b678f28a);animation:mtGalaxyReveal .95s cubic-bezier(.13,.78,.2,1) var(--reveal-delay,0s) both}
+.mt-reveal-card.rarity-gold.is-revealed .mt-card{border-color:#e2bc61;box-shadow:0 0 18px #edc45a48}
+.mt-reveal-card.rarity-diamond.is-revealed .mt-card{border-color:#79d9ed;box-shadow:0 0 22px #61d6fa55}
+.mt-reveal-card.rarity-galaxy.is-revealed .mt-card{border-color:#c99aff;box-shadow:0 0 28px #a55bf488,inset 0 0 24px #9e5fee26}
+.mt-card-back{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+.mt-card-back:hover{transform:translateY(-4px) rotate(-1deg);border-color:#b4ca85;box-shadow:0 10px 25px #0008,0 0 20px #a8d86b22}
+.mt-pack-option,.mt-pack-art,.mt-panel,.mt-card{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease,background .24s ease}
+.mt-pack-option:hover:not(:disabled){transform:translateY(-3px);border-color:#91a56d;box-shadow:0 13px 30px #0006}
+.mt-pack-option-art.christmas,.mt-pack-option-art.newyears{transition:transform .28s ease,filter .28s ease}
+.mt-pack-option:hover:not(:disabled) .mt-pack-option-art{transform:rotate(-5deg) scale(1.06);filter:brightness(1.2)}
+@keyframes mtPackEntrance{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes mtCardFlip{0%{opacity:0;transform:perspective(800px) rotateY(90deg) scale(.86)}58%{opacity:1;transform:perspective(800px) rotateY(-9deg) scale(1.03)}100%{opacity:1;transform:perspective(800px) rotateY(0) scale(1)}}
+@keyframes mtGalaxyReveal{0%{opacity:0;transform:perspective(900px) rotateY(90deg) scale(.72);filter:brightness(2.5) drop-shadow(0 0 0 #b678f2)}45%{opacity:1;transform:perspective(900px) rotateY(-12deg) scale(1.08);filter:brightness(1.65) drop-shadow(0 0 32px #b678f2)}100%{opacity:1;transform:perspective(900px) rotateY(0) scale(1);filter:brightness(1) drop-shadow(0 0 23px #b678f28a)}}
+@keyframes mtRevealBeam{0%{opacity:0;transform:scaleX(.05)}40%{opacity:1;transform:scaleX(1)}100%{opacity:.65;transform:scaleX(.85)}}
+@keyframes courtsideModeEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+@media(hover:hover) and (pointer:fine){
+ .cs-mode-tile:not(:disabled),.cs-feature-card,.cs-future-card,.cs-dev-stat-grid article,
+ .mnba-panel,.mt-panel,.mnba-series-card,.mnba-player-row,.mnba-train-row,.mt-card{
+  transition:transform .22s cubic-bezier(.2,.75,.25,1),border-color .22s ease,box-shadow .22s ease,background .22s ease;
+ }
+ .cs-mode-tile:not(:disabled):hover{transform:translateY(-4px);border-color:#82606a;box-shadow:0 20px 42px #0008}
+ .cs-feature-card:hover,.cs-future-card:hover,.cs-dev-stat-grid article:hover{transform:translateY(-3px);border-color:#65505d;box-shadow:0 13px 26px #0006}
+ .mnba-panel:hover,.mt-panel:hover{border-color:#4a4e58}
+ .mnba-series-card:hover{transform:translateY(-2px);border-color:#71834f;box-shadow:0 12px 24px #0006}
+ .mnba-player-row:hover,.mnba-train-row:hover{background:#ffffff07}
+ .mt-card:hover{transform:translateY(-3px);box-shadow:0 14px 27px #0008}
+}
+.page-content>.mt-mode,.page-content>.mnba-upgraded,.page-content>.cs-dev-page,.page-content>.cs-myleague-hub{animation:courtsideModeEnter .38s cubic-bezier(.18,.8,.24,1) both}
+.cs-mode-tile:not(:disabled):active,.mt-pack-option:active,.mt-card:active{transform:scale(.985)}
+@media(max-width:760px){
+ .cs-dev-health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cs-dev-diagnostics-foot{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+ .mt-pack-reveal,.mt-reveal-card.is-revealed,.mt-reveal-cinematic i,.page-content>.mt-mode,.page-content>.mnba-upgraded,.page-content>.cs-dev-page,.page-content>.cs-myleague-hub{animation:none!important}
+ .cs-mode-tile,.cs-feature-card,.cs-future-card,.mnba-panel,.mt-panel,.mnba-series-card,.mnba-player-row,.mnba-train-row,.mt-card,.mt-pack-option{transition:none!important}
+}
