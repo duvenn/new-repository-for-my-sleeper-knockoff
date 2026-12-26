@@ -43,6 +43,18 @@ export function calculateNBAOverall(stats = {}, position = 'G') {
   return clamp(Math.round(score),55,99);
 }
 
+export function deriveSimulationAge(identity, overall = 65) {
+  const key = String(identity || 'nba-player');
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const rating = Number(overall) || 65;
+  const base = 20 + (Math.abs(hash) % 15);
+  return rating >= 91 ? Math.min(base, 30) : base;
+}
+
 export function potentialForPlayer(overall,age) {
   const rating = clamp(Number(overall)||65,55,99);
   const years = Number(age);
@@ -70,11 +82,13 @@ export function normalizeNBAPlayerRecord(row = {}) {
     ? seed.position
     : positionFromSource || 'G';
   const ageValue = Number(row.age ?? stats.age ?? seed?.age);
-  const age = Number.isFinite(ageValue) && ageValue >= 18 && ageValue <= 50 ? ageValue : null;
+  const realAge = Number.isFinite(ageValue) && ageValue >= 18 && ageValue <= 50 ? ageValue : null;
   const overall = stats.statsAvailable
     ? calculateNBAOverall(stats,position)
     : looksLikeCareerStats ? clamp(Number(seed?.stats?.overall)||65,55,96)
       : clamp(Number(seed?.stats?.overall)||Number(row.overall)||65,55,96);
+  const age = realAge ?? deriveSimulationAge(row.id || row.espn_id || name, overall);
+  const ageSource = realAge===null ? 'SIMULATED PROFILE' : 'PLAYER BIO';
   const potential = potentialForPlayer(overall,age);
   return {
     ...row,
@@ -83,11 +97,12 @@ export function normalizeNBAPlayerRecord(row = {}) {
     position,
     team:row.team || row.nba_team || seed?.team || 'NBA',
     age,
+    ageSource,
     potential,
     overall,
     headshotUrl:row.headshotUrl || row.headshot_url || seed?.headshotUrl || null,
     injuryStatus:row.injuryStatus || row.injury_status || 'Healthy',
-    stats:{ ...stats, overall, age, potential, statsAvailable:stats.statsAvailable === true },
+    stats:{ ...stats, overall, age, ageSource, potential, statsAvailable:stats.statsAvailable === true },
     source:hasCurrentStats ? (row.source || 'ESPN current season stats') : seed ? 'Bundled player profile' : (row.source || 'Awaiting current stats'),
   };
 }
