@@ -6,7 +6,9 @@ export function ratingOf(player) {
   const stats = player?.stats || {};
   if (stats.statsAvailable === true) return calculateNBAOverall(stats, player?.position);
   const value = Number(player?.overall ?? stats.overall ?? player?.rating);
-  return Math.max(55, Math.min(96, Math.round(Number.isFinite(value) && value >= 55 ? value : 65)));
+  return Number.isFinite(value) && value > 0
+    ? Math.max(55,Math.min(99,Math.round(value)))
+    : 65;
 }
 
 export function rarityOf(rating) {
