@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "sprite": "../equipment/basketball.svg",
+  "coordinateUnits": "normalized 0..1 over the playable court viewport",
+  "motions": {
+    "dribble": {
+      "loop": true,
+      "keyframes": [
+        {
+          "t": 0,
+          "y": 0.72,
+          "scale": 1
+        },
+        {
+          "t": 0.28,
+          "y": 0.92,
+          "scale": 0.94
+        },
+        {
+          "t": 0.55,
+          "y": 0.72,
+          "scale": 1
+        },
+        {
+          "t": 1,
+          "y": 0.72,
+          "scale": 1
+        }
+      ]
+    },
+    "chestPass": {
+      "loop": false,
+      "durationMs": 360,
+      "keyframes": [
+        {
+          "t": 0,
+          "x": 0.2,
+          "y": 0.55,
+          "scale": 1
+        },
+        {
+          "t": 0.45,
+          "x": 0.5,
+          "y": 0.42,
+          "scale": 0.92
+        },
+        {
+          "t": 1,
+          "x": 0.82,
+          "y": 0.55,
+          "scale": 0.84
+        }
+      ]
+    },
+    "bouncePass": {
+      "loop": false,
+      "durationMs": 440,
+      "keyframes": [
+        {
+          "t": 0,
+          "x": 0.2,
+          "y": 0.52,
+          "scale": 1
+        },
+        {
+          "t": 0.5,
+          "x": 0.52,
+          "y": 0.9,
+          "scale": 0.88
+        },
+        {
+          "t": 1,
+          "x": 0.82,
+          "y": 0.52,
+          "scale": 0.8
+        }
+      ]
+    },
+    "jumpShot": {
+      "loop": false,
+      "durationMs": 700,
+      "keyframes": [
+        {
+          "t": 0,
+          "x": 0.5,
+          "y": 0.58,
+          "scale": 1
+        },
+        {
+          "t": 0.32,
+          "x": 0.52,
+          "y": 0.18,
+          "scale": 0.88
+        },
+        {
+          "t": 0.68,
+          "x": 0.56,
+          "y": 0.08,
+          "scale": 0.76
+        },
+        {
+          "t": 1,
+          "x": 0.58,
+          "y": 0.42,
+          "scale": 0.7
+        }
+      ]
+    }
+  }
+}
