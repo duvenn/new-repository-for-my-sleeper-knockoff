@@ -457,7 +457,11 @@ export function tradePlayer(state,playerId,targetTeam,players=seedPlayers) {
  const toTeam=String(targetTeam||'').toUpperCase();
  const targetRoster=getTeamRoster(toTeam,state.playerDevelopment,players,state.playerTransactions);
  if(!targetRoster.length)throw new Error('The destination team has no eligible players for a trade return.');
- const returnPlayer=targetRoster[targetRoster.length-1];
+ const outgoingValue=getTradeAssetValue(player,state.playerDevelopment[playerId]);
+ const returnPlayer=targetRoster
+  .filter(candidate=>getTradeAssetValue(candidate,state.playerDevelopment[candidate.id])>=outgoingValue*.82)
+  .sort((a,b)=>getTradeAssetValue(a,state.playerDevelopment[a.id])-getTradeAssetValue(b,state.playerDevelopment[b.id]))[0];
+ if(!returnPlayer)throw new Error(teamInfo(toTeam)[1]+' do not have a player they would exchange for this offer.');
  return tradePackage(state,fromTeam,toTeam,[playerId],[returnPlayer.id],players);
 }
 export function trainPlayer(state,playerId,focus,players=seedPlayers) {
