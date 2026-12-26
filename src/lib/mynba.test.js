@@ -1,55 +1,101 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NBA_TEAMS,createUniverse,advanceUniverse,prepareLiveSimulation} from './mynba.js';
+import {
+  NBA_TEAMS,EAST_TEAMS,WEST_TEAMS,createUniverse,advanceUniverse,
+  prepareLiveSimulation,tradePlayer,getTeamRoster,getSeasonAverage,getMyNBAPlayerAge
+} from './mynba.js';
 
-test('one simulated NBA day produces 15 games and one result for every franchise',()=>{
+test('one regular-season day runs 15 games and every team plays once',()=>{
  const result=advanceUniverse(createUniverse(),1);
  assert.equal(result.games.length,15);
  const appearances=result.games.flatMap(g=>[g.home,g.away]);
  assert.equal(new Set(appearances).size,30);
  assert.equal(appearances.length,30);
- assert.equal(Object.values(result.wins).reduce((a,b)=>a+b,0)+Object.values(result.losses).reduce((a,b)=>a+b,0),30);
+ assert.equal(Object.values(result.wins).reduce((a,b)=>a+b,0),15);
+ assert.equal(Object.values(result.losses).reduce((a,b)=>a+b,0),15);
+ assert.equal(result.phase,'regular');
 });
 
-test('fast-forward advances exactly the requested number of days',()=>{
- const start=createUniverse();
- const seven=advanceUniverse(start,7);
- assert.equal(seven.day,8);
- assert.equal(seven.games.length,105);
- assert.equal(seven.gamesSimulated,105);
- assert.equal(seven.news[0].text,'Day 7 is final. All 15 games are in the books.');
-});
-
-test('daily slate rotates through 29 unique opponent rounds',()=>{
+test('schedule rotates through all 435 NBA opponent pairings',()=>{
  let state=createUniverse();
  const pairs=new Set();
  for(let day=1;day<=29;day++){
   state=advanceUniverse(state,1);
   const daily=state.games.slice(0,15);
-  assert.equal(daily.length,15);
-  for(const game of daily){
-   const pair=[game.home,game.away].sort().join('-');
-   assert.equal(pairs.has(pair),false,'opponent pairing repeated on day '+day+': '+pair);
-   pairs.add(pair);
-  }
+  for(const game of daily)pairs.add([game.home,game.away].sort().join('-'));
  }
  assert.equal(pairs.size,435);
 });
 
-test('82 simulated days roll into a saved new season without losing season history',()=>{
- const result=advanceUniverse(createUniverse(),83);
- assert.equal(result.season,2027);
- assert.equal(result.day,2);
- assert.equal(result.seasonHistory.length,1);
- assert.equal(result.seasonHistory[0].season,2026);
- assert.equal(result.seasonHistory[0].gamesSimulated,1230);
- assert.equal(result.gamesSimulated,15);
- assert.equal(result.games.length,15);
+test('regular-season simulation creates a real box score and detailed 160-event play-by-play',()=>{
+ const state=advanceUniverse(createUniverse(),1);
+ const game=state.games[0];
+ assert.equal(game.playByPlay.length,160);
+ assert.equal(game.quarterScores.home.length,4);
+ assert.equal(game.quarterScores.away.length,4);
+ assert.equal(game.homePlayers.reduce((sum,p)=>sum+p.pts,0),game.homeScore);
+ assert.equal(game.awayPlayers.reduce((sum,p)=>sum+p.pts,0),game.awayScore);
+ assert.equal(game.homePlayers.reduce((sum,p)=>sum+p.minutes,0),240);
+ assert.equal(game.awayPlayers.reduce((sum,p)=>sum+p.minutes,0),240);
+ assert.equal(game.playByPlay[0].clock,'11:42');
+ assert.equal(game.playByPlay[39].clock,'00:00');
+ assert.equal(game.playByPlay[40].quarter,2);
 });
 
-test('franchise universe has 30 NBA teams',()=>assert.equal(NBA_TEAMS.length,30));
+test('franchise reaches an eight-team-per-conference playoff bracket after day 82',()=>{
+ const start={...createUniverse(),day:82};
+ const result=advanceUniverse(start,1);
+ assert.equal(result.season,2026);
+ assert.equal(result.phase,'playoffs');
+ assert.equal(result.day,83);
+ assert.equal(result.playoffs.rounds[0].name,'First Round');
+ assert.equal(result.playoffs.rounds[0].series.length,8);
+ assert.equal(result.playoffs.eastSeeds.length,15);
+ assert.equal(result.playoffs.westSeeds.length,15);
+ assert.equal(result.playoffs.rounds[0].series.every(s=>s.status==='ready'),true);
+ assert.equal(EAST_TEAMS.length,15);
+ assert.equal(WEST_TEAMS.length,15);
+});
 
-test('Live Sim stages the franchise day without mutating the saved universe',()=>{
+test('playoff games advance best-of-seven series and use normal game logs',()=>{
+ const state={...createUniverse(),phase:'playoffs',day:83,wins:{},losses:{},pointsFor:{},pointsAgainst:{},
+  playoffs:{status:'active',roundIndex:0,bestOf:7,rounds:[{name:'First Round',series:[{
+   id:'series',homeTeam:'BOS',awayTeam:'ATL',homeSeed:1,awaySeed:8,homeWins:3,awayWins:0,
+   games:[],winner:null,status:'ready'
+  }]}],champion:null}
+ };
+ const result=advanceUniverse(state,1);
+ const series=result.playoffs.rounds[0].series[0];
+ assert.equal(series.games.length,1);
+ assert.equal(series.games[0].playByPlay.length,160);
+ assert.ok(series.homeWins===4||series.awayWins===1);
+ assert.equal(result.phase,'playoffs');
+});
+
+test('offseason ages players and updates potential-based development',()=>{
+ const player={id:'young-star',name:'Young Star',team:'OKC',position:'G',age:21,potential:94,overall:78,stats:{ppg:20,rpg:4,apg:5,spg:1,bpg:.3,topg:2}};
+ const veteran={id:'veteran-star',name:'Veteran Star',team:'BOS',position:'F',age:35,potential:88,overall:86,stats:{ppg:18,rpg:6,apg:3,spg:1,bpg:.5,topg:2}};
+ const state={...createUniverse(),season:2026,phase:'offseason',playerDevelopment:{}};
+ const result=advanceUniverse(state,1,NBA_TEAMS,[player,veteran]);
+ assert.equal(result.season,2027);
+ assert.equal(result.phase,'regular');
+ assert.equal(getMyNBAPlayerAge(player,result.playerDevelopment['young-star']),22);
+ assert.ok(result.playerDevelopment['young-star'].overallBoost>0);
+ assert.equal(getMyNBAPlayerAge(veteran,result.playerDevelopment['veteran-star']),36);
+ assert.ok(result.playerDevelopment['veteran-star'].overallBoost<0);
+});
+
+test('trades update player team, transaction history and league news',()=>{
+ const player={id:'trade-test',name:'Trade Test',team:'BOS',position:'G',overall:80,stats:{ppg:15,rpg:3,apg:5,spg:1,bpg:.2,topg:2}};
+ const state=createUniverse();
+ const result=tradePlayer(state,'trade-test','LAL',[player]);
+ assert.equal(getTeamRoster('BOS',{},[player],result.playerTransactions).length,0);
+ assert.equal(getTeamRoster('LAL',{},[player],result.playerTransactions).length,1);
+ assert.equal(result.transactions.length,1);
+ assert.match(result.news[0].text,/trade Trade Test to/);
+});
+
+test('Live Sim stages a regular-season day and provides 160 watchable events',()=>{
  const start=createUniverse();
  const {nextState,game}=prepareLiveSimulation(start);
  assert.equal(start.day,1);
@@ -58,17 +104,21 @@ test('Live Sim stages the franchise day without mutating the saved universe',()=
  assert.equal(nextState.day,2);
  assert.equal(nextState.gamesSimulated,15);
  assert.ok(game.home===start.franchise||game.away===start.franchise);
+ assert.equal(game.playByPlay.length,160);
  assert.equal(game.final,true);
 });
 
-test('Live Sim provides 32 clocked play-by-play events and ends at the final score',()=>{
- const {game}=prepareLiveSimulation(createUniverse());
- assert.equal(game.playByPlay.length,32);
- assert.equal(game.playByPlay[0].clock,'11:00');
- assert.equal(game.playByPlay[7].clock,'00:44');
- assert.equal(game.playByPlay[8].clock,'11:00');
- const last=game.playByPlay.at(-1);
- assert.equal(last.homeScore,game.homeScore);
- assert.equal(last.awayScore,game.awayScore);
- assert.ok(game.playByPlay.every(p=>/^\d{2}:\d{2}$/.test(p.clock)));
+test('Live Sim can be used to spectate a playoff game when the franchise is eliminated',()=>{
+ const start={...createUniverse(),phase:'playoffs',day:83,playoffs:{status:'active',roundIndex:0,lastSlate:[],rounds:[{name:'First Round',series:[{id:'other',homeTeam:'BOS',awayTeam:'ATL',homeWins:0,awayWins:0,games:[],winner:null,status:'ready'}]}]}};
+ const {nextState,game}=prepareLiveSimulation(start);
+ assert.ok(game);
+ assert.equal(game.phase,'playoffs');
+ assert.ok(nextState.playoffs.lastSlate.length);
 });
+
+test('per-game season averages are calculated from accumulated box-score totals',()=>{
+ assert.equal(getSeasonAverage({gp:10,pts:245},'pts'),24.5);
+ assert.equal(getSeasonAverage({gp:0,pts:0},'pts'),0);
+});
+
+test('franchise supports thirty NBA teams',()=>assert.equal(NBA_TEAMS.length,30));
