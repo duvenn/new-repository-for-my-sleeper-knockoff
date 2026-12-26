@@ -39,7 +39,24 @@ export const PACK_TYPES = {
     odds:{GALAXY:6,DIAMOND:18,GOLD:36,SILVER:30,BRONZE:10},
     guarantee:{min:'DIAMOND',odds:{GALAXY:25,DIAMOND:75,GOLD:0,SILVER:0,BRONZE:0}},
   },
+  christmas: {
+    id:'christmas',name:'CHRISTMAS PACK',subtitle:'Holiday drop · winter edition',
+    cost:1800,count:5,description:'A limited winter collection with a guaranteed Gold-or-better player.',
+    odds:{GALAXY:2,DIAMOND:10,GOLD:25,SILVER:33,BRONZE:30},
+    guarantee:{min:'GOLD',odds:{GALAXY:10,DIAMOND:30,GOLD:60,SILVER:0,BRONZE:0}},theme:'christmas',
+  },
+  newyears: {
+    id:'newyears',name:'NEW YEAR PACK',subtitle:'The year starts with a bang',
+    cost:2200,count:6,description:'Six-card New Year drop with a guaranteed Diamond-or-better pull.',
+    odds:{GALAXY:4,DIAMOND:16,GOLD:30,SILVER:30,BRONZE:20},
+    guarantee:{min:'DIAMOND',odds:{GALAXY:30,DIAMOND:70,GOLD:0,SILVER:0,BRONZE:0}},theme:'newyears',
+  },
 };
+
+export function packCostFor(packType, access='public') {
+  const config=PACK_TYPES[packType]||PACK_TYPES.pro;
+  return access==='developer'||access==='tester'?0:config.cost;
+}
 
 const RARITY_ORDER = ['BRONZE','SILVER','GOLD','DIAMOND','GALAXY'];
 export function packTierForRoll(roll,packType='pro',guaranteedSlot=false) {
