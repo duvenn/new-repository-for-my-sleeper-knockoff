@@ -1,4 +1,4 @@
-# Courtside Gameplay Asset Pack — Foundation 01
+# Courtside Gameplay Asset Pack — Foundation 02
 
 This folder is deliberately **outside the application source tree**. It contains standalone gameplay art assets only. Nothing in `src/`, the React components, gameplay rules, Supabase, or the deployment pipeline is changed by this pack.
 
@@ -6,9 +6,9 @@ This folder is deliberately **outside the application source tree**. It contains
 
 | Folder | Contents |
 | --- | --- |
-| `courts/` | Textured half-court and full-court SVG surfaces |
+| `courts/` | Indoor half/full-court and outdoor blacktop SVG surfaces |
 | `materials/` | Repeating wood-floor material tile |
-| `equipment/` | Basketball and complete hoop/backboard/net vector assets |
+| `equipment/` | Basketball and complete hoop/backboard/net vector assets |\n| `arenas/` | Indoor arena bowl backdrop and reusable crowd strip |\n| `effects/` | Shot trail, net swish, defensive impact, and footwork dust effects |
 | `players/actions/` | Eight transparent player action sprites |
 | `players/` | Front/back uniform template |
 | `animations/` | Timing and motion metadata for player and ball actions |
