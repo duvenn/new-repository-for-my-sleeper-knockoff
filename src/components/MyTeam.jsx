@@ -2,17 +2,11 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,CheckCircle2,Coins,PackageOpen,Plus,RefreshCw,Search,Shield,Star,Trash2,Users,Wallet,X,Zap} from 'lucide-react';
 import {seedPlayers} from '../data/players.js';
 import {supabase} from '../lib/supabase.js';
+import {POSITIONS,ratingOf,rarityOf,fitsPosition,packTierForRoll,assignCardToLineup,canSellCard,sellCardValue} from '../lib/myteamRules.js';
 
-const POSITIONS=['PG','SG','SF','PF','C'];
 const PACK_COST=500;
 const uid=()=>globalThis.crypto?.randomUUID?.()||'mt-'+Date.now()+'-'+Math.random().toString(36).slice(2);
-const ratingOf=p=>Math.max(40,Math.min(99,Math.round(Number(p?.overall??p?.stats?.overall??p?.rating??65)||65)));
-const rarityOf=n=>n>=90?'DIAMOND':n>=85?'GOLD':n>=80?'SILVER':'BRONZE';
-const fits=(p,slot)=>{
- const pos=String(p?.position||'').toUpperCase();
- const eligible={PG:['PG','G'],SG:['SG','G','PG'],SF:['SF','F','SG'],PF:['PF','F','C'],C:['C','PF']}[slot]||[slot];
- return eligible.includes(pos);
-};
+const fits=fitsPosition;
 const initials=name=>String(name||'NBA').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const normalizePlayer=p=>({
  id:String(p.id),name:p.name||p.full_name||'NBA Player',
@@ -132,7 +126,7 @@ export default function MyTeam({onBack,userId}){
   if(save.credits<PACK_COST){notify('You need more credits to open a pack.');return;}
   const drawn=Array.from({length:5},(_,index)=>{
    const roll=Math.random();
-   const tier=index===0?(roll<.25?'DIAMOND':'GOLD'):roll<.06?'DIAMOND':roll<.22?'GOLD':roll<.55?'SILVER':'BRONZE';
+   const tier=packTierForRoll(roll,index===0);
    const bounds={DIAMOND:[90,99],GOLD:[85,89],SILVER:[80,84],BRONZE:[40,79]}[tier];
    let options=pool.filter(p=>ratingOf(p)>=bounds[0]&&ratingOf(p)<=bounds[1]);
    if(!options.length)options=pool.filter(p=>ratingOf(p)>=bounds[0]);
@@ -147,14 +141,14 @@ export default function MyTeam({onBack,userId}){
   const card=save.collection.find(c=>c.id===cardId);
   if(!card){notify('That card is no longer in your collection.');return;}
   if(!fits(card.player,slot)){notify(card.player.position+' cannot fill the '+slot+' slot.');return;}
-  setSave(s=>{const lineup={...s.lineup};Object.keys(lineup).forEach(key=>{if(lineup[key]===cardId)lineup[key]=null;});lineup[slot]=cardId;return {...s,lineup};});setSelected(null);notify(card.player.name+' added to '+slot+'.');
+  setSave(s=>({...s,lineup:assignCardToLineup(s.lineup,cardId,slot)}));setSelected(null);notify(card.player.name+' added to '+slot+'.');
  };
  const sell=cardId=>{
   if(isSyncing){notify('Loading your saved collection.');return;}
   const card=save.collection.find(c=>c.id===cardId);
   if(!card)return;
-  if(Object.values(save.lineup).includes(cardId)){notify('Remove this card from your lineup before selling it.');return;}
-  const value=Math.max(60,Math.round(ratingOf(card.player)*4));
+  if(!canSellCard(cardId,save.lineup)){notify('Remove this card from your lineup before selling it.');return;}
+  const value=sellCardValue(ratingOf(card.player));
   setSave(s=>({...s,credits:s.credits+value,collection:s.collection.filter(c=>c.id!==cardId)}));
   setSelected(null);notify('Card sold for '+value.toLocaleString()+' credits.');
  };
