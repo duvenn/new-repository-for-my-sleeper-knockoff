@@ -40,7 +40,7 @@ export default function MyNBA({onBack,isDeveloper=false,initialTab='overview',on
  useEffect(()=>{if(!livePlaying||!selectedGame)return;const max=selectedGame.playByPlay?.length||0;if(liveIndex>=max){setLivePlaying(false);if(pendingLiveResult?.game.id===selectedGame.id){setUniverse(pendingLiveResult.nextState);setPendingLiveResult(null);}return;}const timer=window.setTimeout(()=>setLiveIndex(i=>Math.min(max,i+1)),Math.max(180,1100/liveSpeed));return()=>window.clearTimeout(timer);},[livePlaying,selectedGame,liveIndex,liveSpeed,pendingLiveResult]);
  const reset=()=>{if(window.confirm('Start a new MyNBA universe? Your current local franchise save will be replaced.')){setUniverse(createUniverse());setShowTeams(true);setTab('overview');}};
  const train=focus=>{if(!selectedPlayerData)return;setUniverse(s=>trainPlayer(s,selectedPlayerData.id,focus,playerPool));};
- const recordLabel=wins+'-'+losses,activePlay=selectedGame?.playByPlay?.[Math.max(0,liveIndex-1)];
+ const recordLabel=wins+'-'+losses,activePlay=liveIndex>0?selectedGame?.playByPlay?.[Math.min(liveIndex-1,(selectedGame?.playByPlay?.length||1)-1)]:null;
  const liveHomeScore=liveIndex===0?0:(activePlay?.homeScore||0),liveAwayScore=liveIndex===0?0:(activePlay?.awayScore||0);
  const isFinal=!!selectedGame&&liveIndex>=(selectedGame.playByPlay?.length||0);
  return <div className="mynba mnba-upgraded">
