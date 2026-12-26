@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-label="Courtside gameplay asset contact sheet">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#211d2c"/><stop offset="1" stop-color="#100f17"/></linearGradient></defs>
+<rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+<text x="48" y="64" fill="#f5f1ff" font-family="Arial,sans-serif" font-size="30" font-weight="800" letter-spacing="2">COURTSIDE / GAMEPLAY ASSET PACK</text>
+<text x="50" y="96" fill="#aaa2bb" font-family="Arial,sans-serif" font-size="15" letter-spacing="2">FOUNDATION 01 · ORIGINAL VECTOR ART</text>
+<g transform="translate(45 125)"><rect width="500" height="470" rx="14" fill="#2c2530"/><image href="../courts/half-court.svg" width="500" height="470"/></g>
+<g transform="translate(575 130)"><image href="../equipment/hoop-assembly.svg" width="280" height="194"/><image href="../equipment/basketball.svg" x="320" y="18" width="116" height="116"/></g>
+<g transform="translate(575 350)" fill="#e7e2f2" font-family="Arial,sans-serif" font-size="14">
+ <text y="0" font-size="18" font-weight="800">PLAYER ACTION SPRITES</text>
+ <g transform="translate(0 20)"><image href="../players/actions/idle.svg" width="95" height="133"/><image href="../players/actions/dribble.svg" x="105" width="95" height="133"/><image href="../players/actions/crossover.svg" x="210" width="95" height="133"/><image href="../players/actions/jump-shot.svg" x="315" width="95" height="133"/><image href="../players/actions/layup.svg" x="420" width="95" height="133"/></g>
+ <g transform="translate(0 184)"><text y="0">IDLE</text><text x="105">DRIBBLE</text><text x="210">CROSSOVER</text><text x="315">JUMPER</text><text x="420">LAYUP</text></g>
+ <g transform="translate(0 212)"><image href="../players/actions/dunk.svg" width="95" height="133"/><image href="../players/actions/contest-block.svg" x="105" width="95" height="133"/><image href="../players/actions/defensive-slide.svg" x="210" width="95" height="133"/></g>
+ <g transform="translate(0 348)"><text y="0">DUNK</text><text x="105">BLOCK</text><text x="210">DEFENSIVE SLIDE</text></g>
+</g>
+<text x="48" y="715" fill="#8e879d" font-family="Arial,sans-serif" font-size="13">SVG assets · no app code changed · renderer-ready 2D artwork</text>
+</svg>
