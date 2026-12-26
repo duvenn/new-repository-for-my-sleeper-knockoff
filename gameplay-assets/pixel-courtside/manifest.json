@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "style": "original-pixel-courtside",
   "files": [
     "README.md",
@@ -8,27 +8,47 @@
     "players/player-actions-v2.json",
     "players/player-identities.svg",
     "players/player-identities.json",
+    "players/jersey-numbers.svg",
+    "players/jersey-numbers.json",
     "uniforms/uniform-kits.svg",
     "uniforms/uniform-kits.json",
+    "equipment/ball-sprites.svg",
+    "equipment/ball-sprites.json",
     "equipment/gear-atlas.svg",
     "equipment/gear-atlas.json",
+    "courts/pixel-arena.svg",
     "courts/blacktop-court.svg",
     "courts/practice-gym.svg",
+    "courts/hardwood-tiles.svg",
+    "courts/hardwood-tiles.json",
+    "courts/court-markings.svg",
     "arenas/crowd-sprite-strip.svg",
     "arenas/hoop-net-frames.svg",
-    "animations/movement-controller.json"
+    "arenas/environment-props.svg",
+    "arenas/environment-props.json",
+    "animations/movement-controller.json",
+    "animations/action-events.json",
+    "RENDERER-CONTRACT.md"
   ],
   "counts": {
-    "actions": 18,
+    "actionClips": 18,
     "actionFrames": 108,
     "playerLooks": 12,
+    "skinPalettes": 6,
+    "hairstyles": 6,
+    "bodyBuilds": 4,
     "uniformKits": 12,
-    "gearItems": 10
+    "gearItems": 10,
+    "arenaProps": 12,
+    "jerseyDigits": 10,
+    "hoopNetFrames": 6,
+    "ballFrames": 8
   },
   "renderer": {
     "pixelArt": true,
     "shapeRendering": "crispEdges",
     "disableImageSmoothing": true,
-    "integerScale": true
+    "integerScale": true,
+    "sampling": "nearest-neighbor"
   }
 }
