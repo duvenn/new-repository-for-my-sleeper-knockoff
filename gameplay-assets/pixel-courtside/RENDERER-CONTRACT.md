@@ -1,28 +1,38 @@
 # Pixel Courtside Renderer Contract
 
-This folder is an asset-only handoff. It deliberately does not modify the web app or any gameplay source.
+This folder is an asset-only handoff. It does not modify the web app, gameplay source, database or deployment.
 
-## Player actions
-Use `players/player-actions-v2.svg` with `players/player-actions-v2.json`. Each frame is 40×48 logical pixels. There are 6 columns and 18 action rows. The JSON `frames` array contains the exact source rectangle for every action/frame pair.
+## Recommended player atlas
+Use `players/directional-player-atlas-v3.svg` with its JSON sidecar for four-way play. It contains 32×40 frames in four columns. Rows are ordered by direction and action as listed in the `frames` array. Use exact x/y coordinates from JSON.
 
-## Character looks
-Use `players/player-identities.svg` and its JSON sidecar for the 12 starter appearances. The metadata also provides skin palettes, six hairstyle silhouettes, four body builds and uniform associations. Use `uniforms/uniform-kits.svg` for additional kit colorways.
+The larger `players/player-actions-v2.svg` remains available for the 18-clip 40×48 pose set. Use one player atlas per renderer pass, not both at once.
 
-## Other atlases
-- Ball: `equipment/ball-sprites.svg` and `equipment/ball-sprites.json`.
-- Accessories: `equipment/gear-atlas.svg` and `equipment/gear-atlas.json`.
-- Environment props: `arenas/environment-props.svg` and `arenas/environment-props.json`.
-- Crowd and net: `arenas/crowd-sprite-strip.svg`, `arenas/hoop-net-frames.svg`.
-- Courts: `courts/pixel-arena.svg`, `courts/blacktop-court.svg`, `courts/practice-gym.svg`.
-- Court markings: `courts/court-markings.svg`.
+## Player draw order
+1. Court-plane shadow from `players/player-shadow-atlas.svg`.
+2. Player body frame from the selected direction/action atlas.
+3. Optional jersey number, gear and palette variants.
+4. Ball attachment only while the player owns the ball.
+5. Independent ball sprite / flight arc once a release event transfers possession to the ball simulation.
 
-## Rendering requirements
-1. Set image smoothing off / nearest-neighbor sampling on.
-2. Draw at integer scale factors to preserve crisp edges.
-3. Keep sprite frame sizes and atlas source coordinates from the JSON files.
-4. For a player draw pass, render court shadow, legs/body sprite, equipment overlays, then the ball when it is not being drawn as an attached layer.
-5. During a pass or shot, use the `release_ball` event in `animations/action-events.json` to detach the ball from the player and hand it to the ball-flight simulation.
-6. The movement controller JSON describes suggested transitions only. Actual movement, collisions, timing, shot outcomes and ball physics must be implemented by the gameplay simulation.
+## Movement and ball events
+Use `animations/movement-controller.json` for suggested transitions and `animations/action-events.json` for exact frame events. A pass or shot should detach the ball on its matching `release_ball` event. Ball path visuals come from `animations/ball-trajectory-presets.json`; actual shot probability, player collision, movement integration, pass interception and rim collision belong to the game simulation.
 
-## Important
-These are 2D visual assets and metadata, not a full working basketball engine. No React components, API routes, database logic, or deployment files are changed by this asset pack.
+## Ball and hoop
+- Spin: `equipment/ball-sprites.svg`.
+- Flight / height / separate shadow: `equipment/ball-flight-atlas.svg`.
+- Trajectory presets: `animations/ball-trajectory-presets.json`.
+- Hoop/backboard variations: `equipment/pixel-hoop-assembly.svg`.
+- Net reaction: `equipment/hoop-net-reaction.svg`.
+
+## Other gameplay art
+Referee signals are in `players/referee-actions.svg`. Sideline props are in `arenas/environment-props.svg`. The crowd has static and cheer strips. Contact, block, footwork, swish and bounce feedback is in `effects/gameplay-effects-v2.svg`.
+
+## Pixel rendering rules
+1. Disable image smoothing and use nearest-neighbor sampling.
+2. Render at integer multiples of the logical sprite size.
+3. Keep frame dimensions and atlas coordinates from JSON sidecars.
+4. Keep visual z-height separate from court coordinates. Shadows remain on the floor when players or balls rise.
+5. Do not treat animation metadata as physics or scoring rules.
+
+## Explicit limitations
+This is not a weighted 3D rig, motion capture, physics engine, collision system or working game implementation. Assets are not wired into the app or deployed. The gameplay simulation must consume them in a separate implementation task.
