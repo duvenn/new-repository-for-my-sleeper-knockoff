@@ -1,0 +1,1943 @@
+{
+  "version": 3,
+  "frameWidth": 32,
+  "frameHeight": 40,
+  "columns": 4,
+  "rows": 48,
+  "directions": [
+    "south",
+    "north",
+    "east",
+    "west"
+  ],
+  "actions": [
+    "idle",
+    "jog",
+    "sprint",
+    "dribble",
+    "crossover",
+    "chest-pass",
+    "jump-shot",
+    "layup",
+    "dunk",
+    "defense",
+    "block",
+    "rebound"
+  ],
+  "frames": [
+    {
+      "direction": "south",
+      "action": "idle",
+      "frame": 0,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "idle",
+      "frame": 1,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "idle",
+      "frame": 2,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "idle",
+      "frame": 3,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jog",
+      "frame": 0,
+      "x": 0,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jog",
+      "frame": 1,
+      "x": 32,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jog",
+      "frame": 2,
+      "x": 64,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jog",
+      "frame": 3,
+      "x": 96,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "sprint",
+      "frame": 0,
+      "x": 0,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "sprint",
+      "frame": 1,
+      "x": 32,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "sprint",
+      "frame": 2,
+      "x": 64,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "sprint",
+      "frame": 3,
+      "x": 96,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dribble",
+      "frame": 0,
+      "x": 0,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dribble",
+      "frame": 1,
+      "x": 32,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dribble",
+      "frame": 2,
+      "x": 64,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dribble",
+      "frame": 3,
+      "x": 96,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "crossover",
+      "frame": 0,
+      "x": 0,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "crossover",
+      "frame": 1,
+      "x": 32,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "crossover",
+      "frame": 2,
+      "x": 64,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "crossover",
+      "frame": 3,
+      "x": 96,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "chest-pass",
+      "frame": 0,
+      "x": 0,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "chest-pass",
+      "frame": 1,
+      "x": 32,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "chest-pass",
+      "frame": 2,
+      "x": 64,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "chest-pass",
+      "frame": 3,
+      "x": 96,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jump-shot",
+      "frame": 0,
+      "x": 0,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jump-shot",
+      "frame": 1,
+      "x": 32,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jump-shot",
+      "frame": 2,
+      "x": 64,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "jump-shot",
+      "frame": 3,
+      "x": 96,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "layup",
+      "frame": 0,
+      "x": 0,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "layup",
+      "frame": 1,
+      "x": 32,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "layup",
+      "frame": 2,
+      "x": 64,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "layup",
+      "frame": 3,
+      "x": 96,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dunk",
+      "frame": 0,
+      "x": 0,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dunk",
+      "frame": 1,
+      "x": 32,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dunk",
+      "frame": 2,
+      "x": 64,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "dunk",
+      "frame": 3,
+      "x": 96,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "defense",
+      "frame": 0,
+      "x": 0,
+      "y": 360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "defense",
+      "frame": 1,
+      "x": 32,
+      "y": 360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "defense",
+      "frame": 2,
+      "x": 64,
+      "y": 360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "defense",
+      "frame": 3,
+      "x": 96,
+      "y": 360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "block",
+      "frame": 0,
+      "x": 0,
+      "y": 400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "block",
+      "frame": 1,
+      "x": 32,
+      "y": 400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "block",
+      "frame": 2,
+      "x": 64,
+      "y": 400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "block",
+      "frame": 3,
+      "x": 96,
+      "y": 400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "rebound",
+      "frame": 0,
+      "x": 0,
+      "y": 440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "rebound",
+      "frame": 1,
+      "x": 32,
+      "y": 440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "rebound",
+      "frame": 2,
+      "x": 64,
+      "y": 440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "south",
+      "action": "rebound",
+      "frame": 3,
+      "x": 96,
+      "y": 440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "idle",
+      "frame": 0,
+      "x": 0,
+      "y": 480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "idle",
+      "frame": 1,
+      "x": 32,
+      "y": 480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "idle",
+      "frame": 2,
+      "x": 64,
+      "y": 480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "idle",
+      "frame": 3,
+      "x": 96,
+      "y": 480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jog",
+      "frame": 0,
+      "x": 0,
+      "y": 520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jog",
+      "frame": 1,
+      "x": 32,
+      "y": 520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jog",
+      "frame": 2,
+      "x": 64,
+      "y": 520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jog",
+      "frame": 3,
+      "x": 96,
+      "y": 520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "sprint",
+      "frame": 0,
+      "x": 0,
+      "y": 560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "sprint",
+      "frame": 1,
+      "x": 32,
+      "y": 560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "sprint",
+      "frame": 2,
+      "x": 64,
+      "y": 560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "sprint",
+      "frame": 3,
+      "x": 96,
+      "y": 560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dribble",
+      "frame": 0,
+      "x": 0,
+      "y": 600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dribble",
+      "frame": 1,
+      "x": 32,
+      "y": 600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dribble",
+      "frame": 2,
+      "x": 64,
+      "y": 600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dribble",
+      "frame": 3,
+      "x": 96,
+      "y": 600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "crossover",
+      "frame": 0,
+      "x": 0,
+      "y": 640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "crossover",
+      "frame": 1,
+      "x": 32,
+      "y": 640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "crossover",
+      "frame": 2,
+      "x": 64,
+      "y": 640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "crossover",
+      "frame": 3,
+      "x": 96,
+      "y": 640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "chest-pass",
+      "frame": 0,
+      "x": 0,
+      "y": 680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "chest-pass",
+      "frame": 1,
+      "x": 32,
+      "y": 680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "chest-pass",
+      "frame": 2,
+      "x": 64,
+      "y": 680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "chest-pass",
+      "frame": 3,
+      "x": 96,
+      "y": 680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jump-shot",
+      "frame": 0,
+      "x": 0,
+      "y": 720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jump-shot",
+      "frame": 1,
+      "x": 32,
+      "y": 720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jump-shot",
+      "frame": 2,
+      "x": 64,
+      "y": 720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "jump-shot",
+      "frame": 3,
+      "x": 96,
+      "y": 720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "layup",
+      "frame": 0,
+      "x": 0,
+      "y": 760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "layup",
+      "frame": 1,
+      "x": 32,
+      "y": 760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "layup",
+      "frame": 2,
+      "x": 64,
+      "y": 760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "layup",
+      "frame": 3,
+      "x": 96,
+      "y": 760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dunk",
+      "frame": 0,
+      "x": 0,
+      "y": 800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dunk",
+      "frame": 1,
+      "x": 32,
+      "y": 800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dunk",
+      "frame": 2,
+      "x": 64,
+      "y": 800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "dunk",
+      "frame": 3,
+      "x": 96,
+      "y": 800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "defense",
+      "frame": 0,
+      "x": 0,
+      "y": 840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "defense",
+      "frame": 1,
+      "x": 32,
+      "y": 840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "defense",
+      "frame": 2,
+      "x": 64,
+      "y": 840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "defense",
+      "frame": 3,
+      "x": 96,
+      "y": 840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "block",
+      "frame": 0,
+      "x": 0,
+      "y": 880,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "block",
+      "frame": 1,
+      "x": 32,
+      "y": 880,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "block",
+      "frame": 2,
+      "x": 64,
+      "y": 880,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "block",
+      "frame": 3,
+      "x": 96,
+      "y": 880,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "rebound",
+      "frame": 0,
+      "x": 0,
+      "y": 920,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "rebound",
+      "frame": 1,
+      "x": 32,
+      "y": 920,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "rebound",
+      "frame": 2,
+      "x": 64,
+      "y": 920,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "north",
+      "action": "rebound",
+      "frame": 3,
+      "x": 96,
+      "y": 920,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "idle",
+      "frame": 0,
+      "x": 0,
+      "y": 960,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "idle",
+      "frame": 1,
+      "x": 32,
+      "y": 960,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "idle",
+      "frame": 2,
+      "x": 64,
+      "y": 960,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "idle",
+      "frame": 3,
+      "x": 96,
+      "y": 960,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jog",
+      "frame": 0,
+      "x": 0,
+      "y": 1000,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jog",
+      "frame": 1,
+      "x": 32,
+      "y": 1000,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jog",
+      "frame": 2,
+      "x": 64,
+      "y": 1000,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jog",
+      "frame": 3,
+      "x": 96,
+      "y": 1000,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "sprint",
+      "frame": 0,
+      "x": 0,
+      "y": 1040,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "sprint",
+      "frame": 1,
+      "x": 32,
+      "y": 1040,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "sprint",
+      "frame": 2,
+      "x": 64,
+      "y": 1040,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "sprint",
+      "frame": 3,
+      "x": 96,
+      "y": 1040,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dribble",
+      "frame": 0,
+      "x": 0,
+      "y": 1080,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dribble",
+      "frame": 1,
+      "x": 32,
+      "y": 1080,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dribble",
+      "frame": 2,
+      "x": 64,
+      "y": 1080,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dribble",
+      "frame": 3,
+      "x": 96,
+      "y": 1080,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "crossover",
+      "frame": 0,
+      "x": 0,
+      "y": 1120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "crossover",
+      "frame": 1,
+      "x": 32,
+      "y": 1120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "crossover",
+      "frame": 2,
+      "x": 64,
+      "y": 1120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "crossover",
+      "frame": 3,
+      "x": 96,
+      "y": 1120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "chest-pass",
+      "frame": 0,
+      "x": 0,
+      "y": 1160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "chest-pass",
+      "frame": 1,
+      "x": 32,
+      "y": 1160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "chest-pass",
+      "frame": 2,
+      "x": 64,
+      "y": 1160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "chest-pass",
+      "frame": 3,
+      "x": 96,
+      "y": 1160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jump-shot",
+      "frame": 0,
+      "x": 0,
+      "y": 1200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jump-shot",
+      "frame": 1,
+      "x": 32,
+      "y": 1200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jump-shot",
+      "frame": 2,
+      "x": 64,
+      "y": 1200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "jump-shot",
+      "frame": 3,
+      "x": 96,
+      "y": 1200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "layup",
+      "frame": 0,
+      "x": 0,
+      "y": 1240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "layup",
+      "frame": 1,
+      "x": 32,
+      "y": 1240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "layup",
+      "frame": 2,
+      "x": 64,
+      "y": 1240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "layup",
+      "frame": 3,
+      "x": 96,
+      "y": 1240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dunk",
+      "frame": 0,
+      "x": 0,
+      "y": 1280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dunk",
+      "frame": 1,
+      "x": 32,
+      "y": 1280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dunk",
+      "frame": 2,
+      "x": 64,
+      "y": 1280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "dunk",
+      "frame": 3,
+      "x": 96,
+      "y": 1280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "defense",
+      "frame": 0,
+      "x": 0,
+      "y": 1320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "defense",
+      "frame": 1,
+      "x": 32,
+      "y": 1320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "defense",
+      "frame": 2,
+      "x": 64,
+      "y": 1320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "defense",
+      "frame": 3,
+      "x": 96,
+      "y": 1320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "block",
+      "frame": 0,
+      "x": 0,
+      "y": 1360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "block",
+      "frame": 1,
+      "x": 32,
+      "y": 1360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "block",
+      "frame": 2,
+      "x": 64,
+      "y": 1360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "block",
+      "frame": 3,
+      "x": 96,
+      "y": 1360,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "rebound",
+      "frame": 0,
+      "x": 0,
+      "y": 1400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "rebound",
+      "frame": 1,
+      "x": 32,
+      "y": 1400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "rebound",
+      "frame": 2,
+      "x": 64,
+      "y": 1400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "east",
+      "action": "rebound",
+      "frame": 3,
+      "x": 96,
+      "y": 1400,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "idle",
+      "frame": 0,
+      "x": 0,
+      "y": 1440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "idle",
+      "frame": 1,
+      "x": 32,
+      "y": 1440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "idle",
+      "frame": 2,
+      "x": 64,
+      "y": 1440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "idle",
+      "frame": 3,
+      "x": 96,
+      "y": 1440,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jog",
+      "frame": 0,
+      "x": 0,
+      "y": 1480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jog",
+      "frame": 1,
+      "x": 32,
+      "y": 1480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jog",
+      "frame": 2,
+      "x": 64,
+      "y": 1480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jog",
+      "frame": 3,
+      "x": 96,
+      "y": 1480,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "sprint",
+      "frame": 0,
+      "x": 0,
+      "y": 1520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "sprint",
+      "frame": 1,
+      "x": 32,
+      "y": 1520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "sprint",
+      "frame": 2,
+      "x": 64,
+      "y": 1520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "sprint",
+      "frame": 3,
+      "x": 96,
+      "y": 1520,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dribble",
+      "frame": 0,
+      "x": 0,
+      "y": 1560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dribble",
+      "frame": 1,
+      "x": 32,
+      "y": 1560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dribble",
+      "frame": 2,
+      "x": 64,
+      "y": 1560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dribble",
+      "frame": 3,
+      "x": 96,
+      "y": 1560,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "crossover",
+      "frame": 0,
+      "x": 0,
+      "y": 1600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "crossover",
+      "frame": 1,
+      "x": 32,
+      "y": 1600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "crossover",
+      "frame": 2,
+      "x": 64,
+      "y": 1600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "crossover",
+      "frame": 3,
+      "x": 96,
+      "y": 1600,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "chest-pass",
+      "frame": 0,
+      "x": 0,
+      "y": 1640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "chest-pass",
+      "frame": 1,
+      "x": 32,
+      "y": 1640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "chest-pass",
+      "frame": 2,
+      "x": 64,
+      "y": 1640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "chest-pass",
+      "frame": 3,
+      "x": 96,
+      "y": 1640,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jump-shot",
+      "frame": 0,
+      "x": 0,
+      "y": 1680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jump-shot",
+      "frame": 1,
+      "x": 32,
+      "y": 1680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jump-shot",
+      "frame": 2,
+      "x": 64,
+      "y": 1680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "jump-shot",
+      "frame": 3,
+      "x": 96,
+      "y": 1680,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "layup",
+      "frame": 0,
+      "x": 0,
+      "y": 1720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "layup",
+      "frame": 1,
+      "x": 32,
+      "y": 1720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "layup",
+      "frame": 2,
+      "x": 64,
+      "y": 1720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "layup",
+      "frame": 3,
+      "x": 96,
+      "y": 1720,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dunk",
+      "frame": 0,
+      "x": 0,
+      "y": 1760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dunk",
+      "frame": 1,
+      "x": 32,
+      "y": 1760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dunk",
+      "frame": 2,
+      "x": 64,
+      "y": 1760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "dunk",
+      "frame": 3,
+      "x": 96,
+      "y": 1760,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "defense",
+      "frame": 0,
+      "x": 0,
+      "y": 1800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "defense",
+      "frame": 1,
+      "x": 32,
+      "y": 1800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "defense",
+      "frame": 2,
+      "x": 64,
+      "y": 1800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "defense",
+      "frame": 3,
+      "x": 96,
+      "y": 1800,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "block",
+      "frame": 0,
+      "x": 0,
+      "y": 1840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "block",
+      "frame": 1,
+      "x": 32,
+      "y": 1840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "block",
+      "frame": 2,
+      "x": 64,
+      "y": 1840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "block",
+      "frame": 3,
+      "x": 96,
+      "y": 1840,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "rebound",
+      "frame": 0,
+      "x": 0,
+      "y": 1880,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "rebound",
+      "frame": 1,
+      "x": 32,
+      "y": 1880,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "rebound",
+      "frame": 2,
+      "x": 64,
+      "y": 1880,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "direction": "west",
+      "action": "rebound",
+      "frame": 3,
+      "x": 96,
+      "y": 1880,
+      "width": 32,
+      "height": 40
+    }
+  ],
+  "defaultPalette": {
+    "outline": "#17151d",
+    "skin": "#a8684b",
+    "skinLight": "#cf8b67",
+    "skinDark": "#75432f",
+    "hair": "#211918",
+    "jersey": "#6652db",
+    "jerseyHi": "#9a8aff",
+    "jerseyLow": "#352879",
+    "shorts": "#40318c",
+    "trim": "#f2e9dc",
+    "sock": "#e7e3ee",
+    "shoe": "#f3f0fc",
+    "shoeLow": "#aaa4ba",
+    "ball": "#ed812d",
+    "ballEdge": "#713516",
+    "shadow": "#16151d"
+  },
+  "paletteSlots": {
+    "skin": [
+      "skin",
+      "skinLight",
+      "skinDark"
+    ],
+    "hair": [
+      "hair"
+    ],
+    "uniform": [
+      "jersey",
+      "jerseyHi",
+      "jerseyLow",
+      "shorts",
+      "trim"
+    ],
+    "shoe": [
+      "shoe",
+      "shoeLow"
+    ]
+  },
+  "actionSettings": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 6,
+      "loop": true,
+      "rootMotion": false,
+      "possession": false
+    },
+    "jog": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": true,
+      "rootMotion": true,
+      "possession": false
+    },
+    "sprint": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": true,
+      "rootMotion": true,
+      "possession": false
+    },
+    "dribble": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": true,
+      "rootMotion": false,
+      "possession": true
+    },
+    "crossover": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "rootMotion": true,
+      "possession": true
+    },
+    "chest-pass": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "rootMotion": false,
+      "possession": true
+    },
+    "jump-shot": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "rootMotion": false,
+      "possession": true
+    },
+    "layup": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "rootMotion": false,
+      "possession": true
+    },
+    "dunk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "rootMotion": false,
+      "possession": true
+    },
+    "defense": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 6,
+      "loop": true,
+      "rootMotion": false,
+      "possession": false
+    },
+    "block": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "rootMotion": false,
+      "possession": false
+    },
+    "rebound": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false,
+      "rootMotion": false,
+      "possession": true
+    }
+  },
+  "note": "Four-way 2D pixel sprite atlas. Directions are player-facing directions on a top-down/three-quarter court. Replace palette slot colors for individual athletes and teams."
+}
