@@ -80,3 +80,116 @@ When Claude resumes:
 - [ ] Overalls presentation audited.
 - [ ] Developer access, developer-only MyCareer unlock, and developer intro verified.
 - [ ] User has approved any move into broader MyTeam/MyCareer development.
+
+
+---
+
+# Additional Feature Requests — Next Work Session
+
+These are new ideas the user explicitly asked to add to the handoff. They are backlog notes, not authorization to interrupt Claude's current work. Confirm priority and implementation order with the user when work resumes.
+
+## MyTeam
+
+1. **Card Gallery / Collection Index**
+   - Add a gallery showing every card available in the game, not only cards the user owns.
+   - Owned cards should display normally.
+   - Unowned cards should appear dimmed/locked and still show the card/player name, so users can see what exists and what they are missing.
+
+2. **CPU Opponents**
+   - Add CPU-controlled opponents so users can play MyTeam games offline/single-player against the computer.
+   - Provide sensible difficulty and team-selection behavior as part of the mode design.
+
+3. **Auto Pick Lineup**
+   - Add an **Auto Pick** button that automatically sorts the user's available cards and selects a lineup.
+   - Optimize for lineup fit/overall strength while respecting position eligibility and lineup rules.
+
+4. **Auto Sell**
+   - Add an auto-sell option for cards in the **Low** through **Lower Mid** tiers.
+   - Confirm the exact tier boundaries and whether users can exclude/favorite cards before enabling bulk sales. Avoid selling cards without a clear confirmation step.
+
+5. **Online / Watch Mode (temporary first version)**
+   - Add an online mode where, for now, users can watch games together.
+   - Treat this as a watch-together spectator experience first; do not assume live multiplayer gameplay is part of this initial scope.
+
+## MyCareer → Road to the Ring
+
+1. **Remove Character Creation for Now**
+   - Temporarily remove or disable the current character-creation flow. Do not delete underlying work/data if it can be preserved for a future return.
+
+2. **Career Progression**
+   - Add a progression system that advances as the user plays through the game.
+   - Define progression milestones, rewards/unlocks, and how gameplay performance contributes before implementation.
+
+3. **Revamped Build Creator**
+   - Redesign the build creator with a hybrid direction inspired by **NBA 2K27 build depth** and **Practical Basketball's** more direct basketball-game feel.
+   - Keep the implementation original to Courtside and avoid copying protected branding or UI assets.
+
+## Quality of Life / Other Modes
+
+1. **Leaderboard (Future)**
+   - Record a leaderboard as a future feature, not a blocker for the current core release.
+
+2. **Rename Modes to Establish Courtside's Own Identity**
+   - Rename modes so the game does not look or feel like a direct 2K copy.
+   - **MyCareer → Road to the Ring**
+   - **MyTeam → Court Vault** (working name selected for the card-collection/team-building mode; confirm with the user before finalizing UI-wide naming).
+   - **MyNBA → MyFranchise**
+   - **Fantasy → Fantasy** (keep the current name).
+
+3. **Settings Menu**
+   - Add a **Create a Player** entry to Settings.
+   - Its icon should be a blacked-out player face-shot/silhouette.
+   - Add the basic expected settings controls and organize them into a functional settings page (for example, audio, display, gameplay, and account preferences where applicable). Do not show controls that do nothing.
+
+4. **Created Players in MyFranchise**
+   - Allow players created through Create a Player to be added to a MyFranchise save.
+   - Make sure created-player data is scoped/saved correctly and does not unexpectedly alter other users' franchises.
+
+5. **Wager Mode — Spin the Wheel**
+   - Add a Spin the Wheel feature to Wager Mode.
+   - Keep it **locked/disabled for now**; show it as a future/locked feature rather than making it playable.
+
+6. **Events and Settings Placement**
+   - Reposition the Events and Settings entries into the area currently used for the coming-later items.
+   - Make Events and Settings match the size and visual treatment of the other items in that area.
+
+7. **Separate MyNews Feeds**
+   - Create two distinct MyNews experiences:
+     - **Main MyNews:** real-world NBA games, news context where available, and final scores.
+     - **MyFranchise MyNews:** news and results generated from that specific franchise save, including that save's Finals.
+   - Keep real-world results and simulated franchise results clearly separated so they cannot be confused.
+
+8. **Training Limit and Sim Scheduling**
+   - Limit training a player to **once per in-game week**.
+   - When the player has used that week's training, disable/blank out the **Sim Week** option for that save state.
+   - The user should still be able to advance by simulating **one day at a time**.
+   - Reset the training eligibility at the next in-game week. Make the UI explain why Sim Week is unavailable.
+
+9. **Christmas Theme**
+   - Add a Christmas visual theme across every UI in the game, including seasonal details such as snow and Christmas trees.
+   - Implement as a coherent theme layer so it can be enabled/disabled or removed after the holiday period without rebuilding every screen. Confirm timing and persistence behavior with the user.
+
+## New Request Status Checklist
+
+### MyTeam
+- [ ] Card gallery shows all cards, with unowned cards dimmed and named.
+- [ ] CPU opponents playable.
+- [ ] Auto Pick lineup button.
+- [ ] Auto Sell for Low–Lower Mid cards, with safe confirmation/exclusion rules.
+- [ ] Online watch-together mode (spectator-only first version).
+
+### Road to the Ring
+- [ ] Character creation temporarily removed/disabled without losing reusable work.
+- [ ] Career progression system designed and implemented.
+- [ ] Build Creator redesigned with the requested 2K27 × Practical Basketball direction.
+
+### Quality of Life / Other Modes
+- [ ] Future leaderboard recorded.
+- [ ] Mode names updated after user confirms **Court Vault**.
+- [ ] Settings menu and Create a Player entry/icon added.
+- [ ] Created players can be added to MyFranchise.
+- [ ] Wager Mode Spin the Wheel visible but locked.
+- [ ] Events and Settings repositioned and resized in the coming-later area.
+- [ ] Main MyNews and MyFranchise MyNews separated.
+- [ ] Weekly training limit and day-by-day sim fallback working.
+- [ ] Christmas theme applied consistently and designed for seasonal removal.
