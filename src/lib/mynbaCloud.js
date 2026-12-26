@@ -1,7 +1,27 @@
 const SAVE_KEY='courtside-mynba-v2';
+const SAVE_KEY='courtside-mynba-v2';
+import { createUniverse } from './mynba.js';
+
 const normalizeState=(saved)=>{
-  const base={season:2026,day:1,week:1,paused:false,franchise:'CHA',wins:{},losses:{},gamesSimulated:0,games:[],seasonHistory:[],playerSeasonStats:{},playerDevelopment:{},gmTrust:78,chemistry:76,news:[],introSeen:false};
-  return {...base,...(saved||{}),wins:saved?.wins||{},losses:saved?.losses||{},games:Array.isArray(saved?.games)?saved.games:[],seasonHistory:Array.isArray(saved?.seasonHistory)?saved.seasonHistory:[],playerSeasonStats:saved?.playerSeasonStats||{},playerDevelopment:saved?.playerDevelopment||{},news:Array.isArray(saved?.news)?saved.news:base.news};
+  const base=createUniverse();
+  const source=saved&&typeof saved==='object'?saved:{};
+  return {
+    ...base,
+    ...source,
+    wins:source.wins&&typeof source.wins==='object'?source.wins:{},
+    losses:source.losses&&typeof source.losses==='object'?source.losses:{},
+    pointsFor:source.pointsFor&&typeof source.pointsFor==='object'?source.pointsFor:{},
+    pointsAgainst:source.pointsAgainst&&typeof source.pointsAgainst==='object'?source.pointsAgainst:{},
+    games:Array.isArray(source.games)?source.games:[],
+    seasonHistory:Array.isArray(source.seasonHistory)?source.seasonHistory:[],
+    playerSeasonStats:source.playerSeasonStats&&typeof source.playerSeasonStats==='object'?source.playerSeasonStats:{},
+    playerDevelopment:source.playerDevelopment&&typeof source.playerDevelopment==='object'?source.playerDevelopment:{},
+    playerTransactions:source.playerTransactions&&typeof source.playerTransactions==='object'?source.playerTransactions:{},
+    transactions:Array.isArray(source.transactions)?source.transactions:[],
+    playoffs:source.playoffs&&typeof source.playoffs==='object'?source.playoffs:null,
+    news:Array.isArray(source.news)?source.news:base.news,
+    phase:['regular','playoffs','offseason'].includes(source.phase)?source.phase:base.phase,
+  };
 };
 const toRow=(userId,saveState)=>({
   user_id:userId,save_slot:'main',franchise:String(saveState.franchise||'CHA'),
