@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Basketball">
+<defs>
+ <radialGradient id="leather" cx=".32" cy=".24" r=".82"><stop stop-color="#ffb56c"/><stop offset=".26" stop-color="#e98234"/><stop offset=".72" stop-color="#c95d1d"/><stop offset="1" stop-color="#74300f"/></radialGradient>
+ <pattern id="pebble" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#60290f" opacity=".28"/><circle cx="6" cy="6" r=".7" fill="#ffe0b4" opacity=".2"/></pattern>
+ <clipPath id="ballClip"><circle cx="128" cy="128" r="116"/></clipPath>
+</defs>
+<circle cx="128" cy="128" r="119" fill="#30190e" opacity=".35"/><circle cx="128" cy="128" r="116" fill="url(#leather)" stroke="#54230e" stroke-width="5"/>
+<g clip-path="url(#ballClip)"><circle cx="128" cy="128" r="116" fill="url(#pebble)"/>
+ <g fill="none" stroke="#4d210d" stroke-width="7" stroke-linecap="round"><path d="M12 128H244M128 12V244"/><path d="M37 39C100 77 100 179 37 217"/><path d="M219 39C156 77 156 179 219 217"/></g>
+ <g fill="none" stroke="#f8b16a" stroke-opacity=".48" stroke-width="2"><path d="M14 125H242M125 14V242"/><path d="M40 42C103 80 103 176 40 214"/></g>
+ <ellipse cx="83" cy="58" rx="33" ry="17" fill="#fff" opacity=".1" transform="rotate(-31 83 58)"/>
+</g>
+</svg>
