@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.1",
   "audience": "beta",
-  "message": "MyNBA save protection, full-screen startup portrait loading and MyCareer build studio."
+  "message": "MyNBA simulation, playoff and trade improvements; player-data normalization; MyTeam pack updates and stability fixes."
 }
