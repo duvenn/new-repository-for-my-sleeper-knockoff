@@ -89,8 +89,11 @@ function App(){
    const isCommissioner=bundle.league?.commissioner_id===meId;
    if(supabase&&!demo&&isCommissioner&&!playerSyncAttempted.current.has(id)){
     playerSyncAttempted.current.add(id);
-    const {count,error:countError}=await supabase.from('players').select('id',{count:'exact',head:true}).eq('provider','courtside');
-    if(!countError&&!count){
+    const [{count:poolCount,error:poolError},{count:missingIdentity,error:identityError}]=await Promise.all([
+     supabase.from('players').select('id',{count:'exact',head:true}).eq('provider','courtside'),
+     supabase.from('players').select('id',{count:'exact',head:true}).eq('provider','courtside').or('espn_id.is.null,headshot_url.is.null')
+    ]);
+    if(!poolError&&!identityError&&(!poolCount||Number(missingIdentity)>0)){
      try{
       const sync=await api.syncNBAPlayers(id);
       bundle=await api.loadLeagueBundle(id);
