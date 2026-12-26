@@ -17,15 +17,19 @@ export default function DevConsole({supabase,onLaunchTestLeague}){
  const load=useCallback(async()=>{
   if(!supabase){setError('Supabase is not configured.');setLoading(false);return;}
   setLoading(true);setError('');
-  const {data:result,error:invokeError}=await supabase.functions.invoke('dev-console',{body:{action:'overview'}});
-  if(invokeError){
-   const status=invokeError.context?.status;
-   let detail='';
-   try{const payload=await invokeError.context?.clone?.().json();detail=payload?.detail||payload?.error||'';}catch{}
-   setError(status?('Developer diagnostics returned HTTP '+status+'. '+(detail||'Check Edge Function health and the database RPC.')):(invokeError.message||'Could not load developer diagnostics.'));
+  try{
+   const {data:result,error:invokeError}=await supabase.functions.invoke('dev-console',{body:{action:'overview'}});
+   if(invokeError){
+    const status=invokeError.context?.status;
+    let detail='';
+    try{const payload=await invokeError.context?.clone?.().json();detail=payload?.detail||payload?.error||'';}catch{}
+    setError(status?('Developer diagnostics returned HTTP '+status+'. '+(detail||'Check Edge Function health and the database RPC.')):(invokeError.message||'Could not load developer diagnostics.'));
+    setData(null);
+   }else{setData(result);setLastRefresh(new Date());}
+  }catch(error){
+   setError(error instanceof Error?error.message:'Could not reach developer diagnostics.');
    setData(null);
-  }else{setData(result);setLastRefresh(new Date());}
-  setLoading(false);
+  }finally{setLoading(false);}
  },[supabase]);
  useEffect(()=>{load();},[load]);
  async function launchTest(){setLaunching(true);try{await onLaunchTestLeague();}finally{setLaunching(false);}}
