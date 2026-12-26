@@ -185,7 +185,7 @@ These are new ideas the user explicitly asked to add to the handoff. They are ba
 
 ### Quality of Life / Other Modes
 - [ ] Future leaderboard recorded.
-- [ ] Mode names updated after user confirms **Court Vault**.
+- [ ] Mode names updated to **HardwoodVault** throughout the app.
 - [ ] Settings menu and Create a Player entry/icon added.
 - [ ] Created players can be added to MyFranchise.
 - [ ] Wager Mode Spin the Wheel visible but locked.
