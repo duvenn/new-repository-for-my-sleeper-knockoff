@@ -210,8 +210,13 @@ function readCategoryStats(payload: Row): Row {
     }
   };
   if (Array.isArray(categories)) {
-    for (const category of categories) {
-      // ESPN's common/v3 athlete stats shape is categories[].labels + categories[].totals.
+    const categoryName = (category: Row) => statKey(category?.name ?? category?.displayName ?? category?.abbreviation ?? category?.type);
+    // Prefer ESPN's per-game averages category. The old parser iterated all categories,
+    // allowing the later career/totals category to overwrite correct season averages.
+    const averageCategories = categories.filter((category: Row) => /average|pergame/.test(categoryName(category)));
+    const nonCareerCategories = categories.filter((category: Row) => !/career|total/.test(categoryName(category)));
+    const selectedCategories = averageCategories.length ? averageCategories : nonCareerCategories.length ? nonCareerCategories : categories;
+    for (const category of selectedCategories) {
       visitStats(category?.stats ?? category?.statistics ?? category?.values ?? []);
       if (Array.isArray(category?.labels) && (Array.isArray(category?.totals) || Array.isArray(category?.values))) {
         visitLabeledStats(category.labels, category.totals ?? category.values);
