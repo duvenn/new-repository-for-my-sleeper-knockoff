@@ -3,6 +3,7 @@ import {FastForward,Flag,Trophy,X} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
 import {PACK_TYPES,cardRating} from '../lib/myteamRules.js';
+import {playSound} from '../lib/audio.js';
 import {DEFENSES,LEVELS,SHOTS,TARGET,levelOf,buildOpponent,createMatch,finishMatch,planCpu,playPossession,settleMatch,shotChance,timingGrade} from '../lib/myteamGame.js';
 
 const SLOTS=['PG','SG','SF','PF','C'];
@@ -60,6 +61,7 @@ export default function MyTeamGame({lineup,pool,level,record,photoFor,onFinish,o
   later(()=>setPlay(null),1900);
  },[match]);
  const event=play?.event,score=event&&event.kind==='make'?match.score:play?play.before:match.score;
+ useEffect(()=>{if(!event)return;if(event.kind==='make')playSound(event.shot==='drive'?'dunk':'swish');else if(event.kind==='block')playSound('block');else if(event.kind==='steal')playSound('steal');else playSound('miss');},[event?.id]);
  const [shownScore,setShownScore]=useState(match.score);
  useEffect(()=>{if(!play){setShownScore(match.score);return;}setShownScore(play.before);const timer=window.setTimeout(()=>setShownScore(match.score),620);return()=>window.clearTimeout(timer);},[play,match.score]);
  const handler=mine?pickIndex:plan?.index??0,from=SPOTS[event?event.index:handler];
