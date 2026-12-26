@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NBA_TEAMS,createUniverse,advanceUniverse} from './mynba.js';
+import {NBA_TEAMS,createUniverse,advanceUniverse,prepareLiveSimulation} from './mynba.js';
 
 test('one simulated NBA day produces 15 games and one result for every franchise',()=>{
  const result=advanceUniverse(createUniverse(),1);
@@ -48,3 +48,27 @@ test('82 simulated days roll into a saved new season without losing season histo
 });
 
 test('franchise universe has 30 NBA teams',()=>assert.equal(NBA_TEAMS.length,30));
+
+test('Live Sim stages the franchise day without mutating the saved universe',()=>{
+ const start=createUniverse();
+ const {nextState,game}=prepareLiveSimulation(start);
+ assert.equal(start.day,1);
+ assert.equal(start.games.length,0);
+ assert.equal(start.gamesSimulated,0);
+ assert.equal(nextState.day,2);
+ assert.equal(nextState.gamesSimulated,15);
+ assert.ok(game.home===start.franchise||game.away===start.franchise);
+ assert.equal(game.final,true);
+});
+
+test('Live Sim provides 32 clocked play-by-play events and ends at the final score',()=>{
+ const {game}=prepareLiveSimulation(createUniverse());
+ assert.equal(game.playByPlay.length,32);
+ assert.equal(game.playByPlay[0].clock,'11:00');
+ assert.equal(game.playByPlay[7].clock,'00:44');
+ assert.equal(game.playByPlay[8].clock,'11:00');
+ const last=game.playByPlay.at(-1);
+ assert.equal(last.homeScore,game.homeScore);
+ assert.equal(last.awayScore,game.awayScore);
+ assert.ok(game.playByPlay.every(p=>/^\d{2}:\d{2}$/.test(p.clock)));
+});
