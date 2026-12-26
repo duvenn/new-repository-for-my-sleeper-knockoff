@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "columns": 8,
+  "rows": 1,
+  "frames": [
+    {
+      "frame": 0,
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 0
+    },
+    {
+      "frame": 1,
+      "x": 24,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 1
+    },
+    {
+      "frame": 2,
+      "x": 48,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 2
+    },
+    {
+      "frame": 3,
+      "x": 72,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 3
+    },
+    {
+      "frame": 4,
+      "x": 96,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 3
+    },
+    {
+      "frame": 5,
+      "x": 120,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 2
+    },
+    {
+      "frame": 6,
+      "x": 144,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 1
+    },
+    {
+      "frame": 7,
+      "x": 168,
+      "y": 0,
+      "width": 24,
+      "height": 24,
+      "sag": 0
+    }
+  ],
+  "animations": {
+    "madeShot": {
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  }
+}
