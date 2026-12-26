@@ -65,8 +65,8 @@ function Login({onClose,initialMode='signup'}){
 function App(){
  const [session,setSession]=useState(null),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[demo,setDemo]=useState(false),[authMode,setAuthMode]=useState('signup');
  const [state,setState]=useState(loadDemo),[leagues,setLeagues]=useState([]),[activeLeague,setActiveLeague]=useState(null),[page,setPage]=useState('menu'),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[busy,setBusy]=useState(false),[mobile,setMobile]=useState(false);
- const [intro,setIntro]=useState(true);
- useEffect(()=>{const timer=window.setTimeout(()=>setIntro(false),2100);return()=>window.clearTimeout(timer);},[]);
+ const [intro,setIntro]=useState(false);
+ useEffect(()=>{if(!authReady)return;setIntro(true);const timer=window.setTimeout(()=>setIntro(false),2100);return()=>window.clearTimeout(timer);},[authReady]);
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
  const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
  const meId=demo?'demo-0':session?.user?.id,me=state.members?.find(m=>m.userId===meId)||state.members?.[0],league=state.league||{},commissioner=me?.role==='commissioner'||league.commissionerId===meId;
