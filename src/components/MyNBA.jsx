@@ -2,10 +2,10 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {Activity,ArrowLeft,ArrowRight,CalendarDays,ChevronRight,Clock,Pause,Play,RotateCcw,Trophy,Zap} from 'lucide-react';
 
 import {NBA_TEAMS as TEAMS,createUniverse,advanceUniverse} from '../lib/mynba.js';
-const load=()=>{try{return JSON.parse(localStorage.getItem('courtside-mynba-v1'))||createUniverse()}catch{return createUniverse()}};
+const load=()=>{try{const saved=JSON.parse(localStorage.getItem('courtside-mynba-v1'));if(!saved||typeof saved!=='object')return createUniverse();const base=createUniverse();return {...base,...saved,wins:saved.wins&&typeof saved.wins==='object'?saved.wins:{},losses:saved.losses&&typeof saved.losses==='object'?saved.losses:{},games:Array.isArray(saved.games)?saved.games:[],seasonHistory:Array.isArray(saved.seasonHistory)?saved.seasonHistory:[],news:Array.isArray(saved.news)?saved.news:base.news};}catch{return createUniverse()}};
 export default function MyNBA({onBack}){
  const [universe,setUniverse]=useState(load),[showTeams,setShowTeams]=useState(false),[watch,setWatch]=useState(null);
- useEffect(()=>{localStorage.setItem('courtside-mynba-v1',JSON.stringify(universe));},[universe]);
+ useEffect(()=>{try{localStorage.setItem('courtside-mynba-v1',JSON.stringify(universe));}catch(error){console.warn('Could not save local MyNBA universe',error);}},[universe]);
  const team=TEAMS.find(t=>t[0]===universe.franchise)||TEAMS[3],recent=universe.games.slice(0,5),standings=useMemo(()=>TEAMS.map(t=>({...t,w:universe.wins[t[0]]||0,l:universe.losses[t[0]]||0})).sort((a,b)=>b.w-a.w||a.l-b.l),[universe]);
  const advance=days=>setUniverse(s=>advanceUniverse(s,days,TEAMS));
  const reset=()=>{if(window.confirm('Start a new NBA universe? Your current local save will be replaced.'))setUniverse(createUniverse());};
