@@ -1,4 +1,4 @@
-const CACHE_NAME = 'courtside-shell-v4-game-ui';
+const CACHE_NAME = 'courtside-shell-v5-developer-build';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
