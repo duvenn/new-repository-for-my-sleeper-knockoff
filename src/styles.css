@@ -2229,3 +2229,9 @@ html[data-compact-mode="true"] .mnba-stat-tile{padding:9px}
  .mc-summary-row{grid-template-columns:94px minmax(0,1fr) 28px;gap:7px}
  .mc-footer{flex-wrap:wrap}.mc-footer>span:nth-child(2){flex-basis:100%;order:3}.mc-footer>button{margin-left:auto}
 }
+
+
+.mnba-save-now{display:flex!important;align-items:center;gap:6px;border-color:#526443!important;color:#d9f4b7!important}
+.mnba-save-now:hover{border-color:#c7fb62!important;background:#202c19!important;color:#eeffd8!important}
+.mnba-save-message{margin:0 0 8px;padding:8px 10px;border:1px solid #3c5133;border-radius:6px;background:#172216;color:#cbeaa9;font-size:8px;font-weight:800}
+@media(max-width:720px){.mnba-sim-controls .mnba-save-now{width:100%;justify-content:center}}
