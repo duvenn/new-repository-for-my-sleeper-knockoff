@@ -70,15 +70,6 @@ export function fitsPosition(player, slot) {
   return eligible.includes(position);
 }
 
-export function packTierForRoll(roll, guaranteedGold = false) {
-  const value = Math.max(0, Math.min(0.999999, Number(roll) || 0));
-  if (guaranteedGold) return value < 0.25 ? 'DIAMOND' : 'GOLD';
-  if (value < 0.06) return 'DIAMOND';
-  if (value < 0.22) return 'GOLD';
-  if (value < 0.55) return 'SILVER';
-  return 'BRONZE';
-}
-
 export function assignCardToLineup(lineup, cardId, slot) {
   const next = { ...(lineup || {}) };
   for (const key of Object.keys(next)) {
