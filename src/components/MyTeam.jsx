@@ -130,7 +130,7 @@ export default function MyTeam({onBack,userId}){
   if(packSession){notify('Finish revealing your current pack first.');return;}
   const config=PACK_TYPES[packType]||PACK_TYPES.pro;
   if(save.credits<config.cost){notify('You need '+config.cost.toLocaleString()+' credits for this pack.');return;}
-  const used=new Set();
+  const used=new Set(),duplicateIds=new Set(save.collection.map(card=>String(card.player.id)));
   const drawn=Array.from({length:config.count},(_,index)=>{
    const tier=packTierForRoll(Math.random(),packType,index===0);
    const [min,max]=rarityBounds(tier);
@@ -141,7 +141,8 @@ export default function MyTeam({onBack,userId}){
    const player=options[Math.floor(Math.random()*options.length)];
    used.add(String(player.id));
    const card=makeCard(player);
-   card.isDuplicate=save.collection.some(existing=>String(existing.player.id)===String(card.player.id));
+   card.isDuplicate=duplicateIds.has(String(card.player.id));
+   duplicateIds.add(String(card.player.id));
    return card;
   });
   const missingGuarantee=drawn.length?drawn[0].rarity!== 'GALAXY'&&drawn[0].rarity!== 'DIAMOND'&&drawn[0].rarity!== 'GOLD'&&config.guarantee.min==='GOLD'
