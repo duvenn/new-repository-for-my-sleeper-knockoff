@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" width="400" height="560" role="img" aria-label="Basketball player defensive-slide action sprite">
+ <defs><linearGradient id="jersey" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8975ff"/><stop offset=".55" stop-color="#6247ed"/><stop offset="1" stop-color="#35227f"/></linearGradient><linearGradient id="shorts" x2="1" y2="1"><stop stop-color="#7968ed"/><stop offset="1" stop-color="#30216e"/></linearGradient><radialGradient id="head"><stop stop-color="#c58461"/><stop offset="1" stop-color="#74412f"/></radialGradient></defs>
+ <ellipse cx="102" cy="254" rx="66" ry="12" fill="#15121c" opacity=".25"/>
+ <path d="M91 156Q71 180 45 214" fill="none" stroke="#211b24" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M91 156Q71 180 45 214" fill="none" stroke="#8b563e" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 156Q132 181 158 214" fill="none" stroke="#211b24" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 156Q132 181 158 214" fill="none" stroke="#a96a4c" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M78 146Q100 137 122 146L126 177Q100 188 74 177Z" fill="url(#shorts)" stroke="#241b3d" stroke-width="3"/>
+ <path d="M77 159H124M82 179L86 190M119 179L115 190" stroke="#c9c1ff" stroke-width="3" opacity=".9"/>
+ <path d="M80 108Q51 106 30 127" fill="none" stroke="#211b24" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 108Q51 106 30 127" fill="none" stroke="#8b563e" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 108Q51 106 30 127" fill="none" stroke="#d99a72" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+ <path d="M77 88Q99 75 123 88L127 150Q100 162 73 150Z" fill="url(#jersey)" stroke="#211b35" stroke-width="4"/>
+ <path d="M85 88Q100 100 115 88" fill="none" stroke="#e4deff" stroke-width="4"/>
+ <path d="M77 145Q100 153 124 145" fill="none" stroke="#d8d0ff" stroke-width="3"/>
+ <text x="100" y="132" font-family="Arial,sans-serif" font-size="24" font-weight="900" text-anchor="middle" fill="#fff">12</text>
+ <text x="100" y="145" font-family="Arial,sans-serif" font-size="5" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="#e6e1ff">COURTSIDE</text>
+ <path d="M86 70Q86 53 100 53Q115 53 114 71L111 88Q100 99 89 88Z" fill="url(#head)" stroke="#211922" stroke-width="3"/>
+ <path d="M85 68Q88 47 104 50Q117 51 115 66Q105 59 95 65Z" fill="#17151d"/>
+ <circle cx="105" cy="77" r="1.7" fill="#17121a"/><path d="M101 84q4 3 8 0" fill="none" stroke="#4d2b23" stroke-width="1.7"/>
+ <path d="M120 108Q149 105 171 125" fill="none" stroke="#211b24" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 108Q149 105 171 125" fill="none" stroke="#a96a4c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 108Q149 105 171 125" fill="none" stroke="#d99a72" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+ <path d="MM31 211Q44 202 55 212L57 222H29Z" fill="none"/>
+ <path d="M31 211Q44 202 55 212L57 222H29Z" fill="#f5f1ff" stroke="#211b2d" stroke-width="3"/><path d="M31 211Q44 202 55 212L57 222H29" fill="none" stroke="#7864ef" stroke-width="2"/><path d="M147 211Q160 202 171 212L175 222H147Z" fill="#f5f1ff" stroke="#211b2d" stroke-width="3"/><path d="M147 211Q160 202 171 212L175 222H147" fill="none" stroke="#7864ef" stroke-width="2"/>
+ 
+ </svg>
