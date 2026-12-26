@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "frameWidth": 28,
+  "frameHeight": 36,
+  "columns": 4,
+  "rows": 6,
+  "frames": [
+    {
+      "action": "idle",
+      "frame": 0,
+      "x": 0,
+      "y": 0,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "idle",
+      "frame": 1,
+      "x": 28,
+      "y": 0,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "idle",
+      "frame": 2,
+      "x": 56,
+      "y": 0,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "idle",
+      "frame": 3,
+      "x": 84,
+      "y": 0,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "whistle",
+      "frame": 0,
+      "x": 0,
+      "y": 36,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "whistle",
+      "frame": 1,
+      "x": 28,
+      "y": 36,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "whistle",
+      "frame": 2,
+      "x": 56,
+      "y": 36,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "whistle",
+      "frame": 3,
+      "x": 84,
+      "y": 36,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "foul-call",
+      "frame": 0,
+      "x": 0,
+      "y": 72,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "foul-call",
+      "frame": 1,
+      "x": 28,
+      "y": 72,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "foul-call",
+      "frame": 2,
+      "x": 56,
+      "y": 72,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "foul-call",
+      "frame": 3,
+      "x": 84,
+      "y": 72,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "made-basket",
+      "frame": 0,
+      "x": 0,
+      "y": 108,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "made-basket",
+      "frame": 1,
+      "x": 28,
+      "y": 108,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "made-basket",
+      "frame": 2,
+      "x": 56,
+      "y": 108,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "made-basket",
+      "frame": 3,
+      "x": 84,
+      "y": 108,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "inbound",
+      "frame": 0,
+      "x": 0,
+      "y": 144,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "inbound",
+      "frame": 1,
+      "x": 28,
+      "y": 144,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "inbound",
+      "frame": 2,
+      "x": 56,
+      "y": 144,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "inbound",
+      "frame": 3,
+      "x": 84,
+      "y": 144,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "jump-ball",
+      "frame": 0,
+      "x": 0,
+      "y": 180,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "jump-ball",
+      "frame": 1,
+      "x": 28,
+      "y": 180,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "jump-ball",
+      "frame": 2,
+      "x": 56,
+      "y": 180,
+      "width": 28,
+      "height": 36
+    },
+    {
+      "action": "jump-ball",
+      "frame": 3,
+      "x": 84,
+      "y": 180,
+      "width": 28,
+      "height": 36
+    }
+  ],
+  "actions": {
+    "idle": {
+      "row": 0,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "whistle": {
+      "row": 1,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "foul-call": {
+      "row": 2,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "made-basket": {
+      "row": 3,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "inbound": {
+      "row": 4,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "jump-ball": {
+      "row": 5,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8,
+      "loop": false
+    }
+  },
+  "note": "Pixel-art referee actions; game logic determines foul/violation/outcome and selects the appropriate signal."
+}
