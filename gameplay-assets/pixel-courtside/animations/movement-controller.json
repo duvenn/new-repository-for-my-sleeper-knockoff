@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "coordinateSystem": "player-local pixel frames; renderer applies court-space x/y",
+  "actions": {
+    "idle": {
+      "clip": "idle",
+      "rootMotion": false,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "dribble": {
+      "clip": "dribble",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "crossover": {
+      "clip": "crossover",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "run": {
+      "clip": "run",
+      "rootMotion": true,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "sprint": {
+      "clip": "sprint",
+      "rootMotion": true,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "chest-pass": {
+      "clip": "chest-pass",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "jump-shot": {
+      "clip": "jump-shot",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": false,
+      "blendOutMs": 120
+    },
+    "layup": {
+      "clip": "layup",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": false,
+      "blendOutMs": 120
+    },
+    "dunk": {
+      "clip": "dunk",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": false,
+      "blendOutMs": 120
+    },
+    "defense": {
+      "clip": "defense",
+      "rootMotion": false,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "defense-slide": {
+      "clip": "defense-slide",
+      "rootMotion": true,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "block": {
+      "clip": "block",
+      "rootMotion": false,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "rebound": {
+      "clip": "rebound",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "steal": {
+      "clip": "steal",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "screen": {
+      "clip": "screen",
+      "rootMotion": false,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "stepback": {
+      "clip": "stepback",
+      "rootMotion": true,
+      "hasBall": true,
+      "cancelable": true,
+      "blendOutMs": 70
+    },
+    "free-throw": {
+      "clip": "free-throw",
+      "rootMotion": false,
+      "hasBall": true,
+      "cancelable": false,
+      "blendOutMs": 70
+    },
+    "backpedal": {
+      "clip": "backpedal",
+      "rootMotion": true,
+      "hasBall": false,
+      "cancelable": true,
+      "blendOutMs": 70
+    }
+  },
+  "transitions": {
+    "idle": [
+      "run",
+      "dribble",
+      "defense",
+      "free-throw"
+    ],
+    "dribble": [
+      "crossover",
+      "run",
+      "chest-pass",
+      "jump-shot",
+      "layup",
+      "stepback"
+    ],
+    "run": [
+      "sprint",
+      "dribble",
+      "chest-pass",
+      "layup",
+      "dunk"
+    ],
+    "defense": [
+      "defense-slide",
+      "block",
+      "steal",
+      "rebound"
+    ],
+    "defense-slide": [
+      "defense",
+      "steal",
+      "block"
+    ],
+    "jump-shot": [
+      "idle",
+      "run"
+    ],
+    "layup": [
+      "idle",
+      "run"
+    ],
+    "dunk": [
+      "idle",
+      "run"
+    ]
+  },
+  "note": "Sprite animation controller metadata only; not physics or full simulation logic."
+}
