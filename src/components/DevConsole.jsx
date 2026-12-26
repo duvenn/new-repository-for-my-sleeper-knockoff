@@ -8,7 +8,7 @@ const LABELS={
  lock_ins:'Lock-ins',game_picks:'Game picks',matchups:'Matchups',trades:'Trades',
  trade_participants:'Trade participants',trade_assets:'Trade assets',trade_block:'Trade block',
  waiver_claims:'Waiver claims',league_messages:'League messages',league_activity:'League activity',
- future_draft_picks:'Future draft picks',auction_bids:'Auction bids',nba_injury_reports:'NBA injury feed',mynba_saves:'MyNBA cloud saves',
+ future_draft_picks:'Future draft picks',auction_bids:'Auction bids',nba_injury_reports:'NBA injury feed',mynba_saves:'MyNBA cloud saves',myteam_saves:'MyTeam cloud saves',
  draft_queue:'Draft queues',courtside_events:'Courtside events'
 };
 export default function DevConsole({supabase,onLaunchTestLeague}){
@@ -43,6 +43,7 @@ export default function DevConsole({supabase,onLaunchTestLeague}){
    <div className="cs-dev-data-grid">{rows.map(([key,value])=><div className="cs-dev-data-row" key={key}><span>{LABELS[key]||key.replaceAll('_',' ')}</span><b>{loading?'—':Number(value||0).toLocaleString()}</b></div>)}</div>
   </section>
   <section className="cs-dev-panel"><div className="cs-dev-panel-head"><div><small>MYNBA CLOUD DATA</small><h2>Saved franchises</h2></div><span>{(data?.mynbaSaves||[]).length} RECENT</span></div>{data?.mynbaSaves?.length?<div className="cs-dev-data-grid">{data.mynbaSaves.map((save,index)=><div className="cs-dev-data-row" key={save.id||index}><span><b>{save.franchise}</b> · Season {save.season}-{String(Number(save.season)+1).slice(-2)} · Day {save.day}<small>Owner {String(save.user_id||'').slice(0,8)} · {Number(save.games_simulated||0).toLocaleString()} games simulated</small></span><b>{save.updated_at?new Date(save.updated_at).toLocaleString():'—'}</b></div>)}</div>:<p>No cloud franchise saves yet. Open MyNBA while signed in once to migrate this device's existing franchise save.</p>}</section>
+  <section className="cs-dev-panel cs-dev-myteam-saves"><div className="cs-dev-panel-head"><div><small>MYTEAM CLOUD DATA</small><h2>Developer collections</h2></div><span>{(data?.myteamSaves||[]).length} RECENT</span></div>{data?.myteamSaves?.length?<div className="cs-dev-data-grid">{data.myteamSaves.map((save,index)=><div className="cs-dev-data-row" key={save.id||index}><span>Owner {String(save.user_id||'').slice(0,8)}<small>Persistent MyTeam collection · Main save</small></span><b>{save.updated_at?new Date(save.updated_at).toLocaleString():'—'}</b></div>)}</div>:<p>No MyTeam cloud collections have been created yet.</p>}</section>
   <section className="cs-dev-panel cs-dev-reset-panel"><div className="cs-dev-panel-head"><div><small>MAINTENANCE · DESTRUCTIVE</small><h2>Global user-data reset</h2></div><span className="cs-dev-lock"><Lock size={12}/> LOCKED</span></div>
    <div className="cs-dev-reset-warning"><AlertTriangle size={18}/><p>This reset is designed to clear every Fantasy League, membership, roster, draft, trade, matchup, message, custom player, and associated history across the project.</p></div>
    <div className="cs-dev-preserve"><b><CheckCircle2 size={15}/> Preserved by design</b><span>Sign-in accounts and sessions</span><span>The 1,073-player NBA reference pool and NBA data feeds</span></div>
