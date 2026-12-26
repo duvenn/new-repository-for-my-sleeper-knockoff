@@ -1,4 +1,6 @@
 export const MYNBA_PLAYER_POOL_CACHE_KEY = 'courtside-mynba-player-pool-v1';
+const MYNBA_PLAYER_POOL_CACHED_AT_KEY = 'courtside-mynba-player-pool-cached-at-v1';
+const MYNBA_PLAYER_POOL_TTL_MS = 30 * 60 * 1000;
 
 let refreshPromise = null;
 
@@ -52,8 +54,13 @@ function normalizePlayerRow(row) {
 }
 
 export async function refreshMyNBAPlayerPool(supabase) {
-  if (!supabase) return readCachedMyNBAPlayerPool();
+  const cached = readCachedMyNBAPlayerPool();
+  if (!supabase) return cached;
   if (refreshPromise) return refreshPromise;
+  try {
+    const cachedAt = Number(localStorage.getItem(MYNBA_PLAYER_POOL_CACHED_AT_KEY) || 0);
+    if (cached.length && cachedAt && Date.now() - cachedAt < MYNBA_PLAYER_POOL_TTL_MS) return cached;
+  } catch {}
 
   refreshPromise = (async () => {
     const { data, error } = await supabase
@@ -68,6 +75,7 @@ export async function refreshMyNBAPlayerPool(supabase) {
     if (normalized.length) {
       try {
         localStorage.setItem(MYNBA_PLAYER_POOL_CACHE_KEY, JSON.stringify(normalized));
+        localStorage.setItem(MYNBA_PLAYER_POOL_CACHED_AT_KEY, String(Date.now()));
       } catch (error) {
         console.warn('MyNBA player cache could not be written; live data remains available.', error);
       }
