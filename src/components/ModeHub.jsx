@@ -19,10 +19,10 @@ export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA,onW
     <div className="cs-tile-top"><span>01 / FRANCHISE SIMULATION</span><b><i/> AVAILABLE</b></div>
     <div className="cs-tile-copy"><small>THE LEAGUE IS IN YOUR HANDS</small><h2>MyNBA</h2><p>Pick a team. Run the season. Make the moves. Build your legacy across years of NBA basketball.</p><strong>ENTER MYNBA <ArrowRight size={17}/></strong></div>
    </button>
-   <button className="cs-mode-tile cs-wager-tile" onClick={onWager}>
+   <button className="cs-mode-tile cs-wager-tile cs-mode-locked" type="button" disabled aria-disabled="true">
     <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">ODDS</span><div className="cs-wager-symbol"><Coins size={30}/></div></div>
-    <div className="cs-tile-top"><span>02 / PREDICTION SIMULATION</span><b><i/> AVAILABLE</b></div>
-    <div className="cs-tile-copy"><small>CALL THE GAME · BUILD YOUR BANK</small><h2>Wager Mode</h2><p>Pick winners on a simulated NBA slate, follow team odds, and build your virtual-credit balance. No real money.</p><strong>ENTER WAGER MODE <ArrowRight size={17}/></strong></div>
+    <div className="cs-tile-top"><span>02 / PREDICTION SIMULATION</span><b><Lock size={11}/> LOCKED</b></div>
+    <div className="cs-tile-copy"><small>COMING SOON</small><h2>Wager Mode</h2><p>Prediction simulation and virtual-credit wagers will return in a future update.</p><strong>MODE LOCKED <Lock size={14}/></strong></div>
    </button>
    <section className="cs-mode-tile cs-fantasy-tile">
     <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">FANTASY</span><div className="cs-fantasy-symbol"><Users size={30}/></div></div>
