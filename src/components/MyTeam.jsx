@@ -3,17 +3,21 @@ import {ArrowLeft,ArrowRight,CheckCircle2,Coins,PackageOpen,Plus,RefreshCw,Searc
 import {seedPlayers} from '../data/players.js';
 import {supabase} from '../lib/supabase.js';
 import {POSITIONS,ratingOf,rarityOf,fitsPosition,packTierForRoll,assignCardToLineup,canSellCard,sellCardValue} from '../lib/myteamRules.js';
+import {normalizeNBAPlayerRecord} from '../lib/playerRatings.js';
 
 const PACK_COST=500;
 const uid=()=>globalThis.crypto?.randomUUID?.()||'mt-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 const fits=fitsPosition;
 const initials=name=>String(name||'NBA').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-const normalizePlayer=p=>({
- id:String(p.id),name:p.name||p.full_name||'NBA Player',
- position:String(p.position||'G').toUpperCase(),team:p.team||p.nba_team||'NBA',
- overall:ratingOf(p),headshotUrl:p.headshotUrl||p.headshot_url||null,
- stats:p.stats||{},injuryStatus:p.injuryStatus||p.injury_status||'Healthy'
-});
+const normalizePlayer=p=>{
+ const normalized=normalizeNBAPlayerRecord(p);
+ return {
+  ...normalized,id:String(p.id||normalized.id),name:normalized.name,
+  position:normalized.position,team:normalized.team,overall:normalized.overall,
+  headshotUrl:normalized.headshotUrl||p.headshot_url||null,
+  stats:normalized.stats||{},injuryStatus:normalized.injuryStatus||'Healthy'
+ };
+};
 const makeCard=player=>({id:uid(),player:normalizePlayer(player),acquiredAt:new Date().toISOString(),rarity:rarityOf(ratingOf(player))});
 function choose(pool,used,slot){
  let options=pool.filter(p=>!used.has(String(p.id))&&fits(p,slot));
