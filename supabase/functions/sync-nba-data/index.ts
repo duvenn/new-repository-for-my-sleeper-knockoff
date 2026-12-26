@@ -277,8 +277,10 @@ Deno.serve(async (req: Request) => {
     let currentRows = (currentData ?? []) as Row[];
     const updateTimes = currentRows.map(row => row.source_updated_at ? new Date(row.source_updated_at).getTime() : 0).filter((x:number)=>x>0);
     const oldestUpdatedAt = updateTimes.length ? Math.min(...updateTimes) : 0;
+    const hasIncompleteIdentity = currentRows.some(row => !row.espn_id || !row.headshot_url);
     const rosterIsFresh = currentRows.length >= 300 && oldestUpdatedAt > 0
-      && Date.now() - oldestUpdatedAt < ROSTER_TTL_MS;
+      && Date.now() - oldestUpdatedAt < ROSTER_TTL_MS
+      && !hasIncompleteIdentity;
 
     if (!rosterIsFresh || body?.force) {
       const teamsPayload = await espnJson(ESPN_SITE + '/teams?limit=100');
