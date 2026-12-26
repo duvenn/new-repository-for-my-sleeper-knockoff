@@ -7,12 +7,6 @@ const corsHeaders = {
 };
 // Developer access is granted only through trusted Supabase app_metadata.
 // The account bootstrap is managed explicitly; never trust user_metadata here.
-const TABLES = [
-  "profiles","leagues","league_members","courtside_events","players","myplayers","roster_entries","drafts",
-  "draft_picks","week_simulations","player_game_stats","injury_events","lock_ins","game_picks",
-  "matchups","trades","trade_participants","trade_assets","trade_block","waiver_claims",
-  "league_messages","league_activity","future_draft_picks","auction_bids","nba_injury_reports","draft_queue","mynba_saves","myteam_saves"
-];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -45,24 +39,16 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Unsupported developer action." }, 400);
     }
 
-    const results = await Promise.all(TABLES.map(async (table) => {
-      const { count, error } = await admin.from(table).select("*", { count: "exact", head: true });
-      if (error) {
-        console.error("developer-console inventory query failed:", table, error.code, error.message);
-        return { table, count: 0, error: error.message };
-      }
-      return { table, count: count ?? 0, error: null };
-    }));
-    const counts = Object.fromEntries(results.map(({table,count}) => [table,count]));
-    const tableErrors = results.filter((item) => item.error).map(({table,error}) => ({table,error}));
-    const { data: mynbaSaves, error: mynbaSaveError } = await admin.from("mynba_saves")
-      .select("id,user_id,franchise,season,day,games_simulated,updated_at")
-      .order("updated_at", { ascending: false }).limit(25);
-    if (mynbaSaveError && !tableErrors.some((item) => item.table === "mynba_saves")) tableErrors.push({ table: "mynba_saves", error: mynbaSaveError.message });
-    const { data: myteamSaves, error: myteamSaveError } = await admin.from("myteam_saves")
-      .select("id,user_id,updated_at")
-      .order("updated_at", { ascending: false }).limit(25);
-    if (myteamSaveError && !tableErrors.some((item) => item.table === "myteam_saves")) tableErrors.push({ table: "myteam_saves", error: myteamSaveError.message });
+    const startedAt = performance.now();
+    const { data: overview, error: overviewError } = await admin.rpc("developer_console_overview");
+    if (overviewError) {
+      console.error("developer_console_overview RPC failed:", overviewError.message);
+      return json({ error: "Developer database overview could not be loaded.", detail: overviewError.message }, 503);
+    }
+    const counts = overview?.counts ?? {};
+    const tableErrors = Array.isArray(overview?.tableErrors) ? overview.tableErrors : [];
+    const mynbaSaves = Array.isArray(overview?.mynbaSaves) ? overview.mynbaSaves : [];
+    const myteamSaves = Array.isArray(overview?.myteamSaves) ? overview.myteamSaves : [];
     const userRows = Object.entries(counts)
       .filter(([table]) => table !== "players" && table !== "nba_injury_reports")
       .reduce((sum, [, count]) => sum + Number(count), 0);
@@ -70,7 +56,14 @@ Deno.serve(async (req: Request) => {
     return json({
       ok: true,
       owner: { id: userId },
-      generatedAt: new Date().toISOString(),
+      generatedAt: overview?.generatedAt ?? new Date().toISOString(),
+      elapsedMs: Math.round(performance.now() - startedAt),
+      systemStatus: {
+        database: "online",
+        playerCatalog: Number(counts.players || 0) > 0 ? "ready" : "empty",
+        mynbaCloud: "online",
+        myteamCloud: "online",
+      },
       counts,
       mynbaSaves: mynbaSaves || [],
       myteamSaves: myteamSaves || [],
