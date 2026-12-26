@@ -9,7 +9,7 @@ const LABELS={
  trade_participants:'Trade participants',trade_assets:'Trade assets',trade_block:'Trade block',
  waiver_claims:'Waiver claims',league_messages:'League messages',league_activity:'League activity',
  future_draft_picks:'Future draft picks',auction_bids:'Auction bids',nba_injury_reports:'NBA injury feed',
- draft_queue:'Draft queues'
+ draft_queue:'Draft queues',courtside_events:'Courtside events'
 };
 export default function DevConsole({supabase,onLaunchTestLeague}){
  const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
