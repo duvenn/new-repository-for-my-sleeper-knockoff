@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "frameWidth": 48,
+  "frameHeight": 18,
+  "columns": 4,
+  "rows": 1,
+  "frames": [
+    {
+      "frame": 0,
+      "x": 0,
+      "y": 0,
+      "width": 48,
+      "height": 18
+    },
+    {
+      "frame": 1,
+      "x": 48,
+      "y": 0,
+      "width": 48,
+      "height": 18
+    },
+    {
+      "frame": 2,
+      "x": 96,
+      "y": 0,
+      "width": 48,
+      "height": 18
+    },
+    {
+      "frame": 3,
+      "x": 144,
+      "y": 0,
+      "width": 48,
+      "height": 18
+    }
+  ],
+  "animations": {
+    "cheer": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    "idle": {
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "note": "Use multiple independent instances with varied frame offsets to build animated crowd sections."
+}
