@@ -46,7 +46,7 @@ export function PackArt({type,small=false}){
   <span className="pk-foil"/>
   <span className="pk-count">{pack.count}</span>
   <img className="pk-body" src={athleteArt({pose,primary,secondary,rim:secondary})} alt="" decoding="async"/>
-  <span className="pk-top">{Icon?<Icon size={18}/ >:'CS'}</span>
+  <span className="pk-top">{Icon?<Icon size={18}/>:'CS'}</span>
   <span className="pk-title"><b>{lead}</b>{rest.length>0&&<b>{rest.join(' ')}</b>}<small>{pack.count===1?'1 card':pack.count+' cards'}</small></span>
  </span>;
 }
