@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {skipIntro,rememberPlace,resumeOnce} from '../lib/resume.js';
 import {createPortal} from 'react-dom';
 import {Check,ChevronRight,Coins,Gamepad2,Home,Layers,Lock,LockOpen,PackageOpen,Plus,Search,Trash2,Users,Wand2,Wifi,X} from 'lucide-react';
 import {seedPlayers} from '../data/players.js';
@@ -93,9 +94,9 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const storageKey='courtside-myteam-v1:'+String(userId||'local');
  const [pool,setPool]=useState(seedPlayers.map(normalizePlayer));
  const [save,setSave]=useState(()=>normalizeSave(readLocal('courtside-myteam-v1:'+String(userId||'local')),seedPlayers));
- const [tab,setTab]=useState('home'),[search,setSearch]=useState(''),[position,setPosition]=useState('ALL'),[tier,setTier]=useState('ALL');
+ const [tab,setTab]=useState(()=>{const was=resumeOnce('vault');return ['play','packs','lineup','collection'].includes(was)?was:'home';}),[search,setSearch]=useState(''),[position,setPosition]=useState('ALL'),[tier,setTier]=useState('ALL');
  const [selected,setSelected]=useState(null),[pickSlot,setPickSlot]=useState(null),[packType,setPackType]=useState('frostbite'),[packSession,setPackSession]=useState(null),[toast,setToast]=useState(''),[game,setGame]=useState(null),[claiming,setClaiming]=useState('');
- const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[showIntro,setShowIntro]=useState(true);
+ const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[showIntro,setShowIntro]=useState(()=>!skipIntro('myteam'));
  const [view,setView]=useState('mine'),[autoSell,setAutoSell]=useState(null),[contest,setContest]=useState(null),[online,setOnline]=useState(null),[searching,setSearching]=useState(false),[picking,setPicking]=useState(null),[packGroup,setPackGroup]=useState('winter');
  const ready=useRef(false),saveTimer=useRef(null),cloudReady=useRef(false),localTimer=useRef(null),latest=useRef(null);
  latest.current=save;
@@ -247,6 +248,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const pickGallery=useCallback(card=>{const own=latest.current.collection.find(item=>cardKey(item.player,item.rarity)===cardKey(card.player,card.rarity));setSelected(own||{...card,missing:true});},[]);
  const assignedIds=new Set(Object.values(save.lineup||{}).filter(Boolean));
  const benchFor=slot=>save.collection.filter(card=>fits(card.player,slot)).sort((a,b)=>cardRating(b)-cardRating(a));
+ useEffect(()=>{rememberPlace({vault:tab});},[tab]);
  const goTo=(id,next)=>{setTab(id);if(id==='collection')setView(next||'mine');window.scrollTo({top:0});};
  if(!isDeveloper&&!isTester)return <main className="mt-mode"><section className="ui-panel"><h2>Private beta</h2><p>HardwoodVault is open to testers right now.</p><button type="button" className="ui-btn" onClick={onBack}>Back to modes</button></section></main>;
  const introArt=(lineupCards.map(row=>photoFor(row.card)).filter(Boolean).length>=5?lineupCards.map(row=>photoFor(row.card)):[]).concat(stars.slice(0,12).map(p=>p.headshotUrl));

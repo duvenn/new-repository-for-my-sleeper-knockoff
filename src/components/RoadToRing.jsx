@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
+import {skipIntro} from '../lib/resume.js';
 import {createPortal} from 'react-dom';
 import {BatteryCharging,Check,ChevronRight,Dumbbell,FastForward,Film,Home,Play,Plus,Shield,Star,Trophy,Users,Zap} from 'lucide-react';
 import Intro from './Intro.jsx';
@@ -61,7 +62,7 @@ export default function RoadToRing({userId,live}){
  useEffect(()=>{let gone=false;refreshMyNBAPlayerPool(supabase,{force:false}).then(rows=>{if(!gone&&rows?.length)setPool(rows);}).catch(()=>{});return()=>{gone=true;};},[]);
  const mods=(live?.live||[]).filter(event=>event.kind==='mod').map(event=>event.payload.mod).filter(id=>MODS[id]);
  const [save,setSave,status]=useRoadSave(supabase,userId);
- const [intro,setIntro]=useState(true),[tab,setTab]=useState('home'),[creating,setCreating]=useState(false),[draft,setDraft]=useState(false),[playing,setPlaying]=useState(false),[toast,setToast]=useState(''),[confirm,setConfirm]=useState(false);
+ const [intro,setIntro]=useState(()=>!skipIntro('mycareer')),[tab,setTab]=useState('home'),[creating,setCreating]=useState(false),[draft,setDraft]=useState(false),[playing,setPlaying]=useState(false),[toast,setToast]=useState(''),[confirm,setConfirm]=useState(false);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),3200);return()=>window.clearTimeout(timer);},[toast]);
  const say=(before,after)=>{const parts=[];if(after.level>before.level)parts.push('Level '+after.level+', +'+(after.points-before.points)+' skill points');for(const id of after.newBadges||[])parts.push('New badge: '+BADGES.find(b=>b.id===id).name);const won=after.awards.slice(before.awards.length).map(a=>a.name);if(won.length)parts.push(won.join(', '));if(parts.length)setToast(parts.join('. '));};
  const finish=game=>{const next={...applyGame(save,game),live:null};say(save,next);setSave(next);setPlaying(false);};
