@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
+import Intro from './Intro.jsx';
 import {Check,ChevronRight,Dumbbell,Home,Lock,Minus,Plus,RotateCcw,Save,Sparkles,UserRound,Zap} from 'lucide-react';
 import {
   MYCAREER_ARCHETYPES,MYCAREER_ATTRIBUTE_BUDGET,MYCAREER_ATTRIBUTE_MAX,
@@ -68,7 +69,7 @@ function PlayerArt({build}){
 export default function MyCareerPreview({onBack,userId}){
   const storageKey=getMyCareerBuildStorageKey(userId);
   const [build,setBuild]=useState(()=>loadBuild(userId));
-  const [tab,setTab]=useState('menu');
+  const [tab,setTab]=useState('menu'),[showIntro,setShowIntro]=useState(true);
   const [saved,setSaved]=useState(false);
   const [notice,setNotice]=useState('');
   const [lastSavedAt,setLastSavedAt]=useState('');
@@ -117,6 +118,7 @@ export default function MyCareerPreview({onBack,userId}){
   const mini=<aside className="mc-mini"><PlayerArt build={build}/><div><b>{build.name||'MyPlayer'}</b><small>{build.position} · {build.height} · {build.weight} lbs</small></div><strong>{overall}<small>OVR</small></strong></aside>;
 
   return <main className="mc-screen ui-mode ui-lime">
+    {showIntro&&<Intro theme="mycareer" meta={build.number} onDone={()=>setShowIntro(false)}/>}
     <header className="ui-modebar"><h1 className="ui-wordmark">My<em>Career</em></h1><button type="button" className={'ui-btn mc-save'+(saved?' saved':'')} onClick={save}>{saved?<Check size={17}/>:<Save size={17}/>}{saved?'Saved':'Save build'}</button></header>
     <nav className="ui-tabs" aria-label="MyCareer">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
 

@@ -1,4 +1,5 @@
 import { seedPlayers } from '../data/players.js';
+import { moraleAfterGame, moraleEdge, moraleAfterTrade, moraleForNewSeason } from './morale.js';
 import { calculateNBAOverall, potentialForPlayer } from './playerRatings.js';
 
 export const NBA_TEAMS = [
@@ -117,6 +118,9 @@ function createGame(state,home,away,day,players=seedPlayers,options={}) {
  let homeScore=0,awayScore=0;
  const quarterScores={home:[],away:[]},playByPlay=[];
  const quarterCount={regular:4,playoff:4};
+ // Morale moves how often the user's team finishes a possession. Neutral at 70.
+ const edgeFor=code=>code===state.franchise?moraleEdge(state,code===home?hRoster:aRoster):0;
+ const missBelow={home:.45-edgeFor(home),away:.45-edgeFor(away)};
  const playPeriod=(period,secondsPerPeriod,possessionsPerTeam)=>{
   let hs=0,as=0;
   const total=possessionsPerTeam*2;
@@ -133,7 +137,7 @@ function createGame(state,home,away,day,players=seedPlayers,options={}) {
    if(roll<.15){
     shooterLine.tov++;description=shooter.name+' loses the handle and turns it over.';
     const defender=pickRandom(defense);if(defender&&Math.random()<.42)defLines.get(defender.id).stl++;
-   }else if(roll<.45){
+   }else if(roll<missBelow[side]){
     shooterLine.fga++;description=shooter.name+' misses the jumper.';
     const defender=pickRandom(defense);
     if(defender&&Math.random()<.10){defLines.get(defender.id).blk++;description=defender.name+' meets the shot at the rim.';}
@@ -397,9 +401,11 @@ export function advanceUniverse(state,requestedDays=1,teams=NBA_TEAMS,players=se
  const days=Math.max(1,Math.min(820,Math.floor(Number(requestedDays)||1)));
  let next=cloneState(state);
  for(let index=0;index<days;index++){
-  if(next.phase==='offseason'){next=nextSeason(next,players);continue;}
-  if(next.phase==='playoffs'){next=simulatePlayoffDay(next,teams,players);continue;}
-  next=simulateRegularDay(next,teams,players);
+  if(next.phase==='offseason'){next=moraleForNewSeason(nextSeason(next,players));continue;}
+  const day=next.day,season=next.season;
+  next=next.phase==='playoffs'?simulatePlayoffDay(next,teams,players):simulateRegularDay(next,teams,players);
+  const played=next.games.find(game=>game.season===season&&game.day===day&&(game.home===next.franchise||game.away===next.franchise));
+  if(played)next=moraleAfterGame(next,played,getTeamRoster(next.franchise,next.playerDevelopment,players,next.playerTransactions));
  }
  next.paused=false;
  return next;
@@ -460,11 +466,11 @@ export function tradePackage(state,fromTeam,toTeam,sendIds=[],receiveIds=[],play
   sent:sendPlayers.map(player=>player.name),received:receivePlayers.map(player=>player.name),
   outgoingValue,incomingValue,valueRatio,season:state.season,day:state.day,createdAt};
  const description=teamInfo(source)[1]+' and '+teamInfo(target)[1]+' complete a '+sendPlayers.length+'-for-'+receivePlayers.length+' trade: '+sendPlayers.map(p=>p.name).join(', ')+' for '+receivePlayers.map(p=>p.name).join(', ')+'.';
- return {
+ return moraleAfterTrade({
   ...state,playerTransactions,
   transactions:[transaction,...(state.transactions||[])].slice(0,200),
   news:[{id,type:'trade',text:description},...(state.news||[])].slice(0,80),
- };
+ },source,target,sourceRoster,targetRoster,sendPlayers,receivePlayers);
 }
 export function tradePlayer(state,playerId,targetTeam,players=seedPlayers) {
  const player=players.find(item=>String(item.id)===String(playerId));

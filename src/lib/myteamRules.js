@@ -69,7 +69,56 @@ export const PACK_TYPES = {
     odds:{GALAXY:12,DIAMOND:33,GOLD:35,SILVER:20,BRONZE:0},
     guarantee:{min:'DIAMOND',odds:{GALAXY:50,DIAMOND:50,GOLD:0,SILVER:0,BRONZE:0}},
   },
+  christmascheer: {
+    id:'christmascheer',name:'CHRISTMAS CHEER',subtitle:'The big holiday box',
+    cost:5000,count:7,description:'Seven cards with no Bronze. The guaranteed card is a Galaxy more often than not.',
+    odds:{GALAXY:10,DIAMOND:30,GOLD:35,SILVER:25,BRONZE:0},perfect:.5,
+    guarantee:{min:'DIAMOND',odds:{GALAXY:55,DIAMOND:45,GOLD:0,SILVER:0,BRONZE:0}},theme:'christmas',
+  },
+  newyearspecial: {
+    id:'newyearspecial',name:'NEW YEARS SPECIAL',subtitle:'Ring it in with a Galaxy',
+    cost:6500,count:7,description:'Seven cards with no Bronze and one guaranteed Galaxy.',
+    odds:{GALAXY:14,DIAMOND:36,GOLD:35,SILVER:15,BRONZE:0},perfect:.5,
+    guarantee:{min:'GALAXY',odds:{GALAXY:100,DIAMOND:0,GOLD:0,SILVER:0,BRONZE:0}},theme:'newyears',
+  },
+  startingfive: {
+    id:'startingfive',name:'STARTING FIVE',subtitle:'One card for every position',
+    cost:2500,count:5,description:'A point guard, shooting guard, small forward, power forward and center. No Bronze.',
+    odds:{GALAXY:5,DIAMOND:15,GOLD:45,SILVER:35,BRONZE:0},
+    guarantee:{min:'GOLD',odds:{GALAXY:15,DIAMOND:35,GOLD:50,SILVER:0,BRONZE:0}},slots:['PG','SG','SF','PF','C'],
+  },
+  primetime: {
+    id:'primetime',name:'PRIME TIME',subtitle:'Gold or better, every card',
+    cost:3000,count:4,description:'Four cards and all of them are Gold or better, with one guaranteed Diamond or better.',
+    odds:{GALAXY:10,DIAMOND:35,GOLD:55,SILVER:0,BRONZE:0},
+    guarantee:{min:'DIAMOND',odds:{GALAXY:35,DIAMOND:65,GOLD:0,SILVER:0,BRONZE:0}},
+  },
+  perfect99: {
+    id:'perfect99',name:'PERFECT 99',subtitle:'One card. 99 overall.',
+    cost:12000,count:1,description:'A single Galaxy card that is always 99 OVR.',
+    odds:{GALAXY:100,DIAMOND:0,GOLD:0,SILVER:0,BRONZE:0},perfect:1,
+    guarantee:{min:'GALAXY',odds:{GALAXY:100,DIAMOND:0,GOLD:0,SILVER:0,BRONZE:0}},
+  },
 };
+
+// Chance that a Galaxy card comes out as a perfect 99, whoever the player is.
+export const PERFECT_CHANCE = .35;
+export const perfectChance = packType => PACK_TYPES[packType]?.perfect ?? PERFECT_CHANCE;
+
+// Live event boost: Galaxy and Diamond odds are multiplied, and the extra comes
+// out of the lowest tiers first, so the numbers always add up to 100.
+export function boostOdds(odds, multiplier=1) {
+  const boost=Math.max(1,Math.min(5,Number(multiplier)||1)),next={...odds};
+  if(boost===1)return next;
+  let room=(next.BRONZE||0)+(next.SILVER||0)+(next.GOLD||0);
+  for(const tier of ['GALAXY','DIAMOND']){
+    const extra=Math.min(room,Math.round((odds[tier]||0)*(boost-1)*10)/10);
+    next[tier]=Math.round(((odds[tier]||0)+extra)*10)/10;room-=extra;
+    let owed=extra;
+    for(const low of ['BRONZE','SILVER','GOLD']){const take=Math.min(owed,next[low]||0);next[low]=Math.round(((next[low]||0)-take)*10)/10;owed-=take;}
+  }
+  return next;
+}
 
 export function packCostFor(packType, access='public') {
   const config=PACK_TYPES[packType]||PACK_TYPES.pro;
@@ -77,9 +126,9 @@ export function packCostFor(packType, access='public') {
 }
 
 export const RARITY_ORDER = ['BRONZE','SILVER','GOLD','DIAMOND','GALAXY'];
-export function packTierForRoll(roll,packType='pro',guaranteedSlot=false) {
+export function packTierForRoll(roll,packType='pro',guaranteedSlot=false,boost=1) {
   const config=PACK_TYPES[packType]||PACK_TYPES.pro;
-  const odds=guaranteedSlot?config.guarantee.odds:config.odds;
+  const odds=boostOdds(guaranteedSlot?config.guarantee.odds:config.odds,boost);
   let remaining=Math.max(0,Math.min(0.999999,Number(roll)||0))*100;
   for (const rarity of [...RARITY_ORDER].reverse()) {
     remaining-=Number(odds[rarity]||0);
@@ -163,7 +212,7 @@ export function cardKey(player, rarity) {
 }
 
 // Draws an entire pack. `owned` holds the cardKey of every card already collected.
-export function drawPack(players, packType, { owned = new Set(), random = Math.random } = {}) {
+export function drawPack(players, packType, { owned = new Set(), random = Math.random, boost = 1 } = {}) {
   const config = PACK_TYPES[packType] || PACK_TYPES.pro;
   const inPack = config.positions
     ? players.filter(player => config.positions.includes(String(player.position||'').toUpperCase()))
@@ -171,18 +220,25 @@ export function drawPack(players, packType, { owned = new Set(), random = Math.r
   const editions = buildEditionPool(inPack.length>=config.count ? inPack : players);
   const used = new Set(), seen = new Set(owned);
   return Array.from({ length:config.count },(_,index) => {
-    const rolled = packTierForRoll(random(),packType,index===0);
+    const rolled = packTierForRoll(random(),packType,index===0,boost);
+    const slot = config.slots?.[index];
     // If a tier is exhausted, move up before moving down so a guarantee is never broken.
     const from = RARITY_ORDER.indexOf(rolled);
     const order = [...RARITY_ORDER.slice(from),...RARITY_ORDER.slice(0,from).reverse()];
     for (const rarity of order) {
-      const options = editions[rarity].filter(row => !used.has(String(row.player.id)));
+      let options = editions[rarity].filter(row => !used.has(String(row.player.id)));
+      if (slot) {
+        const exact = options.filter(row => String(row.player.position).toUpperCase()===slot);
+        options = exact.length ? exact : options.filter(row => fitsPosition(row.player,slot));
+      }
       if (!options.length) continue;
       const pick = options[Math.min(options.length-1,Math.floor(random()*options.length))];
       const key = cardKey(pick.player,rarity);
       const isDuplicate = seen.has(key);
       used.add(String(pick.player.id)); seen.add(key);
-      return { player:pick.player, ovr:pick.ovr, rarity, isDuplicate };
+      // The 99 chance shown to players is exact, so any other Galaxy tops out at 98.
+      const ovr = rarity!=='GALAXY' ? pick.ovr : random()<perfectChance(config.id) ? 99 : Math.min(98,pick.ovr);
+      return { player:pick.player, ovr, rarity, isDuplicate };
     }
     return null;
   }).filter(Boolean);
