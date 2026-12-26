@@ -11,6 +11,17 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 
+const CANONICAL_HOST = 'new-repository-for-my-sleeper-knock.vercel.app';
+if (
+  import.meta.env.PROD &&
+  window.location.hostname.startsWith('new-repository-for-my-sleeper-knockoff-') &&
+  window.location.hostname.endsWith('.vercel.app')
+) {
+  window.location.replace(
+    'https://' + CANONICAL_HOST + window.location.pathname + window.location.search + window.location.hash
+  );
+}
+
 const root = document.getElementById('root');
 if (!root) throw new Error('App root element #root is missing.');
 
