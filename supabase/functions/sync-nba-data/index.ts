@@ -67,7 +67,9 @@ function readRoster(payload: Row, team: Row): Row[] {
         name: clean(value.fullName ?? value.displayName ?? [value.firstName, value.lastName].filter(Boolean).join(' ')),
         position: position(value.position),
         team: clean(value.team?.abbreviation ?? team.abbreviation).toUpperCase(),
-        headshot: clean(value.headshot?.href ?? value.headshot ?? ''),
+        // ESPN CDN headshots are keyed by the same athlete ID even when
+        // the roster payload omits its optional headshot object.
+        headshot: clean(value.headshot?.href ?? value.headshot ?? ('https://a.espncdn.com/i/headshots/nba/players/full/' + encodeURIComponent(String(value.id)) + '.png')),
       });
       return;
     }
