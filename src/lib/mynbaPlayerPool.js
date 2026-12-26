@@ -79,3 +79,85 @@ export async function refreshMyNBAPlayerPool(supabase) {
 
   return refreshPromise;
 }
+
+export function getMyNBAPortraitUrls(players = []) {
+  return [...new Set(
+    (Array.isArray(players) ? players : [])
+      .map(player => player?.headshotUrl || player?.headshot_url)
+      .filter(url => typeof url === 'string' && /^https?:\/\//i.test(url))
+  )];
+}
+
+export async function preloadMyNBAPortraits(players = [], onProgress = () => {}, options = {}) {
+  const urls = getMyNBAPortraitUrls(players);
+  const concurrency = Math.max(1, Math.min(24, Number(options.concurrency) || 14));
+  const timeoutMs = Math.max(1000, Number(options.timeoutMs) || 7000);
+  const totalTimeoutMs = Math.max(timeoutMs, Number(options.totalTimeoutMs) || 18000);
+  let completed = 0;
+  let loaded = 0;
+  let failed = 0;
+  let nextIndex = 0;
+  const deadline = Date.now() + totalTimeoutMs;
+
+  const report = () => {
+    try {
+      onProgress({
+        completed,
+        total: urls.length,
+        loaded,
+        failed,
+        percent: urls.length ? Math.round((completed / urls.length) * 100) : 100,
+      });
+    } catch (error) {
+      console.warn('Portrait preload progress callback failed:', error);
+    }
+  };
+
+  if (!urls.length || typeof Image === 'undefined') {
+    report();
+    return { total: urls.length, completed: urls.length, loaded: 0, failed: urls.length };
+  }
+
+  const loadOne = url => new Promise(resolve => {
+    const image = new Image();
+    let settled = false;
+    const finish = success => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      image.onload = null;
+      image.onerror = null;
+      if (success) loaded += 1;
+      else failed += 1;
+      completed += 1;
+      report();
+      resolve();
+    };
+    const remaining = Math.max(1, deadline - Date.now());
+    const timer = setTimeout(() => finish(false), Math.min(timeoutMs, remaining));
+    image.decoding = 'async';
+    image.loading = 'eager';
+    image.referrerPolicy = 'no-referrer';
+    image.onload = () => finish(true);
+    image.onerror = () => finish(false);
+    image.src = url;
+    if (image.complete && image.naturalWidth > 0) finish(true);
+  });
+
+  const worker = async () => {
+    while (Date.now() < deadline) {
+      const index = nextIndex++;
+      if (index >= urls.length) return;
+      await loadOne(urls[index]);
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, urls.length) }, worker));
+  if (completed < urls.length) {
+    const remaining = urls.length - completed;
+    failed += remaining;
+    completed = urls.length;
+    report();
+  }
+  return { total: urls.length, completed, loaded, failed };
+}
