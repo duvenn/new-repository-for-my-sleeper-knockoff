@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "columns": 4,
+  "rows": 2,
+  "tiles": [
+    {
+      "id": 0,
+      "name": "hardwood-a"
+    },
+    {
+      "id": 1,
+      "name": "hardwood-b"
+    },
+    {
+      "id": 2,
+      "name": "hardwood-c"
+    },
+    {
+      "id": 3,
+      "name": "hardwood-d"
+    },
+    {
+      "id": 4,
+      "name": "hardwood-e"
+    },
+    {
+      "id": 5,
+      "name": "hardwood-f"
+    },
+    {
+      "id": 6,
+      "name": "hardwood-g"
+    },
+    {
+      "id": 7,
+      "name": "hardwood-h"
+    }
+  ],
+  "note": "Use as a repeating tile set for a pixel-art court floor."
+}
