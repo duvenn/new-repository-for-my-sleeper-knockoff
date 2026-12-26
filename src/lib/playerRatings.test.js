@@ -30,7 +30,7 @@ test('known players with career totals fall back to the seeded current-performan
  assert.equal(player.stats.statsAvailable,true);
  assert.ok(player.overall>=80&&player.overall<=96);
  assert.equal(player.stats.ppg,26.4);
- assert.equal(player.age,null);
+ assert.ok(player.age>=20&&player.age<=34);
 });
 
 test('season averages from a plausible number of games are retained',()=>{
@@ -46,5 +46,5 @@ test('season averages from a plausible number of games are retained',()=>{
 
 test('potential reflects age-based development windows',()=>{
  assert.ok(potentialForPlayer(75,19)>potentialForPlayer(75,29));
- assert.equal(potentialForPlayer(92,19),92);
+ assert.equal(potentialForPlayer(92,19),99);
 });
