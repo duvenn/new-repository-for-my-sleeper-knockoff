@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "columns": 4,
+  "rows": 3,
+  "items": [
+    {
+      "id": "bench",
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "score-table",
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "water-cooler",
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "ball-rack",
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "stanchion",
+      "x": 0,
+      "y": 32,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "ad-board",
+      "x": 32,
+      "y": 32,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "arena-banner",
+      "x": 64,
+      "y": 32,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "shot-clock",
+      "x": 96,
+      "y": 32,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "towel-cart",
+      "x": 0,
+      "y": 64,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "coach-chair",
+      "x": 32,
+      "y": 64,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "light-bank",
+      "x": 64,
+      "y": 64,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "id": "trash-can",
+      "x": 96,
+      "y": 64,
+      "width": 32,
+      "height": 32
+    }
+  ]
+}
