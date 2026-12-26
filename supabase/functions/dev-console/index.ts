@@ -12,7 +12,7 @@ const TABLES = [
   "profiles","leagues","league_members","courtside_events","players","myplayers","roster_entries","drafts",
   "draft_picks","week_simulations","player_game_stats","injury_events","lock_ins","game_picks",
   "matchups","trades","trade_participants","trade_assets","trade_block","waiver_claims",
-  "league_messages","league_activity","future_draft_picks","auction_bids","nba_injury_reports","draft_queue","mynba_saves"
+  "league_messages","league_activity","future_draft_picks","auction_bids","nba_injury_reports","draft_queue","mynba_saves","myteam_saves"
 ];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -60,6 +60,10 @@ Deno.serve(async (req: Request) => {
       .select("id,user_id,franchise,season,day,games_simulated,updated_at")
       .order("updated_at", { ascending: false }).limit(25);
     if (mynbaSaveError && !tableErrors.some((item) => item.table === "mynba_saves")) tableErrors.push({ table: "mynba_saves", error: mynbaSaveError.message });
+    const { data: myteamSaves, error: myteamSaveError } = await admin.from("myteam_saves")
+      .select("id,user_id,updated_at")
+      .order("updated_at", { ascending: false }).limit(25);
+    if (myteamSaveError && !tableErrors.some((item) => item.table === "myteam_saves")) tableErrors.push({ table: "myteam_saves", error: myteamSaveError.message });
     const userRows = Object.entries(counts)
       .filter(([table]) => table !== "players" && table !== "nba_injury_reports")
       .reduce((sum, [, count]) => sum + Number(count), 0);
@@ -70,6 +74,7 @@ Deno.serve(async (req: Request) => {
       generatedAt: new Date().toISOString(),
       counts,
       mynbaSaves: mynbaSaves || [],
+      myteamSaves: myteamSaves || [],
       tableErrors,
       summary: {
         applicationRows: userRows,
@@ -77,6 +82,7 @@ Deno.serve(async (req: Request) => {
         memberships: counts.league_members ?? 0,
         playerPool: counts.players ?? 0,
         mynbaSaves: counts.mynba_saves ?? 0,
+        myteamSaves: counts.myteam_saves ?? 0,
         mynbaGamesSimulated: (mynbaSaves || []).reduce((sum, save) => sum + Number(save.games_simulated || 0), 0),
       },
       resetPlan: {
