@@ -16,6 +16,7 @@ test('fast-forward advances exactly the requested number of days',()=>{
  const seven=advanceUniverse(start,7);
  assert.equal(seven.day,8);
  assert.equal(seven.games.length,105);
+ assert.equal(seven.gamesSimulated,105);
  assert.equal(seven.news[0].text,'Day 7 is in the books. All 15 NBA games have gone final.');
 });
 
@@ -40,6 +41,8 @@ test('82 simulated days roll into a saved new season without losing season histo
  assert.equal(result.day,2);
  assert.equal(result.seasonHistory.length,1);
  assert.equal(result.seasonHistory[0].season,2026);
+ assert.equal(result.seasonHistory[0].gamesSimulated,1230);
+ assert.equal(result.gamesSimulated,15);
  assert.equal(result.games.length,15);
 });
 
