@@ -4,6 +4,7 @@ import Overlay from './Overlay.jsx';
 import RevealFX from './RevealFX.jsx';
 import {PlayerCard,PackArt} from './MyTeamCards.jsx';
 import {RARITY_ORDER,cardRating,sellCardValue} from '../lib/myteamRules.js';
+import {playSound} from '../lib/audio.js';
 
 const tierRank=card=>RARITY_ORDER.indexOf(card.rarity);
 const levelOf=card=>cardRating(card)>=99?5:tierRank(card);
@@ -18,15 +19,16 @@ export default function PackOpening({session,photoFor,sellable,onSellDuplicates,
  useEffect(()=>{
   if(step<0||done)return;
   setFlipped(false);setClue(0);setCount(90);
+  if(levelOf(cards[step])>=3)playSound(levelOf(cards[step])===5?'pack-99':'pack-rare',levelOf(cards[step]));
   const level=levelOf(cards[step]),wait=CHARGE[level],timers=[];
   // Diamond and up tease position, then team, then rating before the card turns.
   if(level>=3)[.16,.42,.68].forEach((at,index)=>timers.push(window.setTimeout(()=>setClue(index+1),wait*at)));
   if(level===5)for(let n=91;n<=99;n++)timers.push(window.setTimeout(()=>setCount(n),wait*(.68+.3*(n-90)/9)));
-  timers.push(window.setTimeout(()=>setFlipped(true),wait));
+  timers.push(window.setTimeout(()=>{playSound('pack-flip');setFlipped(true);},wait));
   return()=>timers.forEach(window.clearTimeout);
  },[step,done,cards]);
- const rip=()=>{if(tearing)return;setTearing(true);window.setTimeout(()=>{setTearing(false);setStep(0);},950);};
- const advance=()=>{if(step>=0&&!done&&!flipped){setFlipped(true);return;}setStep(value=>Math.min(cards.length,value+1));};
+ const rip=()=>{if(tearing)return;playSound('pack-rip');setTearing(true);window.setTimeout(()=>{setTearing(false);setStep(0);},950);};
+ const advance=()=>{if(step>=0&&!done&&!flipped){playSound('pack-flip');setFlipped(true);return;}setStep(value=>Math.min(cards.length,value+1));};
  const best=cards[cards.length-1],level=card?levelOf(card):0,topLevel=levelOf(best);
  const duplicates=cards.filter(item=>item.isDuplicate&&sellable.has(item.id));
  const duplicateValue=duplicates.reduce((sum,item)=>sum+sellCardValue(cardRating(item)),0);
