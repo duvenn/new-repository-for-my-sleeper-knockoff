@@ -68,6 +68,10 @@ function App(){
  const [session,setSession]=useState(null),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[demo,setDemo]=useState(false),[authMode,setAuthMode]=useState('signup');
  const [state,setState]=useState(loadDemo),[leagues,setLeagues]=useState([]),[activeLeague,setActiveLeague]=useState(null),[page,setPage]=useState('menu'),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[busy,setBusy]=useState(false),[mobile,setMobile]=useState(false);
  const [intro,setIntro]=useState(false),[testMode,setTestMode]=useState(false);
+ const isDeveloper=session?.user?.app_metadata?.role==='developer';
+ const isTester=session?.user?.app_metadata?.role==='tester';
+ const hasEarlyAccess=isDeveloper||isTester;
+ const APP_RELEASE='0.3.0';
  useEffect(()=>{if(!authReady)return;setIntro(true);const timer=window.setTimeout(()=>setIntro(false),2100);return()=>window.clearTimeout(timer);},[authReady]);
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
  const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
