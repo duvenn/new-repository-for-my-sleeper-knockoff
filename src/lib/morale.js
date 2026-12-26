@@ -30,7 +30,10 @@ function shift(state,changes,extra={}){
  return {...state,morale:{...morale,...extra,players}};
 }
 
+// Personalities change how much a night moves someone. Players without any are average.
+const is=(player,trait)=>Boolean(player.traits?.includes(trait));
 export function moraleAfterGame(state,game,roster){
+ const calmer=roster.some(player=>is(player,'leader'));
  const morale=read(state),home=game.home===state.franchise,won=home===(game.homeScore>game.awayScore);
  const streak=won?Math.max(1,(morale.streak||0)+1):Math.min(-1,(morale.streak||0)-1);
  const lines=new Map((home?game.homePlayers:game.awayPlayers).map(line=>[line.id,line])),changes={},stories=[];
@@ -39,6 +42,8 @@ export function moraleAfterGame(state,game,roster){
   let change=(won?1.6:-1.6)+(Math.abs(streak)>=3?(won?.8:-.8):0)+(MORALE_BASE-now)*.035;
   if(line&&index<3){if(line.pts>=30)change+=1.5;else if(line.pts<10)change-=1.2;}
   if(!line)change-=.6;
+  if(!won&&is(player,'winner'))change-=.9;if(!won&&calmer)change+=.5;if(is(player,'spotlight'))change+=!line||line.minutes<26?-1.1:.5;
+  change*=is(player,'fiery')?1.6:is(player,'easygoing')?.55:1;
   const promise=morale.promises?.[player.id];
   if(promise){
    const wins=promise.wins+(won?1:0),played=promise.played+1;
