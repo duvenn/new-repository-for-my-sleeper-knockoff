@@ -5,12 +5,13 @@ import {completeDropbox,connectDropbox,disconnectDropbox,dropboxConnected,dropbo
 import {flushBeforeRefresh} from '../lib/release.js';
 import {INTRO_SONG,reportMusic} from '../lib/introSong.js';
 import {supabase} from '../lib/supabase.js';
+import {SOUNDTRACK_SIZE,onSoundtrack,soundtrackOf} from '../data/soundtrack.js';
 import {SORTS,addFiles,clock,listTracks,removeTrack,trackFile} from '../lib/music.js';
 
 export const OPEN_MUSIC='courtside:music';
 const PREF='courtside-music-prefs';
-const BASE={volume:.7,shuffle:false,repeat:'all',sort:'added',last:null};
-const readPref=()=>{try{const value={...BASE,...JSON.parse(localStorage.getItem(PREF)||'{}')};return {...value,sort:SORTS[value.sort]?value.sort:'added',repeat:['off','all','one'].includes(value.repeat)?value.repeat:'all'};}catch{return BASE;}};
+const BASE={volume:.7,shuffle:false,repeat:'all',sort:'added',last:null,list:'all'};
+const readPref=()=>{try{const value={...BASE,...JSON.parse(localStorage.getItem(PREF)||'{}')};return {...value,sort:SORTS[value.sort]?value.sort:'added',list:value.list==='soundtrack'?'soundtrack':'all',repeat:['off','all','one'].includes(value.repeat)?value.repeat:'all'};}catch{return BASE;}};
 // Nothing plays until someone presses play.
 export default function MusicPlayer(){
  const [songs,setSongs]=useState([]),[open,setOpen]=useState(false),[current,setCurrent]=useState(null),[state,setState]=useState('idle'),[error,setError]=useState('');
@@ -18,7 +19,9 @@ export default function MusicPlayer(){
  const audio=useRef(null),url=useRef(''),token=useRef(0),picker=useRef(null);
  const [cloud,setCloud]=useState({on:dropboxConnected(),tracks:[],busy:false,folders:null});
  const all=useMemo(()=>[...[...cloud.tracks].sort(SORTS[prefs.sort][1]),...[...songs].sort(SORTS[prefs.sort][1])],[songs,cloud.tracks,prefs.sort]);
- const shown=useMemo(()=>{const q=query.trim().toLowerCase();return q?all.filter(track=>(track.title+' '+track.artist+' '+(track.fileName||'')).toLowerCase().includes(q)):all;},[all,query]);
+ // Skip, shuffle and repeat stay inside the list you're listening to.
+ const picks=useMemo(()=>soundtrackOf(all),[all]),onPicks=prefs.list==='soundtrack',line=onPicks&&picks.length?picks:all;
+ const shown=useMemo(()=>{const q=query.trim().toLowerCase();return q?all.filter(track=>(track.title+' '+track.artist+' '+(track.fileName||'')).toLowerCase().includes(q)):all;},[all,query]),listed=onPicks?shown.filter(track=>picks.includes(track)):shown;
  const refresh=useCallback(()=>listTracks().then(setSongs).catch(()=>setError('This browser is not letting Courtside store songs. Private browsing can cause that.')),[]);
 
  const loadCloud=useCallback(async()=>{
@@ -46,13 +49,13 @@ export default function MusicPlayer(){
  },[prefs.volume]);
  const step=useCallback((way,ended=false)=>{
   if(way>0&&queue.length){const [next,...rest]=queue;setQueue(rest);play(next);return;}
-  if(!all.length)return;
+  if(!line.length)return;
   if(ended&&prefs.repeat==='one'&&current){play(current);return;}
-  if(ended&&prefs.repeat==='off'&&!prefs.shuffle&&all.at(-1).id===current?.id)return;
-  const at=all.findIndex(track=>track.id===current?.id);
-  play(prefs.shuffle&&way>0&&all.length>1?all.filter(track=>track.id!==current?.id)[Math.floor(Math.random()*(all.length-1))]:all[(at+way+all.length)%all.length]);
- },[all,current,play,prefs.shuffle,prefs.repeat,queue]);
- const toggle=()=>{if(!current){const first=all.find(track=>track.id===prefs.last)||shown[0]||all[0];if(first)play(first);else picker.current?.click();return;}if(state==='playing')audio.current.pause();else if(audio.current.src)audio.current.play().catch(()=>play(current));else play(current);};
+  if(ended&&prefs.repeat==='off'&&!prefs.shuffle&&line.at(-1).id===current?.id)return;
+  const at=line.findIndex(track=>track.id===current?.id);
+  {const others=line.filter(track=>track.id!==current?.id);play(prefs.shuffle&&way>0&&others.length?others[Math.floor(Math.random()*others.length)]:line[(at+way+line.length)%line.length]);}
+ },[line,current,play,prefs.shuffle,prefs.repeat,queue]);
+ const toggle=()=>{if(!current){const first=line.find(track=>track.id===prefs.last)||listed[0]||line[0];if(first)play(first);else picker.current?.click();return;}if(state==='playing')audio.current.pause();else if(audio.current.src)audio.current.play().catch(()=>play(current));else play(current);};
  useEffect(()=>{
   const m=navigator.mediaSession;if(!m||!current)return;
   try{m.metadata=new window.MediaMetadata({title:current.title,artist:current.artist||'Courtside'});m.setActionHandler('play',()=>audio.current?.play());m.setActionHandler('pause',()=>audio.current?.pause());m.setActionHandler('nexttrack',()=>step(1));m.setActionHandler('previoustrack',()=>step(-1));}catch{}
@@ -61,7 +64,7 @@ export default function MusicPlayer(){
  const allRef=useRef(all);allRef.current=all;
  useEffect(()=>{reportMusic(all.length,state==='playing');},[all.length,state]);
  useEffect(()=>{refresh();},[refresh]);
- useEffect(()=>{const start=()=>{const list=allRef.current;if(list.length)play(list[Math.floor(Math.random()*list.length)]);};window.addEventListener(INTRO_SONG,start);return()=>window.removeEventListener(INTRO_SONG,start);},[play]);
+ useEffect(()=>{const start=()=>{const have=allRef.current,list=soundtrackOf(have).length?soundtrackOf(have):have;if(list.length)play(list[Math.floor(Math.random()*list.length)]);};window.addEventListener(INTRO_SONG,start);return()=>window.removeEventListener(INTRO_SONG,start);},[play]);
  // The Dropbox app key is public and set once by a developer, so it can be turned on without an update.
  const [linkable,setLinkable]=useState(dropboxReady()),[dev,setDev]=useState(false),[keyText,setKeyText]=useState('');
  useEffect(()=>{if(!open||!supabase)return;let gone=false;(async()=>{const {data}=await supabase.auth.getSession(),user=data?.session?.user;if(!user||gone)return;setDev(user.app_metadata?.role==='developer');const {data:row}=await supabase.from('app_settings').select('value').eq('key','dropbox_app_key').maybeSingle();if(!gone&&row?.value){setDropboxKey(row.value);setLinkable(true);if(dropboxConnected())loadCloud();}})().catch(()=>{});return()=>{gone=true;};},[open]);
@@ -73,8 +76,8 @@ export default function MusicPlayer(){
   finally{setAdding(false);}
  };
  const remove=async track=>{if(current?.id===track.id){token.current++;audio.current.pause();audio.current.removeAttribute('src');setCurrent(null);setState('idle');}setQueue(items=>items.filter(item=>item.id!==track.id));await removeTrack(track.id);refresh();};
- const row=track=><li key={track.id} className={current?.id===track.id?'on':''}><button type="button" className="mu-pick" onClick={()=>current?.id===track.id?toggle():play(track)}><i>{current?.id===track.id&&state==='playing'?<Pause size={16}/>:<Play size={16}/>}</i><span><b>{track.title}</b>{track.artist&&<small>{track.artist}</small>}</span></button><button type="button" onClick={()=>{setQueue(items=>[...items,track]);setNote(track.title+' plays next.');}} aria-label={'Add '+track.title+' to the queue'}><ListPlus size={18}/></button>{!track.dropbox&&<button type="button" onClick={()=>remove(track)} aria-label={'Remove '+track.title}><Trash2 size={17}/></button>}</li>;
- const linked=shown.filter(track=>track.dropbox),mine=shown.filter(track=>!track.dropbox);
+ const row=track=><li key={track.id} className={current?.id===track.id?'on':''}><button type="button" className="mu-pick" onClick={()=>current?.id===track.id?toggle():play(track)}><i>{current?.id===track.id&&state==='playing'?<Pause size={16}/>:<Play size={16}/>}</i><span><b>{track.title}</b>{track.artist&&<small>{track.artist}</small>}</span>{!onPicks&&onSoundtrack(track)&&<em>Soundtrack</em>}</button><button type="button" onClick={()=>{setQueue(items=>[...items,track]);setNote(track.title+' plays next.');}} aria-label={'Add '+track.title+' to the queue'}><ListPlus size={18}/></button>{!track.dropbox&&<button type="button" onClick={()=>remove(track)} aria-label={'Remove '+track.title}><Trash2 size={17}/></button>}</li>;
+ const linked=listed.filter(track=>track.dropbox),mine=listed.filter(track=>!track.dropbox);
  return <>
   <audio ref={audio} preload="none" onPlay={()=>setState('playing')} onPause={()=>setState(value=>value==='loading'?value:'paused')} onEnded={()=>{setState('paused');step(1,true);}} onError={()=>{if(audio.current?.getAttribute('src')){setState('idle');setError('This browser cannot play that file.');}}} onTimeUpdate={()=>{if(open)setTime({at:audio.current.currentTime,length:audio.current.duration});}}/>
   {current&&!open&&<div className="mu-mini"><button type="button" onClick={toggle} aria-label={state==='playing'?'Pause music':'Play music'}>{state==='playing'?<Pause size={17}/>:<Play size={17}/>}</button><button type="button" className="mu-mini-name" onClick={()=>{setOpen(true);refresh();}}><b>{current.title}</b></button><button type="button" onClick={()=>step(1)} aria-label="Next song"><SkipForward size={17}/></button></div>}
@@ -85,14 +88,16 @@ export default function MusicPlayer(){
     <div className="mu-buttons"><button type="button" className={prefs.shuffle?'on':''} aria-pressed={prefs.shuffle} aria-label="Shuffle" onClick={()=>setPrefs(value=>({...value,shuffle:!value.shuffle}))}><Shuffle size={19}/></button><button type="button" onClick={()=>step(-1)} aria-label="Previous song"><SkipBack size={22}/></button><button type="button" className="main" onClick={toggle} disabled={state==='loading'} aria-label={state==='playing'?'Pause':'Play'}>{state==='playing'?<Pause size={26}/>:<Play size={26}/>}</button><button type="button" onClick={()=>step(1)} aria-label="Next song"><SkipForward size={22}/></button><button type="button" className={prefs.repeat!=='off'?'on':''} aria-label={'Repeat: '+({off:'off',all:'all songs',one:'this song'})[prefs.repeat]} onClick={()=>setPrefs(value=>({...value,repeat:({off:'all',all:'one',one:'off'})[value.repeat]}))}>{prefs.repeat==='one'?<Repeat1 size={19}/>:<Repeat size={19}/>}</button><label aria-label="Volume"><Volume2 size={19}/><input type="range" min="0" max="1" step="0.05" value={prefs.volume} onChange={event=>setPrefs(value=>({...value,volume:Number(event.target.value)}))}/></label></div></div>
    {(error||note)&&<p className={'mu-note'+(error?' bad':'')} role="status">{error||note}</p>}
    <div className="mu-find"><label><Search size={17}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search songs" aria-label="Search songs"/></label><button type="button" className="ui-btn" disabled={adding} onClick={()=>picker.current.click()}><Plus size={18}/>{adding?'Adding…':'Add songs'}</button><input ref={picker} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden onChange={add}/></div>
+   <div className="ui-seg mu-lists" role="group" aria-label="Which songs">{[['all','All songs',all.length],['soundtrack','Soundtrack',picks.length]].map(([id,name,n])=><button type="button" key={id} className={prefs.list===id?'active':''} aria-pressed={prefs.list===id} onClick={()=>setPrefs(value=>({...value,list:id}))}>{name}{n?' ('+n+')':''}</button>)}</div>
+   {onPicks&&<p className="mu-empty">{picks.length>=SOUNDTRACK_SIZE?'All '+SOUNDTRACK_SIZE+' songs picked for Courtside. They play first in the opening.':picks.length?picks.length+' of the '+SOUNDTRACK_SIZE+' songs picked for Courtside are here. They play first in the opening.':'None of the '+SOUNDTRACK_SIZE+' songs picked for Courtside are on this device yet. Add the files, or connect your Dropbox, and they show up here.'}</p>}
    {!!queue.length&&<section><header className="ui-head"><h2>Up next</h2><button type="button" onClick={()=>setQueue([])}>Clear</button></header><ol className="mu-queue">{queue.map((track,i)=><li key={i}>{track.title}</li>)}</ol></section>}
    {!linkable&&dev&&<section className="mu-setup"><header className="ui-head"><h2>Turn on Dropbox</h2></header><ol><li>Open <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noreferrer">dropbox.com/developers/apps</a> and create an app with Scoped access and Full Dropbox.</li><li>In Permissions, turn on files.metadata.read and files.content.read, then submit.</li><li>In Settings, add this redirect URI: <code>{window.location.origin}/</code></li><li>Paste the App key here. Never the App secret.</li></ol><form onSubmit={saveKey}><input value={keyText} onChange={event=>setKeyText(event.target.value)} placeholder="App key" aria-label="Dropbox app key" autoComplete="off"/><button type="submit" className="ui-btn">Save</button></form></section>}
    {linkable&&<section><header className="ui-head"><h2>Your Dropbox</h2>{cloud.on&&<button type="button" onClick={async()=>{if(current?.dropbox){token.current++;audio.current.pause();audio.current.removeAttribute('src');setCurrent(null);setState('idle');}setQueue(items=>items.filter(item=>!item.dropbox));await disconnectDropbox();setCloud({on:false,tracks:[],busy:false,folders:null});}}>Disconnect</button>}</header>
     {!cloud.on?<><p className="mu-empty">Stream from a folder in your own Dropbox. Courtside can only read it, nothing is copied, and nobody else hears it.</p><button type="button" className="ui-btn" onClick={linkDropbox}>Connect Dropbox</button></>
     :cloud.busy&&!cloud.tracks.length?<p className="mu-empty">Loading your songs…</p>
     :cloud.folders?<><p className="mu-empty">Pick the folder your music is in.</p><ul className="mu-list">{cloud.folders.map(folder=><li key={folder.path}><button type="button" className="mu-pick" onClick={()=>{setDropboxFolder(folder.path);loadCloud();}}><span><b>{folder.name}</b></span></button></li>)}</ul></>
-    :linked.length?<ul className="mu-list">{linked.map(row)}</ul>:<p className="mu-empty">{query?'No song matches that.':'No songs found in '+dropboxFolder()+'.'}</p>}</section>}
-   <section><header className="ui-head"><h2>Your songs</h2>{songs.length>1?<select className="mu-sort" aria-label="Sort songs" value={prefs.sort} onChange={event=>setPrefs(value=>({...value,sort:event.target.value}))}>{Object.entries(SORTS).map(([id,[name]])=><option key={id} value={id}>{name}</option>)}</select>:<small>{songs.length||''}</small>}</header>{mine.length?<ul className="mu-list">{mine.map(row)}</ul>:<p className="mu-empty">{query?'No song matches that.':'Tap Add songs, then choose Dropbox or any folder in the file picker, and select them all at once. They stay on this device and nobody else can hear them.'}</p>}</section>
+    :linked.length?<ul className="mu-list">{linked.map(row)}</ul>:<p className="mu-empty">{query?'No song matches that.':onPicks?'None of them are in '+dropboxFolder()+'.':'No songs found in '+dropboxFolder()+'.'}</p>}</section>}
+   {(!onPicks||mine.length>0)&&<section><header className="ui-head"><h2>Your songs</h2>{songs.length>1?<select className="mu-sort" aria-label="Sort songs" value={prefs.sort} onChange={event=>setPrefs(value=>({...value,sort:event.target.value}))}>{Object.entries(SORTS).map(([id,[name]])=><option key={id} value={id}>{name}</option>)}</select>:<small>{songs.length||''}</small>}</header>{mine.length?<ul className="mu-list">{mine.map(row)}</ul>:<p className="mu-empty">{query?'No song matches that.':'Tap Add songs, then choose Dropbox or any folder in the file picker, and select them all at once. They stay on this device and nobody else can hear them.'}</p>}</section>}
   </section></Overlay>}
  </>;
 }

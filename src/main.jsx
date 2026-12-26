@@ -8,9 +8,12 @@ import './styles.css';
 import './ui.css';
 import { initMotion } from './lib/motion.js';
 import { initSound } from './lib/sound.js';
+import { initControls } from './lib/gamepad.js';
+import { PadToast } from './components/Controls.jsx';
 
 initMotion();
 initSound();
+initControls();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -38,6 +41,7 @@ createRoot(root).render(
   <React.StrictMode>
     <AppErrorBoundary><App /></AppErrorBoundary>
     <MusicPlayer />
+    <PadToast />
     <UpdateNotice />
   </React.StrictMode>
 );

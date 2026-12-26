@@ -42,7 +42,7 @@ async function syncRosters(admin: any): Promise<number> {
   const old = new Map((await pool(admin, 'id,provider_id,stats,overall,injury_status,injury_profile')).map(row => [clean(row.provider_id), row])), now = new Date().toISOString();
   await save(admin, [...found.values()].map(p => {
     const before = old.get(p.id);
-    return { id: before?.id ?? 'espn:' + p.id, provider: 'courtside', provider_id: p.id, espn_id: p.id, headshot_url: p.headshot, full_name: p.name, position: p.position, nba_team: p.team, stats: { ...(before?.stats ?? { statsAvailable: false, baseInjuryRisk: .022 }), age: p.age ?? before?.stats?.age ?? null, birthDate: p.birthDate ?? before?.stats?.birthDate ?? null, jersey: p.jersey, height: p.height }, overall: before?.overall ?? 65, injury_status: before?.injury_status ?? 'Healthy', injury_profile: before?.injury_profile ?? {}, source: 'Courtside · ESPN NBA roster', source_updated_at: now };
+    return { id: before?.id ?? 'espn:' + p.id, provider: 'courtside', provider_id: p.id, espn_id: p.id, headshot_url: p.headshot, full_name: p.name, position: p.position, nba_team: p.team, stats: { ...(before?.stats ?? { statsAvailable: false, baseInjuryRisk: .022 }), age: p.age ?? before?.stats?.age ?? null, birthDate: p.birthDate ?? before?.stats?.birthDate ?? null, jersey: p.jersey, height: p.height, experience: p.experience, salary: p.salary, contractYears: p.contractYears }, overall: before?.overall ?? 65, injury_status: before?.injury_status ?? 'Healthy', injury_profile: before?.injury_profile ?? {}, source: 'Courtside · ESPN NBA roster', source_updated_at: now };
   }));
   // Anyone no longer on a roster keeps their record, so leagues and saves that use them still work.
   const gone = [...old.entries()].filter(([id]) => !found.has(id)).map(([, row]) => row.id);
@@ -66,7 +66,7 @@ async function syncStats(admin: any): Promise<number> {
     const id = clean(row.provider_id), keep = row.stats ?? {}, saved = keep.fromLastSeason && keep.statsSeason === season - 1 ? keep : undefined;
     const stats = chooseSeason(current.get(id), previous.get(id) ?? saved);
     if (stats) written++;
-    const next = { ...(stats ?? { statsAvailable: false }), age: keep.age ?? null, birthDate: keep.birthDate ?? null, jersey: keep.jersey ?? null, height: keep.height ?? null, baseInjuryRisk: .022, checkedLastSeason: season - 1, statsFetchedAt: now, statsSource: 'ESPN NBA season averages' };
+    const next = { ...(stats ?? { statsAvailable: false }), age: keep.age ?? null, birthDate: keep.birthDate ?? null, jersey: keep.jersey ?? null, height: keep.height ?? null, experience: keep.experience ?? null, salary: keep.salary ?? null, contractYears: keep.contractYears ?? null, baseInjuryRisk: .022, checkedLastSeason: season - 1, statsFetchedAt: now, statsSource: 'ESPN NBA season averages' };
     return { ...row, stats: next, overall: overallFor(next, row.position), source: stats ? 'Courtside · ESPN ' + (stats.statsSeason - 1) + '-' + String(stats.statsSeason).slice(-2) + ' season averages' : 'Courtside · no NBA games in the last two seasons', source_updated_at: now };
   }));
   return written;

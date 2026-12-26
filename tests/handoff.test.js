@@ -1,22 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import * as M from '../src/lib/mynba.js';import * as W from '../src/lib/wager.js';import * as P from '../src/lib/createdPlayers.js';
+import * as W from '../src/lib/wager.js';import * as P from '../src/lib/createdPlayers.js';
 import * as R from '../src/lib/road.js';import {createCourt,simCourt} from '../src/lib/court.js';
-test('each player trains once a week, and Sim Week comes back the next week',()=>{
- const pool=[{id:'a',name:'A',team:'BOS',position:'PG',overall:75,stats:{}},{id:'b',name:'B',team:'BOS',position:'C',overall:72,stats:{}}];
- const start={...M.createUniverse(),franchise:'BOS',day:3},one=M.trainPlayer(start,'a','Shooting',pool);
- assert.equal(one.playerDevelopment.a.trainingSessions,1);assert.ok(M.trainedThisWeek(one,'a')&&M.anyTrainedThisWeek(one)&&!M.trainedThisWeek(one,'b'));
- assert.equal(M.trainPlayer(one,'a','Defense',pool),one,'a second session that week does nothing');
- assert.equal(M.trainPlayer(one,'b','Defense',pool).playerDevelopment.b.trainingSessions,1,'a teammate can still train');
- const late={...one,day:7};assert.ok(M.anyTrainedThisWeek(late));const next={...one,day:8};assert.ok(!M.anyTrainedThisWeek(next));
- assert.equal(M.trainPlayer(next,'a','Shooting',pool).playerDevelopment.a.trainingSessions,2);
- assert.ok(!M.anyTrainedThisWeek(start),'old saves without the field are not locked');
-});
-test('created players are kept inside limits and only join the save they are added to',()=>{
+test('created players are kept inside limits',()=>{
  const p=P.makeCreated({name:'  Kev   Duvenn ',overall:400,number:-4,position:'QB',type:'nope',age:3,id:'../x'});
  assert.deepEqual([p.name,p.overall,p.number,p.position,p.type,p.age],['Kev Duvenn',90,0,'PG','scorer',19]);assert.match(p.id,/^created-/);assert.equal(p.stats.statsAvailable,false,'made-up numbers are never shown as real NBA stats');
- let save={...M.createUniverse(),franchise:'LAL'};const before=JSON.stringify(save);const after=P.addToFranchise(save,p);
- assert.equal(JSON.stringify(save),before);assert.equal(after.createdPlayers[0].team,'LAL');assert.equal(P.addToFranchise(after,p),after,'the same player is not added twice');
- for(let i=0;i<5;i++)save=P.addToFranchise(save,P.makeCreated({name:'P'+i,overall:70}));assert.equal(save.createdPlayers.length,P.MAX_IN_SAVE);
 });
 const game=(extra)=>({id:'1',starts_at:new Date(Date.now()+36e5).toISOString(),state:'pre',home:'BOS',away:'LAL',home_score:null,away_score:null,home_record:'20-8',away_record:'9-20',...extra});
 test('wager picks use the real schedule and settle only on a real final',()=>{

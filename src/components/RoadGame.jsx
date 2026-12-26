@@ -2,7 +2,8 @@ import React,{useMemo,useRef,useState} from 'react';
 import {FastForward,Trophy} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import CourtStage from './CourtStage.jsx';
-import {CourtTop,HowTo,PauseMenu} from './VaultGame.jsx';
+import {CourtTop,PauseMenu} from './VaultGame.jsx';
+import {HowTo} from './Controls.jsx';
 import {createCourt} from '../lib/court.js';
 import {fivesFor,momentOutcome,playCourtMoment,simRest} from '../lib/road.js';
 import {sfx} from '../lib/sound.js';
@@ -13,7 +14,7 @@ export default function RoadGame({save,game,pool,mods=[],onChange,onDone,onLeave
  const moment=game.moments[game.at],court=useMemo(()=>moment?createCourt({you:fives.you,cpu:fives.cpu,target:999,first:moment.kind==='offense'?'you':'cpu',lock:fives.me,moment:true,sharp:Math.max(.1,Math.min(.95,(game.strength-68)/28)),mateSharp:.35+save.trust*.004,mods}):null,[game.id,game.at]);
  const next=done=>{if(busy.current)return;busy.current=true;const out=momentOutcome(done,fives.me,moment);const after=playCourtMoment(save,game,out);setNote({...out,at:game.at});if(after.over)sfx(after.won?'win':'lose');onChange(after);window.setTimeout(()=>{busy.current=false;},50);window.setTimeout(()=>setNote(null),1500);};
  const over=game.over;
- return <Overlay className="cg ui-lime rr-game" onClose={over?onDone:ready?()=>setPaused(true):onLeave} label={game.label}>
+ return <Overlay className="cg ui-lime rr-game" onClose={over?onDone:ready?()=>setPaused(on=>!on):onLeave} label={game.label}>
   {!over&&!ready&&<div className="cg-ready"><h2>{game.label}</h2><p>{game.at?'It’s '+game.you+'–'+game.them+'. ':''}{game.moments.length-game.at} {game.moments.length-game.at===1?'possession is':'possessions are'} yours. Your teammates play the rest.</p><button type="button" className="ui-btn" data-sfx="whistle" onClick={()=>setReady(true)}>{game.at?'Keep playing':'Tip off'}</button><HowTo/></div>}
   {!over&&ready&&<><CourtTop you={save.team||'You'} cpu={game.opponent||'Opp'} score={{you:game.you,cpu:game.them}} middle={'Q'+moment.quarter+' · '+(game.at+1)+'/'+game.moments.length} onMenu={()=>setPaused(true)}/>
    <CourtStage key={game.at} game={court} tone="lime" mark={save.team||'SHOWCASE'} paused={paused} onOver={next}/>

@@ -29,5 +29,6 @@ test('scores, rosters and teams use Courtside team codes and refuse broken feeds
  const [post]=E.readGames({events:[game('post')]}),[pre]=E.readGames({events:[game('pre')]});assert.deepEqual([post.home,post.away,post.home_score,post.away_record],['NYK','SAS',101,'26-6']);assert.equal(pre.home_score,null,'an unplayed game has no score');
  assert.throws(()=>E.readTeams({sports:[{leagues:[{teams:[{team:{id:1,abbreviation:'BOS'}}]}]}]}),/30/);
  const roster=E.readRoster({athletes:Array.from({length:12},(_,i)=>({id:i+1,displayName:'P'+i,position:{abbreviation:'G'},age:25,jersey:String(i)}))},'UTAH');assert.equal(roster.length,12);assert.equal(roster[0].team,'UTA');assert.throws(()=>E.readRoster({athletes:[]},'BOS'));
+ const paid=E.readRoster({athletes:Array.from({length:12},(_,i)=>({id:i+1,displayName:'P'+i,position:{abbreviation:'G'},...(i?{contract:{salary:-5,yearsRemaining:40}}:{contract:{salary:48728845,yearsRemaining:3},experience:{years:7}})}))},'BOS');assert.deepEqual([paid[0].salary,paid[0].contractYears,paid[0].experience],[48728845,3,7]);assert.deepEqual([paid[1].salary,paid[1].contractYears,paid[1].experience],[null,null,null],'nonsense pay is left out');
  assert.equal(E.seasonEndYear(new Date('2026-12-26')),2027);assert.equal(E.seasonEndYear(new Date('2027-04-01')),2027);
 });
