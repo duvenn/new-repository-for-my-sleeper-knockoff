@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 470" role="img" aria-label="Textured basketball half court">
+<defs>
+ <linearGradient id="floor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c58b55"/><stop offset=".55" stop-color="#a96f40"/><stop offset="1" stop-color="#87502f"/></linearGradient>
+ <pattern id="planks" width="250" height="58" patternUnits="userSpaceOnUse"><path d="M0 0H250M0 57H250" stroke="#4f2e20" stroke-opacity=".28" stroke-width="2"/><path d="M72 0V58M202 0V58" stroke="#4f2e20" stroke-opacity=".17"/><path d="M12 17q28-8 52 0t50 0M125 43q30-8 58 0t48 0" fill="none" stroke="#f2c38e" stroke-opacity=".14" stroke-width="2"/></pattern>
+ <radialGradient id="light"><stop stop-color="#f7d3a0" stop-opacity=".16"/><stop offset="1" stop-color="#27160e" stop-opacity=".3"/></radialGradient>
+</defs>
+<rect width="500" height="470" fill="url(#floor)"/><rect width="500" height="470" fill="url(#planks)"/><rect width="500" height="470" fill="url(#light)"/>
+<g fill="none" stroke="#f8ead6" stroke-width="3.5" stroke-linecap="round" opacity=".9">
+ <rect x="10" y="10" width="480" height="450"/>
+ <path d="M165 10V190H335V10"/>
+ <circle cx="250" cy="190" r="62"/>
+ <path d="M30 10V120A238 238 0 0 0 470 120V10"/>
+ <path d="M190 460A60 60 0 0 1 310 460"/>
+ <path d="M10 10H490" stroke-width="5"/>
+</g>
+<g fill="none" stroke="#f5e4cf" stroke-width="2" opacity=".62"><path d="M165 10V190M335 10V190"/><path d="M250 10V52" stroke-dasharray="5 7"/></g>
+<g fill="none" stroke="#e95b51" stroke-width="5" stroke-linecap="round"><path d="M217 29H283"/><circle cx="250" cy="47" r="11"/></g>
+<path d="M10 10H490" stroke="#3e261c" stroke-opacity=".5" stroke-width="8"/>
+</svg>
