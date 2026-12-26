@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-label="Indoor basketball arena environment backdrop">
+<defs><linearGradient id="roof" x2="0" y2="1"><stop stop-color="#161522"/><stop offset="1" stop-color="#343047"/></linearGradient><linearGradient id="stands" x2="0" y2="1"><stop stop-color="#4a405e"/><stop offset="1" stop-color="#15151f"/></linearGradient><radialGradient id="spot"><stop stop-color="#fff3d0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3d0" stop-opacity="0"/></radialGradient><pattern id="crowd" width="30" height="32" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="4" fill="#d9a887"/><path d="M1 28Q2 15 7 15Q12 15 13 28Z" fill="#786bc0"/><circle cx="22" cy="10" r="4" fill="#b77c62"/><path d="M16 29Q17 17 22 17Q27 17 28 29Z" fill="#bd4e57"/></pattern></defs>
+<rect width="1200" height="640" fill="#0c0c13"/>
+<path d="M0 0H1200V160Q960 215 600 188Q240 215 0 160Z" fill="url(#roof)"/>
+<path d="M0 62Q280 160 600 118Q920 160 1200 62" fill="none" stroke="#7c718d" stroke-width="8" opacity=".55"/>
+<path d="M60 20L240 172M1140 20L960 172M360 0L420 150M840 0L780 150" stroke="#81758f" stroke-width="5" opacity=".3"/>
+<g opacity=".9"><ellipse cx="195" cy="205" rx="180" ry="110" fill="url(#spot)"/><ellipse cx="1005" cy="205" rx="180" ry="110" fill="url(#spot)"/><ellipse cx="600" cy="180" rx="150" ry="95" fill="url(#spot)"/></g>
+<path d="M0 172Q300 230 600 202Q900 230 1200 172V490H0Z" fill="url(#stands)"/>
+<path d="M0 220Q300 275 600 248Q900 275 1200 220V480H0Z" fill="url(#crowd)" opacity=".95"/>
+<path d="M0 320Q300 365 600 345Q900 365 1200 320V512H0Z" fill="#292436"/>
+<path d="M0 335Q300 380 600 360Q900 380 1200 335V488H0Z" fill="url(#crowd)" opacity=".75"/>
+<g fill="none" stroke="#8e83a3" stroke-width="5" opacity=".4"><path d="M0 260Q300 316 600 290Q900 316 1200 260"/><path d="M0 377Q300 420 600 405Q900 420 1200 377"/></g>
+<g fill="#e7e2f2" opacity=".72"><rect x="90" y="274" width="172" height="11" rx="5"/><rect x="938" y="274" width="172" height="11" rx="5"/></g>
+<path d="M0 492Q300 465 600 478Q900 465 1200 492V640H0Z" fill="#101018"/>
+<g fill="#d8d0ff" opacity=".28"><path d="M0 520H1200V524H0Z"/><path d="M0 560H1200V562H0Z"/></g>
+<g fill="#fff" opacity=".9"><circle cx="100" cy="145" r="4"/><circle cx="300" cy="170" r="4"/><circle cx="600" cy="135" r="4"/><circle cx="900" cy="170" r="4"/><circle cx="1100" cy="145" r="4"/></g>
+</svg>
