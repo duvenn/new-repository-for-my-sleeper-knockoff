@@ -1,5 +1,5 @@
 {
-  "version": "0.9.1",
+  "version": "0.9.2",
   "audience": "beta",
-  "message": "MyNBA simulation, playoff and trade improvements; player-data normalization; MyTeam pack updates and stability fixes."
+  "message": "Developer diagnostics fix, improved MyNBA training and player portraits, free seasonal MyTeam beta packs, and smoother interface animations."
 }
