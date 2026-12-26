@@ -6,7 +6,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const OWNER_USER_IDS = new Set(["6ad454c7-3779-472c-912f-d847bca4f796"]);
+// Developer access is granted only through trusted Supabase app_metadata.
+// The account bootstrap is managed explicitly; never trust user_metadata here.
 const TABLES = [
   "profiles","leagues","league_members","courtside_events","players","myplayers","roster_entries","drafts",
   "draft_picks","week_simulations","player_game_stats","injury_events","lock_ins","game_picks",
@@ -37,7 +38,7 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     const userId = authData.user?.id;
     if (authError || !userId) return json({ error: "Session is invalid. Sign in again." }, 401);
-    if (!OWNER_USER_IDS.has(userId)) return json({ error: "Developer access denied." }, 403);
+    if (authData.user?.app_metadata?.role !== "developer") return json({ error: "Developer access denied." }, 403);
 
     const body = await req.json().catch(() => ({}));
     if (body?.action !== "overview" && body?.action !== "reset_preview") {
