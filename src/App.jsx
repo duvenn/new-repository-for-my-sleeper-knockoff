@@ -78,7 +78,7 @@ function App(){
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
  const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
  const meId=demo?'demo-0':session?.user?.id,me=state.members?.find(m=>m.userId===meId)||state.members?.[0],league=state.league||{},commissioner=me?.role==='commissioner'||league.commissionerId===meId;
- const isDeveloper=session?.user?.app_metadata?.role==='developer';
+
  const byId=useMemo(()=>new Map((state.players||[]).map(p=>[p.id,p])),[state.players]);
  const roster=(state.roster||[]).filter(r=>r.ownerId===meId).map(r=>({...r,player:r.player||byId.get(r.playerId)})).filter(r=>r.player);
  const available=(state.players||[]).filter(p=>!(state.roster||[]).some(r=>r.playerId===p.id));
@@ -94,6 +94,7 @@ function App(){
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true,false);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage('menu');}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
  useEffect(()=>{if(demo&&!testMode)localStorage.setItem('courtside-react-v2',JSON.stringify(state));},[state,demo,testMode]);
  useEffect(()=>{if(testMode&&page==='menu')setPage('home');},[testMode,page]);
+ useEffect(()=>{if(authReady&&hasEarlyAccess){const seen=localStorage.getItem('courtside-release-seen');if(seen!==APP_RELEASE){setModal({type:'updateLog'});localStorage.setItem('courtside-release-seen',APP_RELEASE);}}},[authReady,hasEarlyAccess]);
 
  async function loadLeague(id,quiet=false,enter=true){
   setBusy(true);
