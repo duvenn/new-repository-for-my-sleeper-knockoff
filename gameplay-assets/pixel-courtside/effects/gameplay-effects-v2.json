@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "columns": 4,
+  "rows": 3,
+  "effects": [
+    {
+      "id": "dust-left",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "dust-right",
+      "x": 24,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "screen-hit",
+      "x": 48,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "block-burst",
+      "x": 72,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "shot-swish",
+      "x": 0,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "rim-flash",
+      "x": 24,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "rebound-pop",
+      "x": 48,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "steal-spark",
+      "x": 72,
+      "y": 24,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "foot-plant",
+      "x": 0,
+      "y": 48,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "ball-bounce",
+      "x": 24,
+      "y": 48,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "score-flash",
+      "x": 48,
+      "y": 48,
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "whistle-lines",
+      "x": 72,
+      "y": 48,
+      "width": 24,
+      "height": 24
+    }
+  ],
+  "note": "Effects are transparent overlay sprites intended for quick 2D gameplay feedback."
+}
