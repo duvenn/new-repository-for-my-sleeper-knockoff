@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 2,
+  "rows": 2,
+  "frames": [
+    {
+      "id": "indoor-baseline",
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "side-profile",
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "reinforced",
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "id": "outdoor-portable",
+      "x": 64,
+      "y": 64,
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "note": "Pixel-art hoop/backboard assembly options for arena and practice environments."
+}
