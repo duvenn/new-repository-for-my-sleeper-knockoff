@@ -81,7 +81,7 @@ function App(){
  const isDeveloper=isDeveloperAccount(session?.user);
  const isTester=session?.user?.app_metadata?.role==='tester';
  const hasEarlyAccess=isDeveloper||isTester;
- const APP_RELEASE='0.9.2';
+ const APP_RELEASE='0.9.3';
  useEffect(()=>{
   if(!authReady)return;
   let active=true,hideTimer=null;
