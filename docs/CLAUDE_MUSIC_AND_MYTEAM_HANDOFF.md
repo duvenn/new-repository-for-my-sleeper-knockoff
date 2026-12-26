@@ -76,3 +76,17 @@ Relevant current code includes:
 - Keep the app's update log granular: each QoL/performance fix should have its own entry.
 - Do not claim music is imported until the files and manifest are verified and playback is tested inside PlayCourtside.
 - Do not deploy to production until the build and relevant checks pass.
+
+
+## Wager — Stay Aligned With the Real NBA Season
+
+Wager is intended to be on par with the actual, current NBA season. It must not run on a separate fictional, simulated, or outdated season.
+
+Requirements:
+- Use the real NBA season currently in progress, including its official season dates and season context.
+- Keep NBA teams, schedules, upcoming matchups, game status, standings, team records, and relevant stats aligned with the real season.
+- Base wager opportunities and matchup displays on actual scheduled NBA games, not invented fixtures.
+- Update results and related data as real games finish and the season progresses.
+- Handle the offseason and season transitions correctly so the feature moves to the new real NBA season rather than staying on stale data.
+- Clearly show when data was last updated and handle unavailable or delayed live data honestly; never fabricate odds, results, or game information.
+- Preserve the existing Wager experience while making its season data accurate and current.
