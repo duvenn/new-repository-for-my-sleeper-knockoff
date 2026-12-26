@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "frameWidth": 40,
+  "frameHeight": 48,
+  "columns": 4,
+  "rows": 3,
+  "kits": [
+    {
+      "id": "royal-home",
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "main": "#5444c8",
+      "trim": "#fff4e6"
+    },
+    {
+      "id": "royal-away",
+      "x": 40,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "main": "#f3f0eb",
+      "trim": "#5042b8"
+    },
+    {
+      "id": "scarlet-home",
+      "x": 80,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "main": "#b93943",
+      "trim": "#fff0e8"
+    },
+    {
+      "id": "scarlet-away",
+      "x": 120,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "main": "#f4eee8",
+      "trim": "#b93943"
+    },
+    {
+      "id": "ocean-home",
+      "x": 0,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "main": "#187d9b",
+      "trim": "#f1e8d6"
+    },
+    {
+      "id": "ocean-away",
+      "x": 40,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "main": "#f3f2eb",
+      "trim": "#187d9b"
+    },
+    {
+      "id": "forest-home",
+      "x": 80,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "main": "#28734c",
+      "trim": "#f2ecda"
+    },
+    {
+      "id": "forest-away",
+      "x": 120,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "main": "#f1eee4",
+      "trim": "#28734c"
+    },
+    {
+      "id": "gold-home",
+      "x": 0,
+      "y": 96,
+      "width": 40,
+      "height": 48,
+      "main": "#bd892f",
+      "trim": "#272029"
+    },
+    {
+      "id": "gold-away",
+      "x": 40,
+      "y": 96,
+      "width": 40,
+      "height": 48,
+      "main": "#2c2830",
+      "trim": "#e5ba59"
+    },
+    {
+      "id": "blackout",
+      "x": 80,
+      "y": 96,
+      "width": 40,
+      "height": 48,
+      "main": "#26242a",
+      "trim": "#f5f0e7"
+    },
+    {
+      "id": "ice",
+      "x": 120,
+      "y": 96,
+      "width": 40,
+      "height": 48,
+      "main": "#9ec9df",
+      "trim": "#263c59"
+    }
+  ]
+}
