@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 const OWNER_USER_IDS = new Set(["6ad454c7-3779-472c-912f-d847bca4f796"]);
 const TABLES = [
-  "profiles","leagues","league_members","players","myplayers","roster_entries","drafts",
+  "profiles","leagues","league_members","courtside_events","players","myplayers","roster_entries","drafts",
   "draft_picks","week_simulations","player_game_stats","injury_events","lock_ins","game_picks",
   "matchups","trades","trade_participants","trade_assets","trade_block","waiver_claims",
   "league_messages","league_activity","future_draft_picks","auction_bids","nba_injury_reports","draft_queue"
