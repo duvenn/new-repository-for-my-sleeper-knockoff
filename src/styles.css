@@ -2235,3 +2235,49 @@ html[data-compact-mode="true"] .mnba-stat-tile{padding:9px}
 .mnba-save-now:hover{border-color:#c7fb62!important;background:#202c19!important;color:#eeffd8!important}
 .mnba-save-message{margin:0 0 8px;padding:8px 10px;border:1px solid #3c5133;border-radius:6px;background:#172216;color:#cbeaa9;font-size:8px;font-weight:800}
 @media(max-width:720px){.mnba-sim-controls .mnba-save-now{width:100%;justify-content:center}}
+
+
+/* 0.10.0 MyCareer athlete silhouette and franchise interface polish */
+.mc-player-stage{min-height:340px!important;background:radial-gradient(ellipse at 50% 70%,#819d4a22,transparent 54%),linear-gradient(155deg,#273321,#101510 78%)!important}
+.mc-athlete{position:relative;z-index:2;width:176px;height:286px;margin-top:28px;isolation:isolate;filter:drop-shadow(0 12px 15px #0008)}
+.mc-athlete-head{position:absolute;z-index:5;top:9px;left:66px;width:44px;height:51px;border-radius:45% 45% 42% 42%;background:linear-gradient(125deg,var(--mc-skin),color-mix(in srgb,var(--mc-skin),#000 22%));box-shadow:inset -6px -5px 0 #0002}
+.mc-athlete-neck{position:absolute;z-index:4;top:54px;left:79px;width:19px;height:25px;background:var(--mc-skin);border-radius:4px}
+.mc-athlete-eyes{position:absolute;top:24px;left:10px;width:24px;height:3px;border-radius:2px;background:#28231f;opacity:.65}
+.mc-athlete-mouth{position:absolute;top:38px;left:16px;width:12px;height:2px;border-radius:4px;background:#442d25;opacity:.55}
+.mc-athlete-hair{position:absolute;z-index:6;top:2px;left:62px;width:51px;height:18px;border-radius:55% 55% 15% 12%;background:#151714}
+.mc-athlete-hair-waves{height:14px;background:repeating-linear-gradient(90deg,#151714 0 5px,#44483c 5px 7px)}
+.mc-athlete-hair-twists,.mc-athlete-hair-braids{height:25px;background:repeating-linear-gradient(90deg,#151714 0 4px,#3c4236 4px 6px)}
+.mc-athlete-hair-afro{top:-6px;left:58px;width:59px;height:28px;border-radius:52%;background:radial-gradient(circle at 20% 40%,#34392e 0 4px,transparent 5px),radial-gradient(circle at 66% 25%,#34392e 0 5px,transparent 6px),#171a15}
+.mc-athlete-hair-buzz-cut{height:9px}
+.mc-athlete-arm{position:absolute;z-index:2;top:91px;width:25px;height:107px;border-radius:13px;background:linear-gradient(90deg,var(--mc-skin),color-mix(in srgb,var(--mc-skin),#000 19%));box-shadow:inset -3px 0 #0002}
+.mc-athlete-arm-left{left:24px;transform:rotate(8deg);transform-origin:top center}
+.mc-athlete-arm-right{right:24px;transform:rotate(-8deg);transform-origin:top center}
+.mc-athlete-arm>i{position:absolute;bottom:-9px;left:2px;width:22px;height:22px;border-radius:45%;background:var(--mc-skin)}
+.mc-athlete-jersey{position:absolute;z-index:3;top:76px;left:39px;width:98px;height:117px;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:5px;clip-path:polygon(8% 0,31% 0,40% 12%,60% 12%,69% 0,92% 0,100% 18%,83% 42%,79% 100%,21% 100%,17% 42%,0 18%);border:2px solid #d4d9cc;background:linear-gradient(140deg,#f0f1e8,#929e82 70%,#68765d);color:#162016}
+.mc-athlete-jersey-collar{position:absolute;top:0;width:29px;height:13px;border:2px solid #4d5b43;border-top:0;border-radius:0 0 16px 16px}
+.mc-athlete-jersey>b{margin-top:8px;font:900 42px/.85 'Barlow Condensed'}
+.mc-athlete-jersey>small{font-size:7px;font-weight:1000;letter-spacing:1px}
+.mc-athlete-shorts{position:absolute;z-index:4;top:184px;left:43px;width:90px;height:51px;display:flex;gap:5px;clip-path:polygon(0 0,100% 0,90% 100%,55% 100%,50% 18%,45% 100%,10% 100%);background:linear-gradient(135deg,#263423,#10180f);border-top:3px solid #b6c98f}
+.mc-athlete-shorts>i,.mc-athlete-shorts>b{flex:1;background:#82966a;opacity:.75}
+.mc-athlete-leg{position:absolute;z-index:2;top:226px;width:27px;height:49px;border-radius:8px 8px 11px 11px;background:linear-gradient(90deg,var(--mc-skin),color-mix(in srgb,var(--mc-skin),#000 17%))}
+.mc-athlete-leg-left{left:57px}.mc-athlete-leg-right{right:57px}
+.mc-athlete-leg>i{position:absolute;bottom:2px;left:6px;width:3px;height:20px;background:#0002;border-radius:3px}
+.mc-athlete-shoe{position:absolute;z-index:5;top:266px;width:43px;height:17px;border-radius:10px 7px 6px 5px;background:linear-gradient(155deg,#f3f3ed,#aab3a2);border-bottom:4px solid #252d24}
+.mc-athlete-shoe-left{left:39px;transform:rotate(4deg)}
+.mc-athlete-shoe-right{right:39px;transform:scaleX(-1) rotate(4deg)}
+.mc-player-stage-foot{z-index:7}
+.mc-rating-disc{z-index:8}
+.mc-overview-grid .mc-identity-panel{grid-row:auto}
+.mc-archetype-panel{grid-column:auto!important;grid-row:auto!important}
+.mc-attribute-summary{grid-column:1/-1!important}
+.mc-hero{grid-template-columns:280px minmax(0,1fr) 155px}
+@media(max-width:920px){.mc-hero{grid-template-columns:240px minmax(0,1fr)}}
+@media(max-width:650px){.mc-hero{grid-template-columns:1fr}.mc-player-stage{max-width:100%;min-height:340px}.mc-athlete{transform:scale(.92);transform-origin:bottom center}}
+/* Keep every icon square in the MyLEAGUE hub and MyNBA controls. */
+.cs-myleague-hub svg,.cs-main-menu svg{
+  aspect-ratio:1/1!important;flex-shrink:0!important;max-width:2em;max-height:2em;
+}
+.cs-myleague-hub .cs-fantasy-symbol svg{width:22px!important;height:22px!important}
+.cs-myleague-hub .cs-wager-symbol svg,.cs-myleague-hub .cs-myteam-symbol svg{width:30px!important;height:30px!important}
+.cs-myleague-hub .cs-fantasy-actions svg,.cs-myleague-hub .cs-league-card>svg,.cs-myleague-hub .cs-hub-footer svg{width:16px!important;height:16px!important}
+.mnba-tabs button svg,.mnba-sim-controls button svg,.mnba-panel-heading svg,.mnba-full-button svg{width:15px!important;height:15px!important;flex:0 0 15px!important;aspect-ratio:1/1!important;max-width:15px!important;max-height:15px!important}
