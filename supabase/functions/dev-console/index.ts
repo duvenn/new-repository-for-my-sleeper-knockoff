@@ -44,12 +44,16 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Unsupported developer action." }, 400);
     }
 
-    const entries = await Promise.all(TABLES.map(async (table) => {
+    const results = await Promise.all(TABLES.map(async (table) => {
       const { count, error } = await admin.from(table).select("*", { count: "exact", head: true });
-      if (error) throw new Error("Could not inspect database inventory.");
-      return [table, count ?? 0] as const;
+      if (error) {
+        console.error("developer-console inventory query failed:", table, error.code, error.message);
+        return { table, count: 0, error: error.message };
+      }
+      return { table, count: count ?? 0, error: null };
     }));
-    const counts = Object.fromEntries(entries);
+    const counts = Object.fromEntries(results.map(({table,count}) => [table,count]));
+    const tableErrors = results.filter((item) => item.error).map(({table,error}) => ({table,error}));
     const userRows = Object.entries(counts)
       .filter(([table]) => table !== "players" && table !== "nba_injury_reports")
       .reduce((sum, [, count]) => sum + Number(count), 0);
@@ -59,6 +63,7 @@ Deno.serve(async (req: Request) => {
       owner: { id: userId },
       generatedAt: new Date().toISOString(),
       counts,
+      tableErrors,
       summary: {
         applicationRows: userRows,
         leagues: counts.leagues ?? 0,
