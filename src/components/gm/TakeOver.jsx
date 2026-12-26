@@ -12,7 +12,7 @@ import {sfx} from '../../lib/sound.js';
 // The last minutes of a franchise game, played by you. First to the target score wins, so every game ends on a basket.
 export default function TakeOver({state,game,index,onDone}){
  const setup=useMemo(()=>takeoverSetup(state,game,index),[]),court=useRef(null);
- if(!court.current){court.current=createCourt({you:setup.you,cpu:setup.cpu,target:setup.target,sharp:setup.sharp,mateSharp:.62});court.current.score={you:setup.score.you,cpu:setup.score.cpu};court.current.P.forEach((p,i)=>{p.en=setup.energy[i];});}
+ if(!court.current){court.current=createCourt({you:setup.you,cpu:setup.cpu,target:setup.target,sharp:setup.sharp,mateSharp:.62,full:true});court.current.score={you:setup.score.you,cpu:setup.score.cpu};court.current.P.forEach((p,i)=>{p.en=setup.energy[i];});}
  const [stage,setStage]=useState('ready'),[paused,setPaused]=useState(false),[score,setScore]=useState(setup.score),ended=useRef(false);
  const finish=s=>{if(ended.current)return;ended.current=true;setScore({...s.score});setStage('over');sfx(s.score.you>s.score.cpu?'win':'lose');},won=score.you>score.cpu;
  return <Overlay className="cg ui-lime" onClose={()=>stage==='live'?setPaused(on=>!on):stage==='over'?onDone(finishTakeover(game,setup,court.current)):onDone(null)} label="Take over">

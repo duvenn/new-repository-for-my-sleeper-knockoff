@@ -1,0 +1,115 @@
+// Two people in one game. The first player's device runs the game with both sets of controls and sends out where
+// everything is about 12 times a second. The other device sends its controls, draws the same game a moment behind so
+// it stays smooth, and answers its own stick and shot meter right away so it never feels late.
+// Nothing here knows about the network or the screen: `send` takes a message, and `receive` is handed one.
+import {FULL,facing,jumperFrom,resumeCourt,stepCourt,topOf} from './court.js';
+const {min,max,hypot,exp}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,round=v=>Math.round(v*100)/100;
+const SIDES=['you','cpu'],PHASES=['check','inbound','live','dead','over'],BALL=['held','pass','shot','loose','net'],SHOTS=['jump','layup','dunk'],TIMING=['perfect','good','ok','bad'],TAPS=['pass','move','steal','jump','swap','passTo'];
+export const SEND_EVERY=1/12,QUIET=2.5,DELAY=.11;
+
+// ---- one picture of the game, small enough to send ----
+export function pack(s,extra={}){
+ const recent=[];let first=s.events.length;while(first>0&&s.events[first-1].at>s.t-.45)first--;for(const {id,...event} of s.events.slice(first))recent.push(event);
+ const b=s.ball;return {k:'s',t:round(s.t),sd:SIDES.indexOf(s.side),ph:PHASES.indexOf(s.phase),pa:round(s.pause),c:round(s.clock),sc:[s.score.you,s.score.cpu],ct:[s.ctrl,s.ctrl2],po:s.poss,
+  p:s.P.map(p=>[p.x,p.y,p.vx,p.vy,p.fx,p.fy,p.en,p.air,p.airMax,p.stun,p.hot,p.shot?SHOTS.indexOf(p.shot.kind):-1,p.shot?.t||0,p.shot?.dur||0,p.shot?SIDES.indexOf(p.shot.by):-1].map(round)),
+  b:[BALL.indexOf(b.s),b.h??-1,round(b.x),round(b.y),round(b.z??3),round(b.t||0),round(b.dur||0),b.from?[b.from.x,b.from.y,b.from.z??4].map(round):0,round(b.arc||0),TIMING.indexOf(b.timing)],
+  ei:first,e:recent,...(s.over?{o:s.over.winner,st:statRows(s)}:{}),m:[...s.mods],...extra};
+}
+const STAT=['pts','made','shots','threes','reb','ast','stl','blk','tov'];
+export const statRows=s=>s.stats.map(row=>STAT.map(key=>row[key]||0));
+const putStats=(s,rows)=>rows?.forEach((row,i)=>STAT.forEach((key,j)=>{if(s.stats[i])s.stats[i][key]=row[j];}));
+const turnedRow=r=>[50-r[0],FULL-r[1],-r[2],-r[3],-r[4],-r[5],...r.slice(6)];
+// Writes a picture into a game. With a second one it fills in the movement between the two.
+export function unpack(s,a,next=null,u=0,since=0){
+ const side=SIDES[a.sd]||'you';s.side=side;s.phase=PHASES[a.ph];s.pause=a.pa;s.clock=s.phase==='live'?max(0,a.c-since):a.c;s.score.you=a.sc[0];s.score.cpu=a.sc[1];s.ctrl=a.ct[0];s.ctrl2=a.ct[1];s.poss=a.po;s.clear=false;s.t=a.t+since;
+ const flip=next&&next.sd!==a.sd;
+ s.P.forEach((p,i)=>{const r=a.p[i],raw=next?.p[i],q=raw&&flip?turnedRow(raw):raw,k=q?u:0,glide=q?0:min(since,.16);
+  p.x=q?lerp(r[0],q[0],k):r[0]+r[2]*glide;p.y=q?lerp(r[1],q[1],k):r[1]+r[3]*glide;p.vx=q?lerp(r[2],q[2],k):r[2];p.vy=q?lerp(r[3],q[3],k):r[3];p.fx=r[4];p.fy=r[5];p.en=r[6];p.air=max(0,r[7]-since);p.airMax=r[8];p.stun=max(0,r[9]-since);p.hot=r[10];
+  p.shot=r[11]<0?null:{kind:SHOTS[r[11]],t:r[12]+since,dur:r[13],by:SIDES[r[14]]||'ai'};});
+ const b=a.b,n=next?.b,at=n?flip?[50-n[2],FULL-n[3],n[4]]:[n[2],n[3],n[4]]:null,k=at?u:0,from=b[7]?{x:b[7][0],y:b[7][1],z:b[7][2]}:null;
+ s.ball={s:BALL[b[0]],h:b[1]<0?undefined:b[1],x:at?lerp(b[2],at[0],k):b[2],y:at?lerp(b[3],at[1],k):b[3],z:at?lerp(b[4],at[2],k):b[4],t:min(b[6]||9,b[5]+since),dur:b[6],from,arc:b[8],timing:TIMING[b[9]]};
+ if(s.phase==='over')s.over={winner:a.o};
+ return s;
+}
+
+// ---- the device that runs the game ----
+// Running the game would be an unfair edge, because your own moves would land instantly. So this device plays by the same
+// rules as the other one: `sim` is the real game, `game` is what you see, and your controls and picture are held back
+// by the same delay the other player has (never more than a sixth of a second).
+const blank=()=>({x:0,y:0,shoot:false,sprint:false,fill:-1,remote:true});
+export function hostGame({sim,game,send,lead=3}){
+ const seats={you:{in:blank(),queue:[]},cpu:{in:blank(),queue:[]}},id=Math.random().toString(36).slice(2,8),wire=[],sentAt=new Map();
+ let clock=0,heard=-99,sent=-9,started=false,wait=lead,done=0,lag=.05,n=0;
+ const near=joinGame({game,seat:'you',send:m=>{if(m.k==='i')wire.push({at:clock+lag,m});}});
+ const here=()=>clock-heard<QUIET,rest=()=>{for(const seat of Object.values(seats)){seat.queue.length=0;Object.assign(seat.in,blank());}};
+ const take=(far,m)=>{far.x=clamp(Number(m.x)||0,-1,1);far.y=clamp(Number(m.y)||0,-1,1);far.sprint=Boolean(m.r);if(m.h&&!far.shoot)far.fill=-1;if(!m.h&&far.shoot&&m.f>=0)far.fill=clamp(Number(m.f),0,1.28);far.shoot=Boolean(m.h);for(const [key,value] of Array.isArray(m.a)?m.a:[])if(TAPS.includes(key))far[key]=value;};
+ return {
+  host:true,lead:near.lead,get lag(){return lag;},
+  get status(){return sim.phase==='over'?{kind:'over'}:started&&here()?{kind:'live'}:here()?{kind:'count',n:Math.ceil(wait)}:{kind:'wait',seconds:clock-max(0,heard)};},
+  receive(m){
+   if(!m||m.f0!=='guest')return;heard=clock;
+   const went=sentAt.get(m.n);if(went!==undefined){const there=clamp((clock-went-(Number(m.q)||0))/2,0,.16);lag=lerp(lag,there,.12);}
+   if(m.k==='i'){seats.cpu.queue.push(m);return;}
+   if(m.k==='hi'){if(!started&&m.snap&&sim.t<.5&&sim.phase!=='over'&&Array.isArray(m.snap.p)&&m.snap.p.length===sim.P.length){unpack(sim,m.snap);putStats(sim,m.snap.st);resumeCourt(sim);}sent=-9;}
+  },
+  step(dt,input){
+   clock+=dt;
+   if(sim.phase!=='over'){
+    if(!here()){if(started){started=false;wait=2;}rest();}
+    else if(!started){rest();wait-=dt;if(wait<=0)started=true;}
+    else{for(const seat of Object.values(seats)){if(seat.queue.length)take(seat.in,seat.queue.shift());while(seat.queue.length>5)take(seat.in,seat.queue.shift());}stepCourt(sim,dt,seats.you.in,seats.cpu.in);}
+   }else done+=dt;
+   if(done<6&&clock-sent>=(started?SEND_EVERY:.25)){sent=clock;sentAt.set(++n,clock);sentAt.delete(n-60);const m={...pack(sim,{g:id,n,w:started?0:here()?round(max(.01,wait)):-1,...(n%24===0?{st:statRows(sim)}:{})}),f0:'host'};send(m);wire.push({at:clock+lag,m});}
+   for(let i=0;i<wire.length;)if(wire[i].at<=clock){const {m}=wire.splice(i,1)[0];if(m.f0==='host')near.receive(m);else seats.you.queue.push(m);}else i++;
+   near.step(dt,input);
+  },
+ };
+}
+
+// ---- the other player, and anyone watching ----
+export function joinGame({game:s,send,seat='cpu',watch=false}){
+ const buffer=[],waiting=[],lead={x:0,y:0},ctrl=seat==='you'?'ctrl':'ctrl2';
+ let clock=0,play=null,from=null,next=0,last=-99,said=-9,hello=-9,newest=null,offering=false,offers=0,was={x:0,y:0,h:0,r:0},taps=[],meter=null,held=false,me=null,w=-1;
+ const speak=(input,fill)=>{const m={k:'i',f0:'guest',x:round(input.x||0),y:round(input.y||0),h:held?1:0,r:input.sprint?1:0,n:newest?.n,q:round(clock-last)};if(fill!==undefined)m.f=round(fill);if(taps.length)m.a=taps;taps=[];was=m;said=clock;send(m);};
+ return {
+  host:false,lead:watch?null:lead,
+  get status(){return s.phase==='over'?{kind:'over'}:clock-last>1.6?{kind:'wait',seconds:clock-max(0,last)}:w>0?{kind:'count',n:Math.ceil(w)}:w<0?{kind:'hold'}:{kind:'live'};},
+  receive(m){
+   if(!m||m.f0!=='host'||m.k!=='s'||!Array.isArray(m.p)||m.p.length!==s.P.length)return;
+   // The other device started over (a reload, say). Hand it the game we still have before listening to its empty one.
+   if(!watch&&from!==null&&m.g!==from&&newest&&m.t<newest.t-1&&offers<8){if(!offering){offering=true;hello=-9;}return;}offering=false;offers=0;
+   last=clock;w=m.w;if(m.g!==from){from=m.g;buffer.length=0;waiting.length=0;next=newest?0:m.ei+m.e.length;play=null;}
+   if(buffer.length&&m.t<buffer.at(-1).t)return;newest=m;if(buffer.at(-1)?.t===m.t)buffer[buffer.length-1]=m;else buffer.push(m);if(buffer.length>30)buffer.shift();
+   m.e.forEach((event,i)=>{if(m.ei+i>=next){waiting.push(event);next=m.ei+i+1;}});
+   if(m.st)s.lateStats=m.st;if(Array.isArray(m.m))s.mods=new Set(m.m);
+  },
+  step(dt,input){
+   clock+=dt;
+   if(!watch&&s.phase!=='over'&&(offering||clock-last>.8)&&clock-hello>.6){hello=clock;if(offering)offers++;send({k:'hi',f0:'guest',...(newest?{snap:{...newest,e:[],st:s.lateStats}}:{})});}
+   if(newest){
+    // Follow the other device's clock a touch behind the newest picture, easing instead of jumping.
+    const aim=newest.t-DELAY+(w===0?min(clock-last,.12):0);if(play===null||Math.abs(aim-play)>.6)play=aim;else if(w===0||play<aim)play+=dt*clamp(1+(aim-play)*2.2,.6,1.5);
+    while(buffer.length>1&&buffer[1].t<=play)buffer.shift();const a=buffer[0],b=buffer[1],u=b?clamp((play-a.t)/(b.t-a.t||1),0,1):0,since=clamp(play-a.t,0,.25);unpack(s,a,b,u,since);
+    for(let i=0;i<waiting.length;)if(waiting[i].at<=play+.02||s.phase==='over'){s.events.push({id:s.events.length+1,...waiting[i]});waiting.splice(i,1);}else i++;
+    if(s.phase==='over')putStats(s,s.lateStats);
+   }
+   if(watch||s.phase==='over'){for(const key of TAPS)input[key]=false;return;}
+   const p=s.P[s[ctrl]];if(p!==me){me=p;lead.x=lead.y=0;}
+   for(const key of TAPS)if(input[key]){taps.push([key,input[key]]);input[key]=false;}
+   // Shooting: the meter you see is the one that counts.
+   const pressed=Boolean(input.shoot);let fill;
+   if(pressed&&!held){held=true;const dur=s.phase==='live'&&w===0?jumperFrom(s,p):0;meter=dur?{p,t:0,dur,after:0}:null;speak(input);}
+   else if(meter&&!meter.free){meter.t+=dt;fill=meter.t/meter.dur;if(!pressed||fill>=1.28){held=false;meter.free=true;speak(input,min(1.28,fill));}}
+   else if(!pressed&&held){held=false;speak(input);}
+   if(!pressed&&held===false&&meter?.free){meter.after+=dt;if(meter.after>.9||s.ball.s!=='held'||s.ball.h!==meter.p.id)meter=null;}
+   else if(meter&&!meter.free&&meter.t>.7&&(s.ball.s!=='held'||s.ball.h!==meter.p.id))meter=null;
+   if(meter)meter.p.shot={kind:'jump',t:meter.t,dur:meter.dur,by:seat};
+   else if(p.shot?.kind==='jump'&&p.shot.by===seat)p.shot=null;
+   if(clock-said>.4||taps.length||((Math.abs(was.x-(input.x||0))+Math.abs(was.y-(input.y||0))>.08||was.r!==(input.sprint?1:0))&&clock-said>.065))speak(input);
+   // Your own player moves the moment you push the stick, and settles onto the real spot as the answer comes back.
+   const stick=hypot(input.x||0,input.y||0),free=w===0&&(s.phase==='live'||s.phase==='inbound')&&!p.shot&&p.stun<=0,k=facing(s,seat),top=topOf(s,p)*(input.sprint&&p.en>14?1.17:1)/max(1,stick),fade=exp(-dt*(free?3.4:9));
+   if(free&&stick>.12){lead.x+=((input.x||0)*top-p.vx*k)*dt;lead.y+=((input.y||0)*top-p.vy*k)*dt;}else if(free){lead.x-=p.vx*k*dt*.5;lead.y-=p.vy*k*dt*.5;}
+   lead.x*=fade;lead.y*=fade;const far=hypot(lead.x,lead.y);if(far>2.6){lead.x*=2.6/far;lead.y*=2.6/far;}
+  },
+ };
+}

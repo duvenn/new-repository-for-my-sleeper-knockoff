@@ -1,7 +1,8 @@
 // One NBA game, possession by possession. Ratings, minutes, fatigue, morale, home court and the coach's
 // plan all move the odds. The box score is always added up from the plays, so the two never disagree.
-import {healthy,skill} from './people.js';
-import {seeded} from './league.js';
+import {healthy,rate} from './people.js';
+import {has} from './traits.js';
+import {callShot,shotSpot} from './calls.js';
 
 const {min,max,round,floor}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 export const PLANS={pace:{slow:['Grind it out',-4],normal:['Balanced',0],fast:['Push the pace',5]},attack:{balanced:['Balanced'],threes:['Let it fly'],paint:['Attack the rim'],star:['Run it through your star']},defense:{balanced:['Balanced'],pressure:['Full pressure'],paint:['Protect the paint'],perimeter:['Chase shooters']}};
@@ -20,7 +21,7 @@ export function pickStarters(players){
 const MINUTES=[35.5,34.5,33,31,29,23,19.5,16,11.5,7];
 export function autoRotation(roster){
  const fit=roster.filter(healthy).sort((a,b)=>worth(b)-worth(a));if(fit.length<=5)return Object.fromEntries(fit.map(p=>[p.id,240/max(1,fit.length)]));
- const starters=pickStarters(fit),inFive=new Set(starters.map(p=>p.id)),bench=fit.filter(p=>!inFive.has(p.id)),line=[...[...starters].sort((a,b)=>worth(b)-worth(a)),...bench].slice(0,10),raw=line.map((p,i)=>MINUTES[i]*(p.age>=35?.93:1)*(p.fatigue>75?.86:1));
+ const starters=pickStarters(fit),inFive=new Set(starters.map(p=>p.id)),bench=fit.filter(p=>!inFive.has(p.id)),order=[...[...starters].sort((a,b)=>worth(b)-worth(a)),...bench],line=order.slice(0,10),raw=line.map((p,i)=>(p.mins?MINUTES[i]*.35+p.mins*.65:MINUTES[i]*(p.age>=35?.93:1))*(p.fatigue>75?.86:1));
  return settle(line,raw);
 }
 // Scales minutes to exactly 240 with nobody over 42.
@@ -48,57 +49,73 @@ export function teamRating(roster,saved){
 }
 export const winChance=(mine,theirs,home)=>clamp(1/(1+Math.exp(-((mine-theirs)*.105+(home?.22:-.22)))),.04,.96);
 
+// Substitutions: whoever is furthest behind his planned minutes comes in, starters open, best five close.
+function nextFive(side,quarter,slot,slots,timeLeft,margin){
+ const close=quarter>=4&&slot>=slots-2;
+ if(quarter===1&&slot<2||quarter===3&&slot<1){side.five=side.starters.map(pid=>side.line.find(p=>p.id===pid)).filter(Boolean);}
+ else if(close&&margin<14){side.five=pickStarters(side.line.filter(p=>side.minutes[p.id]>=14));}
+ else{const need=p=>side.left.get(p.id)/max(3,timeLeft)+(side.five.includes(p)?.08:0)-(margin>24&&quarter>=4&&side.starters.includes(p.id)?1:0),order=[...side.line].sort((a,b)=>need(b)-need(a)),five=[];
+  for(const p of order){if(five.length===5)break;if(five.filter(q=>(q.position==='C')===(p.position==='C')).length>=(p.position==='C'?1:5)&&order.length>6&&p.position==='C')continue;five.push(p);}
+  for(const p of order)if(five.length<5&&!five.includes(p))five.push(p);side.five=five;}
+ if(side.five.length<5)for(const p of side.line)if(side.five.length<5&&!side.five.includes(p))side.five.push(p);
+}
+// Usage only means something next to the four men beside you. This walks through a normal night's lineups and nudges
+// each player until his share of the plays gives him what he really averages.
+const PLAYS=113;
+export function tuneTeam(list){
+ const {minutes,starters}=rotationFor(list,null),line=list.filter(p=>minutes[p.id]>0);if(line.length<5)return;
+ const side={line,minutes,starters,left:new Map(line.map(p=>[p.id,minutes[p.id]])),five:[]},fives=[];
+ for(let n=0;n<24;n++){nextFive(side,floor(n/6)+1,n%6,6,48-n*2,8);fives.push(side.five);for(const p of side.five)side.left.set(p.id,side.left.get(p.id)-2);}
+ const floorTime=new Map(line.map(p=>[p.id,fives.filter(f=>f.includes(p)).length*2])),use=new Map(line.map(p=>[p.id,rate(p,'use')])),start=new Map(use);
+ const goal=new Map(line.map(p=>{const m=floorTime.get(p.id);return [p.id,p.fit?.use&&p.mins&&m?rate(p,'use')*p.mins*clamp(m/p.mins,.6,1.2)**.15:0];}));
+ for(let pass=0;pass<60;pass++){const got=new Map(line.map(p=>[p.id,0]));for(const five of fives){let total=0;for(const p of five)total+=use.get(p.id);for(const p of five)got.set(p.id,got.get(p.id)+PLAYS/24*use.get(p.id)/total);}
+  for(const p of line){const want=goal.get(p.id);if(want)use.set(p.id,clamp(use.get(p.id)*(want/max(.3,got.get(p.id)))**(.5*clamp((want/22)**2,.04,1)),start.get(p.id)*.5,start.get(p.id)*2.2));}}
+ for(const p of line)if(goal.get(p.id))p.fit={...p.fit,use:Number((p.fit.use*use.get(p.id)/start.get(p.id)).toFixed(3))};
+}
+
 // ---- the game ------------------------------------------------------------------------------------------------
 const LINE=()=>({pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,fgm:0,fga:0,threes:0,threeAtt:0,ftm:0,fta:0,pm:0});
-function pick(list,weight,random){let total=0;const w=list.map(p=>{const v=max(.001,weight(p));total+=v;return v;});let roll=random()*total;for(let i=0;i<list.length;i++){roll-=w[i];if(roll<=0)return list[i];}return list[list.length-1];}
+function pick(list,weight,random){let total=0;const w=list.map(p=>{const v=max(.0005,weight(p));total+=v;return v;});let roll=random()*total;for(let i=0;i<list.length;i++){roll-=w[i];if(roll<=0)return list[i];}return list[list.length-1];}
 const clockText=s=>String(floor(s/60)).padStart(2,'0')+':'+String(floor(s%60)).padStart(2,'0');
-const TEXT={
- rim:[p=>p+' finishes at the rim.',p=>p+' gets all the way to the basket.',p=>p+' goes up and lays it in.',p=>p+' powers it home.'],mid:[p=>p+' pulls up and hits it.',p=>p+' knocks down the jumper.',p=>p+' rises over his man and scores.'],
- three:[p=>p+' buries a three.',p=>p+' lets it go from deep. Good.',p=>p+' hits from the wing.',p=>p+' cashes the open three.'],miss:[p=>p+' misses.',p=>p+' can’t get it to fall.',p=>p+' leaves it short.',p=>p+' rims out.'],missThree:[p=>p+' misses from three.',p=>p+' is off from deep.'],
-};
+// Everything about a player that stays the same all game, looked up once.
+const sheet=p=>({use:rate(p,'use'),lose:rate(p,'lose'),foul:rate(p,'foul'),deep:clamp(rate(p,'deep'),0,.95),three:rate(p,'three'),two:rate(p,'two'),line:clamp(rate(p,'line'),.3,.97),ast:rate(p,'ast'),reb:rate(p,'reb'),stl:rate(p,'stl'),blk:rate(p,'blk'),rim:clamp(.56+(p.skills[0]-p.skills[1])*.011,.15,.95),clutch:has(p,'clutch')});
 // side: {code, roster, rotation, plan, boost}. boost is a small edge from morale, rivalry or difficulty.
 export function playGame({home,away,random=Math.random,watch=false,playoffs=false,id='game'}){
  const sides=[away,home].map((side,k)=>{const {minutes,starters}=rotationFor(side.roster,side.rotation),line=side.roster.filter(p=>minutes[p.id]>0),plan={...DEFAULT_PLAN,...(side.plan||{})};
-  return {...side,plan,k,starters,minutes,line,stats:new Map(line.map(p=>[p.id,LINE()])),left:new Map(line.map(p=>[p.id,minutes[p.id]])),played:new Map(line.map(p=>[p.id,0])),score:0,quarters:[],five:[],form:new Map(line.map(p=>[p.id,(random()+random()+random()-1.5)*7])),edge:(side.boost||0)+(k===1?.0032:-.0032),star:[...line].sort((a,b)=>b.load*b.overall-a.load*a.overall)[0]?.id};});
- const [A,H]=sides,plays=[],emit=(side,quarter,clock,player,text,points,deltas)=>{for(const [pid,key,n] of deltas){const s=A.stats.get(pid)||H.stats.get(pid);if(s)s[key]+=n;}if(points){side.score+=points;const foe=side===A?H:A;for(const p of side.five)side.stats.get(p.id).pm+=points;for(const p of foe.five)foe.stats.get(p.id).pm-=points;}
-  if(watch)plays.push({id:'p'+plays.length,quarter,clock:clockText(clock),team:side===H?'home':'away',player:player.name,playerId:player.id,text,points,homeScore:H.score,awayScore:A.score,d:deltas,five:[A.five.map(p=>p.id),H.five.map(p=>p.id)]});};
- const say=(kind,name)=>watch?TEXT[kind][floor(random()*TEXT[kind].length)](name):'';
+  return {...side,plan,k,starters,minutes,line,r:new Map(line.map(p=>[p.id,sheet(p)])),stats:new Map(line.map(p=>[p.id,LINE()])),left:new Map(line.map(p=>[p.id,minutes[p.id]])),played:new Map(line.map(p=>[p.id,0])),score:0,quarters:[],five:[],form:new Map(line.map(p=>[p.id,(random()+random()+random()-1.5)*7])),edge:(side.boost||0)+(k===1?.0045:-.0045),star:[...line].sort((a,b)=>b.load*b.overall-a.load*a.overall)[0]?.id};});
+ const [A,H]=sides,plays=[],emit=(side,quarter,clock,player,text,points,deltas,extra)=>{for(const [pid,key,n] of deltas){const s=A.stats.get(pid)||H.stats.get(pid);if(s)s[key]+=n;}if(points){side.score+=points;const foe=side===A?H:A;for(const p of side.five)side.stats.get(p.id).pm+=points;for(const p of foe.five)foe.stats.get(p.id).pm-=points;}
+  if(watch)plays.push({id:'p'+plays.length,quarter,clock:clockText(clock),team:side===H?'home':'away',player:player.name,playerId:player.id,text:typeof text==='function'?text():text,points,homeScore:H.score,awayScore:A.score,d:deltas,five:[A.five.map(p=>p.id),H.five.map(p=>p.id)],hoop,...extra});};
  const lift=(p,side)=>side.form.get(p.id)-(p.fatigue>50?(p.fatigue-50)*.07:0);
- // Substitutions: whoever is furthest behind his planned minutes comes in, starters open, best five close.
- const sub=(side,quarter,slot,slots,timeLeft)=>{
-  const close=quarter>=4&&slot>=slots-2,margin=Math.abs(H.score-A.score);
-  if(quarter===1&&slot<2||quarter===3&&slot<1){side.five=side.starters.map(pid=>side.line.find(p=>p.id===pid)).filter(Boolean);}
-  else if(close&&margin<14){side.five=pickStarters(side.line.filter(p=>side.minutes[p.id]>=14));}
-  else{const need=p=>side.left.get(p.id)/max(3,timeLeft)+(side.five.includes(p)?.08:0)-(margin>24&&quarter>=4&&side.starters.includes(p.id)?1:0),order=[...side.line].sort((a,b)=>need(b)-need(a)),five=[];
-   for(const p of order){if(five.length===5)break;if(five.filter(q=>(q.position==='C')===(p.position==='C')).length>=(p.position==='C'?1:5)&&order.length>6&&p.position==='C')continue;five.push(p);}
-   for(const p of order)if(five.length<5&&!five.includes(p))five.push(p);side.five=five;}
-  if(side.five.length<5)for(const p of side.line)if(side.five.length<5&&!side.five.includes(p))side.five.push(p);
- };
+ const sub=(side,quarter,slot,slots,timeLeft)=>nextFive(side,quarter,slot,slots,timeLeft,Math.abs(H.score-A.score));
+ let hoop='home',fresh=null;// how the last trip ended, so a steal can turn into a fast break
  const attack=(O,D,quarter,clock)=>{
-  const five=O.five,foes=D.five,mean=(list,i)=>list.reduce((s,p)=>s+p.skills[i],0)/list.length,plan=O.plan,guard=D.plan.defense;
-  const stop=mean(foes,8)-74.5,rimStop=(max(...foes.map(p=>p.skills[6]))-80)*.35+stop*.8,edge=O.edge-D.edge-clamp((O.score-D.score)*.0017,-.03,.04);
+  const five=O.five,foes=D.five,mean=(list,i)=>list.reduce((s,p)=>s+p.skills[i],0)/list.length,plan=O.plan,guard=D.plan.defense,r=p=>O.r.get(p.id),d=p=>D.r.get(p.id),run=fresh==='steal'&&random()<.5;fresh=null;hoop=O===H?'home':'away';
+  const stop=mean(foes,8)-LEVEL.defense,rimStop=(max(...foes.map(p=>p.skills[6]))-LEVEL.rim)*.3+stop*.8,edge=O.edge-D.edge-clamp((O.score-D.score)*.0017,-.03,.04),tense=quarter>=4&&clock<180&&Math.abs(O.score-D.score)<=8,say=(kind,p,extra={})=>()=>callShot(kind,p,{random,run,quarter,clock,O,D,...extra});
   for(let chance=0;chance<3;chance++){
-   const shooter=pick(five,p=>{const s=p.skills;return p.load**.62*max(.2,1+(lift(p,O))*.012)*(plan.attack==='star'&&p.id===O.star?1.35:1)*(quarter>=4&&clock<180?1+max(0,p.overall-80)*.04:1)*max(.35,(s[0]+s[1]+s[2])/3/76);},random),s=shooter.skills,plus=lift(shooter,O);
-   const lose=clamp(.142-(s[3]-76)*.0016+(mean(foes,5)-74)*.0016+(guard==='pressure'?.016:0)+(plan.pace==='fast'?.008:0)-edge*.3,.06,.22);
-   if(chance===0&&random()<lose){const thief=random()<.6?pick(foes,p=>Math.exp((p.skills[5]-74)*.075),random):null;emit(O,quarter,clock,shooter,thief?thief.name+' strips '+shooter.name+'.':shooter.name+' turns it over.',0,[[shooter.id,'tov',1],...(thief?[[thief.id,'stl',1]]:[])]);return;}
+   const shooter=pick(five,p=>r(p).use*max(.2,1+lift(p,O)*.012)*(plan.attack==='star'&&p.id===O.star?1.3:1)*(quarter>=4&&clock<180?1+max(0,p.overall-80)*.035:1),random),s=shooter.skills,me=r(shooter),plus=lift(shooter,O)+(tense&&me.clutch?9:0);
+   const lose=clamp(me.lose+(mean(foes,5)-LEVEL.steal)*.0012+(guard==='pressure'?.016:0)+(plan.pace==='fast'?.007:0)-edge*.3,.02,.34);
+   if(random()<lose){const thief=random()<clamp(foes.reduce((n,p)=>n+d(p).stl,0)*48/13.8,.3,.82)?pick(foes,p=>d(p).stl,random):null;
+    if(thief){emit(D,quarter,clock,thief,say('steal',thief,{from:shooter}),0,[[shooter.id,'tov',1],[thief.id,'stl',1]],{k:'steal'});fresh='steal';}else emit(O,quarter,clock,shooter,say('turnover',shooter),0,[[shooter.id,'tov',1]],{k:'tov'});return;}
    // Trips to the line.
-   const drawn=clamp(.108+(s[0]-78)*.0022+(guard==='pressure'?.022:0)+(plan.attack==='paint'?.018:plan.attack==='threes'?-.014:0),.04,.22);
-   if(random()<drawn){const sure=clamp(.752+(s[1]-78)*.0055,.45,.94),a=random()<sure?1:0,b=random()<sure?1:0,n=a+b;emit(O,quarter,clock,shooter,n===2?shooter.name+' makes both free throws.':n?shooter.name+' splits the free throws.':shooter.name+' misses both free throws.',n,[[shooter.id,'fta',2],...(n?[[shooter.id,'ftm',n],[shooter.id,'pts',n]]:[])]);return;}
-   const wantThree=clamp(.355+(s[2]-76)*.0135+(plan.attack==='threes'?.085:plan.attack==='paint'?-.085:0)-(guard==='perimeter'?.035:0),.015,.72),wantRim=clamp(.56+(s[0]-s[1])*.011+(plan.attack==='paint'?.1:0),.2,.93),kind=random()<wantThree?'three':random()<wantRim?'rim':'mid';
-   const passer=random()<(kind==='three'?.8:kind==='rim'?.56:.44)+(mean(five,4)-74)*.006?pick(five.filter(p=>p!==shooter),p=>Math.exp((p.skills[4]-74)*.07)*(.6+p.load*.4),random):null;
-   const helped=passer?.012+(passer.skills[4]-74)*.0012:-.012,tired=chance?.02:0;
-   const hit=clamp((kind==='three'?.337+(s[2]-78)*.0044:kind==='rim'?.642+(s[0]-78)*.0052:.428+(s[1]-78)*.005)+plus*.0032+helped+edge+tired-(kind==='rim'?rimStop*.0052:stop*.0042)-(playoffs?.012:0)
-    -(guard==='paint'?(kind==='rim'?.03:kind==='three'?-.014:0):guard==='perimeter'?(kind==='three'?.022:kind==='rim'?-.022:0):guard==='pressure'?-.008:0)-(five.filter(p=>p.skills[2]>=74).length<2?.018:0),.08,.86);
-   const three=kind==='three'?1:0,points=three?3:2;
-   if(random()<hit){emit(O,quarter,clock,shooter,say(kind,shooter.name)+(passer&&watch?' '+passer.name+' with the assist.':''),points,[[shooter.id,'pts',points],[shooter.id,'fgm',1],[shooter.id,'fga',1],...(three?[[shooter.id,'threes',1],[shooter.id,'threeAtt',1]]:[]),...(passer?[[passer.id,'ast',1]]:[])]);return;}
-   const wall=!three&&random()<clamp(.185+(max(...foes.map(p=>p.skills[6]))-82)*.0045,.06,.34)?pick(foes,p=>Math.exp((p.skills[6]-74)*.092),random):null;
-   const crash=clamp(.255+(mean(five,7)-mean(foes,7))*.006-(three?.02:0),.13,.4),second=random()<crash,board=pick(second?five:foes,p=>Math.exp((p.skills[7]-74)*.033),random);
-   emit(O,quarter,clock,wall||shooter,(wall?wall.name+' blocks '+shooter.name+'.':say(three?'missThree':'miss',shooter.name))+(watch?' '+board.name+(second?' keeps it alive.':' rebounds.'):''),0,[[shooter.id,'fga',1],...(three?[[shooter.id,'threeAtt',1]]:[]),...(wall?[[wall.id,'blk',1]]:[]),[board.id,'reb',1]]);
+   if(random()<clamp(me.foul/(1-me.lose)+(guard==='pressure'?.02:0)+(plan.attack==='paint'?.014:plan.attack==='threes'?-.009:0),0,.42)){const a=random()<me.line?1:0,b=random()<me.line?1:0,n=a+b;emit(O,quarter,clock,shooter,say(n===2?'ft2':n?'ft1':'ft0',shooter),n,[[shooter.id,'fta',2],...(n?[[shooter.id,'ftm',n],[shooter.id,'pts',n]]:[])],{k:'ft',at:[25,19]});return;}
+   const wantThree=clamp(me.deep+(plan.attack==='threes'?.06:plan.attack==='paint'?-.06:0)-(guard==='perimeter'?.03:0)-(run?.2:0),0,.95),wantRim=clamp(me.rim+(plan.attack==='paint'?.1:0)+(run?.4:0),.15,.97),kind=random()<wantThree?'three':random()<wantRim?'rim':'mid',three=kind==='three';
+   const passer=random()<(three?.82:kind==='rim'?.57:.42)+(mean(five,4)-LEVEL.pass)*.006?pick(five.filter(p=>p!==shooter),p=>r(p).ast,random):null;
+   const helped=passer?.008+(passer.skills[4]-78)*.0009:-.012,tired=chance?.02:0,split=me.rim*.2;
+   const hit=clamp((three?me.three:kind==='rim'?me.two+(.2-split):me.two-split)+plus*.0032+helped+edge+tired+(run&&!three?.08:0)-(kind==='rim'?rimStop*.0052:stop*.0042)-(playoffs?.01:0)
+    -(guard==='paint'?(kind==='rim'?.03:three?-.014:0):guard==='perimeter'?(three?.022:kind==='rim'?-.022:0):guard==='pressure'?-.008:0)-(five.filter(p=>p.skills[2]>=74).length<2?.015:0),.06,.9);
+   const points=three?3:2,at=watch?shotSpot(kind,shooter,random):null,shot={k:'shot',kind,at,run};
+   if(random()<hit){emit(O,quarter,clock,shooter,say(kind,shooter,{made:true,passer,at,second:chance>0}),points,[[shooter.id,'pts',points],[shooter.id,'fgm',1],[shooter.id,'fga',1],...(three?[[shooter.id,'threes',1],[shooter.id,'threeAtt',1]]:[]),...(passer?[[passer.id,'ast',1]]:[])],{...shot,made:true,...(passer?{by:passer.id}:{})});return;}
+   const wall=!three&&random()<clamp(foes.reduce((n,p)=>n+d(p).blk,0)*48/22.5,.04,.45)?pick(foes,p=>d(p).blk,random):null;
+   const crash=clamp(.262+(mean(five,7)-mean(foes,7))*.006-(three?.02:0),.13,.4),second=random()<crash,board=pick(second?five:foes,p=>second?r(p).reb:d(p).reb,random);
+   if(wall)emit(D,quarter,clock,wall,say('block',wall,{from:shooter}),0,[[shooter.id,'fga',1],[wall.id,'blk',1]],{k:'block',at});
+   else emit(O,quarter,clock,shooter,say(three?'missThree':'miss',shooter,{at,kind,passer}),0,[[shooter.id,'fga',1],...(three?[[shooter.id,'threeAtt',1]]:[])],{...shot,made:false});
+   if(random()<.085)emit(second?O:D,quarter,max(0,clock-1),board,()=>'Off the rim and out of bounds.',0,[],{k:'out'});
+   else emit(second?O:D,quarter,max(0,clock-1),board,say(second?'oreb':'reb',board),0,[[board.id,'reb',1]],{k:second?'oreb':'reb'});
    if(!second)return;
   }
  };
  const pace=(PLANS.pace[A.plan.pace]?.[1]||0)+(PLANS.pace[H.plan.pace]?.[1]||0)+(random()-.5)*6-(playoffs?3:0),period=(quarter,minutes,slots)=>{
-  const before=[A.score,H.score],trips=round((99+pace)*minutes/48),length=minutes/slots;let done=0;
+  const before=[A.score,H.score],trips=round((LEVEL.trips+pace)*minutes/48),length=minutes/slots;let done=0;
   for(let slot=0;slot<slots;slot++){
    const timeLeft=quarter<=4?(4-quarter)*12+minutes-slot*length:minutes-slot*length;for(const side of sides)sub(side,quarter,slot,slots,timeLeft);
    const until=round(trips*(slot+1)/slots);
@@ -108,10 +125,12 @@ export function playGame({home,away,random=Math.random,watch=false,playoffs=fals
   A.quarters.push(A.score-before[0]);H.quarters.push(H.score-before[1]);
  };
  for(let quarter=1;quarter<=4;quarter++)period(quarter,12,6);
- let quarter=4;while(A.score===H.score){quarter++;if(quarter>12){const p=H.five[0];emit(H,quarter,1,p,p.name+' wins it at the line.',1,[[p.id,'fta',1],[p.id,'ftm',1],[p.id,'pts',1]]);H.quarters[H.quarters.length-1]++;break;}period(quarter,5,2);}
+ let quarter=4;while(A.score===H.score){quarter++;if(quarter>12){const p=H.five[0];emit(H,quarter,1,p,p.name+' wins it at the line.',1,[[p.id,'fta',1],[p.id,'ftm',1],[p.id,'pts',1]],{k:'ft',at:[25,19]});H.quarters[H.quarters.length-1]++;break;}period(quarter,5,2);}
  const box=side=>side.line.filter(p=>side.played.get(p.id)>0).map(p=>({id:p.id,name:p.name,position:p.position,overall:p.overall,minutes:round(side.played.get(p.id)),...side.stats.get(p.id)})).sort((a,b)=>side.starters.includes(b.id)-side.starters.includes(a.id)||b.minutes-a.minutes);
  return {id,home:home.code,away:away.code,homeScore:H.score,awayScore:A.score,homePlayers:box(H),awayPlayers:box(A),quarterScores:{home:H.quarters,away:A.quarters},...(watch?{playByPlay:plays}:{}),final:true};
 }
+// Where an average five sits on each scale. Everything above is measured from here.
+const LEVEL={defense:75.6,rim:85,steal:73.5,pass:75.5,trips:101};
 // The box score after the first n plays of a watched game, for taking over late.
 export function boxAt(game,n){
  const rows=new Map([...game.homePlayers,...game.awayPlayers].map(p=>[p.id,{...LINE()}]));let last=null;

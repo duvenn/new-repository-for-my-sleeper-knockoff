@@ -65,7 +65,7 @@ const CALLS=[
  {id:'coach',who:'Head coach',when:(s,r)=>r[5]&&r[4]&&r[4].overall-r[5].overall<=3?r[5]:null,text:(s,p)=>p.name+' has been outplaying a starter in practice. Say something to the group?',choices:[['Praise him in front of everyone','+7 morale for him, −3 for your fifth starter',(s,p,r)=>shiftAll(shiftAll(s,[p.id],7),[r[4].id],-3)],['Keep it private','+3 morale for him',(s,p)=>shiftAll(s,[p.id],3)]]},
 ];
 export function ring(state,random){
- if(state.phase!=='regular'||(state.calls||[]).some(call=>ringing(state,call)))return state;
+ if(state.phase!=='regular'||state.rules?.calls===false||(state.calls||[]).some(call=>ringing(state,call)))return state;
  const roster=rosterOf(state,state.franchise),recent=(state.calls||[]).slice(0,3).map(call=>call.kind),ready=CALLS.map(call=>({call,about:recent.includes(call.id)?null:call.when(state,roster)})).filter(x=>x.about);
  if(!ready.length)return state;const {call,about}=ready[Math.floor(random()*ready.length)];
  return {...state,calls:[{id:call.id+'-'+state.season+'-'+state.day,kind:call.id,who:call.who,day:state.day,season:state.season,about:about.kid?{old:about.old.id,kid:about.kid.id}:about.code?{code:about.code}:{id:about.id},text:call.text(state,about),choices:call.choices.map(([label,hint])=>({label,hint}))},...(state.calls||[])].slice(0,24)};
@@ -78,5 +78,5 @@ export function answerCall(state,id,index){
 }
 // A call nobody picks up goes away after two weeks.
 const ringing=(state,call)=>!call.answer&&call.season===state.season&&state.day-call.day<=14;
-export const openCall=state=>(state.calls||[]).find(call=>ringing(state,call))||null;
+export const openCall=state=>state.rules?.calls===false?null:(state.calls||[]).find(call=>ringing(state,call))||null;
 export {ALL_STAR_DAY,DEADLINE_DAY};

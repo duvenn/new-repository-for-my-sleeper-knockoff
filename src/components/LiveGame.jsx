@@ -6,20 +6,18 @@ import {teamInfo,teamLogo} from '../lib/mynba.js';
 
 const periodLabel=n=>n>4?'OT'+(n>5?n-4:''):'Q'+n;
 const nickname=abbr=>{const name=teamInfo(abbr)[1];return name.endsWith('Trail Blazers')?'Trail Blazers':name.split(' ').pop();};
-const hash=text=>[...String(text)].reduce((sum,char)=>(sum*31+char.charCodeAt(0))>>>0,7);
+const hash=text=>[...String(text)].reduce((sum,char)=>Math.imul(sum^char.charCodeAt(0),2654435761)>>>0,7);
 
-// Where the play happened, in the court's 940 x 500 space. Home attacks right.
+// Where the play happened, in the court's 940 x 500 space: ten units to the foot. Home attacks right.
 function spotFor(play){
  if(!play)return {x:470,y:250};
- const seed=hash(play.id),spread=(seed%100)/100,home=play.team==='home';
- let fromBaseline,y;
- if(play.points===3){const angle=(-68+spread*136)*Math.PI/180;fromBaseline=52+252*Math.cos(angle);y=250+225*Math.sin(angle);}
- else if(play.points===2){fromBaseline=62+spread*70;y=205+(seed%90);}
- else{fromBaseline=140+spread*150;y=110+(seed%280);}
- return {x:home?940-fromBaseline:fromBaseline,y};
+ const seed=hash(play.id),a=(seed%997)/997,b=((seed>>>10)%991)/991,home=(play.hoop||play.team)==='home';let [x,y]=play.at||[0,0];
+ if(!play.at){if(['reb','oreb','out'].includes(play.k)){x=25+(a-.5)*17;y=3.5+b*8;}else if(play.k==='steal'||play.k==='tov'){x=6+a*38;y=16+b*22;}else if(play.points===3){const t=(.1+a*.8)*Math.PI;x=25+Math.cos(t)*25;y=5+Math.sin(t)*25;}else{x=10+a*30;y=4+b*15;}}
+ return {x:home?940-y*10:y*10,y:home?x*10:500-x*10};
 }
+const MARK={reb:'Rebound',oreb:'Second chance',steal:'Steal',block:'Block',tov:'Turnover'};
 function Court({play,trail,photo}){
- const spot=spotFor(play);
+ const spot=spotFor(play),shot=play&&(play.k==='shot'||!play.k),rim=play&&(play.hoop||play.team)==='home'?887:53;
  return <svg className="lg-court" viewBox="0 0 940 500" role="img" aria-label="Basketball court showing the last play">
   <g className="lg-court-lines">
    <rect x="4" y="4" width="932" height="492" rx="6"/><path d="M470 4V496"/><circle cx="470" cy="250" r="60"/>
@@ -28,8 +26,9 @@ function Court({play,trail,photo}){
    <circle cx="194" cy="250" r="60"/><circle cx="746" cy="250" r="60"/>
    <path className="lg-rim" d="M40 220V280M900 220V280"/><circle className="lg-rim" cx="53" cy="250" r="9"/><circle className="lg-rim" cx="887" cy="250" r="9"/>
   </g>
-  {trail.map(item=>{const at=spotFor(item);return item.points?<circle key={item.id} className="lg-make" cx={at.x} cy={at.y} r="9"/>:<path key={item.id} className="lg-miss" d={`M${at.x-7} ${at.y-7}l14 14m0-14l-14 14`}/>;})}
-  {play&&<g key={play.id} className={'lg-ball '+(play.points?'made':'')} style={{transform:`translate(${spot.x}px,${spot.y}px)`}}><circle className="lg-ball-ring" r="26"/>{play.points&&photo?<g className="lg-face"><circle r="38"/><svg x="-38" y="-38" width="76" height="76" viewBox="0 0 76 76"><defs><clipPath id="lgFace"><circle cx="38" cy="38" r="35"/></clipPath></defs><image href={photo} x="-14" y="3" width="104" height="76" preserveAspectRatio="xMidYMin meet" clipPath="url(#lgFace)"/></svg></g>:<circle className="lg-ball-core" r="13"/>}</g>}
+  {trail.map((item,i)=>{const at=spotFor(item),dim={opacity:.25+.75*(i+1)/trail.length};return item.points||item.made?<circle key={item.id} className="lg-make" style={dim} cx={at.x} cy={at.y} r="9"/>:<path key={item.id} className="lg-miss" style={dim} d={`M${at.x-7} ${at.y-7}l14 14m0-14l-14 14`}/>;})}
+  {shot&&<path key={'arc'+play.id} className={'lg-arc '+(play.points?'made':'')} d={`M${spot.x} ${spot.y}Q${(spot.x+rim)/2} ${Math.min(spot.y,250)-Math.abs(spot.x-rim)*.28-30} ${rim} 250`}/>}
+  {play&&<g key={play.id} className={'lg-ball '+(play.points?'made':'')} style={{transform:`translate(${spot.x}px,${spot.y}px)`}}><circle className="lg-ball-ring" r="26"/>{photo?<g className="lg-face"><circle r="34"/><svg x="-34" y="-34" width="68" height="68" viewBox="0 0 76 76"><defs><clipPath id="lgFace"><circle cx="38" cy="38" r="35"/></clipPath></defs><image href={photo} x="-14" y="3" width="104" height="76" preserveAspectRatio="xMidYMin meet" clipPath="url(#lgFace)"/></svg></g>:<circle className="lg-ball-core" r="13"/>}{MARK[play.k]&&<text className="lg-tag" y={spot.y>430?-46:62} textAnchor="middle">{MARK[play.k]}</text>}</g>}
  </svg>;
 }
 function TeamScore({abbr,score,leading,record}){
@@ -84,7 +83,7 @@ export default function LiveGame({game,index,playing,speed,records={},photoFor=(
   <main className="lg-main">
    <div className="lg-stage">
     {final&&<div className="lg-winner"><Trophy size={22}/><span><b>{teamInfo(winner)[1]} win</b><small>By {Math.abs(game.homeScore-game.awayScore)} · result saved to your league</small></span></div>}
-    {!final&&<><div className="lg-floor"><Court play={last} photo={last?photoFor(last.playerId):null} trail={shown.slice(-9,-1)}/></div>
+    {!final&&<><div className="lg-floor"><Court play={last} photo={last?photoFor(last.playerId):null} trail={shown.slice(0,-1).filter(p=>(p.k==='shot'||!p.k||p.k==='block')&&p.quarter===period).slice(-28)}/></div>
     <div className="lg-call" aria-live="off">{last&&<CardPhoto key={'face-'+last.id} url={photoFor(last.playerId)} name={last.player}/>}<div>
      <small>{last?teamInfo(last.team==='home'?game.home:game.away)[1]:'Opening tip'}</small>
      <p key={last?.id||'tip'}>{last?.text||'The teams are lining up for the tip.'}</p>
@@ -96,7 +95,7 @@ export default function LiveGame({game,index,playing,speed,records={},photoFor=(
     <div className="lg-leaders">{scorers.map((player,i)=><div key={i}>{player&&<CardPhoto url={photoFor(player.id)} name={player.name}/>}<small>{i?game.home:game.away} top scorer</small><b>{player?.name||'No points yet'}</b><strong>{player?.pts??0}</strong></div>)}</div>
     {final&&!!total&&<div className="ui-seg lg-views"><button type="button" className={!showBox?'active':''} onClick={()=>setView('plays')}><ListOrdered size={15}/> Plays</button><button type="button" className={showBox?'active':''} onClick={()=>setView('box')}><BarChart3 size={15}/> Box score</button></div>}
     {showBox?<><div className="ui-seg lg-views">{['away','home'].map(side=><button type="button" key={side} className={boxTeam===side?'active':''} onClick={()=>setBoxTeam(side)}>{nickname(game[side])}</button>)}</div><BoxScore photoFor={photoFor} abbr={game[boxTeam]} players={game[boxTeam+'Players']}/></>
-     :<ol className="lg-feed">{shown.slice(-40).reverse().map(play=><li key={play.id} className={play.points?'scored':''}>
+     :<ol className="lg-feed">{shown.slice(-40).reverse().map(play=><li key={play.id} className={(play.points?'scored':'')+(play.k?' k-'+play.k:'')}>
       <CardPhoto url={photoFor(play.playerId)} name={play.player}/>
       <p>{play.text}<small>{play.team==='home'?game.home:game.away} · {periodLabel(play.quarter)} · {play.clock}</small></p>
       {play.points?<strong>{play.awayScore}-{play.homeScore}</strong>:<i/>}

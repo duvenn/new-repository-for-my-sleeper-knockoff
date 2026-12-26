@@ -1,4 +1,5 @@
 // Brings a franchise from the old MyNBA engine into the new one. The old save is never changed.
+import {traitsFor} from './traits.js';
 import {CODES,PLAYIN_DAY,ROUNDS,confOf,nick,roundStart,seeded} from './league.js';
 import {bump,marketPay,retires,rookiePay,summer} from './people.js';
 import {ROSTER_MAX,playerValue} from './market.js';
@@ -13,7 +14,7 @@ export function migrate(old,pool){
  let state=createLeague(pool,old.franchise,{season:2026,seed}),random=seeded(seed);const people=Object.fromEntries(Object.entries(state.people).map(([id,p])=>[id,{...p}])),dev=object(old.playerDevelopment),moves=object(old.playerTransactions);
  // Trades you made, players you made, and the training you put in all come along.
  for(const row of pool){const p=people[row.id];if(p&&moves[row.id]?.team&&CODES.includes(moves[row.id].team)){p.team=moves[row.id].team;p.contract??={pay:marketPay(p,2026),years:2};}}
- for(const made of Array.isArray(old.createdPlayers)?old.createdPlayers:[]){const model=createLeague([{...made,team:old.franchise,stats:{...made.stats}}],old.franchise,{season:2026,seed}).people[made.id];if(model){const by=made.overall-model.overall;bump(model,by);model.potential=Math.max(model.potential,clamp(made.overall+Math.max(0,27-made.age),made.overall,99));model.created=true;model.team=old.franchise;people[made.id]={...model,contract:{pay:marketPay(model,2026),years:3}};}}
+ for(const made of Array.isArray(old.createdPlayers)?old.createdPlayers:[]){const model=createLeague([{...made,team:old.franchise,stats:{...made.stats}}],old.franchise,{season:2026,seed}).people[made.id];if(model){const by=made.overall-model.overall;bump(model,by);model.potential=Math.max(model.potential,clamp(made.overall+Math.max(0,27-made.age),made.overall,99));model.created=true;model.traits??=traitsFor(model.id,model);model.team=old.franchise;people[made.id]={...model,contract:{pay:marketPay(model,2026),years:3}};}}
  for(const [id,row] of Object.entries(dev)){const p=people[id];if(p&&Number(row?.trainingSessions)>0&&p.team===old.franchise)bump(p,Math.min(6,Math.ceil(row.trainingSessions*.5)));}
  // The old engine had no draft. Years that already went by get their classes now, and everyone ages properly.
  for(let year=2026;year<season;year++){

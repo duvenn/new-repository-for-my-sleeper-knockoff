@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {skipIntro,rememberPlace,resumeOnce} from '../lib/resume.js';
 import {createPortal} from 'react-dom';
 import {Check,ChevronRight,Coins,Gamepad2,Home,Layers,Lock,LockOpen,PackageOpen,Plus,Search,Trash2,Users,Wand2,Wifi,X} from 'lucide-react';
 import {seedPlayers} from '../data/players.js';
@@ -93,9 +94,9 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const storageKey='courtside-myteam-v1:'+String(userId||'local');
  const [pool,setPool]=useState(seedPlayers.map(normalizePlayer));
  const [save,setSave]=useState(()=>normalizeSave(readLocal('courtside-myteam-v1:'+String(userId||'local')),seedPlayers));
- const [tab,setTab]=useState('home'),[search,setSearch]=useState(''),[position,setPosition]=useState('ALL'),[tier,setTier]=useState('ALL');
+ const [tab,setTab]=useState(()=>{const was=resumeOnce('vault');return ['play','packs','lineup','collection'].includes(was)?was:'home';}),[search,setSearch]=useState(''),[position,setPosition]=useState('ALL'),[tier,setTier]=useState('ALL');
  const [selected,setSelected]=useState(null),[pickSlot,setPickSlot]=useState(null),[packType,setPackType]=useState('frostbite'),[packSession,setPackSession]=useState(null),[toast,setToast]=useState(''),[game,setGame]=useState(null),[claiming,setClaiming]=useState('');
- const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[showIntro,setShowIntro]=useState(true);
+ const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[showIntro,setShowIntro]=useState(()=>!skipIntro('myteam'));
  const [view,setView]=useState('mine'),[autoSell,setAutoSell]=useState(null),[contest,setContest]=useState(null),[online,setOnline]=useState(null),[searching,setSearching]=useState(false),[picking,setPicking]=useState(null),[packGroup,setPackGroup]=useState('winter');
  const ready=useRef(false),saveTimer=useRef(null),cloudReady=useRef(false),localTimer=useRef(null),latest=useRef(null);
  latest.current=save;
@@ -192,7 +193,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
   const drawn=openVaultPack(pool,LEGENDS,packType,{owned,boost}).map(pull=>makeCard(pull.player,pull));
   if(!drawn.length){notify('The player pool is still loading. Try again in a moment.');return;}
   setSave(s=>({...s,credits:s.credits-cost,freePacks:addPacks(s.freePacks,{...(free?{[packType]:-1}:{}),...(s.meter+1>=METER_SIZE?{[METER_REWARD]:1+(free&&packType===METER_REWARD?-1:0)}:{})}),meter:(s.meter+1)%METER_SIZE,packsOpened:s.packsOpened+1,collection:[...s.collection,...drawn]}));
-  sfx('rip');setPackSession({id:uid(),packType:config.id,name:config.name,cards:drawn,missingGuarantee:RARITY_ORDER.indexOf(drawn[0].rarity)<RARITY_ORDER.indexOf(config.guarantee.min)});
+  setPackSession({id:uid(),packType:config.id,name:config.name,cards:drawn,missingGuarantee:RARITY_ORDER.indexOf(drawn[0].rarity)<RARITY_ORDER.indexOf(config.guarantee.min)});
  };
  const claim=async event=>{
   if(claiming||isSyncing)return;
@@ -247,6 +248,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const pickGallery=useCallback(card=>{const own=latest.current.collection.find(item=>cardKey(item.player,item.rarity)===cardKey(card.player,card.rarity));setSelected(own||{...card,missing:true});},[]);
  const assignedIds=new Set(Object.values(save.lineup||{}).filter(Boolean));
  const benchFor=slot=>save.collection.filter(card=>fits(card.player,slot)).sort((a,b)=>cardRating(b)-cardRating(a));
+ useEffect(()=>{rememberPlace({vault:tab});},[tab]);
  const goTo=(id,next)=>{setTab(id);if(id==='collection')setView(next||'mine');window.scrollTo({top:0});};
  if(!isDeveloper&&!isTester)return <main className="mt-mode"><section className="ui-panel"><h2>Private beta</h2><p>HardwoodVault is open to testers right now.</p><button type="button" className="ui-btn" onClick={onBack}>Back to modes</button></section></main>;
  const introArt=(lineupCards.map(row=>photoFor(row.card)).filter(Boolean).length>=5?lineupCards.map(row=>photoFor(row.card)):[]).concat(stars.slice(0,12).map(p=>p.headshotUrl));
@@ -263,9 +265,9 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
   {!!(boostEvent||doubleEvent||mods.length||drops.length)&&<div className="le-bar">{doubleEvent&&<p><b>{credit}x credits on every win</b><span>{timeLeft(doubleEvent,live.now)} left</span></p>}{liveNow.filter(event=>event.kind==='mod'&&MODS[event.payload.mod]).map(event=><p key={event.id}><b>{MODS[event.payload.mod].name}</b><span>{timeLeft(event,live.now)} left</span></p>)}{boostEvent&&<p><b>{boost}x Diamond and Galaxy odds</b><span>{timeLeft(boostEvent,live.now)} left</span></p>}{drops.map(event=><button type="button" key={event.id} disabled={!!claiming||isSyncing} onClick={()=>claim(event)}><b>{event.kind==='credits'?Number(event.payload.amount).toLocaleString()+' free credits':event.payload.quantity+' free '+(PACK_TYPES[event.payload.pack]?.name||'packs')}</b><span>{claiming===event.id?'Claiming…':'Claim'}</span></button>)}</div>}
   {tab==='play'&&<div className="vp">
    {!lineupReady&&!isSyncing&&<button type="button" className="ui-btn vp-fix" onClick={autoPick}><Wand2 size={18}/> Auto-pick a lineup to play</button>}
-   {supabase&&userId&&<button type="button" className="vp-mode online" disabled={!lineupReady} onClick={goOnline}><span><small>{queue.searching?queue.searching+(queue.searching===1?' player is':' players are')+' looking for a game':queue.playing?queue.playing+(queue.playing===1?' game':' games')+' being played':'Matched with whoever’s next'}</small><b>Play online</b><em>Your five against theirs, first to 15</em></span><i><Wifi size={26}/></i></button>}
+   {supabase&&userId&&<button type="button" className="vp-mode online" disabled={!lineupReady} onClick={goOnline}><span><small>{queue.searching?queue.searching+(queue.searching===1?' player is':' players are')+' looking for a game':queue.playing?queue.playing+(queue.playing===1?' game':' games')+' being played':'Matched with whoever’s next'}</small><b>Play online</b><em>Full court against a real person, first to 15</em></span><i><Wifi size={26}/></i></button>}
    <button type="button" className="vp-mode climb" disabled={!lineupReady} onClick={startClimb}><span><small>{save.climb.lives} {save.climb.lives===1?'life':'lives'} left</small><b>The Climb</b><em>Floor {save.climb.floor} of 10, {FLOORS[save.climb.floor-1].rating} OVR, {(FLOORS[save.climb.floor-1].reward*credit).toLocaleString()} credits</em></span><ol aria-hidden="true">{FLOORS.map(row=><li key={row.floor} className={row.floor<save.climb.floor?'done':row.floor===save.climb.floor?'now':''}/>)}</ol></button>
-   <div className="vp-pair"><button type="button" className="vp-mode five" disabled={!lineupReady} onClick={()=>setPicking('quick')}><span><b>5 on 5</b><em>First to 15</em></span></button><button type="button" className="vp-mode three" disabled={!lineupReady} onClick={()=>setPicking('triples')}><span><b>3 on 3</b><em>First to 11</em></span></button></div>
+   <div className="vp-pair"><button type="button" className="vp-mode five" disabled={!lineupReady} onClick={()=>setPicking('quick')}><span><b>5 on 5</b><em>Full court, first to 15</em></span></button><button type="button" className="vp-mode three" disabled={!lineupReady} onClick={()=>setPicking('triples')}><span><b>3 on 3</b><em>Full court, first to 11</em></span></button></div>
    <button type="button" className="vp-mode contest" disabled={isSyncing||!save.collection.length} onClick={()=>setContest('pick')}><span><small>{save.contestBest?'Your best is '+save.contestBest:'25 shots, five racks'}</small><b>Three-point contest</b><em>{(250*credit).toLocaleString()} credits for first place</em></span></button>
    <p className="vp-small">{save.record.wins}–{save.record.losses}{save.record.streak>1?', '+save.record.streak+' in a row':''}. Win streaks pay up to 50% more. {5-save.record.wins%5} more {5-save.record.wins%5===1?'win':'wins'} for a free Prime Time pack.</p>
    {supabase&&userId&&<LiveGames supabase={supabase} userId={userId} onOpen={setOnline}/>}</div>}

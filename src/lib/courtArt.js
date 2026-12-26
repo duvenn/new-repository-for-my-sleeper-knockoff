@@ -23,13 +23,3 @@ export function makeSprite(card,colors,rim,onReady){
  img.src=faceUrl(url,260);return sprite;
 }
 export const SPRITE=[W,H];
-// The floor never changes during a game, so it is drawn once.
-export function paintFloor(view,tone,mark){
- const {s,sq}=view,w=Math.ceil(50*s),h=Math.ceil(47*s*sq),d=Math.min(2,globalThis.devicePixelRatio||1),out=sheet(Math.ceil(w*d),Math.ceil(h*d)),c=out.getContext('2d');c.scale(d,d);
- const wood=c.createLinearGradient(0,0,0,h);wood.addColorStop(0,'#b98650');wood.addColorStop(1,'#d9a768');c.fillStyle=wood;c.fillRect(0,0,w,h);
- const plank=s*1.25;for(let x=0,i=0;x<w;x+=plank,i++){for(let y=-(i%4)*h*.13,j=0;y<h;y+=h*.31,j++){c.fillStyle=['#00000010','#ffffff0c','#5a2f0e14','#00000006'][(i*7+j*3)%4];c.fillRect(x,y,plank-.5,h*.31-.6);}}
- const X=x=>x*s,Y=y=>y*s*sq;c.fillStyle=tone.paint;c.fillRect(X(17),0,X(16),Y(19));c.fillStyle=tone.paint+'55';c.beginPath();c.ellipse(X(25),Y(47),X(6),Y(6),0,Math.PI,Math.PI*2);c.fill();
- c.strokeStyle='#fffdf5';c.lineWidth=Math.max(1.6,s*.2);c.beginPath();c.rect(X(.3),Y(.3),X(49.4),Y(46.6));c.rect(X(17),0,X(16),Y(19));c.moveTo(X(31),Y(19));c.ellipse(X(25),Y(19),X(6),Y(6),0,0,Math.PI*2);c.moveTo(X(3),0);c.lineTo(X(3),Y(14));const a=Math.acos(22/23.75);c.ellipse(X(25),Y(5.3),X(23.75),Y(23.75),0,Math.PI-a,a,true);c.lineTo(X(47),0);c.moveTo(X(31),Y(47));c.ellipse(X(25),Y(47),X(6),Y(6),0,0,Math.PI,true);c.moveTo(X(29),Y(5.3));c.ellipse(X(25),Y(5.3),X(4),Y(4),0,0,Math.PI);c.stroke();
- c.save();c.translate(X(25),Y(35.5));c.scale(1,sq);c.globalAlpha=.2;c.fillStyle=tone.paint;c.textAlign='center';c.textBaseline='middle';c.font='italic 800 '+s*5.4+'px "Barlow Condensed","Arial Narrow",sans-serif';c.fillText(mark,0,0,X(40));c.restore();
- const shade=c.createRadialGradient(w/2,h*.42,h*.2,w/2,h*.5,h*1.05);shade.addColorStop(0,'#fff3d61f');shade.addColorStop(1,'#1a0b0466');c.fillStyle=shade;c.fillRect(0,0,w,h);return {img:out,w,h};
-}

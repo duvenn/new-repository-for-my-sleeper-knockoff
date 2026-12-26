@@ -1,7 +1,7 @@
 // Franchise saves. The new engine uses its own slot, on this device and in the cloud, so every save
 // made with the old engine stays exactly where it was.
 import {migrate} from './migrate.js';
-import {VERSION} from './season.js';
+import {VERSION,refresh} from './season.js';
 import {roundOf} from './league.js';
 
 export const LOCAL_KEY='courtside-franchise',OLD_KEY='courtside-mynba-v2',SLOT='franchise',OLD_SLOT='main';
@@ -19,9 +19,9 @@ export async function persist(supabase,userId,state){if(!good(state))throw new E
 // Finds your franchise: newest of cloud and this device, otherwise the old engine's save, otherwise nothing yet.
 export async function loadFranchise(supabase,userId,pool){
  const local=readLocal(userId);
- if(!supabase||!userId)return local?{state:local,source:'local'}:{state:migrate(parse(store()?.getItem(OLD_KEY)),pool),source:'moved'};
+ if(!supabase||!userId)return local?{state:refresh(local,pool),source:'local'}:{state:migrate(parse(store()?.getItem(OLD_KEY)),pool),source:'moved'};
  const cloud=good(await readSlot(supabase,userId,SLOT));
- if(cloud||local){const newer=!cloud||(local&&String(local.updatedAt||'')>String(cloud.updatedAt||''));return {state:newer?local:cloud,source:newer?'local':'cloud'};}
+ if(cloud||local){const newer=!cloud||(local&&String(local.updatedAt||'')>String(cloud.updatedAt||''));return {state:refresh(newer?local:cloud,pool),source:newer?'local':'cloud'};}
  const old=await readSlot(supabase,userId,OLD_SLOT)||parse(store()?.getItem(OLD_KEY));
  return {state:migrate(old,pool),source:old?'moved':'new',old:Boolean(old)};
 }

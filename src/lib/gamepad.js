@@ -39,7 +39,7 @@ function scroller(){let el=scope().contains(doc().activeElement)?doc().activeEle
 const scroll=by=>{if(by)scroller()?.scrollBy({top:by});};
 // Bumpers flip the main tabs, triggers flip the row under them.
 function flip(where,by){const root=scope();for(const bar of root.querySelectorAll(where)){if(!seen(bar)||(root===doc().body&&bar.closest('.ui-overlay')))continue;const list=[...bar.querySelectorAll('button:not([disabled])')].filter(seen),at=list.findIndex(el=>el.classList.contains('active')||el.getAttribute('aria-current')||el.getAttribute('aria-pressed')==='true'||el.getAttribute('aria-selected')==='true');if(at<0||list.length<2)continue;const el=list[(at+by+list.length)%list.length];el.click();el.scrollIntoView({block:'nearest',inline:'center'});focus(el,true);return true;}return false;}
-const tabs=by=>flip('.ui-tabs,[role=tablist]',by)||flip('.sidebar nav,.mobile-bottom-nav',by);
+const tabs=by=>flip('.ui-tabs,[role=tablist]',by);
 const press=key=>globalThis.dispatchEvent(new KeyboardEvent('keydown',{key,code:key,bubbles:true}));
 function back(){
  const root=scope();if(root.matches('.modal-scrim')){(root.querySelector('.ui-close,[aria-label^=Close],[aria-label^=close],.modal-close')||root.querySelector('button'))?.click();return;}if(root.matches('.ui-overlay')){const n=doc().querySelectorAll('.ui-overlay').length;press('Escape');queueMicrotask(()=>setTimeout(()=>{if(doc().querySelectorAll('.ui-overlay').length>=n&&scope()===root&&!root.querySelector('.cg-pause,.cg-pad'))root.querySelector('.ui-close')?.click();},60));sfx('back');return;}

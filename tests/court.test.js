@@ -27,10 +27,24 @@ test('timing and a hand in your face change the shot',()=>{
  assert.ok(chance('perfect',0)>chance('good',0)&&chance('good',0)>chance('ok',0)&&chance('ok',0)>chance('bad',0));assert.ok(chance('good',0)>chance('good',1));
  assert.equal(C.gradeOf(p,C.METER),'perfect');assert.equal(C.gradeOf(p,.3),'bad');
 });
-test('online, the server decides whether the shot goes in',()=>{
- for(const made of [true,false]){
-  const s=C.createCourt({you:five(85),cpu:five(60),first:'you',moment:true,resolve:true,random:seeded(9)});let told=false;
-  for(let i=0;i<4000&&s.phase!=='over';i++){C.stepCourt(s,1/60,{x:0,y:0,shoot:i>70&&i<118});if(!told&&s.events.some(event=>event.kind==='shot')){told=true;C.setResult(s,made);}}
-  assert.ok(told);assert.equal(s.score.you>0,made);
+test('full court: the floor turns with the ball, everyone stays on it, and nobody has to take it back',()=>{
+ const s=C.createCourt({you:five(85),cpu:five(85),full:true,random:seeded(4)});let last=null,steps=0,turns=0,side=s.side;
+ while(s.phase!=='over'&&steps++<40000){
+  const input={x:Math.sin(steps/40),y:-Math.abs(Math.cos(steps/55)),shoot:steps%140<40,pass:steps%130===0,move:steps%170===0,steal:steps%60===0,jump:steps%75===0};C.stepCourt(s,1/60,input);assert.equal(s.clear,false);
+  const now=s.P.map(p=>C.worldOf(s,p));if(s.side!==side){turns++;side=s.side;}
+  if(last)now.forEach((p,i)=>assert.ok(Math.hypot(p.x-last[i].x,p.y-last[i].y)<4,'nobody jumps across the floor when the ball changes hands'));last=now;
+  for(const p of s.P)assert.ok(p.x>=0&&p.x<=50&&p.y>=0&&p.y<=94,`${p.x},${p.y}`);
  }
+ assert.equal(s.phase,'over');assert.ok(turns>10);assert.ok(s.events.some(event=>event.kind==='inbound'));
+});
+test('full court: both sides attack their own basket',()=>{
+ const s=C.simCourt(C.createCourt({you:five(85),cpu:five(85),full:true,random:seeded(8)}));assert.equal(s.phase,'over');
+ const t=C.createCourt({you:five(85),cpu:five(85),full:true,first:'cpu',random:seeded(8)});for(let i=0;i<4000&&!t.events.some(event=>event.kind==='make'&&t.P[event.p].side==='cpu');i++){C.stepCourt(t,1/60,null);if(t.ball.s==='shot'){const spot=C.worldOf(t,t.ball.from),mine=t.P[t.ball.shooter].side==='you';if(C.fromHoop(t.ball.from)<30)assert.equal(spot.y<47,mine);}}
+});
+test('two people can play at once, and neither side has an edge',()=>{
+ const random=seeded(21);let wins=0;const N=60;
+ for(let i=0;i<N;i++){const s=C.createCourt({you:five(85),cpu:five(85),full:true,pvp:true,sharp:.6,mateSharp:.6,random,first:i%2?'you':'cpu'}),a={x:0,y:0},b={x:0,y:0};
+  while(s.phase!=='over'&&s.t<900){for(const [input,seat,key] of [[a,'you','ctrl'],[b,'cpu','ctrl2']]){const me=s.P[s[key]],mine=s.ball.s==='held'&&s.ball.h===me.id;assert.equal(me.side,seat);input.x=0;input.y=mine?-1:0;input.shoot=mine&&(me.shot?me.shot.t<me.shot.dur*.8:C.fromHoop(me)<18);}C.stepCourt(s,1/60,a,b);}
+  wins+=s.over?.winner==='you';}
+ assert.ok(wins>N*.3&&wins<N*.7,String(wins));
 });
