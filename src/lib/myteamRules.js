@@ -1,7 +1,12 @@
+import { calculateNBAOverall } from './playerRatings.js';
+
 export const POSITIONS = ['PG','SG','SF','PF','C'];
 
 export function ratingOf(player) {
-  return Math.max(40, Math.min(99, Math.round(Number(player?.overall ?? player?.stats?.overall ?? player?.rating ?? 65) || 65)));
+  const stats = player?.stats || {};
+  if (stats.statsAvailable === true) return calculateNBAOverall(stats, player?.position);
+  const value = Number(player?.overall ?? stats.overall ?? player?.rating);
+  return Math.max(55, Math.min(96, Math.round(Number.isFinite(value) && value >= 55 ? value : 65)));
 }
 
 export function rarityOf(rating) {
