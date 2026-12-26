@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "coordinateSystem": "SVG viewBox 0 0 200 280; origin top-left; sprite feet baseline around y=245",
+  "note": "Pose sprites are original, static vector frames. Blend or sequence them using the durations and transitions below. They are not skeletal rigs.",
+  "actions": {
+    "idle": {
+      "frames": [
+        {
+          "sprite": "../players/actions/idle.svg",
+          "durationMs": 500
+        }
+      ],
+      "loop": true,
+      "blendInMs": 120,
+      "blendOutMs": 140
+    },
+    "dribble": {
+      "frames": [
+        {
+          "sprite": "../players/actions/dribble.svg",
+          "durationMs": 180
+        },
+        {
+          "sprite": "../players/actions/dribble.svg",
+          "durationMs": 180,
+          "mirror": true
+        }
+      ],
+      "loop": true,
+      "blendInMs": 90,
+      "blendOutMs": 100
+    },
+    "crossover": {
+      "frames": [
+        {
+          "sprite": "../players/actions/crossover.svg",
+          "durationMs": 240
+        },
+        {
+          "sprite": "../players/actions/dribble.svg",
+          "durationMs": 180
+        }
+      ],
+      "loop": false,
+      "blendInMs": 80,
+      "blendOutMs": 130
+    },
+    "jumpShot": {
+      "frames": [
+        {
+          "sprite": "../players/actions/jump-shot.svg",
+          "durationMs": 620
+        }
+      ],
+      "loop": false,
+      "blendInMs": 100,
+      "blendOutMs": 180
+    },
+    "layup": {
+      "frames": [
+        {
+          "sprite": "../players/actions/layup.svg",
+          "durationMs": 460
+        }
+      ],
+      "loop": false,
+      "blendInMs": 80,
+      "blendOutMs": 150
+    },
+    "dunk": {
+      "frames": [
+        {
+          "sprite": "../players/actions/dunk.svg",
+          "durationMs": 540
+        }
+      ],
+      "loop": false,
+      "blendInMs": 100,
+      "blendOutMs": 180
+    },
+    "contestBlock": {
+      "frames": [
+        {
+          "sprite": "../players/actions/contest-block.svg",
+          "durationMs": 420
+        }
+      ],
+      "loop": false,
+      "blendInMs": 100,
+      "blendOutMs": 160
+    },
+    "defensiveSlide": {
+      "frames": [
+        {
+          "sprite": "../players/actions/defensive-slide.svg",
+          "durationMs": 260
+        },
+        {
+          "sprite": "../players/actions/defensive-slide.svg",
+          "durationMs": 260,
+          "mirror": true
+        }
+      ],
+      "loop": true,
+      "blendInMs": 90,
+      "blendOutMs": 120
+    }
+  }
+}
