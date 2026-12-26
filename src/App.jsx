@@ -20,6 +20,7 @@ import MyCareerPreview from './components/MyCareerPreview.jsx';
 import AppSettings from './components/AppSettings.jsx';
 import {isDeveloperAccount} from './lib/dev.js';
 import {migrateExistingLocalMyNBASave} from './lib/mynbaCloud.js';
+import {refreshMyNBAPlayerPool} from './lib/mynbaPlayerPool.js';
 
 
 const NAV=[['menu','MyLEAGUE Home',Home],['events','Events',CalendarDays],['home','Overview',Activity],['matchups','Matchups',CalendarDays],['roster','Roster',Users],['players','Players',Search],['league','League',Trophy]];
@@ -97,6 +98,7 @@ function App(){
  const refresh=async()=>{const id=activeLeagueRef.current;if(!supabase||demo||!id)return;try{const b=await api.loadLeagueBundle(id);if(activeLeagueRef.current===id)setState(normalize(b,meIdRef.current));}catch(error){console.warn('Courtside sync:',error.message||error);}};
  useEffect(()=>{if(!supabase){setAuthReady(true);return;}let active=true;supabase.auth.getSession().then(async({data})=>{if(!active)return;let current=data.session;if(current){try{const refreshed=await supabase.auth.refreshSession();if(refreshed.data?.session)current=refreshed.data.session;}catch{}}if(active){setSession(current);setAuthReady(true);setDemo(false);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==='SIGNED_IN'&&s){setDemo(false);setModal(null);setPage('menu');}if(event==='SIGNED_OUT'){setPage('menu');setDemo(false);}});return()=>{active=false;subscription.unsubscribe();};},[]);
  useEffect(()=>{if(!session?.user?.id||demo||!supabase)return;let active=true;migrateExistingLocalMyNBASave(supabase,session.user.id).catch(error=>{if(active)console.warn('Could not migrate the existing local MyNBA save to cloud storage:',error.message||error);});return()=>{active=false;};},[session?.user?.id,demo]);
+ useEffect(()=>{if(!supabase)return;let active=true;refreshMyNBAPlayerPool(supabase).catch(error=>{if(active)console.warn('MyNBA portrait prefetch failed; the cached or bundled player pool remains available.',error.message||error);});return()=>{active=false;};},[]);
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true,false);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage('menu');}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
  useEffect(()=>{if(demo&&!testMode)localStorage.setItem('courtside-react-v2',JSON.stringify(state));},[state,demo,testMode]);
  useEffect(()=>{if(testMode&&page==='menu')setPage('home');},[testMode,page]);
