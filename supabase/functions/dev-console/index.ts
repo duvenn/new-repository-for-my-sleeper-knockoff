@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
         playerPool: counts.players ?? 0,
         mynbaSaves: counts.mynba_saves ?? 0,
         myteamSaves: counts.myteam_saves ?? 0,
-        mynbaGamesSimulated: (mynbaSaves || []).reduce((sum, save) => sum + Number(save.games_simulated || 0), 0),
+        mynbaGamesSimulated: (mynbaSaves || []).reduce((sum: number, save: { games_simulated?: number | string }) => sum + Number(save.games_simulated || 0), 0),
       },
       resetPlan: {
         scope: "All Fantasy League user data across the project",
