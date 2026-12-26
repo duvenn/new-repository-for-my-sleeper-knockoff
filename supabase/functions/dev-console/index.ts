@@ -1,0 +1,87 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const OWNER_USER_IDS = new Set(["6ad454c7-3779-472c-912f-d847bca4f796"]);
+const TABLES = [
+  "profiles","leagues","league_members","players","myplayers","roster_entries","drafts",
+  "draft_picks","week_simulations","player_game_stats","injury_events","lock_ins","game_picks",
+  "matchups","trades","trade_participants","trade_assets","trade_block","waiver_claims",
+  "league_messages","league_activity","future_draft_picks","auction_bids","nba_injury_reports","draft_queue"
+];
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { ...corsHeaders, "Content-Type": "application/json" },
+});
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !serviceKey) return json({ error: "Developer service is not configured." }, 500);
+
+    const authorization = req.headers.get("Authorization") || "";
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
+    if (!token) return json({ error: "Authentication required." }, 401);
+
+    const admin = createClient(url, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { data: authData, error: authError } = await admin.auth.getUser(token);
+    const userId = authData.user?.id;
+    if (authError || !userId) return json({ error: "Session is invalid. Sign in again." }, 401);
+    if (!OWNER_USER_IDS.has(userId)) return json({ error: "Developer access denied." }, 403);
+
+    const body = await req.json().catch(() => ({}));
+    if (body?.action !== "overview" && body?.action !== "reset_preview") {
+      return json({ error: "Unsupported developer action." }, 400);
+    }
+
+    const entries = await Promise.all(TABLES.map(async (table) => {
+      const { count, error } = await admin.from(table).select("*", { count: "exact", head: true });
+      if (error) throw new Error("Could not inspect database inventory.");
+      return [table, count ?? 0] as const;
+    }));
+    const counts = Object.fromEntries(entries);
+    const userRows = Object.entries(counts)
+      .filter(([table]) => table !== "players" && table !== "nba_injury_reports")
+      .reduce((sum, [, count]) => sum + Number(count), 0);
+
+    return json({
+      ok: true,
+      owner: { id: userId },
+      generatedAt: new Date().toISOString(),
+      counts,
+      summary: {
+        applicationRows: userRows,
+        leagues: counts.leagues ?? 0,
+        memberships: counts.league_members ?? 0,
+        playerPool: counts.players ?? 0,
+      },
+      resetPlan: {
+        scope: "All Fantasy League user data across the project",
+        deletes: [
+          "All leagues and dependent memberships, rosters, draft rooms, draft picks, waivers, trades, matchups, messages, activity, and simulation history",
+          "All custom MyPlayer records",
+          "Personal profile display name and avatar metadata reset to defaults",
+        ],
+        preserves: [
+          "Supabase Auth accounts and login sessions",
+          "The reference NBA player catalog and NBA injury feed",
+          "Project configuration and developer access",
+        ],
+        enabled: false,
+      },
+    });
+  } catch (error) {
+    console.error("developer-console:", error);
+    return json({ error: error instanceof Error ? error.message : "Developer request failed." }, 500);
+  }
+});
