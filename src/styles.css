@@ -2343,3 +2343,52 @@ html[data-compact-mode="true"] .mnba-stat-tile{padding:9px}
 .mt-reveal-actions button{display:flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid #d3a6ec;border-radius:6px;background:#a65acb;color:#fff;font-size:8px;font-weight:1000;letter-spacing:.7px}
 .mt-reveal-actions button.secondary{border-color:#574162;background:#201729;color:#d3b5e2}
 @media(max-width:720px){.mt-pack-options{grid-template-columns:1fr}.mt-pack-option{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:6px 10px}.mt-pack-option-art{grid-row:1/4}.mt-pack-option>small{grid-column:2}.mt-pack-option>b{grid-column:2}.mt-pack-option>span:not(.mt-pack-option-art){grid-column:2}.mt-pack-option>strong{grid-column:3;grid-row:1/3}.mt-pack-option>i{grid-column:3;grid-row:3}.mt-pack-content{grid-template-columns:1fr}.mt-pack-workshop-heading{align-items:flex-start;flex-direction:column}.mt-pack-workshop-heading>div:last-child{align-items:flex-start}.mt-reveal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* MyNBA bracket, trade desk and news wire */
+.mnba-tabs{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.mnba-tabs::-webkit-scrollbar{display:none}
+.mnba-tabs button{flex:0 0 auto;white-space:nowrap}
+.mnba-panel-copy{color:#a0a4ae;font-size:9px;line-height:1.7}
+.mnba-playoff-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mnba-playoff-preview>div{padding:13px;border:1px solid #30333b;border-radius:8px;background:#11141b}
+.mnba-playoff-preview>div>b{display:block;margin-bottom:10px;color:#c9d5a4;font-size:8px;font-weight:1000;letter-spacing:1.2px}
+.mnba-playoff-preview>div>div{display:grid;grid-template-columns:18px 26px minmax(0,1fr) 38px;align-items:center;gap:7px;padding:8px 0;border-top:1px solid #292c34}
+.mnba-playoff-preview>div>div>span{color:#7c838e;font-size:8px;font-weight:900}
+.mnba-playoff-preview>div>div>b{overflow:hidden;color:#eef0f3;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.mnba-playoff-preview>div>div>small{color:#aeb3bc;font-size:8px;text-align:right}
+.mnba-bracket-round{margin-top:18px;padding-top:16px;border-top:1px solid #2d3038}
+.mnba-bracket-round>.mnba-panel-heading{margin-bottom:10px}
+.mnba-bracket-round>.mnba-panel-heading h3{margin:0;color:#f1f3f4;font:800 17px 'Barlow Condensed';letter-spacing:.5px}
+.mnba-series-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mnba-series-card{padding:11px;border:1px solid #343740;border-radius:8px;background:linear-gradient(145deg,#181c24,#11141a)}
+.mnba-series-card.complete{border-color:#687a47;background:linear-gradient(145deg,#202a19,#121811)}
+.mnba-series-card>div{display:grid;grid-template-columns:28px minmax(0,1fr) 24px;align-items:center;gap:8px;padding:7px 0}
+.mnba-series-card>div+div{border-top:1px solid #30343b}
+.mnba-series-card>div>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mnba-series-card>div>span>b{overflow:hidden;color:#edf0f3;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.mnba-series-card>div>span>small{color:#8e949d;font-size:6px;font-weight:900;letter-spacing:.8px}
+.mnba-series-card>div>strong{color:#d5f58d;font:900 20px 'Barlow Condensed';text-align:right}
+.mnba-series-card>footer{margin-top:5px;padding-top:8px;border-top:1px solid #30343b;color:#9097a2;font-size:7px;font-weight:900;letter-spacing:1px}
+.mnba-champion-banner{display:flex;align-items:center;gap:14px;margin-top:17px;padding:17px;border:1px solid #a18a4b;border-radius:9px;background:linear-gradient(120deg,#382a14,#171811);color:#f1d992}
+.mnba-champion-banner>div{display:flex;flex:1;flex-direction:column;gap:4px}
+.mnba-champion-banner>div small{color:#c8b47d;font-size:7px;font-weight:1000;letter-spacing:1.3px}
+.mnba-champion-banner>div b{color:#fff1c3;font:900 23px 'Barlow Condensed'}
+.mnba-champion-banner>button{display:flex;align-items:center;gap:6px;padding:9px 11px;border:1px solid #b39a55;border-radius:5px;background:#d6b65e;color:#241d0e;font-size:7px;font-weight:1000;letter-spacing:.7px}
+.mnba-trade-builder{display:grid;gap:11px;max-width:540px}
+.mnba-trade-builder label,.mnba-trade-modal label{display:flex;flex-direction:column;gap:6px;color:#9da3ad;font-size:7px;font-weight:1000;letter-spacing:1px}
+.mnba-trade-builder select,.mnba-trade-modal select{width:100%;min-height:39px;padding:9px 11px;border:1px solid #373b45;border-radius:6px;background:#151922;color:#f3f4f6;font-size:10px}
+.mnba-trade-error{padding:9px;border:1px solid #753a43;border-radius:6px;background:#2a151a;color:#ff9ca5;font-size:8px;line-height:1.6}
+.mnba-news-feed{display:grid;gap:0}
+.mnba-news-feed article{display:flex;flex-direction:column;gap:6px;padding:13px 3px;border-bottom:1px solid #292d35}
+.mnba-news-feed article>small{color:#c9e78d;font-size:7px;font-weight:1000;letter-spacing:1.2px}
+.mnba-news-feed article>b{color:#e2e4e9;font-size:10px;font-weight:600;line-height:1.65}
+.mnba-player-context{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #343941;border-radius:7px;background:#12161d}
+.mnba-player-context>span{display:flex;flex-direction:column;gap:4px;min-width:63px;color:#8e949e;font-size:6px;font-weight:900;letter-spacing:1px}
+.mnba-player-context>span>b{color:#e6e9ef;font:900 15px 'Barlow Condensed';letter-spacing:0}
+.mnba-player-context>button{display:flex;align-items:center;gap:6px;margin-left:auto;padding:8px 10px;border:1px solid #718b48;border-radius:5px;background:#26341b;color:#dafa9b;font-size:7px;font-weight:1000;letter-spacing:.7px}
+.mnba-trade-modal{display:grid;gap:13px;padding:8px 0}
+.mnba-trade-modal>small{color:#c9e78d;font-size:7px;font-weight:1000;letter-spacing:1.3px}
+.mnba-trade-modal>h2{margin:0;color:#f4f4f6;font:800 24px 'Barlow Condensed'}
+.mnba-team-logo,.mnba-logo{aspect-ratio:1/1;object-fit:contain;flex:0 0 auto}
+@media(max-width:760px){.mnba-playoff-preview,.mnba-series-grid{grid-template-columns:1fr}.mnba-champion-banner{align-items:flex-start;flex-wrap:wrap}.mnba-champion-banner>button{width:100%;justify-content:center}.mnba-player-context>button{margin-left:0}}
