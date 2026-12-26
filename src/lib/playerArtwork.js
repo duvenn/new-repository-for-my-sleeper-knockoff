@@ -94,7 +94,7 @@ function createSvg(player, variant, requestedPose) {
   const skin = SKINS[seed % SKINS.length];
   const hair = HAIR[(seed >>> 5) % HAIR.length];
   const hairStyle = (seed >>> 9) % 5;
-  const pose = requestedPose || POSES[(seed >>> 13) % POSES.length];
+  const requested = ({stand:'hero',layup:'jumper',cross:'dribble',fade:'jumper',block:'dunk',post:'hero'})[requestedPose] || requestedPose;\n  const pose = POSES.includes(requested) ? requested : POSES[(seed >>> 13) % POSES.length];
   const sleeve = (seed >>> 17) % 3 !== 0;
   const ink = (seed >>> 20) % 4 === 0;
   const build = ['PG','SG','G'].includes(player?.position) ? .93 : ['C','PF'].includes(player?.position) ? 1.08 : 1;
