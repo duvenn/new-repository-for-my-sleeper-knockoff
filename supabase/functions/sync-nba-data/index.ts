@@ -123,23 +123,30 @@ function statKey(value: unknown): string {
   return clean(value).toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 const statFields: Record<string,string> = {
-  gamesplayed:'gamesPlayed', gamesstarted:'gamesStarted',
-  avgminutes:'minutes', minutespergame:'minutes',
-  avgpoints:'ppg', pointspergame:'ppg',
-  avgrebounds:'rpg', reboundspergame:'rpg',
-  avgassists:'apg', assistspergame:'apg',
-  avgsteals:'spg', stealspergame:'spg',
-  avgblocks:'bpg', blockspergame:'bpg',
-  avgturnovers:'topg', turnoverspergame:'topg',
-  avgoffensiverebounds:'oreb', avgdefensiverebounds:'dreb',
-  avgfouls:'pf', avgpersonalfouls:'pf',
-  avgfieldgoalsmade:'fgm', avgfieldgoalsattempted:'fga',
-  fieldgoalpercentage:'fgPct', fieldgoalpct:'fgPct',
-  avgthreepointfieldgoalsmade:'threes', avgthreepointfieldgoalsattempted:'threeAtt',
-  threepointfieldgoalpercentage:'threePct', threepointfieldgoalpct:'threePct',
-  avgfreethrowsmade:'ftm', avgfreethrowsattempted:'fta',
-  freethrowpercentage:'ftPct', freethrowpct:'ftPct',
-  doubledouble:'doubleDouble', tripledouble:'tripleDouble',
+  // ESPN common/v3 player season responses primarily use labels + totals.
+  // Keep normalized field names too, for alternate ESPN response variants.
+  gamesplayed:'gamesPlayed', gp:'gamesPlayed', gamesstarted:'gamesStarted', gs:'gamesStarted',
+  avgminutes:'minutes', minutespergame:'minutes', min:'minutes', mpg:'minutes',
+  avgpoints:'ppg', pointspergame:'ppg', pts:'ppg', points:'ppg',
+  avgrebounds:'rpg', reboundspergame:'rpg', reb:'rpg', rebounds:'rpg', totalrebounds:'rpg',
+  avgassists:'apg', assistspergame:'apg', ast:'apg', assists:'apg',
+  avgsteals:'spg', stealspergame:'spg', stl:'spg', steals:'spg',
+  avgblocks:'bpg', blockspergame:'bpg', blk:'bpg', blocks:'bpg',
+  avgturnovers:'topg', turnoverspergame:'topg', tov:'topg', to:'topg', turnovers:'topg',
+  avgoffensiverebounds:'oreb', offensiverebounds:'oreb', oreb:'oreb',
+  avgdefensiverebounds:'dreb', defensiverebounds:'dreb', dreb:'dreb',
+  avgfouls:'pf', avgpersonalfouls:'pf', pf:'pf',
+  avgfieldgoalsmade:'fgm', fieldgoalsmade:'fgm', fgm:'fgm',
+  avgfieldgoalsattempted:'fga', fieldgoalsattempted:'fga', fga:'fga',
+  fieldgoalpercentage:'fgPct', fieldgoalpct:'fgPct', fgpct:'fgPct', fg:'fgPct',
+  avgthreepointfieldgoalsmade:'threes', threepointfieldgoalsmade:'threes', threes:'threes', '3pm':'threes', '3pt':'threes',
+  avgthreepointfieldgoalsattempted:'threeAtt', threepointfieldgoalsattempted:'threeAtt', threeatt:'threeAtt', '3pa':'threeAtt',
+  threepointfieldgoalpercentage:'threePct', threepointfieldgoalpct:'threePct', threepct:'threePct', '3p':'threePct',
+  avgfreethrowsmade:'ftm', freethrowsmade:'ftm', ftm:'ftm',
+  avgfreethrowsattempted:'fta', freethrowsattempted:'fta', fta:'fta',
+  freethrowpercentage:'ftPct', freethrowpct:'ftPct', ftpct:'ftPct', ft:'ftPct',
+  doubledouble:'doubleDouble', dd2:'doubleDouble',
+  tripledouble:'tripleDouble', td3:'tripleDouble',
   technicalfouls:'technicalFouls', flagrantfouls:'flagrantFouls',
 };
 function addStat(stats: Row, name: unknown, raw: unknown): void {
@@ -147,12 +154,18 @@ function addStat(stats: Row, name: unknown, raw: unknown): void {
   const target = statFields[key];
   if (!target) return;
   const value = number((raw as Row)?.displayValue ?? (raw as Row)?.value ?? raw);
-  if (value !== null) stats[target] = value;
+  if (value === null) return;
+  const isPercentage = target === 'fgPct' || target === 'threePct' || target === 'ftPct';
+  stats[target] = isPercentage && value > 1 && value <= 100 ? value / 100 : value;
 }
 function readCategoryStats(payload: Row): Row {
   const stats: Row = { baseInjuryRisk: 0.022 };
   const categorySource = payload?.categories ?? payload?.statCategories ?? [];
   const categories = Array.isArray(categorySource) ? categorySource : Object.values(categorySource);
+  const visitLabeledStats = (labels: any, values: any): void => {
+    if (!Array.isArray(labels) || !Array.isArray(values)) return;
+    labels.forEach((name: unknown, index: number) => addStat(stats, name, values[index]));
+  };
   const visitStats = (raw: any): void => {
     if (!raw) return;
     if (Array.isArray(raw)) {
@@ -160,17 +173,21 @@ function readCategoryStats(payload: Row): Row {
         if (!item || typeof item !== 'object') continue;
         if (item.name || item.abbreviation || item.displayName) {
           addStat(stats, item.name ?? item.abbreviation ?? item.displayName, item.displayValue ?? item.value ?? item);
-        } else if (item.names && item.values) {
-          const names = item.names;
-          const values = item.values;
-          if (Array.isArray(names) && Array.isArray(values)) names.forEach((name:string,index:number)=>addStat(stats,name,values[index]));
+        } else if (Array.isArray(item.labels) && (Array.isArray(item.totals) || Array.isArray(item.values))) {
+          visitLabeledStats(item.labels, item.totals ?? item.values);
+        } else if (item.names && (item.values || item.totals)) {
+          visitLabeledStats(item.names, item.values ?? item.totals);
         }
       }
       return;
     }
     if (typeof raw === 'object') {
-      if (Array.isArray(raw.names) && Array.isArray(raw.values)) {
-        raw.names.forEach((name:string,index:number)=>addStat(stats,name,raw.values[index]));
+      if (Array.isArray(raw.labels) && (Array.isArray(raw.totals) || Array.isArray(raw.values) || Array.isArray(raw.displayValues))) {
+        visitLabeledStats(raw.labels, raw.totals ?? raw.values ?? raw.displayValues);
+      } else if (Array.isArray(raw.names) && (Array.isArray(raw.values) || Array.isArray(raw.totals) || Array.isArray(raw.displayValues))) {
+        visitLabeledStats(raw.names, raw.values ?? raw.totals ?? raw.displayValues);
+      } else if (Array.isArray(raw.values) && Array.isArray(raw.labels)) {
+        visitLabeledStats(raw.labels, raw.values);
       } else {
         for (const [name,value] of Object.entries(raw)) addStat(stats,name,value);
       }
@@ -178,7 +195,11 @@ function readCategoryStats(payload: Row): Row {
   };
   if (Array.isArray(categories)) {
     for (const category of categories) {
+      // ESPN's common/v3 athlete stats shape is categories[].labels + categories[].totals.
       visitStats(category?.stats ?? category?.statistics ?? category?.values ?? []);
+      if (Array.isArray(category?.labels) && (Array.isArray(category?.totals) || Array.isArray(category?.values))) {
+        visitLabeledStats(category.labels, category.totals ?? category.values);
+      }
     }
   }
   // Some ESPN responses place the first statistics group outside categories.
