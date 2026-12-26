@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   NBA_TEAMS,EAST_TEAMS,WEST_TEAMS,createUniverse,advanceUniverse,
-  prepareLiveSimulation,tradePlayer,getTeamRoster,getSeasonAverage,getMyNBAPlayerAge
+  prepareLiveSimulation,tradePackage,getTeamRoster,getSeasonAverage,getMyNBAPlayerAge
 } from './mynba.js';
 
 test('one regular-season day runs 15 games and every team plays once',()=>{
@@ -85,14 +85,17 @@ test('offseason ages players and updates potential-based development',()=>{
  assert.ok(result.playerDevelopment['veteran-star'].overallBoost<0);
 });
 
-test('trades update player team, transaction history and league news',()=>{
- const player={id:'trade-test',name:'Trade Test',team:'BOS',position:'G',overall:80,stats:{ppg:15,rpg:3,apg:5,spg:1,bpg:.2,topg:2}};
+test('balanced multi-player trades update player teams, history and league news',()=>{
+ const sent={id:'trade-test',name:'Trade Test',team:'BOS',position:'G',age:25,potential:85,overall:80,stats:{ppg:15,rpg:3,apg:5,spg:1,bpg:.2,topg:2}};
+ const received={id:'return-test',name:'Return Test',team:'LAL',position:'F',age:26,potential:84,overall:80,stats:{ppg:14,rpg:5,apg:3,spg:.8,bpg:.7,topg:1.5}};
  const state=createUniverse();
- const result=tradePlayer(state,'trade-test','LAL',[player]);
- assert.equal(getTeamRoster('BOS',{},[player],result.playerTransactions).length,0);
- assert.equal(getTeamRoster('LAL',{},[player],result.playerTransactions).length,1);
+ const result=tradePackage(state,'BOS','LAL',['trade-test'],['return-test'],[sent,received]);
+ assert.equal(getTeamRoster('BOS',{},[sent,received],result.playerTransactions).length,1);
+ assert.equal(getTeamRoster('LAL',{},[sent,received],result.playerTransactions).length,1);
+ assert.equal(result.playerTransactions['trade-test'].team,'LAL');
+ assert.equal(result.playerTransactions['return-test'].team,'BOS');
  assert.equal(result.transactions.length,1);
- assert.match(result.news[0].text,/trade Trade Test to/);
+ assert.match(result.news[0].text,/complete a 1-for-1 trade/);
 });
 
 test('Live Sim stages a regular-season day and provides 160 watchable events',()=>{
