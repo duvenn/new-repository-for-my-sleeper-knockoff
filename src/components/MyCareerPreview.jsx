@@ -72,15 +72,13 @@ export default function MyCareerPreview({onBack,userId}){
   const change=(key,value)=>{setBuild(current=>({...current,[key]:value}));setSaved(false);};
   const changeAppearance=(key,value)=>{setBuild(current=>({...current,appearance:{...current.appearance,[key]:value}}));setSaved(false);};
   const changeAttribute=(id,value)=>{
-    setBuild(current=>{
-      const updated=updateMyCareerAttribute(current,id,Number(value));
-      if(updated.attributes[id]===current.attributes[id]&&Number(value)!==current.attributes[id]){
-        setNotice('No upgrade points left. Lower another attribute to free points.');
-        window.setTimeout(()=>setNotice(''),2600);
-        return current;
-      }
-      return updated;
-    });
+    const updated=updateMyCareerAttribute(build,id,Number(value));
+    if(updated.attributes[id]===build.attributes[id]&&Number(value)!==build.attributes[id]){
+      setNotice('No upgrade points left. Lower another attribute to free points.');
+      window.setTimeout(()=>setNotice(''),2600);
+      return;
+    }
+    setBuild(updated);
     setSaved(false);
   };
   const save=()=>{
