@@ -1,4 +1,4 @@
-const CACHE_NAME = 'courtside-shell-v3-myleague';
+const CACHE_NAME = 'courtside-shell-v4-game-ui';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
