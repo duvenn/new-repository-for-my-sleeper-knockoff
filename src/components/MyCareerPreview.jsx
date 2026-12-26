@@ -1,11 +1,181 @@
-import React,{useState} from 'react';
-import {ArrowLeft,Save,UserRound,Zap} from 'lucide-react';
+import React,{useEffect,useMemo,useState} from 'react';
+import {ArrowLeft,Check,ChevronRight,Dumbbell,Save,Shield,UserRound,Zap} from 'lucide-react';
+import {
+  MYCAREER_ARCHETYPES,MYCAREER_ATTRIBUTE_BUDGET,MYCAREER_ATTRIBUTE_MAX,
+  MYCAREER_ATTRIBUTE_MIN,MYCAREER_HEIGHTS,MYCAREER_HAIR_STYLES,
+  MYCAREER_HANDS,MYCAREER_SKILL_GROUPS,MYCAREER_SKIN_TONES,
+  createDefaultMyCareerBuild,getMyCareerBuildStorageKey,getMyCareerOverall,
+  getMyCareerPointsSpent,normalizeMyCareerBuild,updateMyCareerAttribute
+} from '../lib/mycareerBuild.js';
+
 const POSITIONS=['PG','SG','SF','PF','C'];
-const HEIGHTS=['5 ft 10 in','6 ft 0 in','6 ft 2 in','6 ft 4 in','6 ft 5 in','6 ft 7 in','6 ft 9 in','6 ft 11 in','7 ft 0 in','7 ft 2 in'];
-const DEFAULT_PLAYER={name:'MyPlayer',position:'PG',archetype:'Two-Way Creator',height:'6 ft 5 in',number:0};
-export default function MyCareerPreview({onBack}){
- const [player,setPlayer]=useState(()=>{try{return {...DEFAULT_PLAYER,...(JSON.parse(localStorage.getItem('courtside-mycareer-player')||'null')||{})};}catch{return DEFAULT_PLAYER;}});
- const [saved,setSaved]=useState(false);
- const save=()=>{try{localStorage.setItem('courtside-mycareer-player',JSON.stringify(player));setSaved(true);}catch{}};
- return <main className="cs-mycareer"><header><button onClick={onBack}><ArrowLeft size={16}/> MYLEAGUE</button><span><Zap size={14}/> DEVELOPER ACCESS</span></header><section className="cs-mycareer-hero"><small>COURTSIDE · PLAYER JOURNEY</small><h1>MY<em>CAREER.</em></h1><p>Build your MyPlayer and start shaping a career in the COURTSIDE universe.</p><div className="cs-mycareer-card"><div className="cs-mycareer-avatar"><UserRound size={45}/></div><div><b>{player.name||'MyPlayer'}</b><small>{player.position} · {player.archetype} · {player.height}</small></div><strong>60 <small>OVR</small></strong></div></section><section className="cs-mycareer-builder"><div><small>PLAYER CREATOR</small><h2>Create your MyPlayer</h2></div><label>PLAYER NAME<input value={player.name} maxLength={24} onChange={e=>setPlayer(s=>({...s,name:e.target.value}))}/></label><label>POSITION<select value={player.position} onChange={e=>setPlayer(s=>({...s,position:e.target.value}))}>{POSITIONS.map(p=><option key={p}>{p}</option>)}</select></label><label>HEIGHT<select value={player.height} onChange={e=>setPlayer(s=>({...s,height:e.target.value}))}>{HEIGHTS.map(h=><option key={h}>{h}</option>)}</select></label><label>ARCHETYPE<select value={player.archetype} onChange={e=>setPlayer(s=>({...s,archetype:e.target.value}))}>{['Two-Way Creator','3-Level Scorer','Slashing Playmaker','Lockdown Defender','Stretch Big','Glass Cleaner'].map(x=><option key={x}>{x}</option>)}</select></label><button onClick={save}><Save size={15}/> {saved?'MYPLAYER SAVED':'SAVE MYPLAYER'}</button></section></main>;
+const WEIGHTS=[150,155,160,165,170,175,180,185,190,195,200,205,210,215,220,225,230,235,240,245,250,255,260,265,270,275,280,285,290,295,300];
+
+function loadBuild(userId){
+  const key=getMyCareerBuildStorageKey(userId);
+  try{
+    const current=JSON.parse(localStorage.getItem(key)||'null');
+    if(current)return normalizeMyCareerBuild(current);
+    const legacy=JSON.parse(localStorage.getItem('courtside-mycareer-player')||'null');
+    return legacy?normalizeMyCareerBuild({...createDefaultMyCareerBuild(),...legacy}):createDefaultMyCareerBuild();
+  }catch(error){
+    console.warn('MyCareer build could not be read; starting from a safe draft.',error);
+    return createDefaultMyCareerBuild();
+  }
+}
+
+function groupAverage(build,group){
+  const values=group.skills.map(skill=>Number(build.attributes[skill.id])||MYCAREER_ATTRIBUTE_MIN);
+  return Math.round(values.reduce((sum,value)=>sum+value,0)/values.length);
+}
+
+function PlayerPreview({build,overall}){
+  return <div className="mc-player-stage">
+    <div className="mc-stage-kicker"><span/><b>MYPLAYER PREVIEW</b><span>COURTSIDE BUILDER</span></div>
+    <div className="mc-court-halo"/>
+    <div className="mc-avatar" style={{'--mc-skin':build.appearance.skinTone}}>
+      <div className={'mc-avatar-hair mc-hair-'+build.appearance.hairStyle.toLowerCase().replace(/\s+/g,'-')}/>
+      <div className="mc-avatar-head"/>
+      <div className="mc-avatar-neck"/>
+      <div className="mc-avatar-body">
+        <span className="mc-jersey-number">{String(build.number).padStart(2,'0')}</span>
+        <span className="mc-jersey-name">{(build.name||'PLAYER').slice(0,10).toUpperCase()}</span>
+      </div>
+      <div className="mc-avatar-arm left"/>
+      <div className="mc-avatar-arm right"/>
+    </div>
+    <div className="mc-player-stage-foot">
+      <span>{build.height} · {build.weight} LBS</span>
+      <b>{build.position}</b>
+      <span>{build.handedness.toUpperCase} HAND</span>
+    </div>
+    <div className="mc-rating-disc"><b>{overall}</b><small>OVR</small></div>
+  </div>;
+}
+
+export default function MyCareerPreview({onBack,userId}){
+  const storageKey=getMyCareerBuildStorageKey(userId);
+  const [build,setBuild]=useState(()=>loadBuild(userId));
+  const [tab,setTab]=useState('overview');
+  const [saved,setSaved]=useState(false);
+  const [notice,setNotice]=useState('');
+  const [lastSavedAt,setLastSavedAt]=useState('');
+  const overall=useMemo(()=>getMyCareerOverall(build),[build]);
+  const spent=useMemo(()=>getMyCareerPointsSpent(build.attributes),[build.attributes]);
+  const remaining=Math.max(0,MYCAREER_ATTRIBUTE_BUDGET-spent);
+
+  useEffect(()=>{
+    try{localStorage.setItem(storageKey,JSON.stringify(build));}
+    catch(error){console.warn('MyCareer draft could not be cached.',error);}
+  },[build,storageKey]);
+
+  const change=(key,value)=>{setBuild(current=>({...current,[key]:value}));setSaved(false);};
+  const changeAppearance=(key,value)=>{setBuild(current=>({...current,appearance:{...current.appearance,[key]:value}}));setSaved(false);};
+  const changeAttribute=(id,value)=>{
+    setBuild(current=>{
+      const updated=updateMyCareerAttribute(current,id,Number(value));
+      if(updated.attributes[id]===current.attributes[id]&&Number(value)!==current.attributes[id]){
+        setNotice('No upgrade points left. Lower another attribute to free points.');
+        window.setTimeout(()=>setNotice(''),2600);
+        return current;
+      }
+      return updated;
+    });
+    setSaved(false);
+  };
+  const save=()=>{
+    try{
+      const payload={...normalizeMyCareerBuild(build),savedAt:new Date().toISOString()};
+      localStorage.setItem(storageKey,JSON.stringify(payload));
+      setBuild(payload);setSaved(true);setLastSavedAt(new Date().toLocaleTimeString());
+      setNotice('MyPlayer build saved on this device.');
+      window.setTimeout(()=>setNotice(''),2600);
+    }catch(error){
+      console.error('MyCareer save failed:',error);
+      setNotice('Could not save this build. Check device storage.');
+    }
+  };
+  const reset=()=>{
+    if(!window.confirm('Reset this MyPlayer build to the starter template?'))return;
+    setBuild(createDefaultMyCareerBuild());setSaved(false);setNotice('Starter build restored.');
+  };
+
+  return <main className="mc-screen">
+    <header className="mc-header">
+      <button type="button" onClick={onBack}><ArrowLeft size={16}/> MYLEAGUE</button>
+      <div className="mc-header-title"><small>COURTSIDE · PLAYER BUILDER</small><b>MYCAREER <span>/ BUILD STUDIO</span></b></div>
+      <div className="mc-header-actions"><span><Shield size={13}/> DEVELOPER BUILD</span><button className="mc-save-button" type="button" onClick={save}><Save size={15}/> {saved?'SAVED':'SAVE BUILD'}</button></div>
+    </header>
+
+    <section className="mc-hero">
+      <PlayerPreview build={build} overall={overall}/>
+      <div className="mc-hero-copy">
+        <small>CREATE YOUR PLAYER · BUILD ONLY</small>
+        <h1>YOUR GAME.<br/><em>YOUR BUILD.</em></h1>
+        <p>Design a MyPlayer, distribute attribute points and shape a play style. Storyline and on-court career progression are intentionally not included yet.</p>
+        <div className="mc-hero-tags"><span>{build.position}</span><span>{build.archetype}</span><span>#{build.number}</span></div>
+        <div className="mc-hero-actions"><button type="button" onClick={()=>setTab('attributes')}><Dumbbell size={15}/> EDIT ATTRIBUTES <ChevronRight size={14}/></button><button type="button" onClick={()=>setTab('appearance')}>CUSTOMIZE LOOK</button></div>
+      </div>
+      <div className="mc-overall-panel"><small>PLAYER OVERALL</small><b>{overall}</b><span>BUILD RATING</span><div><i style={{width:overall+'%'}}/></div><small>{remaining} ATTRIBUTE POINTS LEFT</small></div>
+    </section>
+
+    <nav className="mc-tabs">
+      {[['overview','Build Setup'],['attributes','Attributes'],['appearance','Appearance']].map(([id,label])=><button key={id} type="button" className={tab===id?'active':''} onClick={()=>setTab(id)}>{label}</button>)}
+      <span><i/> STORYLINE NOT ACTIVE</span>
+    </nav>
+
+    {tab==='overview'&&<section className="mc-overview-grid">
+      <div className="mc-panel mc-identity-panel">
+        <div className="mc-panel-heading"><div><small>01 · PLAYER IDENTITY</small><h2>Build your MyPlayer</h2></div><UserRound size={18}/></div>
+        <label>PLAYER NAME<input value={build.name} maxLength={24} onChange={e=>change('name',e.target.value)} placeholder="Enter player name"/></label>
+        <div className="mc-form-two">
+          <label>POSITION<select value={build.position} onChange={e=>change('position',e.target.value)}>{POSITIONS.map(p=><option key={p}>{p}</option>)}</select></label>
+          <label>JERSEY NUMBER<input type="number" min="0" max="99" value={build.number} onChange={e=>change('number',Math.max(0,Math.min(99,Number(e.target.value)||0)))}/></label>
+        </div>
+        <div className="mc-form-two">
+          <label>HEIGHT<select value={build.height} onChange={e=>change('height',e.target.value)}>{MYCAREER_HEIGHTS.map(height=><option key={height}>{height}</option>)}</select></label>
+          <label>WEIGHT<select value={build.weight} onChange={e=>change('weight',Number(e.target.value))}>{WEIGHTS.map(weight=><option key={weight} value={weight}>{weight} lbs</option>)}</select></label>
+        </div>
+        <div className="mc-form-two">
+          <label>WINGSPAN<select value={build.wingspan} onChange={e=>change('wingspan',e.target.value)}>{MYCAREER_HEIGHTS.map(height=><option key={height}>{height}</option>)}</select></label>
+          <label>SHOOTING HAND<select value={build.handedness} onChange={e=>change('handedness',e.target.value)}>{MYCAREER_HANDS.map(hand=><option key={hand}>{hand}</option>)}</select></label>
+        </div>
+      </div>
+      <div className="mc-panel mc-archetype-panel">
+        <div className="mc-panel-heading"><div><small>02 · PLAY STYLE</small><h2>Choose an archetype</h2></div><Zap size={18}/></div>
+        <div className="mc-archetype-grid">{MYCAREER_ARCHETYPES.map((archetype,index)=><button type="button" key={archetype} className={build.archetype===archetype?'active':''} onClick={()=>change('archetype',archetype)}><span>{String(index+1).padStart(2,'0')}</span><b>{archetype}</b>{build.archetype===archetype&&<Check size={15}/>}</button>)}</div>
+      </div>
+      <div className="mc-panel mc-attribute-summary">
+        <div className="mc-panel-heading"><div><small>03 · PLAYER PROFILE</small><h2>Build breakdown</h2></div><b>{overall} OVR</b></div>
+        {MYCAREER_SKILL_GROUPS.map(group=><div className="mc-summary-row" key={group.id}><span>{group.label}</span><div><i style={{width:groupAverage(build,group)+'%'}}/></div><b>{groupAverage(build,group)}</b></div>)}
+        <div className="mc-budget-row"><span>ATTRIBUTE POINTS</span><b>{remaining} / {MYCAREER_ATTRIBUTE_BUDGET}</b></div><div className="mc-budget-track"><i style={{width:(remaining/MYCAREER_ATTRIBUTE_BUDGET*100)+'%'}}/></div>
+        <button type="button" onClick={()=>setTab('attributes')}>OPEN ATTRIBUTE BUILDER <ChevronRight size={14}/></button>
+      </div>
+    </section>}
+
+    {tab==='attributes'&&<section className="mc-attributes-screen">
+      <div className="mc-panel mc-attribute-budget">
+        <div><small>ATTRIBUTE POINTS REMAINING</small><b>{remaining}</b><span>Spend points to shape your MyPlayer. Every upgrade uses one point.</span></div>
+        <div className="mc-budget-track"><i style={{width:(remaining/MYCAREER_ATTRIBUTE_BUDGET*100)+'%'}}/></div>
+        <button type="button" onClick={reset}>RESET BUILD <RotateCcwFallback/></button>
+      </div>
+      <div className="mc-attribute-groups">{MYCAREER_SKILL_GROUPS.map(group=><section className="mc-panel" key={group.id}>
+        <div className="mc-panel-heading"><div><small>PLAYER ATTRIBUTES</small><h2>{group.label}</h2></div><b>{groupAverage(build,group)}</b></div>
+        {group.skills.map(skill=><div className="mc-slider-row" key={skill.id}><div><span>{skill.label}</span><b>{build.attributes[skill.id]}</b></div><input type="range" min={MYCAREER_ATTRIBUTE_MIN} max={MYCAREER_ATTRIBUTE_MAX} value={build.attributes[skill.id]} onChange={e=>changeAttribute(skill.id,e.target.value)} style={{'--mc-range':((build.attributes[skill.id]-MYCAREER_ATTRIBUTE_MIN)/(MYCAREER_ATTRIBUTE_MAX-MYCAREER_ATTRIBUTE_MIN)*100)+'%'}}/></div>)}
+      </section>)}</div>
+    </section>}
+
+    {tab==='appearance'&&<section className="mc-appearance-grid">
+      <div className="mc-panel">
+        <div className="mc-panel-heading"><div><small>04 · PLAYER APPEARANCE</small><h2>Customize your look</h2></div><UserRound size={18}/></div>
+        <div className="mc-appearance-section"><b>COMPLEXION</b><div className="mc-tone-options">{MYCAREER_SKIN_TONES.map(tone=><button type="button" key={tone} className={build.appearance.skinTone===tone?'active':''} style={{background: tone}} onClick={()=>changeAppearance('skinTone',tone)} aria-label="Choose player complexion"/>)}</div></div>
+        <div className="mc-appearance-section"><b>HAIR STYLE</b><div className="mc-hair-options">{MYCAREER_HAIR_STYLES.map(hair=><button type="button" key={hair} className={build.appearance.hairStyle===hair?'active':''} onClick={()=>changeAppearance('hairStyle',hair)}>{hair}</button>)}</div></div>
+        <div className="mc-appearance-section"><b>JERSEY NUMBER</b><div className="mc-number-preview">#{String(build.number).padStart(2,'0')} <span>{(build.name||'MYPLAYER').toUpperCase()}</span></div></div>
+      </div>
+      <div className="mc-panel mc-appearance-preview"><PlayerPreview build={build} overall={overall}/><p>Appearance settings are saved with your player build. Additional face, body, equipment and animation customization can be added in a later creator update.</p></div>
+    </section>}
+
+    {notice&&<div className="mc-toast">{notice}</div>}
+    <footer className="mc-footer"><span><Shield size={13}/> DEVELOPER TEST BUILD</span><span>LOCAL BUILD SAVE · {lastSavedAt||'NOT SAVED THIS SESSION'}</span><button type="button" onClick={save}><Save size={14}/> SAVE PLAYER BUILD</button></footer>
+  </main>;
 }
