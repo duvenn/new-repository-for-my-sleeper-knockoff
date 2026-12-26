@@ -1,6 +1,6 @@
 {
   "pack": "Courtside Gameplay Asset Pack",
-  "release": "foundation-01",
+  "release": "foundation-02",
   "branch": "assets/gameplay-pack-foundation",
   "root": "gameplay-assets/",
   "format": "SVG + JSON",
@@ -23,6 +23,19 @@
     "players/uniform-template.svg",
     "animations/player-actions.json",
     "animations/ball-actions.json",
-    "preview/asset-atlas.svg"
+    "preview/asset-atlas.svg",
+    "courts/outdoor-blacktop.svg",
+    "arenas/crowd-strip.svg",
+    "arenas/indoor-bowl.svg",
+    "players/actions/pass.svg",
+    "players/actions/rebound.svg",
+    "players/actions/steal.svg",
+    "players/actions/screen.svg",
+    "players/actions/sprint.svg",
+    "players/actions/box-out.svg",
+    "effects/shot-trail.svg",
+    "effects/net-swish.svg",
+    "effects/defense-impact.svg",
+    "effects/footwork-dust.svg"
   ]
 }
