@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b77a45"/><stop offset=".48" stop-color="#9a6036"/><stop offset="1" stop-color="#77452d"/></linearGradient>
+ <pattern id="grain" width="256" height="64" patternUnits="userSpaceOnUse"><path d="M0 12H256M0 15H256M0 51H256M0 54H256" stroke="#45291d" stroke-opacity=".16" stroke-width="1"/><path d="M18 30c26-12 44 12 74 0s48-8 72 0 48 7 74-2" fill="none" stroke="#e9b47a" stroke-opacity=".16" stroke-width="2"/><path d="M42 0v64M171 0v64" stroke="#3b241b" stroke-opacity=".12" stroke-width="2"/></pattern>
+</defs>
+<rect width="256" height="256" fill="url(#wood)"/>
+<g opacity=".24" fill="#d89a5e"><rect y="0" width="256" height="63"/><rect y="65" width="256" height="63"/><rect y="130" width="256" height="62"/><rect y="194" width="256" height="62"/></g>
+<g stroke="#3b241b" stroke-opacity=".5" stroke-width="2"><path d="M0 64H256M0 128H256M0 192H256"/><path d="M63 0V64M194 64V128M95 128V192M224 192V256"/></g>
+<rect width="256" height="256" fill="url(#grain)"/>
+<g fill="none" stroke="#45291d" stroke-opacity=".16"><path d="M23 18q12-7 22 0t22 0M122 82q15-8 30 0t30 0M17 151q18-9 36 0t36 0M145 218q16-8 32 0t32 0"/></g>
+</svg>
