@@ -15,6 +15,7 @@ import EventsHub from './components/EventsHub.jsx';
 import WagerMode from './components/WagerMode.jsx';
 import ComingSoonScreen from './components/ComingSoonScreen.jsx';
 import MyTeamPreview from './components/MyTeamPreview.jsx';
+import UpdateNotice from './components/UpdateNotice.jsx';
 
 
 const NAV=[['menu','MyLEAGUE Home',Home],['events','Events',CalendarDays],['home','Overview',Activity],['matchups','Matchups',CalendarDays],['roster','Roster',Users],['players','Players',Search],['league','League',Trophy]];
@@ -73,7 +74,7 @@ function App(){
  const isDeveloper=session?.user?.app_metadata?.role==='developer';
  const isTester=session?.user?.app_metadata?.role==='tester';
  const hasEarlyAccess=isDeveloper||isTester;
- const APP_RELEASE='0.4.0';
+ const APP_RELEASE='0.5.0';
  useEffect(()=>{if(!authReady)return;setIntro(true);const timer=window.setTimeout(()=>setIntro(false),2100);return()=>window.clearTimeout(timer);},[authReady]);
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
  const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
@@ -529,7 +530,7 @@ async function resetDraft(){
  {showFantasyNav&&<nav className="mobile-bottom-nav" aria-label="Fantasy League navigation">{[['matchups','Match',CalendarDays],['roster','Team',Users],['players','Players',Search],['league','League',Trophy]].map(([id,label,Icon])=><button type="button" key={id} className={page===id?'active':''} onClick={()=>{setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button>)}</nav>}
  {modal?.type==='profile'&&session&&<Modal title="Your account" subtitle="Your Courtside account stays signed in on this device." onClose={()=>setModal(null)}><div className="account-profile-card"><span className="account-avatar account-profile-avatar">{initials(session.user.user_metadata?.display_name||session.user.email)}</span><div><b>{session.user.user_metadata?.display_name||'Courtside Manager'}</b><small>{session.user.email}</small></div></div><p className="footnote">Your session is stored securely by Supabase and restored when you reopen Courtside.</p><button className="danger-button full" onClick={()=>{setModal(null);logout();}}><LogOut size={15}/> Sign out</button></Modal>}
  {modal?.type==='auth'&&<Login onClose={()=>setModal(null)} initialMode={authMode}/>}
-   {modal?.type==='updateLog'&&<Modal title="COURTSIDE UPDATE" subtitle={'Version '+APP_RELEASE+' · Tester / developer build'} onClose={()=>setModal(null)}><div className="cs-update-log"><div><b>PRIVATE EARLY ACCESS</b><p>Accounts without an approved tester or developer role now see the Coming Soon screen.</p></div><div><b>MYTEAM DEVELOPER PREVIEW</b><p>MyTeam is now visible and accessible to developer accounts only.</p></div><div><b>WAGER MODE</b><p>Wager Mode stays listed with the other modes and remains Coming Soon.</p></div></div><button className="primary-button full" onClick={()=>setModal(null)}>CONTINUE</button></Modal>}
+   {modal?.type==='updateLog'&&<Modal title="COURTSIDE UPDATE" subtitle={'Version '+APP_RELEASE+' · Tester / developer build'} onClose={()=>setModal(null)}><div className="cs-update-log"><div><b>MYNBA FRANCHISE HUB</b><p>New cinematic mode intro, NBA team logos, franchise dashboard, roster rotation, team chemistry and GM Trust.</p></div><div><b>PLAYER DEVELOPMENT</b><p>Train your roster in shooting, playmaking, defense, rebounding and athleticism. Player growth is saved to your franchise.</p></div><div><b>LIVE SIM, SCOUTING & STATS</b><p>Watch simulated games unfold, inspect full player box scores, scout the next opponent and follow league leaders.</p></div><div><b>PRIVATE EARLY ACCESS</b><p>Tester and developer access remains protected. MyTeam is still developer-only.</p></div></div><button className="primary-button full" onClick={()=>setModal(null)}>CONTINUE</button></Modal>}
  {modal?.type==='create'&&<CreateModal onClose={()=>setModal(null)} onCreate={createLeague} busy={busy} manager={me?.displayName}/>}
  {modal?.type==='join'&&<JoinModal onClose={()=>setModal(null)} onJoin={joinLeague}/>}
  {modal?.type==='switch'&&<SwitchModal leagues={leagues} onSelect={id=>loadLeague(id)} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onClose={()=>setModal(null)}/>}
