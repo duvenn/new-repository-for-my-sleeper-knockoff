@@ -11,16 +11,10 @@ import {gameDay,useNBAGames} from '../lib/nbaFeed.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
 import {APP_VERSION} from '../lib/release.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
+import {franchiseSummary} from '../lib/gm/save.js';
 
 const hide=event=>{event.currentTarget.style.display='none';};
-function readFranchise(){
- try{
-  const save=JSON.parse(localStorage.getItem('courtside-mynba-v2')||'null');
-  if(!save?.franchise||!save.introSeen)return null;
-  const wins=save.wins?.[save.franchise]||0,losses=save.losses?.[save.franchise]||0;
-  return {team:save.franchise,name:teamInfo(save.franchise)[1],record:wins+'-'+losses,phase:save.phase,season:save.season,day:Math.min(82,Number(save.day)||1),played:Math.min(82,wins+losses),news:(Array.isArray(save.news)?save.news:[]).map(item=>item?.text).filter(Boolean).slice(0,6)};
- }catch{return null;}
-}
+function readFranchise(){const saved=franchiseSummary();return saved&&{...saved,name:teamInfo(saved.team)[1]};}
 const initials=name=>String(name||'CL').split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,3).toUpperCase();
 
 export default function ModeHub({leagues=[],isDeveloper=false,hasVault=false,userId,live,onDeveloper,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onWager,onEvents,onSettings,onUpdates}){
@@ -34,13 +28,13 @@ export default function ModeHub({leagues=[],isDeveloper=false,hasVault=false,use
  const news=recent.length?recent.map(headline):franchise?.news?.length?franchise.news:['Real NBA scores show up here on game days.'];
  const league=leagues[0];
  const modes=[
-  {id:'mynba',title:['My','Franchise'],joined:true,tone:'red',face:0,short:'Pick a team',blurb:'Run a franchise. Trade, train and chase the title.',facts:franchise?[franchise.name,franchise.record,franchise.phase==='playoffs'?'Playoffs':franchise.phase==='offseason'?'Offseason':'Game '+Math.min(82,franchise.played+1)]:[],cta:franchise?'Continue':'Pick a team',onOpen:onMyNBA},
+  {id:'mynba',title:['My','Franchise'],joined:true,tone:'red',face:0,short:'Pick a team',blurb:'Run a franchise. Trade, train and chase the title.',facts:franchise?[franchise.name,franchise.record,['playin','playoffs'].includes(franchise.phase)?'Playoffs':franchise.phase==='offseason'?'Offseason':'Game '+Math.min(82,franchise.played+1)]:[],cta:franchise?'Continue':'Pick a team',onOpen:onMyNBA},
   hasVault&&{id:'myteam',title:['Hardwood','Vault'],joined:true,tone:'purple',face:1,short:'Cards and live games',blurb:'Build a five and run the floor yourself, against the CPU or online.',onOpen:onMyTeam},
   isDeveloper&&{id:'mycareer',title:['Road to','the Ring'],tone:'lime',face:2,short:'Your career',blurb:'Build a player, get drafted and chase the ring.',onOpen:onMyCareer},
   {id:'fantasy',title:['Fantasy','League'],tone:'crimson',face:3,short:'Create a league',blurb:'Draft, trade and beat your friends every week.',facts:league?[league.name]:[],cta:league?'Open league':'Create a league',onOpen:()=>league?onSelect(league.id):onCreate()},
   isDeveloper&&{id:'wager',title:['Wager','Mode'],tone:'gold',face:4,short:'Virtual credits',blurb:'Call the games with virtual credits.',onOpen:onWager},
  ].filter(Boolean);
-  const tries=[{id:'court',name:'Play a game on the new court',text:'Move, pass and shoot for real',go:onMyTeam},{id:'queue',name:'Find an online game',text:'Press Play online and wait to be matched',go:onMyTeam},{id:'franchise',name:'Train a player in MyFranchise',text:'Training is now once a week',go:onMyNBA}];
+  const tries=[{id:'gm',name:'Pick a team in the new MyFranchise',text:'Trade, sim to the playoffs and check the bracket',go:onMyNBA},{id:'takeover',name:'Take over a 4th quarter',text:'Press Play game, then Take over when it shows up',go:onMyNBA},{id:'pad',name:'Play HardwoodVault with a controller',text:'Or a keyboard. Xbox and PS5 both work',go:onMyTeam}];
  return <main className={'hub'+(isDeveloper?' hub-dev':'')}>
   {isDeveloper?<DevDeck items={modes} faces={faces} supabase={supabase} live={live} nba={nba} onDeveloper={onDeveloper}/>:<MenuStage items={modes} faces={faces} label="Game modes" start="mynba"/>}
   <nav className="hub-quick" aria-label="More">{[['Events',CalendarDays,onEvents],['Music',Music,openMusic],["What’s new",Newspaper,onUpdates,APP_VERSION],['Settings',Settings,onSettings]].map(([name,Icon,open,extra])=><button type="button" key={name} onClick={open}><Icon size={21}/><b>{name}</b>{extra&&<small>{extra}</small>}</button>)}</nav>
@@ -50,7 +44,7 @@ export default function ModeHub({leagues=[],isDeveloper=false,hasVault=false,use
   {franchise&&!isDeveloper&&<button type="button" className="hub-continue" onClick={onMyNBA}>
    <img src={teamLogo(franchise.team)} alt="" onError={hide}/>
    <span className="hub-continue-copy"><small>Continue MyFranchise</small><b>{franchise.name}</b>
-    <span className="hub-progress"><span><i>{franchise.phase==='regular'?'Regular season':franchise.phase==='playoffs'?'Playoffs':'Offseason'}</i><i>{franchise.played}/82</i></span><span className="ui-bar"><i style={{width:franchise.played/82*100+'%'}}/></span></span></span>
+    <span className="hub-progress"><span><i>{franchise.phase==='regular'?'Regular season':['playin','playoffs'].includes(franchise.phase)?'Playoffs':'Offseason'}</i><i>{franchise.played}/82</i></span><span className="ui-bar"><i style={{width:franchise.played/82*100+'%'}}/></span></span></span>
    <strong>{franchise.record}</strong><ChevronRight size={20}/>
   </button>}
 

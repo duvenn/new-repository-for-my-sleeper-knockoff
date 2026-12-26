@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {ArrowRight,FastForward,ListOrdered,Pause,Play,BarChart3,Trophy,X} from 'lucide-react';
+import {ArrowRight,FastForward,Gamepad2,ListOrdered,Pause,Play,BarChart3,Trophy,X} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
@@ -41,12 +41,12 @@ function TeamScore({abbr,score,leading,record}){
 }
 function BoxScore({abbr,players,photoFor}){
  return <div className="lg-box"><table>
-  <thead><tr><th scope="col">{nickname(abbr)}</th><th scope="col">MIN</th><th scope="col">PTS</th><th scope="col">REB</th><th scope="col">AST</th><th scope="col">STL</th><th scope="col">BLK</th></tr></thead>
-  <tbody>{(players||[]).map(player=><tr key={player.id}><th scope="row"><CardPhoto url={photoFor(player.id)} name={player.name}/><b>{player.name}</b><small>{player.position}</small></th><td>{Math.round(player.minutes||0)}</td><td className="lg-points">{player.pts}</td><td>{player.reb}</td><td>{player.ast}</td><td>{player.stl??0}</td><td>{player.blk??0}</td></tr>)}</tbody>
+  <thead><tr><th scope="col">{nickname(abbr)}</th><th scope="col">MIN</th><th scope="col">PTS</th><th scope="col">REB</th><th scope="col">AST</th><th scope="col">STL</th><th scope="col">BLK</th><th scope="col">FG</th></tr></thead>
+  <tbody>{(players||[]).map(player=><tr key={player.id}><th scope="row"><CardPhoto url={photoFor(player.id)} name={player.name}/><b>{player.name}</b><small>{player.position}</small></th><td>{Math.round(player.minutes||0)}</td><td className="lg-points">{player.pts}</td><td>{player.reb}</td><td>{player.ast}</td><td>{player.stl??0}</td><td>{player.blk??0}</td><td>{player.fga===undefined?'–':player.fgm+'/'+player.fga}</td></tr>)}</tbody>
  </table></div>;
 }
 
-export default function LiveGame({game,index,playing,speed,records={},photoFor=()=>null,onTogglePlay,onSpeed,onSkip,onClose}){
+export default function LiveGame({game,index,playing,speed,records={},photoFor=()=>null,onTogglePlay,onSpeed,onSkip,onClose,onTakeOver,when}){
  const plays=game.playByPlay||[],total=plays.length,final=index>=total;
  const [view,setView]=useState('box'),[boxTeam,setBoxTeam]=useState('home');
  const shown=useMemo(()=>plays.slice(0,index),[plays,index]);
@@ -73,7 +73,7 @@ export default function LiveGame({game,index,playing,speed,records={},photoFor=(
  return <Overlay className={'lg-screen'+(final?' is-final':'')} onClose={onClose} label={'Game: '+teamInfo(game.away)[1]+' at '+teamInfo(game.home)[1]}>
   <header className="lg-bar">
    <span className={'lg-status'+(final?' final':'')}><i/>{final?'FINAL':playing?'LIVE SIM':'PAUSED'}</span>
-   <span className="lg-context">{game.phase==='playoffs'?'Playoffs':'Day '+game.day} · {game.season}-{String(game.season+1).slice(-2)}</span>
+   <span className="lg-context">{when||(game.phase==='playoffs'?'Playoffs':'Day '+game.day)+' · '+game.season+'-'+String(game.season+1).slice(-2)}</span>
    <button type="button" onClick={onClose}><X size={17}/>{final?'Close':'Exit and keep result'}</button>
   </header>
   <section className="lg-scoreboard">
@@ -103,6 +103,7 @@ export default function LiveGame({game,index,playing,speed,records={},photoFor=(
      </li>)}{!shown.length&&<li className="lg-feed-empty">Plays show up here as they happen.</li>}</ol>}
    </aside>
   </main>
+  {onTakeOver&&!final&&period>=4&&<button type="button" className="lg-take" data-sfx="whistle" onClick={onTakeOver}><Gamepad2 size={24}/><span><b>Take over</b><small>Finish this game yourself on the court</small></span></button>}
   <footer className="lg-controls">
    {total>0&&<div className="lg-progress" aria-hidden="true"><i style={{width:Math.min(100,index/total*100)+'%'}}/></div>}
    {final?<button type="button" className="ui-btn lg-continue" onClick={onClose}>Continue <ArrowRight size={18}/></button>

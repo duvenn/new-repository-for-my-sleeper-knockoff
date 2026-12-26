@@ -1,3 +1,4 @@
+import {marketPay,skillsFrom} from './gm/people.js';
 // Players you make in Settings. They live on this device until you add one to a MyFranchise save,
 // and then that copy belongs to that save only.
 const KEY='courtside-created-players';export const MAX_CREATED=10,MAX_IN_SAVE=3;
@@ -10,7 +11,12 @@ export function makeCreated(raw){
 }
 export function readCreated(){try{const list=JSON.parse(localStorage.getItem(KEY)||'[]');return (Array.isArray(list)?list:[]).filter(row=>row?.name).slice(0,MAX_CREATED).map(makeCreated);}catch{return [];}}
 export function writeCreated(list){try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,MAX_CREATED)));return true;}catch{return false;}}
-export function addToFranchise(state,player){
- const mine=state.createdPlayers||[];if(mine.length>=MAX_IN_SAVE||mine.some(p=>p.id===player.id))return state;
- return {...state,createdPlayers:[...mine,{...makeCreated(player),team:state.franchise}],news:[{id:'created-'+player.id,type:'signing',text:player.name+' signed with your franchise.'},...(state.news||[])].slice(0,80)};
+const TILT={scorer:{0:4,1:5,3:2,8:-4},shooter:{2:9,1:3,0:-5,7:-3},playmaker:{4:9,3:7,2:-3,7:-3},defender:{8:9,5:6,6:4,1:-5,2:-4},big:{0:4,6:7,7:8,2:-9,3:-5}};
+// Turns a created player into a real member of one franchise save.
+export function addToFranchise(state,made){
+ const mine=Object.values(state.people).filter(p=>p.created).length,size=Object.values(state.people).filter(p=>p.team===state.franchise).length;if(mine>=MAX_IN_SAVE||size>=15||state.people[made.id])return state;
+ const p=makeCreated(made),skills=skillsFrom(p.position,p.overall).map((v,i)=>Math.round(clamp(v+(TILT[p.type]?.[i]||0),25,99))),tall={PG:75,SG:77,SF:79,PF:81,C:84}[p.position];
+ const person={id:p.id,name:p.name,position:p.position,style:PLAYER_TYPES[p.type].name,team:state.franchise,overall:p.overall,potential:clamp(p.overall+Math.max(0,(27-p.age)*1.6),p.overall,99)|0,age:p.age,years:Math.max(0,p.age-20),number:p.number,headshotUrl:null,skills,load:Number(clamp(.6+(p.overall-66)*.035,.4,1.9).toFixed(2)),height:tall,fatigue:0,injury:null,created:true};
+ person.contract={pay:marketPay(person,state.season),years:3};
+ return {...state,people:{...state.people,[p.id]:person},news:[{id:'created-'+p.id,type:'sign',text:p.name+' signed with your franchise.',mine:true,season:state.season,day:state.day},...state.news].slice(0,90)};
 }

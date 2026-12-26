@@ -4,10 +4,11 @@ import Overlay from './Overlay.jsx';
 import CourtStage from './CourtStage.jsx';
 import {CourtTop,Five,PauseMenu} from './VaultGame.jsx';
 import {createCourt,setResult} from '../lib/court.js';
+import {legendFace} from '../data/legends.js';
 import {ROUND_SECONDS,roundText,sideOf,useVaultMatch} from '../lib/vaultOnline.js';
 import {sfx} from '../lib/sound.js';
 
-const toCard=(card,i)=>({id:'o'+i+card.name,ovr:card.ovr,series:card.series||undefined,photo:card.photo,player:{id:'o'+i,name:card.name,position:card.position,team:card.team,stats:{}}});
+const toCard=(card,i)=>({id:'o'+i+card.name,ovr:card.ovr,series:card.series||undefined,photo:card.photo||legendFace({name:card.name,injuryStatus:'Retired'}),player:{id:'o'+i,name:card.name,position:card.position,team:card.team,stats:{}}});
 // Press once and wait. Your place in line is refreshed every few seconds and dropped when you leave.
 export function OnlineSearch({supabase,cards,onFound,onClose,onPlayCpu}){
  const [seconds,setSeconds]=useState(0),[error,setError]=useState(''),mine=useRef(null),found=useRef(false),gone=useRef(false);
@@ -46,7 +47,7 @@ export default function OnlineGame({supabase,userId,id,mods=[],onWin,onClose}){
  if(!match||match.status==='waiting'||match.status==='cancelled')return <Overlay className="cg ui-purple" onClose={onClose} label="Online game"><div className="vq-body"><h2>{match?.status==='cancelled'?'This game was closed':lost?'Can’t reach the game':'Loading the game…'}</h2>{lost&&<button type="button" className="ui-btn" onClick={reload}>Try again</button>}<button type="button" className="ui-btn ghost" onClick={onClose}>Back</button></div></Overlay>;
  const names={host:match.host_name,guest:match.guest_name},score={you:match[view+'_score'],cpu:match[foe+'_score']},done=match.status==='done',history=[...match.log].reverse().slice(0,12);
  const rounds=<ol className="vo-rounds">{history.map(row=><li key={row.turn}><b className={row[view].points?'on':''}>{roundText(row[view])}</b><i>{row.turn}</i><b className={row[foe].points?'on':''}>{roundText(row[foe])}</b></li>)}</ol>;
- return <Overlay className="cg ui-purple" onClose={()=>me&&live?setPaused(true):onClose()} label="Online game">
+ return <Overlay className="cg ui-purple" onClose={()=>me&&live?setPaused(on=>!on):onClose()} label="Online game">
   {!done&&<CourtTop you={names[view]} cpu={names[foe]} score={score} middle={me?ready?left+'s':'Online':'Watching'} onMenu={()=>me?setPaused(true):onClose()} label={me?'Menu':'Leave'}/>}
   {error&&!done&&<p className="vo-lost" role="alert"><WifiOff size={16}/> {error}</p>}
   {done?<div className="mg-final"><div className={!me||match.winner===me?'won':'lost'}><Trophy size={34}/><h2>{!me?names[match.winner]+' wins':match.winner===me?'You win':'You lose'}</h2><strong>{score.you} – {score.cpu}</strong>{match.ended_by!=='score'&&<p>{names[match.winner==='host'?'guest':'host']} {match.ended_by==='left'?'left the game':'ran out of time'}.</p>}{me&&match.winner===me&&<p>+500 credits</p>}</div>{rounds}<button type="button" className="ui-btn" onClick={onClose}>Done</button></div>

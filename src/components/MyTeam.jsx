@@ -2,7 +2,7 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Check,ChevronRight,Coins,Gamepad2,Home,Layers,Lock,LockOpen,PackageOpen,Plus,Search,Trash2,Users,Wand2,Wifi,X} from 'lucide-react';
 import {seedPlayers} from '../data/players.js';
-import {LEGENDS} from '../data/legends.js';
+import {LEGENDS,legendFace} from '../data/legends.js';
 import {supabase} from '../lib/supabase.js';
 import {POSITIONS,ratingOf,rarityOf,rarityBounds,fitsPosition,PACK_TYPES,RARITY_ORDER,packCostFor,assignCardToLineup,canSellCard,sellCardValue,cardKey,cardRating,openVaultPack,boostOdds,perfectChance,bestLineup,autoSellList,buildGallery,AUTO_SELL_TIERS,METER_REWARD,METER_SIZE,PACK_GROUPS,SERIES,SERIES_CHANCE} from '../lib/myteamRules.js';
 import {normalizeNBAPlayerRecord} from '../lib/playerRatings.js';
@@ -170,7 +170,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const filtered=useMemo(()=>save.collection.filter(c=>(tier==='ALL'||c.rarity===tier)&&(position==='ALL'||fits(c.player,position))&&c.player.name.toLowerCase().includes(search.trim().toLowerCase())).sort((a,b)=>cardRating(b)-cardRating(a)),[save.collection,position,tier,search]);
  // Starter cards come from the bundled list, which has no portraits. Borrow them from the live pool.
  const photos=useMemo(()=>new Map(pool.filter(p=>p.headshotUrl).map(p=>[nameKey(p.name),p.headshotUrl])),[pool]);
- const photoFor=useCallback(card=>card?.player.headshotUrl||photos.get(nameKey(card?.player.name))||null,[photos]);
+ const photoFor=useCallback(card=>card?.player.headshotUrl||photos.get(nameKey(card?.player.name))||legendFace(card?.player)||null,[photos]);
  const stars=useMemo(()=>[...pool].filter(p=>p.headshotUrl).sort((a,b)=>ratingOf(b)-ratingOf(a)),[pool]);
  const gallery=useMemo(()=>view==='all'?buildGallery(pool,LEGENDS):[],[view,pool]);
  const ownedKeys=useMemo(()=>new Set(save.collection.map(card=>cardKey(card.player,card.rarity))),[save.collection]);

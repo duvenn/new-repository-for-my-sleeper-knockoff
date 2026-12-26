@@ -3,20 +3,21 @@ import {Crown,Flame,Gem,Gift,Hexagon,PartyPopper,Rocket,Search,Shield,Snowflake,
 import Jersey from './Jersey.jsx';
 import {cardArt} from '../lib/cardArt.js';
 import {faceUrl} from '../lib/faces.js';
+import {legendFace} from '../data/legends.js';
 import {TEAM_COLORS} from '../lib/teamColors.js';
 import {PACK_TYPES,RARITY_EDITIONS,SERIES,cardRating} from '../lib/myteamRules.js';
 
 const initials=name=>String(name||'NBA').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase();
 // Small first, the full-size original if the small one is missing, then initials.
-export function CardPhoto({url,name,width=200}){
+export function CardPhoto({url,name,width=200,onGone}){
  const small=faceUrl(url,width),[failed,setFailed]=useState([]),src=[small,url].find(item=>item&&!failed.includes(item));
- return <span className="tc-photo">{src?<img src={src} alt="" loading="lazy" decoding="async" onError={()=>setFailed(list=>[...list,src])}/>:<i>{initials(name)}</i>}</span>;
+ return <span className="tc-photo">{src?<img src={src} alt="" loading="lazy" decoding="async" onError={()=>{setFailed(list=>[...list,src]);if(src===url)onGone?.(url);}}/>:<i>{initials(name)}</i>}</span>;
 }
 export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false}){
- const p=card.player,art=cardArt(p.name),Tag=as,rarity=card.rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=art||photo||p.headshotUrl,[main]=TEAM_COLORS[p.team]||['#3a3a48'],last=rest.join(' ')||first;
+ const p=card.player,[gone,setGone]=useState(null),art=cardArt(p.name),Tag=as,rarity=card.rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),best=art||photo||p.headshotUrl||legendFace(p),face=best===gone?null:best,[main]=TEAM_COLORS[p.team]||['#3a3a48'],last=rest.join(' ')||first;
  return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+', '+ovr+' overall, '+rarity.toLowerCase()+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(ovr>=99?' is-99':'')+(series?' series-'+series.id:'')+(missing?' missing':'')+(face?'':' no-face')}>
   <span className="tc-back" aria-hidden="true">{ovr}</span>
-  {face?<CardPhoto url={face} name={p.name} width={compact?260:480}/>:p.number!==undefined?<Jersey className="tc-jersey" team={p.team} number={p.number} name={p.name}/>:<CardPhoto name={p.name}/>}
+  {face?<CardPhoto url={face} name={p.name} width={compact?260:480} onGone={p.number!==undefined?setGone:undefined}/>:p.number!==undefined?<Jersey className="tc-jersey" team={p.team} number={p.number} name={p.name}/>:<CardPhoto name={p.name}/>}
   <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span><span className="tc-team">{p.team}</span>
   <span className="tc-plate"><small>{rest.length?first:'\u00a0'}</small><b style={{fontSize:Math.min(13.4,142/Math.max(1,last.length))+'cqw'}}>{last}</b></span>
   <span className="tc-edition">{series?series.name:rarity}<i>{series?rarity:RARITY_EDITIONS[rarity]}</i></span>

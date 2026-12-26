@@ -31,7 +31,7 @@ export const brainOf=sharp=>({sharp,react:lerp(.5,.13,sharp),think:lerp(.62,.26,
 const SPOTS=[[25,30.5],[7.5,23.5],[42.5,23.5],[2.8,7],[47.2,7],[15.5,7],[34.5,7],[25,17.5]],BIG=new Set([5,6,7]);
 const blank=()=>({pts:0,made:0,shots:0,threes:0,reb:0,ast:0,stl:0,blk:0,tov:0});
 export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,resolve=false}){
- const P=[...you.map((card,i)=>({card,side:'you',i})),...cpu.map((card,i)=>({card,side:'cpu',i}))].map((row,id)=>({...row,id,x:25,y:30,vx:0,vy:0,fx:0,fy:-1,en:100,hot:0,sk:skillsOf(row.card),ovr:cardRating(row.card),air:0,airMax:0,stun:0,dash:0,cool:0,wait:0,shot:null,seen:{x:25,y:20},goal:null,cut:0}));
+ const P=[...you.map((card,i)=>({card,side:'you',i})),...cpu.map((card,i)=>({card,side:'cpu',i}))].map((row,id)=>({...row,id,x:25,y:30,vx:0,vy:0,fx:0,fy:-1,en:100,hot:0,sk:skillsOf(row.card),ovr:cardRating(row.card),air:0,airMax:0,stun:0,dash:0,cool:0,wait:0,sprint:false,shot:null,seen:{x:25,y:20},goal:null,cut:0}));
  const s={P,n:you.length,score:{you:0,cpu:0},target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,moment,resolve,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0};
  setUp(s);return s;
 }
@@ -174,15 +174,19 @@ function drive(s,p,dt){
 }
 const outward=p=>{const k=(ARC+2.4)/max(1,fromHoop(p)),up=p.y<16;return clampSpot(up?p.x+(p.x<25?-6:6):HOOP.x+(p.x-HOOP.x)*k,up?p.y+12:HOOP.y+(p.y-HOOP.y)*k);};
 // A quick change of direction. A beaten defender freezes for a moment.
-function crossover(s,p,toward){
+function crossover(s,p,toward,back=false){
  if(p.cool>0||p.stun>0||p.shot||p.en<10)return false;
  const a=hypot(toward.x-p.x,toward.y-p.y)||1;let dx=(toward.x-p.x)/a,dy=(toward.y-p.y)/a;
  const g=s.P.filter(d=>d.side!==p.side&&dist(d,p)<5.6).sort((x,y)=>dist(x,p)-dist(y,p))[0];
- if(g){const cross=(g.x-p.x)*dy-(g.y-p.y)*dx,turn=cross>0?-.62:.62,c=Math.cos(turn),q=Math.sin(turn);[dx,dy]=[dx*c-dy*q,dx*q+dy*c];
+ if(g&&!back){const cross=(g.x-p.x)*dy-(g.y-p.y)*dx,turn=cross>0?-.62:.62,c=Math.cos(turn),q=Math.sin(turn);[dx,dy]=[dx*c-dy*q,dx*q+dy*c];
   const roll=clamp(.36+(p.sk.handle-g.sk.defense)*.011-(s.brains[g.side].sharp-.5)*.16+(p.en-60)*.002,.08,.8);
   if(s.random()<roll){g.stun=.42+s.random()*.35;if(roll>.4&&s.random()<.28){g.stun=1.15;say(s,'ankles',{p:p.id,by:g.id});}}}
- p.dash=.34;p.dx=dx;p.dy=dy;p.cool=.85;p.en=max(0,p.en-11);say(s,'move',{p:p.id});return true;
+ p.dash=back?.26:.34;p.dx=dx;p.dy=dy;p.cool=.85;p.en=max(0,p.en-11);say(s,'move',{p:p.id});return true;
 }
+// Left and right are the way you see them. Back is a step back from the rim, and anything else goes where you point.
+const moveAim=(p,way)=>way==='left'?{x:p.x-10,y:p.y-2}:way==='right'?{x:p.x+10,y:p.y-2}:way==='back'?{x:p.x*2-HOOP.x,y:p.y*2-HOOP.y}:p.steer&&way!=='rim'?{x:p.x+p.steer.x*10,y:p.y+p.steer.y*10}:HOOP;
+// Teammates in a fixed order, so pass buttons 1 to 4 always mean the same person while you have the ball.
+export const matesOf=s=>{const h=holder(s);return h?teamOf(s,h.side).filter(p=>p!==h).sort((a,b)=>a.i-b.i).map(p=>p.id):[];};
 function reach(s,d){
  if(d.cool>0||d.stun>0||d.air>0)return;const h=holder(s);d.cool=.8;d.en=max(0,d.en-4);
  if(!h||h.side===d.side||dist(h,d)>4.8||s.phase!=='live'){d.stun=.25;return;}
@@ -222,11 +226,11 @@ function offBall(s,p,ball,dt){
 }
 
 // ---- one tick ----------------------------------------------------------------------------------------------
-// input: {x,y} stick, shoot (held), and one-shot taps: pass, passTo, move, steal, jump, swap. Null plays both sides by computer.
+// input: {x,y} stick, shoot and sprint (held), and one-shot taps: pass, passTo (player id + 1), move (true, or left, right, back, rim), steal, jump, swap. Null plays both sides by computer.
 export function stepCourt(s,dt,input=null){
  if(s.phase==='over')return s;
- s.t+=dt;const turbo=s.mods.has('turbo')?1.32:1,take=key=>{if(!input||!input[key])return false;const value=input[key];input[key]=false;return value;};
- for(const p of s.P){p.cool=max(0,p.cool-dt);p.stun=max(0,p.stun-dt);p.dash=max(0,p.dash-dt);p.air=max(0,p.air-dt);}
+ s.t+=dt;const turbo=s.mods.has('turbo')?1.32:1,runner=input?s.ctrl:null,take=key=>{if(!input||!input[key])return false;const value=input[key];input[key]=false;return value;};
+ for(const p of s.P){if(p.id!==runner)p.sprint=false;p.cool=max(0,p.cool-dt);p.stun=max(0,p.stun-dt);p.dash=max(0,p.dash-dt);p.air=max(0,p.air-dt);}
  if(s.phase==='dead'){s.pause-=dt;coast(s,dt);flight(s,dt);if(s.pause<=0)setUp(s);return s;}
  if(s.phase==='check'){
   s.pause-=dt;for(const p of s.P){const g=p.goal||p,k=min(1,dt*7);p.vx=(g.x-p.x)*5;p.vy=(g.y-p.y)*5;p.x+=(g.x-p.x)*k;p.y+=(g.y-p.y)*k;p.en=min(100,p.en+dt*7);}
@@ -236,11 +240,11 @@ export function stepCourt(s,dt,input=null){
  const h=holder(s),me=input?s.P[s.ctrl]:null,offense=s.side==='you';
  // The person playing.
  if(me){
-  const stick=min(1,hypot(input.x||0,input.y||0));me.steer=stick>.12?{x:input.x/max(1,hypot(input.x,input.y)),y:input.y/max(1,hypot(input.x,input.y)),k:stick}:null;
+  const stick=min(1,hypot(input.x||0,input.y||0));me.steer=stick>.12?{x:input.x/max(1,hypot(input.x,input.y)),y:input.y/max(1,hypot(input.x,input.y)),k:stick}:null;me.sprint=Boolean(input.sprint&&me.steer&&me.stun<=0&&(me.sprint?me.en>1:me.en>14));
   if(h===me){
    if(input.shoot&&!me.shot&&!me.tapped){me.tapped=true;if(s.clear)say(s,'clearfirst');else startShot(s,me,'you');}
-   if(take('move'))crossover(s,me,me.steer?{x:me.x+me.steer.x*10,y:me.y+me.steer.y*10}:HOOP);
-   const direct=take('passTo'),tap=take('pass');if((direct||tap)&&!me.shot)pass(s,me,direct?s.P[direct-1]:bestPass(s,me));
+   const way=take('move');if(way)crossover(s,me,moveAim(me,way),way==='back');
+   const direct=take('passTo'),tap=take('pass'),to=direct?s.P[direct-1]:tap?bestPass(s,me):null;if(to&&to.side===me.side&&!me.shot)pass(s,me,to);
   }else if(offense){if(take('pass')&&s.lock!==null&&h){s.called=true;h.wait=min(h.wait,.25);say(s,'call',{p:me.id});}take('move');if(input.shoot&&s.ball.s==='loose')jump(s,me);}
   else{if(take('steal'))reach(s,me);if(take('jump'))jump(s,me);if(take('swap')&&s.lock===null){const list=teamOf(s,'you').filter(p=>p!==me).sort((a,b)=>dist(a,s.ball)-dist(b,s.ball));s.ctrl=list[0].id;}}
   if(!input.shoot)me.tapped=false;
@@ -285,12 +289,12 @@ function move(s,dt,turbo,me){
   if(p.stun>0){top*=.12;}
   if(p.shot){if(p.shot.kind==='jump')top*=.16;else{const d=fromHoop(p)||1,k=d>2.4?1:0;wx=(HOOP.x-p.x)/d*k;wy=(HOOP.y-p.y)/d*k;top=max(top,15);sharp=90;}}
   else if(p.dash>0){wx=p.dx;wy=p.dy;top*=1.62;sharp=130;}
-  else if(p===me&&p.steer){wx=p.steer.x*p.steer.k;wy=p.steer.y*p.steer.k;}
+  else if(p===me&&p.steer){wx=p.steer.x*p.steer.k;wy=p.steer.y*p.steer.k;if(p.sprint)top*=1.17;}
   else if(p.goal){const dx=p.goal.x-p.x,dy=p.goal.y-p.y,d=hypot(dx,dy);if(d>.5){const k=min(1,d/3.2);wx=dx/d*k;wy=dy/d*k;}if(p.side===s.side&&p!==h&&!p.cut)top*=.78;}
   if(p.shot&&p.shot.kind==='jump'){wx=0;wy=0;}
   const ax=wx*top-p.vx,ay=wy*top-p.vy,a=hypot(ax,ay),lim=sharp*dt;p.vx+=a>lim?ax/a*lim:ax;p.vy+=a>lim?ay/a*lim:ay;
   const v=hypot(p.vx,p.vy);if(v>1.5){const k=min(1,dt*12);p.fx+=(p.vx/v-p.fx)*k;p.fy+=(p.vy/v-p.fy)*k;}
-  p.en=clamp(p.en+dt*(v>9?p===h?-3.4:-.9:4.2),0,100);p.x+=p.vx*dt;p.y+=p.vy*dt;
+  p.en=clamp(p.en+dt*(p.sprint&&v>7?(p===h?-13:-9):v>9?p===h?-3.4:-.9:4.2),0,100);p.x+=p.vx*dt;p.y+=p.vy*dt;
  }
  // Bodies do not pass through each other, so a defender in the way has to be beaten.
  for(let i=0;i<s.P.length;i++)for(let j=i+1;j<s.P.length;j++){const a=s.P[i],b=s.P[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy)||.01,need=a.side===b.side?2:2.5;if(d>=need)continue;

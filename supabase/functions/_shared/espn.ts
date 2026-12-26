@@ -64,8 +64,8 @@ export function readTeams(payload: Row): Row[] {
 export function readRoster(payload: Row, abbreviation: string): Row[] {
   const groups = Array.isArray(payload?.athletes) ? payload.athletes : [], list = groups.flatMap((g: Row) => Array.isArray(g?.items) ? g.items : [g]);
   const players = list.filter((p: Row) => p?.id && (p.displayName || p.fullName)).map((p: Row) => {
-    const position = clean(p.position?.abbreviation).toUpperCase(), age = num(p.age);
-    return { id: clean(p.id), name: clean(p.displayName ?? p.fullName), position: ['PG', 'SG', 'SF', 'PF', 'C', 'G', 'F'].includes(position) ? position : 'F', team: teamCode(abbreviation), jersey: clean(p.jersey) || null, height: num(p.height), age: age !== null && age >= 18 && age <= 50 ? age : null, birthDate: clean(p.dateOfBirth) || null, headshot: clean(p.headshot?.href) || 'https://a.espncdn.com/i/headshots/nba/players/full/' + encodeURIComponent(clean(p.id)) + '.png' };
+    const position = clean(p.position?.abbreviation).toUpperCase(), age = num(p.age), pay = num(p.contract?.salary), left = num(p.contract?.yearsRemaining), years = num(p.experience?.years);
+    return { id: clean(p.id), name: clean(p.displayName ?? p.fullName), position: ['PG', 'SG', 'SF', 'PF', 'C', 'G', 'F'].includes(position) ? position : 'F', team: teamCode(abbreviation), jersey: clean(p.jersey) || null, height: num(p.height), age: age !== null && age >= 18 && age <= 50 ? age : null, birthDate: clean(p.dateOfBirth) || null, experience: years !== null && years >= 0 && years <= 30 ? years : null, salary: pay !== null && pay > 0 && pay < 2e8 ? Math.round(pay) : null, contractYears: left !== null && left >= 0 && left <= 6 ? Math.max(1, left) : null, headshot: clean(p.headshot?.href) || 'https://a.espncdn.com/i/headshots/nba/players/full/' + encodeURIComponent(clean(p.id)) + '.png' };
   });
   if (players.length < 10) throw new Error('ESPN returned only ' + players.length + ' players for ' + abbreviation + '. Existing rosters were kept.');
   return players;

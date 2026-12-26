@@ -132,10 +132,10 @@ const asCard=(player,ovr)=>({id:String(player.id),player,ovr:ovr??player.overall
 // Real rosters: your teammates and the other five are the players on those teams right now.
 export function fivesFor(save,game,pool){
  const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:courtSkills(save.attributes),photo:null,player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
- const five=(team,skip)=>{let list=(pool||[]).filter(p=>team?p.team===team:p.overall>=62&&p.overall<=73);if(!team){const from=(save.seed+save.totals.games*37+(skip?11:0))%Math.max(1,list.length-12);list=list.slice(from,from+12);}list=[...list].sort((x,y)=>(y.overall||0)-(x.overall||0));const bigs=list.filter(p=>['C','PF'].includes(p.position)).slice(0,1),rest=list.filter(p=>!bigs.includes(p));const out=[...rest.slice(0,5-bigs.length),...bigs];while(out.length<5)out.push({id:'bench-'+(team||'x')+out.length+(skip?'a':'b'),name:'Bench Player',position:['PG','SG','SF','PF','C'][out.length],team:team||null,number:10+out.length,overall:68});return out;};
+ const five=(team,skip,taken=[])=>{let list=(pool||[]).filter(p=>!taken.includes(String(p.id))&&(team?p.team===team:p.overall>=62&&p.overall<=73));if(!team){const from=(save.seed+save.totals.games*37+(skip?11:0))%Math.max(1,list.length-12);list=list.slice(from,from+12);}list=[...list].sort((x,y)=>(y.overall||0)-(x.overall||0));const bigs=list.filter(p=>['C','PF'].includes(p.position)).slice(0,1),rest=list.filter(p=>!bigs.includes(p));const out=[...rest.slice(0,5-bigs.length),...bigs];while(out.length<5)out.push({id:'bench-'+(team||'x')+out.length+(skip?'a':'b'),name:'Bench Player',position:['PG','SG','SF','PF','C'][out.length],team:team||null,number:10+out.length,overall:68});return out;};
  const big=['PF','C'].includes(b.position),mates=five(save.team,true),drop=big?mates.length-1:Math.min(3,mates.length-1);mates.splice(drop,1);
  const you=mates.map(p=>asCard(p));you.splice(big?4:0,0,me);
- return {you,cpu:five(game.opponent,false).map(p=>asCard(p)),me:big?4:0};
+ return {you,cpu:five(game.opponent,false,you.map(c=>c.id)).map(p=>asCard(p)),me:big?4:0};
 }
 // What one possession was worth to you, read from what happened on the floor.
 export function momentOutcome(court,me,moment){
