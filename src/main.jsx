@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import UpdateNotice from './components/UpdateNotice.jsx';
+import MusicPlayer from './components/MusicPlayer.jsx';
 import './styles.css';
 import './ui.css';
 import { initMotion } from './lib/motion.js';
+import { initSound } from './lib/sound.js';
 
 initMotion();
+initSound();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -34,6 +37,7 @@ if (!root) throw new Error('App root element #root is missing.');
 createRoot(root).render(
   <React.StrictMode>
     <AppErrorBoundary><App /></AppErrorBoundary>
+    <MusicPlayer />
     <UpdateNotice />
   </React.StrictMode>
 );

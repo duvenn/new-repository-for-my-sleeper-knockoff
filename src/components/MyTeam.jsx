@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {Check,Gamepad2,ChevronRight,Coins,Home,Layers,Lock,LockOpen,Mountain,PackageOpen,Plus,Search,Target,Trash2,Users,Wand2,X} from 'lucide-react';
+import {Check,ChevronRight,Coins,Gamepad2,Home,Layers,Lock,LockOpen,PackageOpen,Plus,Search,Trash2,Users,Wand2,Wifi,X} from 'lucide-react';
 import {seedPlayers} from '../data/players.js';
 import {LEGENDS} from '../data/legends.js';
 import {supabase} from '../lib/supabase.js';
@@ -10,11 +10,13 @@ import Overlay from './Overlay.jsx';
 import {onBeforeRefresh} from '../lib/release.js';
 import PackOpening from './PackOpening.jsx';
 import Intro from './Intro.jsx';
-import MyTeamGame,{LevelPicker} from './MyTeamGame.jsx';
+import VaultGame from './VaultGame.jsx';
 import VaultContest,{ContestPicker} from './VaultContest.jsx';
-import OnlineGame,{OnlineLobby} from './VaultOnline.jsx';
-import MenuStage from './MenuStage.jsx';
-import {FLOORS,emptyRecord,settleClimb} from '../lib/myteamGame.js';
+import OnlineGame,{LiveGames,OnlineSearch} from './VaultOnline.jsx';
+import {useQueueStatus} from '../lib/vaultOnline.js';
+import {MODS} from '../lib/court.js';
+import {sfx} from '../lib/sound.js';
+import {FLOORS,LEVELS,emptyRecord,settleClimb} from '../lib/myteamGame.js';
 import {cardArtCredit} from '../lib/cardArt.js';
 import {timeLeft} from '../lib/liveEvents.js';
 import {CardGrid,CardPhoto,PackArt,PlayerCard} from './MyTeamCards.jsx';
@@ -94,7 +96,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const [tab,setTab]=useState('home'),[search,setSearch]=useState(''),[position,setPosition]=useState('ALL'),[tier,setTier]=useState('ALL');
  const [selected,setSelected]=useState(null),[pickSlot,setPickSlot]=useState(null),[packType,setPackType]=useState('frostbite'),[packSession,setPackSession]=useState(null),[toast,setToast]=useState(''),[game,setGame]=useState(null),[claiming,setClaiming]=useState('');
  const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[showIntro,setShowIntro]=useState(true);
- const [view,setView]=useState('mine'),[autoSell,setAutoSell]=useState(null),[contest,setContest]=useState(null),[online,setOnline]=useState(null),[packGroup,setPackGroup]=useState('winter');
+ const [view,setView]=useState('mine'),[autoSell,setAutoSell]=useState(null),[contest,setContest]=useState(null),[online,setOnline]=useState(null),[searching,setSearching]=useState(false),[picking,setPicking]=useState(null),[packGroup,setPackGroup]=useState('winter');
  const ready=useRef(false),saveTimer=useRef(null),cloudReady=useRef(false),localTimer=useRef(null),latest=useRef(null);
  latest.current=save;
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600);};
@@ -178,7 +180,8 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const isSyncing=Boolean(userId)&&saveStatus==='SYNCING';
  const accessLevel=(isDeveloper||isTester)&&!save.payWithCredits?isDeveloper?'developer':'tester':'public';
  const freeCount=save.freePacks[packType]||0;
- const liveNow=live?.live||[],boostEvent=liveNow.find(event=>event.kind==='odds'),boost=Number(boostEvent?.payload.multiplier)||1;
+ const queue=useQueueStatus(supabase,Boolean(userId)&&(isDeveloper||isTester)&&(tab==='home'||tab==='play'));
+ const liveNow=live?.live||[],boostEvent=liveNow.find(event=>event.kind==='odds'),boost=Number(boostEvent?.payload.multiplier)||1,doubleEvent=liveNow.find(event=>event.kind==='double'),credit=Number(doubleEvent?.payload.multiplier)||1,mods=liveNow.filter(event=>event.kind==='mod').map(event=>event.payload.mod).filter(id=>MODS[id]);
  const drops=liveNow.filter(event=>(event.kind==='pack'||event.kind==='credits')&&!save.claims.includes(event.id));
  const activePackCost=freeCount?0:packCostFor(packType,accessLevel);
  const openPack=()=>{
@@ -189,7 +192,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
   const drawn=openVaultPack(pool,LEGENDS,packType,{owned,boost}).map(pull=>makeCard(pull.player,pull));
   if(!drawn.length){notify('The player pool is still loading. Try again in a moment.');return;}
   setSave(s=>({...s,credits:s.credits-cost,freePacks:addPacks(s.freePacks,{...(free?{[packType]:-1}:{}),...(s.meter+1>=METER_SIZE?{[METER_REWARD]:1+(free&&packType===METER_REWARD?-1:0)}:{})}),meter:(s.meter+1)%METER_SIZE,packsOpened:s.packsOpened+1,collection:[...s.collection,...drawn]}));
-  setPackSession({id:uid(),packType:config.id,name:config.name,cards:drawn,missingGuarantee:RARITY_ORDER.indexOf(drawn[0].rarity)<RARITY_ORDER.indexOf(config.guarantee.min)});
+  sfx('rip');setPackSession({id:uid(),packType:config.id,name:config.name,cards:drawn,missingGuarantee:RARITY_ORDER.indexOf(drawn[0].rarity)<RARITY_ORDER.indexOf(config.guarantee.min)});
  };
  const claim=async event=>{
   if(claiming||isSyncing)return;
@@ -204,7 +207,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
     else if(PACK_TYPES[data.payload.pack])next.freePacks={...s.freePacks,[data.payload.pack]:(s.freePacks[data.payload.pack]||0)+Number(data.payload.quantity)};
     return next;
    });
-   notify(data.kind==='credits'?Number(data.payload.amount).toLocaleString()+' credits added.':data.payload.quantity+' '+(PACK_TYPES[data.payload.pack]?.name||'packs')+' added. Open them in Packs.');
+   sfx('coin');notify(data.kind==='credits'?Number(data.payload.amount).toLocaleString()+' credits added.':data.payload.quantity+' '+(PACK_TYPES[data.payload.pack]?.name||'packs')+' added. Open them in Packs.');
   }catch(error){notify(error.message||'That drop could not be claimed.');}
   finally{setClaiming('');}
  };
@@ -215,8 +218,8 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const settleFloor=won=>{const out=settleClimb(latest.current.climb,won);return {...out,record:latest.current.record,note:won?(out.over?'You cleared the whole Climb.':'Floor '+out.climb.floor+' is next.'):out.over?'Out of lives. Back to floor 1.':out.climb.lives+(out.climb.lives===1?' life left.':' lives left.'),again:won&&!out.over?'Next floor':out.over?'Start over':'Try again'};};
  const finishGame=outcome=>setSave(s=>({...s,record:outcome.record,climb:outcome.climb||s.climb,credits:s.credits+outcome.credits,freePacks:outcome.pack?addPacks(s.freePacks,{[outcome.pack]:1}):s.freePacks}));
  const finishContest=({score,credits})=>setSave(s=>({...s,credits:s.credits+credits,contestBest:Math.max(s.contestBest,score)}));
- const onlineWin=match=>setSave(s=>s.claims.includes('online:'+match.id)?s:{...s,credits:s.credits+500,claims:['online:'+match.id,...s.claims].slice(0,200)});
- const openOnline=async id=>{setOnline(id);};
+ const onlineWin=match=>setSave(s=>s.claims.includes('online:'+match.id)?s:{...s,credits:s.credits+500*credit,claims:['online:'+match.id,...s.claims].slice(0,200)});
+ const goOnline=()=>{if(!playable())return;if(saveStatus!=='CLOUD SAVED'){notify('Your cards are still saving. Try again in a second.');return;}setSearching(true);};
  const autoPick=()=>{if(isSyncing){notify('Loading your saved collection.');return;}const next=bestLineup(save.collection),filled=Object.keys(next).length;if(!filled){notify('Open a pack first, then Auto-pick can build a lineup.');return;}if(POSITIONS.every(slot=>(next[slot]||null)===(save.lineup[slot]||null))){notify('That is already your best five.');return;}setSave(s=>({...s,lineup:next}));notify(filled===5?'Best five set.':'Set '+filled+' of 5 spots. No card you own fits the rest.');};
  const toggleLock=id=>setSave(s=>({...s,locked:s.locked.includes(id)?s.locked.filter(item=>item!==id):[...s.locked,id]}));
  const sellMany=ids=>{
@@ -251,30 +254,31 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const packSeries=(pack.pool==='legends'||pack.legendChance?['legend']:pack.series?.ids||[]).map(id=>SERIES[id]);
  const packOdds=boostOdds(pack.odds,boost),guaranteeOdds=boostOdds(pack.guarantee.odds,boost);
  const priceOf=id=>{if(save.freePacks[id])return save.freePacks[id]+' free';const cost=packCostFor(id,accessLevel);return cost?cost.toLocaleString():'Free';};
- const recent=save.collection.slice(-6).reverse(),best=[...save.collection].sort((a,b)=>cardRating(b)-cardRating(a))[0];
+ const recent=save.collection.slice(-8).reverse(),featured=Object.keys(save.freePacks).find(id=>PACK_TYPES[id]&&save.freePacks[id]>0)||'frostbite';
  return <main className="mt-mode ui-mode ui-purple">
   {showIntro&&<Intro theme="myteam" images={introArt} onDone={()=>setShowIntro(false)}/>}
   <header className="ui-modebar"><h1 className="ui-wordmark">Hardwood<em>Vault</em></h1><div className="ui-wallet"><span><Coins size={16}/><b>{save.credits.toLocaleString()}</b></span><span><Layers size={16}/><b>{save.collection.length}</b></span></div></header>
-  <nav className="ui-tabs" aria-label="HardwoodVault">{[['home','Home',Home],['play','Play',Gamepad2],['packs','Packs',PackageOpen],['lineup','Lineup',Users],['collection','Cards',Layers]].map(([id,label,Icon])=><button type="button" key={id} className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
+  <nav className="ui-tabs" aria-label="HardwoodVault">{[['home','Home',Home],['play','Play',Gamepad2],['packs','Packs',PackageOpen],['lineup','Lineup',Users],['collection','Cards',Layers]].map(([id,label,Icon])=><button type="button" key={id} className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>{setTab(id);window.scrollTo({top:0});}}><i><Icon size={20}/></i>{label}</button>)}</nav>
 
-  {!!(boostEvent||drops.length)&&<div className="le-bar">{boostEvent&&<p><b>{boost}x Diamond and Galaxy odds</b><span>{timeLeft(boostEvent,live.now)} left</span></p>}{drops.map(event=><button type="button" key={event.id} disabled={!!claiming||isSyncing} onClick={()=>claim(event)}><b>{event.kind==='credits'?Number(event.payload.amount).toLocaleString()+' free credits':event.payload.quantity+' free '+(PACK_TYPES[event.payload.pack]?.name||'packs')}</b><span>{claiming===event.id?'Claiming…':'Claim'}</span></button>)}</div>}
+  {!!(boostEvent||doubleEvent||mods.length||drops.length)&&<div className="le-bar">{doubleEvent&&<p><b>{credit}x credits on every win</b><span>{timeLeft(doubleEvent,live.now)} left</span></p>}{liveNow.filter(event=>event.kind==='mod'&&MODS[event.payload.mod]).map(event=><p key={event.id}><b>{MODS[event.payload.mod].name}</b><span>{timeLeft(event,live.now)} left</span></p>)}{boostEvent&&<p><b>{boost}x Diamond and Galaxy odds</b><span>{timeLeft(boostEvent,live.now)} left</span></p>}{drops.map(event=><button type="button" key={event.id} disabled={!!claiming||isSyncing} onClick={()=>claim(event)}><b>{event.kind==='credits'?Number(event.payload.amount).toLocaleString()+' free credits':event.payload.quantity+' free '+(PACK_TYPES[event.payload.pack]?.name||'packs')}</b><span>{claiming===event.id?'Claiming…':'Claim'}</span></button>)}</div>}
   {tab==='play'&&<div className="vp">
    {!lineupReady&&!isSyncing&&<button type="button" className="ui-btn vp-fix" onClick={autoPick}><Wand2 size={18}/> Auto-pick a lineup to play</button>}
-   <section className="ui-panel vp-climb"><header className="ui-head"><h2>The Climb</h2><Mountain size={22}/></header><p>Ten teams, each better than the last. You get three lives.</p><ol>{FLOORS.map(row=><li key={row.floor} className={row.floor<save.climb.floor?'done':row.floor===save.climb.floor?'now':''}><b>{row.floor}</b>{row.pack&&<PackageOpen size={13}/>}</li>)}</ol><div className="vp-facts"><span><b>{FLOORS[save.climb.floor-1].rating}</b> OVR next</span><span><b>{FLOORS[save.climb.floor-1].reward}</b> credits</span><span><b>{save.climb.lives}</b> {save.climb.lives===1?'life':'lives'}</span><span><b>{save.climb.best||'–'}</b> best floor</span></div><button type="button" className="ui-btn" disabled={!lineupReady} onClick={startClimb}>Play floor {save.climb.floor}</button></section>
-   {supabase&&userId&&<OnlineLobby supabase={supabase} userId={userId} ready={lineupReady&&saveStatus==='CLOUD SAVED'} onOpen={openOnline}/>}
-   <section className="ui-panel"><header className="ui-head"><h2>Quick game</h2><Gamepad2 size={22}/></header><p>Five-on-five, first to 15.</p><LevelPicker record={save.record} lineupReady={lineupReady} onPick={level=>startGame(level)}/><p className="vp-small">{save.record.wins}–{save.record.losses}, streak {save.record.streak}. Streaks add up to 50% more credits. {5-save.record.wins%5} more {5-save.record.wins%5===1?'win':'wins'} for a free Prime Time pack.</p></section>
-   <section className="ui-panel"><header className="ui-head"><h2>Triples</h2><Users size={22}/></header><p>Three-on-three with your PG, SF and C, first to 11.</p><LevelPicker record={save.record} lineupReady={lineupReady} onPick={level=>startGame(level,'triples')}/></section>
-   <section className="ui-panel vp-contest"><header className="ui-head"><h2>Three-point contest</h2><Target size={22}/></header><p>25 shots, five racks, three rivals. The last ball on each rack is worth two.</p><div className="vp-facts"><span><b>{save.contestBest||'–'}</b> best score</span><span><b>250</b> credits for first</span></div><button type="button" className="ui-btn" disabled={isSyncing||!save.collection.length} onClick={()=>setContest('pick')}>Choose a shooter</button></section></div>}
+   {supabase&&userId&&<button type="button" className="vp-mode online" disabled={!lineupReady} onClick={goOnline}><span><small>{queue.searching?queue.searching+(queue.searching===1?' player is':' players are')+' looking for a game':queue.playing?queue.playing+(queue.playing===1?' game':' games')+' being played':'Matched with whoever’s next'}</small><b>Play online</b><em>Your five against theirs, first to 15</em></span><i><Wifi size={26}/></i></button>}
+   <button type="button" className="vp-mode climb" disabled={!lineupReady} onClick={startClimb}><span><small>{save.climb.lives} {save.climb.lives===1?'life':'lives'} left</small><b>The Climb</b><em>Floor {save.climb.floor} of 10, {FLOORS[save.climb.floor-1].rating} OVR, {(FLOORS[save.climb.floor-1].reward*credit).toLocaleString()} credits</em></span><ol aria-hidden="true">{FLOORS.map(row=><li key={row.floor} className={row.floor<save.climb.floor?'done':row.floor===save.climb.floor?'now':''}/>)}</ol></button>
+   <div className="vp-pair"><button type="button" className="vp-mode five" disabled={!lineupReady} onClick={()=>setPicking('quick')}><span><b>5 on 5</b><em>First to 15</em></span></button><button type="button" className="vp-mode three" disabled={!lineupReady} onClick={()=>setPicking('triples')}><span><b>3 on 3</b><em>First to 11</em></span></button></div>
+   <button type="button" className="vp-mode contest" disabled={isSyncing||!save.collection.length} onClick={()=>setContest('pick')}><span><small>{save.contestBest?'Your best is '+save.contestBest:'25 shots, five racks'}</small><b>Three-point contest</b><em>{(250*credit).toLocaleString()} credits for first place</em></span></button>
+   <p className="vp-small">{save.record.wins}–{save.record.losses}{save.record.streak>1?', '+save.record.streak+' in a row':''}. Win streaks pay up to 50% more. {5-save.record.wins%5} more {5-save.record.wins%5===1?'win':'wins'} for a free Prime Time pack.</p>
+   {supabase&&userId&&<LiveGames supabase={supabase} userId={userId} onOpen={setOnline}/>}</div>}
 
-  {tab==='home'&&<div className="mt-home">
-   <MenuStage label="HardwoodVault menu" items={[
-    {id:'play',title:['Hit','the floor'],tone:'purple',pose:'dunk',colors:['#7a2fa8','#ffd97a'],rim:'#e3b6ff',photo:photoFor(lineupCards.find(row=>row.card)?.card),blurb:'The Climb, online, triples and a three-point contest.',facts:[lineupRating?lineupRating+' OVR five':'',save.record.wins+save.record.losses?save.record.wins+'–'+save.record.losses:'','Climb floor '+save.climb.floor],onOpen:()=>goTo('play')},
-    {id:'packs',title:['Pack','market'],tone:'gold',pose:'layup',colors:['#8f6512','#ffe7a6'],blurb:'Frostbite cards, legends and holiday drops.',facts:[Object.keys(PACK_TYPES).length+' packs',METER_SIZE-save.meter+' to a free Galaxy Chase'],cta:'Open packs',onOpen:()=>goTo('packs')},
-    {id:'lineup',title:['Starting','five'],tone:'blue',pose:'dribble',colors:['#1d5f8a','#cfeeff'],photo:photoFor(best),blurb:'Set it yourself, or let Auto-pick find your best five.',facts:[lineupCards.filter(row=>row.card).length+' of 5 set'],cta:'Edit lineup',onOpen:()=>goTo('lineup')},
-    {id:'cards',title:['Card','gallery'],tone:'crimson',pose:'stand',colors:['#8c1526','#ffc7cd'],blurb:'Every card in the game, and the ones you’re missing.',facts:[save.collection.length+' owned'],cta:'See cards',onOpen:()=>goTo('collection','all')},
-   ]}/>
-   <section className="ui-panel mt-ladder"><header className="ui-head"><h2>Rarity ladder</h2></header>{odds.map(name=><button type="button" key={name} className={'tier-'+name.toLowerCase()} onClick={()=>{setTier(name);goTo('collection');}}><i/><b>{name}</b><small>{rangeOf(name)} OVR</small><strong>{tierCounts[name]}</strong><ChevronRight size={16}/></button>)}</section>
-   {!!recent.length&&<section className="ui-panel mt-recent"><header className="ui-head"><h2>Latest pulls</h2><button type="button" onClick={()=>{setTier('ALL');goTo('collection');}}>All cards <ChevronRight size={16}/></button></header><div className="mt-rail">{recent.map(card=><PlayerCard key={card.id} card={card} photo={photoFor(card)} compact onClick={()=>setSelected(card)}/>)}</div></section>}
+  {tab==='home'&&<div className="vh">
+   <section className="vh-hero"><span className="vh-lights" aria-hidden="true"/><div className="vh-five">{[1,3,0,4,2].map(i=>{const {slot,card}=lineupCards[i];return <button type="button" key={slot} className={'p'+i} onClick={()=>card?setSelected(card):setPickSlot(slot)} aria-label={card?card.player.name+', '+slot:'Add a '+slot}>{card?<><CardPhoto url={photoFor(card)} name={card.player.name} width={350}/><b>{cardRating(card)}</b></>:<Plus size={24}/>}</button>;})}</div>
+    <div className="vh-copy"><strong>{lineupRating||'–'}<small>OVR</small></strong><div><h2>Your starting five</h2><p>{save.record.wins+save.record.losses?save.record.wins+'–'+save.record.losses+(save.record.streak>1?', '+save.record.streak+' in a row':''):'No games played yet'}</p></div></div>
+    <div className="vh-go"><button type="button" className="ui-btn" onClick={()=>lineupReady?goTo('play'):autoPick()}>{lineupReady||isSyncing?<><Gamepad2 size={20}/> Play</>:<><Wand2 size={20}/> Auto-pick five</>}</button><button type="button" className="ui-btn ghost" onClick={()=>goTo('lineup')}>Lineup</button></div></section>
+   {queue.searching>0&&lineupReady&&<button type="button" className="vh-alert" onClick={goOnline}><Wifi size={20}/><span><b>Someone is looking for a game</b><small>Join the queue and you’ll be matched</small></span><ChevronRight size={20}/></button>}
+   <button type="button" className="vh-pack" onClick={()=>{setPackGroup(PACK_TYPES[featured].group);setPackType(featured);goTo('packs');}}><PackArt type={featured}/><span><small>{save.freePacks[featured]?save.freePacks[featured]+' free to open':'Featured pack'}</small><b>{PACK_TYPES[featured].name}</b><em>{PACK_TYPES[featured].description}</em></span></button>
+   <div className="vh-track"><button type="button" onClick={()=>goTo('play')}><small>The Climb</small><b>Floor {save.climb.floor}</b><span className="ui-bar"><i style={{width:(save.climb.floor-1)*10+'%'}}/></span></button><button type="button" onClick={()=>goTo('packs')}><small>Free Galaxy Chase in</small><b>{METER_SIZE-save.meter} {METER_SIZE-save.meter===1?'pack':'packs'}</b><span className="ui-bar"><i style={{width:save.meter/METER_SIZE*100+'%'}}/></span></button></div>
+   {!!recent.length&&<section className="vh-recent"><header className="ui-head"><h2>Latest pulls</h2><button type="button" onClick={()=>{setTier('ALL');goTo('collection');}}>All {save.collection.length} <ChevronRight size={16}/></button></header><div className="mt-rail">{recent.map(card=><PlayerCard key={card.id} card={card} photo={photoFor(card)} compact onClick={()=>setSelected(card)}/>)}</div></section>}
+   <div className="vh-tiers" role="group" aria-label="Your cards by rarity">{odds.map(name=><button type="button" key={name} className={'tier-'+name.toLowerCase()} onClick={()=>{setTier(name);goTo('collection');}}><strong>{tierCounts[name]}</strong><small>{name.toLowerCase()}</small></button>)}</div>
   </div>}
 
   {tab==='packs'&&<div className="mt-market">
@@ -289,19 +293,15 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
     <small className="mt-open-note">{activePackCost?(save.credits<activePackCost?'You need '+(activePackCost-save.credits).toLocaleString()+' more credits.':'Leaves you with '+(save.credits-activePackCost).toLocaleString()+' credits.'):freeCount?'From a reward or a live event.':'Free during the beta. Regular price is '+pack.cost.toLocaleString()+' credits.'}</small>
     <label className="mt-pay"><input type="checkbox" checked={save.payWithCredits} onChange={e=>{const on=e.target.checked;setSave(s=>({...s,payWithCredits:on}));}}/> Spend credits like a regular player</label>
    </section>
-   <section className="ui-panel mt-odds"><header className="ui-head"><h2>Drop rates</h2></header>
+   <details className="ui-panel mt-odds"><summary>Drop rates</summary>
     <table><thead><tr><th scope="col">Rarity</th><th scope="col">Each card</th><th scope="col">Guaranteed card</th></tr></thead><tbody>{odds.map(name=><tr key={name} className={'tier-'+name.toLowerCase()}><th scope="row"><i/>{name}<small>{rangeOf(name)}</small></th><td><span style={{width:Math.max(2,packOdds[name]*1.6)+'%'}}/>{packOdds[name]}%</td><td>{guaranteeOdds[name]?guaranteeOdds[name]+'%':'–'}</td></tr>)}</tbody></table>
     <p className="mt-perfect"><b>99</b> {perfectChance(packType)===1?'Every card in this pack is a 99 OVR.':Math.round(perfectChance(packType)*100)+'% of Galaxy cards from this pack are a 99 OVR.'}</p>
     {pack.pool!=='legends'&&<p className="mt-perfect"><b>+</b> {Math.round((pack.series?.chance??SERIES_CHANCE)*100)}% of Gold or better cards here are a special series{pack.series?.first?', and the guaranteed card always is':''}.</p>}
-   </section>
+   </details>
   </div>}
 
-  {tab==='lineup'&&<div className="mt-lineup">
-   <div className="mt-court"><svg viewBox="0 0 500 470" aria-hidden="true"><path d="M3 3H497V467H3Z"/><path d="M170 3V190H330V3"/><circle cx="250" cy="190" r="60"/><path d="M30 3V140A238 238 0 0 0 470 140V3"/><path d="M190 467A60 60 0 0 1 310 467"/><path d="M220 40H280"/><circle cx="250" cy="52" r="9"/></svg>
-    {lineupCards.map(({slot,card})=><div key={slot} className={'mt-spot spot-'+slot.toLowerCase()}>{card?<PlayerCard card={card} photo={photoFor(card)} compact onClick={()=>setPickSlot(slot)}/>:<button type="button" className="mt-spot-empty" onClick={()=>setPickSlot(slot)}><Plus size={20}/><b>{slot}</b><small>Add card</small></button>}<span>{slot}</span></div>)}
-   </div>
-   <section className="ui-panel mt-lineup-info"><div className="mt-lineup-total"><b>{lineupRating||'–'}</b><span>Lineup OVR</span></div><div className="mt-lineup-rows">{lineupCards.map(({slot,card})=><button type="button" key={slot} onClick={()=>setPickSlot(slot)}><i>{slot}</i><b>{card?.player.name||'Empty spot'}</b><strong>{card?cardRating(card):'–'}</strong></button>)}</div><button type="button" className="ui-btn" onClick={autoPick} disabled={isSyncing}><Wand2 size={18}/> Auto-pick</button><p>Tap a spot to swap the card in it.</p></section>
-  </div>}
+  {tab==='lineup'&&<div className="vl"><header className="vl-top"><strong>{lineupRating||'–'}<small>OVR</small></strong><p>{lineupReady?'Tap a card to swap it.':'Fill all five spots to play.'}</p><button type="button" className="ui-btn" onClick={autoPick} disabled={isSyncing}><Wand2 size={18}/> Auto-pick</button></header>
+   <div className="vl-court">{['SF','C','PF','SG','PG'].map(slot=>{const card=lineupCards.find(row=>row.slot===slot).card;return <div key={slot} className={'vl-spot '+slot.toLowerCase()}><b>{slot}</b>{card?<PlayerCard card={card} photo={photoFor(card)} compact onClick={()=>setPickSlot(slot)}/>:<button type="button" className="vl-empty" onClick={()=>setPickSlot(slot)}><Plus size={26}/>Add</button>}</div>;})}</div></div>}
 
   {tab==='collection'&&<section className="mt-cards">
    <div className="mt-view"><div className="ui-seg" role="group" aria-label="Which cards"><button type="button" className={view==='mine'?'active':''} onClick={()=>setView('mine')}>My cards</button><button type="button" className={view==='all'?'active':''} onClick={()=>setView('all')}>Every card</button></div>{view==='mine'&&<button type="button" className="ui-btn ghost" onClick={()=>setAutoSell({tiers:[...AUTO_SELL_TIERS],duplicatesOnly:true})}><Trash2 size={17}/> Auto-sell</button>}</div>
@@ -311,10 +311,12 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
    {view==='all'?shownGallery.length?<CardGrid cards={shownGallery} photoFor={photoFor} onPick={pickGallery} isMissing={isMissing}/>:<div className="ui-empty"><b>No cards match</b><p>Clear the search or filters to see more.</p></div>:filtered.length?<CardGrid cards={filtered} photoFor={photoFor} onPick={setSelected}/>:<div className="ui-empty"><b>{tier==='ALL'?'No cards match':'No '+tier.toLowerCase()+' cards here yet'}</b><p>{search||position!=='ALL'?'Clear the search or position filter to see more.':'Open packs to pull one.'}</p>{!search&&position==='ALL'&&<button type="button" className="ui-btn" onClick={()=>goTo('packs')}><PackageOpen size={18}/> Go to packs</button>}</div>}
   </section>}
 
-  {game&&<MyTeamGame key={game.id} lineup={game.lineup} level={game.level} slots={game.slots} target={game.target} settle={game.mode==='climb'?settleFloor:undefined} pool={pool} record={save.record} photoFor={photoFor} onFinish={finishGame} onClose={()=>setGame(null)} onRematch={()=>game.mode==='climb'?startClimb():startGame(game.level,game.mode)}/>}
+  {game&&<VaultGame key={game.id} lineup={game.lineup} level={game.level} slots={game.slots} target={game.target} settle={game.mode==='climb'?settleFloor:undefined} credit={credit} mods={mods} pool={pool} record={save.record} photoFor={photoFor} onFinish={finishGame} onClose={()=>setGame(null)} onRematch={()=>game.mode==='climb'?startClimb():startGame(game.level,game.mode)}/>}
   {contest==='pick'&&<ContestPicker cards={[...save.collection].sort((a,b)=>cardRating(b)-cardRating(a)).slice(0,30)} photoFor={photoFor} onPick={setContest} onClose={()=>setContest(null)}/>}
-  {contest?.id&&<VaultContest card={contest} pool={pool} photoFor={photoFor} onFinish={finishContest} onClose={()=>setContest(null)}/>}
-  {online&&<OnlineGame key={online} id={online} supabase={supabase} userId={userId} onWin={onlineWin} onClose={()=>setOnline(null)}/>}
+  {contest?.id&&<VaultContest credit={credit} card={contest} pool={pool} photoFor={photoFor} onFinish={finishContest} onClose={()=>setContest(null)}/>}
+  {searching&&<OnlineSearch supabase={supabase} cards={lineupCards.map(row=>({...row.card,photo:photoFor(row.card)}))} onFound={id=>{setSearching(false);setOnline(id);}} onClose={()=>setSearching(false)} onPlayCpu={()=>{setSearching(false);setPicking('quick');}}/>}
+  {online&&<OnlineGame key={online} id={online} supabase={supabase} userId={userId} mods={mods} onWin={onlineWin} onClose={()=>setOnline(null)}/>}
+  {picking&&<Overlay className="ui-sheet-layer ui-purple" onClose={()=>setPicking(null)} closeOnBackdrop label="Choose a level"><section className="ui-sheet"><button type="button" className="ui-close" onClick={()=>setPicking(null)} aria-label="Close"><X size={18}/></button><h2>{picking==='triples'?'3 on 3':'5 on 5'}</h2><p>First to {picking==='triples'?11:15}. Harder teams have better cards and think faster.</p><div className="vp-levels">{Object.values(LEVELS).map(level=><button type="button" key={level.id} onClick={()=>{const mode=picking;setPicking(null);startGame(level.id,mode);}}><b>{level.name}</b><small>{level.rating} OVR</small><strong><Coins size={15}/>{Math.round(level.reward*(1+Math.min(5,save.record.streak)*.1)*credit).toLocaleString()}</strong></button>)}</div></section></Overlay>}
   {autoSell&&(()=>{const list=autoSellList(save.collection,save.lineup,save.locked,autoSell),value=list.reduce((sum,card)=>sum+sellCardValue(cardRating(card)),0);return <Overlay className="ui-sheet-layer ui-purple" onClose={()=>setAutoSell(null)} closeOnBackdrop label="Auto-sell"><section className="ui-sheet mt-auto"><button type="button" className="ui-close" onClick={()=>setAutoSell(null)} aria-label="Close"><X size={18}/></button><h2>Auto-sell</h2><p>Lineup, locked, special and Gold or better cards are never sold.</p>
    <div className="ui-seg" role="group" aria-label="Which tiers">{AUTO_SELL_TIERS.map(name=>{const on=autoSell.tiers.includes(name);return <button type="button" key={name} className={on?'active':''} aria-pressed={on} onClick={()=>setAutoSell(value=>({...value,tiers:on?value.tiers.filter(item=>item!==name):[...value.tiers,name]}))}>{name}</button>;})}</div>
    <label className="mt-pay"><input type="checkbox" checked={autoSell.duplicatesOnly} onChange={event=>{const duplicatesOnly=event.target.checked;setAutoSell(value=>({...value,duplicatesOnly}));}}/> Only sell duplicates, keep one of each</label>

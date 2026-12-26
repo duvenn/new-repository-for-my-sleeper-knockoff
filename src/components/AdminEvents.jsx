@@ -2,8 +2,9 @@ import React,{useState} from 'react';
 import {Coins,Megaphone,PackageOpen,Square,TrendingUp} from 'lucide-react';
 import {PACK_TYPES} from '../lib/myteamRules.js';
 import {isLive,timeLeft} from '../lib/liveEvents.js';
+import {labelOf} from './DevPlayground.jsx';
 
-const summary=event=>event.kind==='odds'?event.payload.multiplier+'x Diamond and Galaxy odds':event.kind==='pack'?event.payload.quantity+' '+(PACK_TYPES[event.payload.pack]?.name||event.payload.pack):event.kind==='credits'?Number(event.payload.amount).toLocaleString()+' credits':'“'+event.payload.text+'”';
+const summary=event=>labelOf(event.kind,event.payload);
 const KINDS=[['odds','Boosted odds',TrendingUp],['pack','Free packs',PackageOpen],['credits','Credit drop',Coins],['message','Screen message',Megaphone]];
 export default function AdminEvents({supabase,live:{events,now,reload}}){
  const [kind,setKind]=useState('odds'),[form,setForm]=useState({multiplier:2,pack:'primetime',quantity:1,amount:1000,text:'',minutes:30}),[confirming,setConfirming]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');

@@ -5,7 +5,12 @@ import Intro from './Intro.jsx';
 import Overlay from './Overlay.jsx';
 import RoadGame from './RoadGame.jsx';
 import {supabase} from '../lib/supabase.js';
-import {athleteArt,TEAM_COLORS} from '../lib/athleteArt.js';
+import Jersey from './Jersey.jsx';
+import {CardPhoto} from './MyTeamCards.jsx';
+import {TEAM_COLORS} from '../lib/teamColors.js';
+import {MODS} from '../lib/court.js';
+import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
+import {sfx} from '../lib/sound.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
 import {MYCAREER_SKILL_GROUPS,getMyCareerBuildStorageKey} from '../lib/mycareerBuild.js';
 import {useRoadSave} from '../lib/roadSave.js';
@@ -16,7 +21,6 @@ const ICONS={train:Dumbbell,rest:BatteryCharging,film:Film,fans:Users};
 const hide=event=>{event.currentTarget.style.display='none';};
 const fansLabel=value=>value>=1e6?(value/1e6).toFixed(1)+'M':value>=1000?Math.round(value/1000)+'K':String(value);
 const per=(total,games)=>games?(total/games).toFixed(1):'0.0';
-const artFor=(build,team,pose='stand')=>{const [primary,secondary]=TEAM_COLORS[team]||['#5f8a1c','#ffffff'];return athleteArt({pose,primary,secondary,rim:'#c7fb62',number:String(build.number),flip:build.hand==='Left'});};
 // Name, number and position carry over from a player built before this mode opened.
 function firstBuild(userId){try{const old=JSON.parse(localStorage.getItem(getMyCareerBuildStorageKey(userId))||'null');if(old)return {...defaultBuild(POSITIONS.includes(old.position)?old.position:'PG'),name:String(old.name||'').slice(0,24),number:Number(old.number)||1};}catch{}return defaultBuild('PG');}
 
@@ -26,7 +30,7 @@ function Creator({userId,onStart,onCancel}){
  const pickPosition=position=>setBuild(current=>({...defaultBuild(position),name:current.name,number:current.number,hand:current.hand}));
  const start=()=>{if(!clean.name.trim()){setStep(0);setError('Give your player a name first.');return;}onStart(clean);};
  const next=()=>{if(step===0&&!clean.name.trim()){setError('Give your player a name first.');return;}setError('');setStep(step+1);window.scrollTo({top:0});};
- return <div className="mc-edit rr-create"><aside className="mc-mini rr-mini"><img src={artFor(clean)} alt=""/><div><b>{clean.name||'Your player'}</b><small>{clean.position} · {clean.height} · {clean.weight} lbs</small></div><strong>{overallOf(caps,clean.position)}<small>MAX OVR</small></strong></aside>
+ return <div className="mc-edit rr-create"><aside className="mc-mini rr-mini"><Jersey team={null} number={clean.number} name={clean.name||'Your Player'}/><div><b>{clean.name||'Your player'}</b><small>{clean.position} · {clean.height} · {clean.weight} lbs</small></div><strong>{overallOf(caps,clean.position)}<small>MAX OVR</small></strong></aside>
   <section className="ui-panel"><ol className="rr-steps">{['Player','Play style','Ceiling'].map((name,i)=><li key={name} className={i===step?'on':i<step?'done':''}><button type="button" onClick={()=>i<step&&setStep(i)} disabled={i>step}>{i<step?<Check size={15}/>:i+1} {name}</button></li>)}</ol>
    {step===0&&<div className="mc-form"><label className="wide">Name<input value={build.name} maxLength={24} onChange={event=>{set('name',event.target.value);setError('');}} placeholder="Player name"/></label>
     <fieldset className="wide"><legend>Position</legend><div className="ui-seg">{POSITIONS.map(p=><button type="button" key={p} className={clean.position===p?'active':''} aria-pressed={clean.position===p} onClick={()=>pickPosition(p)}>{p}</button>)}</div></fieldset>
@@ -43,16 +47,19 @@ function Creator({userId,onStart,onCancel}){
 
 function DraftNight({save,onDone}){
  const [stage,setStage]=useState(0),drafted=useMemo(()=>runDraft(save),[]);
- useEffect(()=>{if(stage!==1)return;const timer=window.setTimeout(()=>setStage(2),2200);return()=>window.clearTimeout(timer);},[stage]);
+ useEffect(()=>{if(stage===2)sfx('galaxy');if(stage!==1)return;sfx('whoosh');const timer=window.setTimeout(()=>setStage(2),2200);return()=>window.clearTimeout(timer);},[stage]);
  const [,name]=teamInfo(drafted.team),[primary]=TEAM_COLORS[drafted.team]||['#5f8a1c'];
  return <Overlay className={'rr-draft ui-lime stage-'+stage} label="Draft night"><div style={{'--team':primary}}>
   {stage===0&&<><h2>Draft night</h2><p>{save.log.length} showcase games are done. Scouts have made up their minds.</p><button type="button" className="ui-btn" onClick={()=>setStage(1)}>Hear your name</button></>}
   {stage===1&&<p className="rr-wait" role="status">With the number {drafted.pick} pick…</p>}
-  {stage===2&&<><span className="rr-rays" aria-hidden="true"/><img className="rr-draft-logo" src={teamLogo(drafted.team)} alt="" onError={hide}/><img className="rr-draft-you" src={artFor(save.build,drafted.team)} alt=""/><small>Round {drafted.pick<=30?1:2}, pick {drafted.pick}</small><h2>{name}</h2><p>{drafted.contract.years} years, ${drafted.contract.salary}M a season</p><button type="button" className="ui-btn" onClick={()=>onDone(drafted)}>Put on the jersey</button></>}
+  {stage===2&&<><span className="rr-rays" aria-hidden="true"/><img className="rr-draft-logo" src={teamLogo(drafted.team)} alt="" onError={hide}/><Jersey className="rr-draft-you" team={drafted.team} number={save.build.number} name={save.build.name}/><small>Round {drafted.pick<=30?1:2}, pick {drafted.pick}</small><h2>{name}</h2><p>{drafted.contract.years} years, ${drafted.contract.salary}M a season</p><button type="button" className="ui-btn" onClick={()=>onDone(drafted)}>Put on the jersey</button></>}
  </div></Overlay>;
 }
 
-export default function RoadToRing({userId}){
+export default function RoadToRing({userId,live}){
+ const [pool,setPool]=useState(readCachedMyNBAPlayerPool);
+ useEffect(()=>{let gone=false;refreshMyNBAPlayerPool(supabase,{force:false}).then(rows=>{if(!gone&&rows?.length)setPool(rows);}).catch(()=>{});return()=>{gone=true;};},[]);
+ const mods=(live?.live||[]).filter(event=>event.kind==='mod').map(event=>event.payload.mod).filter(id=>MODS[id]);
  const [save,setSave,status]=useRoadSave(supabase,userId);
  const [intro,setIntro]=useState(true),[tab,setTab]=useState('home'),[creating,setCreating]=useState(false),[draft,setDraft]=useState(false),[playing,setPlaying]=useState(false),[toast,setToast]=useState(''),[confirm,setConfirm]=useState(false);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),3200);return()=>window.clearTimeout(timer);},[toast]);
@@ -68,12 +75,13 @@ export default function RoadToRing({userId}){
  if(!save||creating)return <main className="mc-screen ui-mode ui-lime">{introLayer}{bar}<Creator userId={userId} onStart={begin} onCancel={save?()=>setCreating(false):null}/>{saved}</main>;
 
  const {build,season,totals}=save,overall=overallOf(save.attributes,build.position),caps=capsFor(build),game=['showcase','season','playoffs'].includes(save.phase)?nextGame(save):null,[,teamName]=save.team?teamInfo(save.team):[],[primary]=TEAM_COLORS[save.team]||['#2c3b17'],end=legacy(save);
+ const mates=save.team?pool.filter(p=>p.team===save.team&&p.headshotUrl).sort((a,b)=>b.overall-a.overall).slice(0,2):[];
  const TABS=[['home','Home',Home],['skills','Skills',Dumbbell],['badges','Badges',Shield],['career','Career',Trophy]];
  return <main className="mc-screen ui-mode ui-lime">{introLayer}{bar}
   <nav className="ui-tabs" aria-label="Road to the Ring">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}{id==='skills'&&save.points>0&&<em className="rr-dot">{save.points}</em>}</button>)}</nav>
 
   {tab==='home'&&<div className="rr-home">
-   <section className="rr-hero" style={{'--team':primary}}><span className="rr-hero-number" aria-hidden="true">{build.number}</span><img src={artFor(build,save.team,save.team?'dribble':'stand')} alt=""/>{save.team&&<img className="rr-hero-logo" src={teamLogo(save.team)} alt="" onError={hide}/>}
+   <section className="rr-hero" style={{'--team':primary}}><span className="rr-hero-number" aria-hidden="true">{build.number}</span><div className="rr-mates" aria-hidden="true">{mates.map(p=><CardPhoto key={p.id} url={p.headshotUrl} name={p.name} width={260}/>)}</div><Jersey team={save.team} number={build.number} name={build.name}/>{save.team&&<img className="rr-hero-logo" src={teamLogo(save.team)} alt="" onError={hide}/>}
     <div className="mc-hero-copy"><small>{save.phase==='retired'?end.title:save.team?teamName+' · Season '+save.year:'Draft prospect'}</small><b>{build.name}</b><span>{build.position} · {build.height} · {build.style}</span></div><span className="mc-hero-ovr"><b>{overall}</b><small>OVR</small></span></section>
 
    {game&&<section className="ui-panel rr-next"><header className="ui-head"><h2>{save.phase==='playoffs'?ROUND_NAMES[save.playoffs.round]:save.phase==='showcase'?'Pre-draft showcase':'Next game'}</h2><b>{save.phase==='showcase'?save.log.length+'/'+SHOWCASE_GAMES:save.phase==='playoffs'?save.playoffs.wins+'–'+save.playoffs.losses:save.record.wins+'–'+save.record.losses}</b></header>
@@ -105,7 +113,7 @@ export default function RoadToRing({userId}){
    <section className="ui-panel rr-wide"><header className="ui-head"><h2>New career</h2></header>{confirm?<><p className="rr-text">This replaces {build.name}’s career when you finish building the new player. It can’t be undone.</p><div className="rr-row"><button type="button" className="ui-btn ghost" onClick={()=>setConfirm(false)}>Keep {build.name}</button><button type="button" className="ui-btn" onClick={()=>{setConfirm(false);setCreating(true);window.scrollTo({top:0});}}>Build a new player</button></div></>:<button type="button" className="ui-btn ghost" onClick={()=>setConfirm(true)}>Start over</button>}</section></div>}
 
   {draft&&save.phase==='draft'&&<DraftNight save={save} onDone={next=>{setSave(next);setDraft(false);window.scrollTo({top:0});}}/>}
-  {playing&&save.live&&<RoadGame save={save} game={save.live} onChange={live=>setSave(current=>({...current,live}))} onDone={()=>finish(save.live)} onLeave={()=>setPlaying(false)}/>}
+  {playing&&save.live&&<RoadGame pool={pool} mods={mods} save={save} game={save.live} onChange={live=>setSave(current=>({...current,live}))} onDone={()=>finish(save.live)} onLeave={()=>setPlaying(false)}/>}
   {toast&&createPortal(<div className="ui-toast lime" role="status">{toast}</div>,document.body)}
   {saved}
  </main>;

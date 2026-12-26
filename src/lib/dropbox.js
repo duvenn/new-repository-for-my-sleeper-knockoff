@@ -1,11 +1,13 @@
 // Streams music straight from the listener's own Dropbox, read-only. Files are never copied
 // to Courtside, and each person only ever sees their own account.
-import {DROPBOX_APP_KEY} from '../config.js';
+import {DROPBOX_APP_KEY as BUILT_IN} from '../config.js';
 import {isAudio,parseName} from './music.js';
 
 const TOKENS='courtside-dropbox',PENDING='courtside-dropbox-pending',FOLDER='courtside-dropbox-folder',DEFAULT_FOLDER='/music for courtside';
-export const dropboxReady=()=>Boolean(DROPBOX_APP_KEY);
 const read=key=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}};
+const appKey=()=>BUILT_IN||read('courtside-dropbox-key')||'';
+export const setDropboxKey=value=>write('courtside-dropbox-key',value);
+export const dropboxReady=()=>Boolean(appKey());
 const write=(key,value)=>{try{value===null?localStorage.removeItem(key):localStorage.setItem(key,JSON.stringify(value));}catch{}};
 export const dropboxConnected=()=>Boolean(dropboxReady()&&read(TOKENS)?.refresh);
 export const dropboxFolder=()=>read(FOLDER)??DEFAULT_FOLDER;
@@ -17,10 +19,10 @@ const home=()=>window.location.origin+'/';
 export async function connectDropbox(){
  const verifier=secret(),state=secret(),challenge=base64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
  write(PENDING,{verifier,state,at:Date.now()});
- window.location.assign('https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:DROPBOX_APP_KEY,response_type:'code',code_challenge:challenge,code_challenge_method:'S256',token_access_type:'offline',redirect_uri:home(),state}));
+ window.location.assign('https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:appKey(),response_type:'code',code_challenge:challenge,code_challenge_method:'S256',token_access_type:'offline',redirect_uri:home(),state}));
 }
 async function token(body){
- const response=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:DROPBOX_APP_KEY,...body})});
+ const response=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({client_id:appKey(),...body})});
  if(!response.ok){const problem=new Error('Dropbox did not accept the connection. Connect again.');problem.expired=response.status===400||response.status===401;throw problem;}
  return response.json();
 }

@@ -78,7 +78,7 @@ export const STOPS={
 };
 const TIMING={perfect:.26,good:.12,ok:-.02,bad:-.18};
 const average=(attributes,skills)=>skills.reduce((sum,id)=>sum+attributes[id],0)/skills.length;
-export const roleOf=(save,strength)=>{const gap=overallOf(save.attributes,save.build.position)-strength+save.trust*.12;return gap>12?{name:'Star',moments:12,share:1}:gap>4?{name:'Starter',moments:10,share:.75}:gap>-5?{name:'Sixth man',moments:8,share:.5}:{name:'Bench',moments:6,share:.32};};
+export const roleOf=(save,strength)=>{const gap=overallOf(save.attributes,save.build.position)-strength+save.trust*.12;return gap>12?{name:'Star',moments:10,share:1}:gap>4?{name:'Starter',moments:8,share:.75}:gap>-5?{name:'Sixth man',moments:6,share:.5}:{name:'Bench',moments:6,share:.32};};
 export function createGame(save,random=Math.random){
  const next=nextGame(save),mine=save.team?teamInfo(save.team)[2]+Math.max(0,overallOf(save.attributes,save.build.position)-76)*.35:78,role=save.phase==='showcase'?{name:'Prospect',moments:8,share:.6}:roleOf(save,mine-10);
  const order=Array.from({length:role.moments},(_,i)=>i%2===0?'offense':'defense');
@@ -124,6 +124,34 @@ export function simGame(save,random=Math.random){
  while(!game.over){const options=Object.keys(game.moments[game.at].kind==='offense'?PLAYS:STOPS);let best=options[0];for(const id of options)if(momentChance(save,game,id)*(PLAYS[id]?.points||2)>momentChance(save,game,best)*(PLAYS[best]?.points||2))best=id;game=playMoment(save,game,{choice:best,timing:random()<.45?'good':random()<.6?'ok':'bad'},random);}
  return game;
 }
+
+// ---- live moments on the court ----------------------------------------------------------------------------
+const mean=(a,...ids)=>ids.reduce((sum,id)=>sum+a[id],0)/ids.length;
+export function courtSkills(a){return {finish:mean(a,'drivingLayup','drivingDunk','closeShot'),mid:a.midRange,three:a.threePoint,handle:mean(a,'ballHandle','ballHandle','speedWithBall'),pass:a.passAccuracy,steal:a.steal,block:a.block,rebound:mean(a,'strength','strength','block'),defense:mean(a,'perimeterDefense','perimeterDefense','agility'),speed:mean(a,'speed','agility')};}
+const asCard=(player,ovr)=>({id:String(player.id),player,ovr:ovr??player.overall,photo:player.headshotUrl});
+// Real rosters: your teammates and the other five are the players on those teams right now.
+export function fivesFor(save,game,pool){
+ const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:courtSkills(save.attributes),photo:null,player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
+ const five=(team,skip)=>{let list=(pool||[]).filter(p=>team?p.team===team:p.overall>=62&&p.overall<=73);if(!team){const from=(save.seed+save.totals.games*37+(skip?11:0))%Math.max(1,list.length-12);list=list.slice(from,from+12);}list=[...list].sort((x,y)=>(y.overall||0)-(x.overall||0));const bigs=list.filter(p=>['C','PF'].includes(p.position)).slice(0,1),rest=list.filter(p=>!bigs.includes(p));const out=[...rest.slice(0,5-bigs.length),...bigs];while(out.length<5)out.push({id:'bench-'+(team||'x')+out.length+(skip?'a':'b'),name:'Bench Player',position:['PG','SG','SF','PF','C'][out.length],team:team||null,number:10+out.length,overall:68});return out;};
+ const big=['PF','C'].includes(b.position),mates=five(save.team,true),drop=big?mates.length-1:Math.min(3,mates.length-1);mates.splice(drop,1);
+ const you=mates.map(p=>asCard(p));you.splice(big?4:0,0,me);
+ return {you,cpu:five(game.opponent,false).map(p=>asCard(p)),me:big?4:0};
+}
+// What one possession was worth to you, read from what happened on the floor.
+export function momentOutcome(court,me,moment){
+ const row=court.stats[me],mine=court.events.filter(e=>e.p===me&&e.kind==='make'),name=id=>court.P[id].card.player.name,make=court.events.find(e=>e.kind==='make'),us=court.score.you,them=court.score.cpu,good=moment.kind==='offense'?us>0:them===0;
+ const text=mine[0]?mine[0].shot==='dunk'?'You throw it down.':mine[0].pts>=3?'You drill the three.':'You score.':row.ast?'Your pass, '+name(make.p)+' scores.':row.blk?'You block it.':row.stl?'You steal it.':make&&make.p<court.n?name(make.p)+' scores.':make?name(make.p)+' scores on you guys.':row.reb?'You grab the board.':row.tov?'Turnover.':good?'Stop. Good defense.':'Empty trip.';
+ return {good,text,us,them,line:{pts:row.pts,made:row.made,shots:row.shots,threes:row.threes,reb:row.reb,ast:row.ast,stl:row.stl,blk:row.blk,rim:mine.filter(e=>e.zone==='rim').length,mids:mine.filter(e=>e.zone==='mid').length}};
+}
+export function playCourtMoment(save,game,out,random=Math.random){
+ if(game.over)return game;
+ const moment=game.moments[game.at],line={...game.line},[a,b]=flow(game,random),you=game.you+a+out.us,them=game.them+b+out.them;
+ for(const [key,value] of Object.entries(out.line))line[key]=(line[key]||0)+value;if(moment.quarter===4)line.clutch+=out.line.made;if(out.good)line.good++;
+ const at=game.at+1,next={...game,you,them,line,at,log:[...game.log,{at:game.at,quarter:moment.quarter,kind:moment.kind,good:out.good,text:out.text,you,them}]};
+ return at>=game.moments.length?finishGame(save,next,random):next;
+}
+const autoChoice=(save,game)=>{const ids=Object.keys(game.moments[game.at].kind==='offense'?PLAYS:STOPS),value=id=>momentChance(save,game,id)*(PLAYS[id]?.points||2);return ids.reduce((a,b)=>value(b)>value(a)?b:a);};
+export function simRest(save,game,random=Math.random){let next=game;while(!next.over)next=playMoment(save,next,{choice:autoChoice(save,next),timing:'ok'},random);return next;}
 
 // ---- schedule, results and progress --------------------------------------------------------------------
 export function buildSchedule(team,random=Math.random){
