@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -27,6 +28,6 @@ if (!root) throw new Error('App root element #root is missing.');
 
 createRoot(root).render(
   <React.StrictMode>
-    <App />
+    <AppErrorBoundary><App /></AppErrorBoundary>
   </React.StrictMode>
 );
