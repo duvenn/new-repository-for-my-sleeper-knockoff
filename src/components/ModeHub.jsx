@@ -1,41 +1,42 @@
 import React from 'react';
-import {Activity,ArrowRight,CalendarDays,ChevronRight,Gamepad2,Lock,Plus,Shield,Target,Trophy,Users,Zap} from 'lucide-react';
+import {Activity,ArrowRight,CalendarDays,ChevronRight,Gamepad2,Lock,Plus,Shield,Trophy,Users,Zap} from 'lucide-react';
 
-const upcoming = [
- {name:'MyWNBA',description:'Build a women’s basketball franchise and guide a full league season.',icon:Target},
- {name:'MyGM',description:'Take over the front office with goals, owner expectations, and roster decisions.',icon:Shield},
- {name:'Tournaments',description:'Create custom brackets, playoff runs, and elimination events.',icon:Trophy},
- {name:'Play Now',description:'Jump into a single matchup with quick simulation options.',icon:Gamepad2}
+const futureModes=[
+ {title:'MyGM',eyebrow:'FRONT OFFICE',text:'Owner goals, staff decisions, budgets, trades, and roster construction.',icon:Shield},
+ {title:'MyWNBA',eyebrow:'WOMEN’S LEAGUE',text:'Run a franchise and build a WNBA contender.',icon:Activity},
+ {title:'MyCareer',eyebrow:'PLAYER JOURNEY',text:'Create a player, develop your game, and earn your place.',icon:Zap},
+ {title:'MyTeam',eyebrow:'SQUAD BUILDER',text:'Collect players and build lineups for challenges.',icon:Users},
+ {title:'Tournaments',eyebrow:'BRACKET PLAY',text:'Build custom cups, playoffs, and elimination events.',icon:Trophy},
+ {title:'Play Now',eyebrow:'QUICK GAME',text:'Jump into a single matchup and simulate the result.',icon:Gamepad2}
 ];
-
-export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA}) {
- return <div className="mode-hub myleague-hub">
-  <header className="myleague-hub-heading">
-   <div><div className="eyebrow">COURTSIDE · MYLEAGUE</div><h1>ONE UNIVERSE.<br/><em>TWO WAYS TO PLAY.</em></h1><p>Choose how you want to control the basketball world. Your NBA universe starts here.</p></div>
-   <div className="myleague-hub-stamp"><Activity size={21}/><b>MYLEAGUE</b><small>THE GAME IS YOURS</small><span>30 NBA TEAMS</span></div>
+export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA}){
+ return <main className="cs-myleague-hub">
+  <header className="cs-hub-heading">
+   <div><div className="cs-eyebrow"><i/> MYLEAGUE · MAIN MENU</div><h1>CHOOSE YOUR<br/><em>DESTINATION.</em></h1><p>One basketball universe. Build it alone, or bring your league online.</p></div>
+   <div className="cs-hub-mark"><span>CS<span>/</span></span><b>MYLEAGUE</b><small>30 TEAMS · ONE UNIVERSE</small></div>
   </header>
-  <section className="myleague-play-grid" aria-label="MyLEAGUE modes">
-   <button className="myleague-mode-card myleague-mynba-card" onClick={onMyNBA}>
-    <span className="myleague-card-top"><span>01 / SINGLE PLAYER</span><span className="myleague-available"><i/> AVAILABLE</span></span>
-    <div className="myleague-card-art myleague-art-nba"><span className="myleague-court-circle"/><span className="myleague-art-word">NBA</span></div>
-    <div className="myleague-card-copy"><small>FRANCHISE SIMULATION</small><h2>MyNBA</h2><p>Take control of a franchise. Simulate the league, manage your roster, make moves, draft the next stars, and build a dynasty.</p><span className="myleague-card-cta">START A FRANCHISE <ArrowRight size={16}/></span></div>
+  <section className="cs-playable-modes">
+   <button className="cs-mode-tile cs-mynba-tile" onClick={onMyNBA}>
+    <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">NBA</span></div>
+    <div className="cs-tile-top"><span>01 / FRANCHISE SIMULATION</span><b><i/> AVAILABLE</b></div>
+    <div className="cs-tile-copy"><small>THE LEAGUE IS IN YOUR HANDS</small><h2>MyNBA</h2><p>Pick a team. Run the season. Make the moves. Build your legacy across years of NBA basketball.</p><strong>ENTER MYNBA <ArrowRight size={17}/></strong></div>
    </button>
-   <section className="myleague-mode-card myleague-fantasy-card">
-    <div className="myleague-card-top"><span>02 / MULTIPLAYER</span><span className="myleague-available"><i/> AVAILABLE</span></div>
-    <div className="myleague-card-art myleague-art-fantasy"><span className="myleague-court-circle"/><span className="myleague-art-word">FANTASY</span><div className="myleague-player-mark"><Users size={27}/></div></div>
-    <div className="myleague-card-copy"><small>ONLINE LEAGUE EXPERIENCE</small><h2>Fantasy League</h2><p>Play with your friends. Draft NBA players, manage rosters, set lineups, make trades, use waivers, and follow matchup odds.</p>
-     <div className="myleague-fantasy-actions"><button className="myleague-card-cta" onClick={onCreate}><Plus size={15}/> CREATE LEAGUE</button><button className="myleague-join" onClick={onJoin}>JOIN WITH CODE <ChevronRight size={15}/></button></div>
+   <section className="cs-mode-tile cs-fantasy-tile">
+    <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">FANTASY</span><div className="cs-fantasy-symbol"><Users size={30}/></div></div>
+    <div className="cs-tile-top"><span>02 / MULTIPLAYER LEAGUE</span><b><i/> AVAILABLE</b></div>
+    <div className="cs-tile-copy"><small>YOUR CREW · YOUR RULES</small><h2>Fantasy League</h2><p>Compete with friends. Draft NBA players, set lineups, make trades, work waivers, and track matchup odds.</p>
+     <div className="cs-fantasy-actions"><button onClick={onCreate}><Plus size={15}/> CREATE LEAGUE</button><button onClick={onJoin}>JOIN WITH CODE <ChevronRight size={15}/></button></div>
     </div>
    </section>
   </section>
-  <section className="myleague-upcoming">
-   <div className="myleague-section-heading"><div><small>EXPANDING THE UNIVERSE</small><h2>More modes are on the way</h2></div><span>IN DEVELOPMENT</span></div>
-   <div className="myleague-upcoming-grid">{upcoming.map(({name,description,icon:Icon})=><article className="myleague-upcoming-card" key={name}><span><Icon size={17}/></span><div><b>{name}</b><p>{description}</p></div><small><Lock size={11}/> PLANNED</small></article>)}</div>
+  <section className="cs-continue-section">
+   <div className="cs-section-head"><div><small>FANTASY LEAGUE · ONLINE</small><h2>Continue your league</h2></div><button onClick={onJoin}>JOIN A LEAGUE <ArrowRight size={14}/></button></div>
+   {leagues.length?<div className="cs-league-grid">{leagues.map(l=><button className="cs-league-card" key={l.id} onClick={()=>onSelect(l.id)}><span className="cs-league-logo">{String(l.name||'CL').split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase()}</span><span><b>{l.name}</b><small>{l.format||'Fantasy'} · {l.role==='commissioner'?'Commissioner':'Manager'}</small></span><ChevronRight size={18}/></button>)}</div>:<div className="cs-no-leagues"><CalendarDays size={21}/><b>No fantasy leagues yet</b><span>Create a multiplayer league or join one with an invite code.</span></div>}
   </section>
-  <section className="myleague-continue">
-   <div className="myleague-section-heading"><div><small>FANTASY LEAGUE · MULTIPLAYER</small><h2>Continue your league</h2></div><button className="myleague-text-action" onClick={onJoin}>JOIN WITH CODE <ArrowRight size={14}/></button></div>
-   {leagues.length?<div className="myleague-league-list">{leagues.map(l=><button className="myleague-league-row" key={l.id} onClick={()=>onSelect(l.id)}><span className="myleague-league-mark">{String(l.name||'CL').split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase()}</span><span><b>{l.name}</b><small>{l.format||'Fantasy'} · {l.role==='commissioner'?'Commissioner':'Manager'}</small></span><ChevronRight size={18}/></button>)}</div>:<div className="myleague-no-leagues"><CalendarDays size={20}/><b>No active fantasy leagues</b><span>Create a new league or join one with an invite code. Your multiplayer leagues will show up here.</span></div>}
+  <section className="cs-future-section">
+   <div className="cs-section-head"><div><small>MORE MODES · ON THE WAY</small><h2>Expand your universe</h2></div><span>PLANNED MODES</span></div>
+   <div className="cs-future-grid">{futureModes.map(({title,eyebrow,text,icon:Icon},index)=><article className="cs-future-card" key={title}><div className="cs-future-icon"><Icon size={18}/></div><div><small>0{index+3} / {eyebrow}</small><b>{title}</b><p>{text}</p></div><span><Lock size={12}/> PLANNED</span></article>)}</div>
   </section>
-  <div className="myleague-footnote"><Shield size={14}/> MyNBA saves as a local NBA universe on this device. Fantasy League is the online multiplayer mode.</div>
- </div>;
+  <footer className="cs-hub-footer"><Activity size={14}/> MyNBA is your local franchise universe. Fantasy League is the connected multiplayer experience.</footer>
+ </main>;
 }
