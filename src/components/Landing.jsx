@@ -2,19 +2,19 @@ import React from 'react';
 import {Activity,ArrowRight,ChevronRight,Gamepad2,LogIn,Lock,Plus,ShieldCheck,Trophy,Users,Zap} from 'lucide-react';
 
 const featured=[
- {id:'mynba',title:'MyNBA',tag:'SINGLE PLAYER',description:'Take control of a franchise. Build a roster, run a season, and shape the league.',icon:Trophy},
+ {id:'mynba',title:'MyFranchise',tag:'SINGLE PLAYER',description:'Take control of a franchise. Build a roster, run a season, and shape the league.',icon:Trophy},
  {id:'fantasy',title:'Fantasy League',tag:'MULTIPLAYER',description:'Create a league with friends. Draft, trade, manage lineups, and compete weekly.',icon:Users}
 ];
 const future=[
  {title:'MyGM',label:'FRONT OFFICE',icon:Activity},
  {title:'MyWNBA',label:'WOMEN’S BASKETBALL',icon:Gamepad2},
- {title:'MyCareer',label:'PLAYER JOURNEY',icon:Zap},
+ {title:'Road to the Ring',label:'PLAYER JOURNEY',icon:Zap},
  {title:'Tournaments',label:'CUSTOM COMPETITION',icon:Trophy}
 ];
 export default function Landing({onExplore,onSignIn,onSignUp,accountAvailable=true}){
  return <main className="cs-main-menu">
   <header className="cs-menu-bar">
-   <a className="cs-brand" href="#top" aria-label="Courtside home"><span className="cs-brand-mark"><Activity size={19}/></span><b>COURTSIDE</b><small>MYLEAGUE</small></a>
+   <a className="cs-brand" href="#top" aria-label="Courtside home"><span className="cs-brand-mark"><Activity size={19}/></span><b>COURTSIDE</b></a>
    <div className="cs-menu-status"><i/> THE BASKETBALL UNIVERSE <span>·</span> SEASON MODE</div>
    <div className="cs-menu-account">
     <button className="cs-login" onClick={onSignIn}><LogIn size={15}/> SIGN IN</button>
@@ -26,7 +26,7 @@ export default function Landing({onExplore,onSignIn,onSignUp,accountAvailable=tr
     <div className="cs-eyebrow"><i/> COURTSIDE PRESENTS</div>
     <h1>THE GAME<br/><em>IS YOURS.</em></h1>
     <p>Build your basketball world from the ground up. Control a franchise by yourself or compete against your friends in a connected fantasy league.</p>
-    <button className="cs-enter-button" onClick={onExplore}><span><Zap size={17} fill="currentColor"/></span><b>ENTER MYLEAGUE</b><ArrowRight size={18}/></button>
+    <button className="cs-enter-button" onClick={onExplore}><span><Zap size={17} fill="currentColor"/></span><b>ENTER COURTSIDE</b><ArrowRight size={18}/></button>
     <div className="cs-hero-meta"><span><b>30</b> NBA FRANCHISES</span><i/><span><b>82</b> GAME SEASONS</span><i/><span><b>∞</b> POSSIBILITIES</span></div>
    </div>
    <div className="cs-hero-art" aria-label="Stylized basketball court graphic">

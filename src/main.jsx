@@ -5,6 +5,9 @@ import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import UpdateNotice from './components/UpdateNotice.jsx';
 import './styles.css';
 import './ui.css';
+import { initMotion } from './lib/motion.js';
+
+initMotion();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

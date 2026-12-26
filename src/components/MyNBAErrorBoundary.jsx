@@ -18,13 +18,13 @@ export default class MyNBAErrorBoundary extends React.Component {
     if (!this.state.hasError) return this.props.children;
     return (
       <main className="mnba-crash-recovery" role="alert">
-        <div className="mnba-crash-mark">MyNBA</div>
+        <div className="mnba-crash-mark">MyFranchise</div>
         <small>COURTSIDE · FRANCHISE RECOVERY</small>
         <h1>YOUR FRANCHISE<br/><em>IS STILL HERE.</em></h1>
-        <p>MyNBA hit a screen error. This recovery screen does not reset or overwrite your local or cloud franchise save.</p>
+        <p>MyFranchise hit a screen error. This recovery screen does not reset or overwrite your local or cloud franchise save.</p>
         <div className="mnba-recovery-actions">
-          <button type="button" onClick={() => this.setState({ hasError: false })}>TRY MYNBA AGAIN</button>
-          <button type="button" onClick={this.props.onBack}>RETURN TO MYLEAGUE</button>
+          <button type="button" onClick={() => this.setState({ hasError: false })}>TRY AGAIN</button>
+          <button type="button" onClick={this.props.onBack}>RETURN TO MENU</button>
         </div>
       </main>
     );

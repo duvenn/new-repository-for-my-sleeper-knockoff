@@ -30,9 +30,9 @@ test('schedule rotates through all 435 NBA opponent pairings',()=>{
 test('regular-season simulation creates a real box score and detailed 160-event play-by-play',()=>{
  const state=advanceUniverse(createUniverse(),1);
  const game=state.games[0];
- assert.equal(game.playByPlay.length,160);
- assert.equal(game.quarterScores.home.length,4);
- assert.equal(game.quarterScores.away.length,4);
+ assert.equal((game.playByPlay.length-160)%16,0,'160 events, plus 16 per overtime');
+ assert.ok(game.quarterScores.home.length>=4,"four quarters, plus any overtime");
+ assert.ok(game.quarterScores.away.length>=4,"four quarters, plus any overtime");
  assert.equal(game.homePlayers.reduce((sum,p)=>sum+p.pts,0),game.homeScore);
  assert.equal(game.awayPlayers.reduce((sum,p)=>sum+p.pts,0),game.awayScore);
  assert.equal(game.homePlayers.reduce((sum,p)=>sum+p.minutes,0),240);
@@ -67,7 +67,7 @@ test('playoff games advance best-of-seven series and use normal game logs',()=>{
  const result=advanceUniverse(state,1);
  const series=result.playoffs.rounds[0].series[0];
  assert.equal(series.games.length,1);
- assert.equal(series.games[0].playByPlay.length,160);
+ assert.equal((series.games[0].playByPlay.length-160)%16,0,'160 events, plus 16 per overtime');
  assert.ok(series.homeWins===4||series.awayWins===1);
  assert.equal(result.phase,'playoffs');
 });
@@ -107,7 +107,7 @@ test('Live Sim stages a regular-season day and provides 160 watchable events',()
  assert.equal(nextState.day,2);
  assert.equal(nextState.gamesSimulated,15);
  assert.ok(game.home===start.franchise||game.away===start.franchise);
- assert.equal(game.playByPlay.length,160);
+ assert.equal((game.playByPlay.length-160)%16,0,'160 events, plus 16 per overtime');
  assert.equal(game.final,true);
 });
 

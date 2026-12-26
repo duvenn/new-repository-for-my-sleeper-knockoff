@@ -10,7 +10,7 @@ const levelOf=card=>cardRating(card)>=99?5:tierRank(card);
 // Longer build-up for better cards.
 const CHARGE=[260,480,900,2100,3100,4300];
 // sealed -> one card at a time, best card last -> summary
-export default function PackOpening({session,photoFor,artPlayer,sellable,onSellDuplicates,onOpenAnother,onClose}){
+export default function PackOpening({session,photoFor,sellable,onSellDuplicates,onOpenAnother,onClose}){
  const cards=useMemo(()=>[...session.cards].sort((a,b)=>tierRank(a)-tierRank(b)||cardRating(a)-cardRating(b)),[session]);
  const [step,setStep]=useState(-1),[flipped,setFlipped]=useState(false),[tearing,setTearing]=useState(false),[clue,setClue]=useState(0),[count,setCount]=useState(90);
  const done=step>=cards.length,card=cards[step];
@@ -32,7 +32,7 @@ export default function PackOpening({session,photoFor,artPlayer,sellable,onSellD
  const duplicateValue=duplicates.reduce((sum,item)=>sum+sellCardValue(cardRating(item)),0);
  return <Overlay className={'po-screen'+(card?' tier-'+card.rarity.toLowerCase():'')+(flipped?' flipped':'')+' level-'+(card?level:topLevel)+(tearing?' tearing':'')} onClose={onClose} label={session.name+' opening'}>
   <header className="po-bar"><b>{session.name}</b><span>{done?cards.length+(cards.length===1?' card':' cards')+' added':step<0?cards.length+(cards.length===1?' card':' cards'):step+1+' of '+cards.length}</span><button type="button" onClick={onClose} aria-label="Close pack"><X size={18}/></button></header>
-  {step<0&&<button type="button" className="po-sealed" onClick={rip}><span className="po-pack"><span className="po-half top"><PackArt type={session.packType} player={artPlayer}/></span><span className="po-half bottom"><PackArt type={session.packType} player={artPlayer}/></span><i/></span><strong>{tearing?'\u00a0':'Tap to rip it open'}</strong></button>}
+  {step<0&&<button type="button" className="po-sealed" onClick={rip}><span className="po-pack"><span className="po-half top"><PackArt type={session.packType}/></span><span className="po-half bottom"><PackArt type={session.packType}/></span><i/></span><strong>{tearing?'\u00a0':'Tap to rip it open'}</strong></button>}
   {tearing&&<RevealFX level={Math.min(3,topLevel)} phase="burst" seed="rip"/>}
   {card&&<div className="po-reveal" onClick={advance}>
    <RevealFX key={card.id} level={level} phase={flipped?'burst':'charge'} seed={card.id}/>
@@ -41,7 +41,7 @@ export default function PackOpening({session,photoFor,artPlayer,sellable,onSellD
     <div className="po-face po-back" aria-hidden={flipped}><span>CS</span></div>
     <div className="po-face po-front" aria-hidden={!flipped}><PlayerCard card={card} photo={photoFor(card)} as="div"/></div>
    </div>
-   {!flipped&&level>=3&&clue>0&&<div className="po-clue" aria-hidden="true"><b key={clue===3&&level===5?'n'+count:clue}>{clue===1?card.player.position:clue===2?card.player.team:level===5?count:cardRating(card)}</b></div>}
+   {!flipped&&level>=3&&clue>0&&<div className="po-clue" aria-hidden="true"><b key={clue===3&&level===5?'n'+count:clue}>{clue===1?card.player.position:clue===2?(card.series==='legend'?'LEGEND':card.player.team):level===5?count:cardRating(card)}</b></div>}
    {flipped&&level===5&&<div className="po-ninety" aria-hidden="true"><b>99</b><span>Overall</span></div>}
    <p className="po-note" role="status">{flipped?(card.isDuplicate?'Duplicate, sells for '+sellCardValue(cardRating(card)).toLocaleString()+' credits':'New to your collection'):'\u00a0'}</p>
   </div>}

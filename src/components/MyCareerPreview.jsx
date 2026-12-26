@@ -99,7 +99,7 @@ export default function MyCareerPreview({onBack,userId}){
       const payload={...normalizeMyCareerBuild(build),savedAt:new Date().toISOString()};
       localStorage.setItem(storageKey,JSON.stringify(payload));
       setBuild(payload);setSaved(true);setLastSavedAt(new Date().toLocaleTimeString());
-      setNotice('MyPlayer build saved on this device.');
+      setNotice('Player build saved on this device.');
       window.setTimeout(()=>setNotice(''),2600);
     }catch(error){
       console.error('MyCareer save failed:',error);
@@ -107,7 +107,7 @@ export default function MyCareerPreview({onBack,userId}){
     }
   };
   const reset=()=>{
-    if(!window.confirm('Reset this MyPlayer build to the starter template?'))return;
+    if(!window.confirm('Reset this Player build to the starter template?'))return;
     setBuild(createDefaultMyCareerBuild());setSaved(false);setNotice('Starter build restored.');
   };
 
@@ -115,18 +115,18 @@ export default function MyCareerPreview({onBack,userId}){
   const go=id=>{setTab(id);window.scrollTo({top:0});};
   const TABS=[['menu','Menu',Home],['body','Player',UserRound],['style','Play style',Zap],['attributes','Attributes',Dumbbell],['look','Look',Sparkles]];
   const points=<div className="mc-points"><span><b>{remaining}</b> upgrade points left</span><span className="ui-bar"><i style={{width:pointsPercent+'%'}}/></span></div>;
-  const mini=<aside className="mc-mini"><PlayerArt build={build}/><div><b>{build.name||'MyPlayer'}</b><small>{build.position} · {build.height} · {build.weight} lbs</small></div><strong>{overall}<small>OVR</small></strong></aside>;
+  const mini=<aside className="mc-mini"><PlayerArt build={build}/><div><b>{build.name||'My player'}</b><small>{build.position} · {build.height} · {build.weight} lbs</small></div><strong>{overall}<small>OVR</small></strong></aside>;
 
   return <main className="mc-screen ui-mode ui-lime">
     {showIntro&&<Intro theme="mycareer" meta={build.number} onDone={()=>setShowIntro(false)}/>}
-    <header className="ui-modebar"><h1 className="ui-wordmark">My<em>Career</em></h1><button type="button" className={'ui-btn mc-save'+(saved?' saved':'')} onClick={save}>{saved?<Check size={17}/>:<Save size={17}/>}{saved?'Saved':'Save build'}</button></header>
-    <nav className="ui-tabs" aria-label="MyCareer">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
+    <header className="ui-modebar"><h1 className="ui-wordmark">Road to <em>the Ring</em></h1><button type="button" className={'ui-btn mc-save'+(saved?' saved':'')} onClick={save}>{saved?<Check size={17}/>:<Save size={17}/>}{saved?'Saved':'Save build'}</button></header>
+    <nav className="ui-tabs" aria-label="Road to the Ring">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
 
     {tab==='menu'&&<div className="mc-menu">
       <button type="button" className="mc-hero" onClick={()=>go('body')}>
         <span className="mc-hero-number" aria-hidden="true">{build.number}</span>
         <PlayerArt build={build}/>
-        <span className="mc-hero-copy"><small>{build.archetype}</small><b>{build.name||'MyPlayer'}</b><span>{build.position} · {build.height} · {build.weight} lbs · {build.handedness} hand</span></span>
+        <span className="mc-hero-copy"><small>{build.archetype}</small><b>{build.name||'My player'}</b><span>{build.position} · {build.height} · {build.weight} lbs · {build.handedness} hand</span></span>
         <span className="mc-hero-ovr"><b>{overall}</b><small>OVR</small></span>
       </button>
       <button type="button" className="ui-tile mc-tile-points" onClick={()=>go('attributes')}><Dumbbell size={30}/><span className="ui-tile-copy"><b>Attributes</b><small>{remaining} upgrade points left</small><span className="ui-bar"><i style={{width:pointsPercent+'%'}}/></span></span></button>
