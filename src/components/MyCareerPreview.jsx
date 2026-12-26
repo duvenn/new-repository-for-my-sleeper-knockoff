@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {ArrowLeft,Check,ChevronRight,Dumbbell,Save,Shield,UserRound,Zap} from 'lucide-react';
+import {ArrowLeft,Check,ChevronRight,Dumbbell,RotateCcw,Save,Shield,UserRound,Zap} from 'lucide-react';
 import {
   MYCAREER_ARCHETYPES,MYCAREER_ATTRIBUTE_BUDGET,MYCAREER_ATTRIBUTE_MAX,
   MYCAREER_ATTRIBUTE_MIN,MYCAREER_HEIGHTS,MYCAREER_HAIR_STYLES,
@@ -47,7 +47,7 @@ function PlayerPreview({build,overall}){
     <div className="mc-player-stage-foot">
       <span>{build.height} · {build.weight} LBS</span>
       <b>{build.position}</b>
-      <span>{build.handedness.toUpperCase} HAND</span>
+      <span>{build.handedness.toUpperCase()} HAND</span>
     </div>
     <div className="mc-rating-disc"><b>{overall}</b><small>OVR</small></div>
   </div>;
@@ -157,7 +157,7 @@ export default function MyCareerPreview({onBack,userId}){
       <div className="mc-panel mc-attribute-budget">
         <div><small>ATTRIBUTE POINTS REMAINING</small><b>{remaining}</b><span>Spend points to shape your MyPlayer. Every upgrade uses one point.</span></div>
         <div className="mc-budget-track"><i style={{width:(remaining/MYCAREER_ATTRIBUTE_BUDGET*100)+'%'}}/></div>
-        <button type="button" onClick={reset}>RESET BUILD <RotateCcwFallback/></button>
+        <button type="button" onClick={reset}>RESET BUILD <RotateCcw size={13}/></button>
       </div>
       <div className="mc-attribute-groups">{MYCAREER_SKILL_GROUPS.map(group=><section className="mc-panel" key={group.id}>
         <div className="mc-panel-heading"><div><small>PLAYER ATTRIBUTES</small><h2>{group.label}</h2></div><b>{groupAverage(build,group)}</b></div>
