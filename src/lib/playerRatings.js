@@ -14,8 +14,8 @@ export function normalizeSeasonStats(raw = {}) {
     }
   }
   stats.gamesPlayed = gamesPlayed;
-  stats.statsAvailable = stats.statsAvailable !== false && gamesPlayed > 0
-    && ['ppg','rpg','apg','spg','bpg','topg'].some(key => Number.isFinite(Number(stats[key])));
+  stats.statsAvailable = stats.statsAvailable === true || (stats.statsAvailable !== false && gamesPlayed > 0
+    && ['ppg','rpg','apg','spg','bpg','topg'].some(key => Number.isFinite(Number(stats[key]))));
   for (const key of ['fgPct','threePct','ftPct','trueShooting']) {
     const value = Number(stats[key]);
     if (Number.isFinite(value) && value > 1 && value <= 100) stats[key] = value / 100;
@@ -73,7 +73,8 @@ export function normalizeNBAPlayerRecord(row = {}) {
   const age = Number.isFinite(ageValue) && ageValue >= 18 && ageValue <= 50 ? ageValue : null;
   const overall = stats.statsAvailable
     ? calculateNBAOverall(stats,position)
-    : clamp(Number(seed?.stats?.overall)||Number(row.overall)||65,55,96);
+    : looksLikeCareerStats ? clamp(Number(seed?.stats?.overall)||65,55,96)
+      : clamp(Number(seed?.stats?.overall)||Number(row.overall)||65,55,96);
   const potential = potentialForPlayer(overall,age);
   return {
     ...row,
