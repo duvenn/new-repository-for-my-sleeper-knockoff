@@ -207,12 +207,16 @@ function buildNewsForGame(game,teams=NBA_TEAMS) {
  const favoriteScore=favorite===game.home?game.homeScore:game.awayScore;
  const underdogScore=underdog===game.home?game.homeScore:game.awayScore;
  const top=[...game.homePlayers,...game.awayPlayers].sort((a,b)=>b.pts-a.pts)[0];
+ const winner=game.homeScore>game.awayScore?game.home:game.away;
+ const loser=winner===game.home?game.away:game.home;
+ const winnerScore=winner===game.home?game.homeScore:game.awayScore;
+ const loserScore=loser===game.home?game.homeScore:game.awayScore;
  const items=[];
  if((favoriteScore<underdogScore)&&Math.max(game.homeStrength,game.awayStrength)-Math.min(game.homeStrength,game.awayStrength)>=5){
   items.push({id:'upset-'+game.id,type:'upset',text:'UPSET: '+teamInfo(underdog)[1]+' take down '+teamInfo(favorite)[1]+' '+underdogScore+'-'+favoriteScore+'.'});
  }
- if(top&&top.pts>=35)items.push({id:'star-'+game.id,type:'player',text:top.name+' erupts for '+top.pts+' points in '+teamInfo(top.team||game.home)[1]+' matchup.'});
- if(!items.length)items.push({id:'game-'+game.id,type:'game',text:teamInfo(game.home)[1]+' defeat '+teamInfo(game.away)[1]+' '+game.homeScore+'-'+game.awayScore+'.'});
+ if(top&&top.pts>=35)items.push({id:'star-'+game.id,type:'player',text:top.name+' erupts for '+top.pts+' points in the '+teamInfo(top.team||game.home)+' matchup.'});
+ if(!items.length)items.push({id:'game-'+game.id,type:'game',text:teamInfo(winner)[1]+' defeat '+teamInfo(loser)[1]+' '+winnerScore+'-'+loserScore+'.'});
  return items;
 }
 function cloneState(state) {
