@@ -1,27 +1,28 @@
 import React,{memo,useEffect,useRef,useState} from 'react';
 import {Crown,PartyPopper,Snowflake,Sparkles,Target} from 'lucide-react';
-import {cardArt} from '../lib/cardArt.js';
-import {athleteArt,cardAthlete,paintedArt,requestArt} from '../lib/athleteArt.js';
+import {playerCardArtwork} from '../lib/playerArtwork.js';
+import {athleteArt,paintedArt,requestArt} from '../lib/athleteArt.js';
 import {PACK_TYPES,RARITY_EDITIONS,SERIES,cardRating} from '../lib/myteamRules.js';
 
 const initials=name=>String(name||'NBA').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase();
 export function CardPhoto({url,name}){
  const [failed,setFailed]=useState(null);
- return <span className="tc-photo">{url&&failed!==url?<img src={url} alt="" loading="lazy" decoding="async" onError={()=>setFailed(url)}/>:<i>{initials(name)}</i>}</span>;
+ return <span className="tc-photo">{url&&failed!==url?<img src={url} alt={name||''} loading="lazy" decoding="async" onError={()=>setFailed(url)}/>:<i>{initials(name)}</i>}</span>;
 }
 function BodyArt({url,className}){
  const [src,setSrc]=useState(()=>paintedArt(url));
  useEffect(()=>requestArt(url,setSrc),[url]);
  return src?<img className={className} src={src} alt="" decoding="async"/>:null;
 }
-// A full-body figure in the team's colors, with the player's own headshot beside it.
-// If a real cutout has been added for a player, it takes over the whole card.
+// The full-body cutout is a separate layer. The original NBA headshot remains visible in tc-photo.
 export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false}){
- const art=cardArt(card.player.name),p=card.player,Tag=as,rarity=card.rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=photo||p.headshotUrl;
- return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+', '+ovr+' overall, '+rarity.toLowerCase()+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(art?' has-art':'')+(ovr>=99?' is-99':'')+(series?' series-'+series.id:'')+(missing?' missing':'')}>
+ const p=card.player,Tag=as,rarity=card.rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=photo||p.headshotUrl;
+ const fullBody=playerCardArtwork(p);
+ return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+', '+ovr+' overall, '+rarity.toLowerCase()+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+' has-art'+(ovr>=99?' is-99':'')+(series?' series-'+series.id:'')+(missing?' missing':'')}>
   <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span>
   <span className="tc-team">{p.team}</span>
-  {art?<CardPhoto url={art} name={p.name}/>:<>{compact?<BodyArt className="tc-body" url={cardAthlete(card)}/>:<img className="tc-body" src={cardAthlete(card)} alt=""/>}{face&&<CardPhoto url={face} name={p.name}/>}</>}
+  <BodyArt className="tc-body" url={fullBody}/>
+  {face&&<CardPhoto url={face} name={p.name}/>}
   <span className="tc-plate"><small>{rest.length?first:'\u00a0'}</small><b style={{fontSize:Math.min(12.6,140/Math.max(1,(rest.join(' ')||first).length))+'cqw'}}>{rest.length?rest.join(' '):first}</b></span>
   <span className="tc-edition">{series?series.name:rarity}<i>{series?rarity:RARITY_EDITIONS[rarity]}</i></span>
  </Tag>;
@@ -45,7 +46,7 @@ export function PackArt({type,small=false}){
   <span className="pk-foil"/>
   <span className="pk-count">{pack.count}</span>
   <img className="pk-body" src={athleteArt({pose,primary,secondary,rim:secondary})} alt="" decoding="async"/>
-  <span className="pk-top">{Icon?<Icon size={18}/>:'CS'}</span>
+  <span className="pk-top">{Icon?<Icon size={18}/ >:'CS'}</span>
   <span className="pk-title"><b>{lead}</b>{rest.length>0&&<b>{rest.join(' ')}</b>}<small>{pack.count===1?'1 card':pack.count+' cards'}</small></span>
  </span>;
 }
