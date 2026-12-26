@@ -1,0 +1,61 @@
+# Courtside MyTeam Player Photo Sources
+
+Status: source research only. This branch contains no game integration and no finished image assets yet.
+
+## Goal
+
+Give MyTeam cards real player photography with transparent player cutouts instead of using only headshots. Prioritize vertical in-game action shots with enough room for arms, legs, shoes, ball, and jersey details.
+
+## Candidate sources
+
+All listed photo files are on Wikimedia Commons. The license below applies to the photographer's image copyright; it does not automatically resolve a player's publicity/likeness rights, NBA/team marks, or other commercial-use requirements. Keep these as development candidates until Courtside's intended public/commercial use has been reviewed.
+
+| Player | Photographer | Photo license | Source page | Notes |
+|---|---|---|---|---|
+| Stephen Curry | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Steph_Curry_(51915376334).jpg | Vertical game photo candidate; inspect for full-body framing. |
+| Giannis Antetokounmpo | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Giannis_Antetokounmpo_(51916274036).jpg | 2022 All-Star photo candidate; inspect framing and player separation. |
+| Ja Morant | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Ja_Morant_(51814444505).jpg | Vertical action photo candidate; inspect limbs/ball edges. |
+| Joel Embiid | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Joel_Embiid_(51914904728).jpg | Action photo candidate; inspect background before cutting. |
+| Damian Lillard | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Damian_Lillard_(51658705299).jpg | Vertical game photo candidate. |
+| Trae Young | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Trae_Young_(51916204569).jpg | All-Star action photo candidate; inspect for other players in frame. |
+| Donovan Mitchell | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_(53368718915).jpg | 2023 Cleveland game action; wide source may need a careful portrait crop. |
+| Devin Booker | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Devin_Booker_(51915409000).jpg | Vertical photo candidate; inspect background and full-body visibility. |
+| Victor Wembanyama | Frenchieinportland | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Victor_Wembanyama_San_Antonio_Spurs_2024.jpg | Recent Spurs game photo; appears more tightly framed, so use only if card crop works. |
+| Luka Dončić | Erik Drost | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Luka_Don%C4%8Di%C4%87_2021.jpg | Backup portrait/upper-body candidate, not the preferred full-body look. |
+
+## Attribution requirements
+
+- CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+- CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- Keep an attribution record for every exported cutout with: player, original filename, photographer, Wikimedia Commons source-page URL, license URL, and a note that the image was modified (background removed and/or cropped).
+- Do not imply that a photographer, player, team, or league endorses Courtside.
+- Keep CC BY-SA images out of this starter set. If a future source is CC BY-SA, review the share-alike obligations before making a derivative.
+
+## Transparent cutout workflow
+
+1. Download the original file from its Commons source page. Do not use a random thumbnail, low-resolution preview, or hotlinked image in the finished app.
+2. Run background removal on the original-resolution source. A local rembg/U²-Net pass is a good first pass:
+   ```bash
+   python -m pip install "rembg[cpu]"
+   rembg i source.jpg player-cutout.png
+   ```
+3. Open the PNG and verify it really has an alpha channel. Remove crowd, court, hoop, and unrelated players, but preserve the target player's hair, jersey edges, fingers, ball, shoes, and extended limbs. Repair missed edges manually; automatic cutouts often damage fingers, nets, and ball seams.
+4. Keep the player's natural proportions. Do not stretch the image to fit the card. Leave transparent breathing room around the full silhouette; never crop off shoes, hands, or the ball just to force a 4:5 crop.
+5. Export a transparent PNG (RGBA). Keep a high-quality master and make an optimized card-size derivative only after the cutout is approved.
+6. Save an attribution record beside each image, for example stephen-curry.json.
+
+Suggested future filenames:
+- stephen-curry.png
+- giannis-antetokounmpo.png
+- ja-morant.png
+- joel-embiid.png
+- damian-lillard.png
+- trae-young.png
+- donovan-mitchell.png
+- devin-booker.png
+- victor-wembanyama.png
+- luka-doncic.png
+
+## Integration boundary
+
+This is a research handoff only. Do not import these sources into MyTeam, change card rendering, add runtime image URLs, alter player data, or deploy as part of this handoff. Claude can review this file and add approved transparent PNGs in a later, separate asset-only change.
