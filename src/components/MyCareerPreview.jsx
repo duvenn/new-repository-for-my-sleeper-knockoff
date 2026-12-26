@@ -30,19 +30,26 @@ function groupAverage(build,group){
 }
 
 function PlayerPreview({build,overall}){
+  const initials=String(build.name||'PLAYER').trim().split(/\s+/).filter(Boolean).map(part=>part[0]).slice(0,2).join('').toUpperCase();
   return <div className="mc-player-stage">
     <div className="mc-stage-kicker"><span/><b>MYPLAYER PREVIEW</b><span>COURTSIDE BUILDER</span></div>
     <div className="mc-court-halo"/>
-    <div className="mc-avatar" style={{'--mc-skin':build.appearance.skinTone}}>
-      <div className={'mc-avatar-hair mc-hair-'+build.appearance.hairStyle.toLowerCase().replace(/\s+/g,'-')}/>
-      <div className="mc-avatar-head"/>
-      <div className="mc-avatar-neck"/>
-      <div className="mc-avatar-body">
-        <span className="mc-jersey-number">{String(build.number).padStart(2,'0')}</span>
-        <span className="mc-jersey-name">{(build.name||'PLAYER').slice(0,10).toUpperCase()}</span>
+    <div className="mc-athlete" style={{'--mc-skin':build.appearance.skinTone}}>
+      <div className={'mc-athlete-hair mc-athlete-hair-'+build.appearance.hairStyle.toLowerCase().replace(/\s+/g,'-')}/>
+      <div className="mc-athlete-head"><span className="mc-athlete-eyes"/><span className="mc-athlete-mouth"/></div>
+      <div className="mc-athlete-neck"/>
+      <div className="mc-athlete-arm mc-athlete-arm-left"><i/></div>
+      <div className="mc-athlete-arm mc-athlete-arm-right"><i/></div>
+      <div className="mc-athlete-jersey">
+        <span className="mc-athlete-jersey-collar"/>
+        <b>{String(build.number).padStart(2,'0')}</b>
+        <small>{initials}</small>
       </div>
-      <div className="mc-avatar-arm left"/>
-      <div className="mc-avatar-arm right"/>
+      <div className="mc-athlete-shorts"><i/><b/></div>
+      <div className="mc-athlete-leg mc-athlete-leg-left"><i/></div>
+      <div className="mc-athlete-leg mc-athlete-leg-right"><i/></div>
+      <div className="mc-athlete-shoe mc-athlete-shoe-left"/>
+      <div className="mc-athlete-shoe mc-athlete-shoe-right"/>
     </div>
     <div className="mc-player-stage-foot">
       <span>{build.height} · {build.weight} LBS</span>
