@@ -4,12 +4,16 @@ on:
     workflows: ["Courtside CI"]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: courtside-production-deploy
+  cancel-in-progress: true
 permissions:
   contents: read
   deployments: write
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha == github.sha)
     runs-on: ubuntu-latest
     env:
       VERCEL_ORG_ID: team_ppESG72issD1ZUTRy35LzWJY
@@ -18,7 +22,7 @@ jobs:
       - name: Check out tested commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
