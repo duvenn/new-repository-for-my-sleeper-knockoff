@@ -100,7 +100,19 @@ function createGame(state,home,away,day,players=seedPlayers,options={}) {
  const aRoster=awayRoster.length?awayRoster:makeFallback(away,awayStrength);
  const hLines=new Map(hRoster.map(p=>[p.id,lineFor(p)]));
  const aLines=new Map(aRoster.map(p=>[p.id,lineFor(p)]));
- const setMinutes=roster=>roster.forEach((p,i)=>{const line=(roster===hRoster?hLines:aLines).get(p.id);line.minutes=i<5?34:14;});
+ const setMinutes=roster=>{
+  const lines=roster===hRoster?hLines:aLines;
+  const starters=Math.min(5,roster.length),bench=roster.length-starters;
+  const starterMinutes=bench?170/starters:240/starters;
+  const benchMinutes=bench?70/bench:0;
+  let assigned=0;
+  roster.forEach((player,index)=>{
+   const line=lines.get(player.id);
+   const value=index<starters?starterMinutes:benchMinutes;
+   line.minutes=index===roster.length-1?Number((240-assigned).toFixed(1)):Number(value.toFixed(1));
+   assigned+=line.minutes;
+  });
+ };
  setMinutes(hRoster);setMinutes(aRoster);
  let homeScore=0,awayScore=0;
  const quarterScores={home:[],away:[]},playByPlay=[];
