@@ -40,14 +40,16 @@ function normalizePlayerRow(row) {
   };
 }
 
-export async function refreshMyNBAPlayerPool(supabase) {
+export async function refreshMyNBAPlayerPool(supabase, { force = false } = {}) {
   const cached = readCachedMyNBAPlayerPool();
   if (!supabase) return cached;
   if (refreshPromise) return refreshPromise;
-  try {
-    const cachedAt = Number(localStorage.getItem(MYNBA_PLAYER_POOL_CACHED_AT_KEY) || 0);
-    if (cached.length && cachedAt && Date.now() - cachedAt < MYNBA_PLAYER_POOL_TTL_MS) return cached;
-  } catch {}
+  if (!force) {
+    try {
+      const cachedAt = Number(localStorage.getItem(MYNBA_PLAYER_POOL_CACHED_AT_KEY) || 0);
+      if (cached.length && cachedAt && Date.now() - cachedAt < MYNBA_PLAYER_POOL_TTL_MS) return cached;
+    } catch {}
+  }
 
   refreshPromise = (async () => {
     const { data, error } = await supabase
