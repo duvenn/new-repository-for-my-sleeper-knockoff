@@ -56,10 +56,15 @@ export function normalizeNBAPlayerRecord(row = {}) {
   const name = row.name || row.full_name || 'NBA Player';
   const seed = seedPlayers.find(player => cleanName(player.name) === cleanName(name));
   const raw = normalizeSeasonStats(row.stats || {});
-  const hasCurrentStats = raw.statsAvailable === true;
+  const rawGames = Number(raw.gamesPlayed || 0);
+  const rawSeason = Number(raw.statsSeason || 0);
+  // The current-season feed cannot legitimately contain more than 82 regular-season games.
+  // Some ESPN responses return career totals even when the season query is present.
+  const looksLikeCareerStats = rawGames > 82 && rawSeason > 0;
+  const hasCurrentStats = raw.statsAvailable === true && !looksLikeCareerStats;
   const stats = hasCurrentStats ? raw : seed
-    ? { ...seed.stats, ...raw, statsAvailable:true, statsSource:'bundled baseline' }
-    : raw;
+    ? { ...seed.stats, age:raw.age??null, statsAvailable:true, statsSource:'bundled current-season baseline' }
+    : { ...raw, statsAvailable:false, statsSource:looksLikeCareerStats?'career totals; awaiting season split':'season stats unavailable' };
   const positionFromSource = String(row.position || row.pos || '').toUpperCase();
   const position = (!positionFromSource || ['G','F','UTIL'].includes(positionFromSource)) && seed
     ? seed.position
