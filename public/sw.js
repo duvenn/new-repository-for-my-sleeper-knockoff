@@ -1,4 +1,4 @@
-const CACHE_NAME = 'courtside-shell-v5-developer-build';
+const CACHE_NAME = 'courtside-shell-v6-live-sim-images';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
