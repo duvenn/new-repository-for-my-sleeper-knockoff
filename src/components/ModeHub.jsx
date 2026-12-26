@@ -1,6 +1,7 @@
 import React,{useMemo} from 'react';
 import {CalendarDays,ChevronRight,Coins,Lock,Plus,Settings,Shield,Trophy,Users,Zap} from 'lucide-react';
 import {readCachedMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
+import {APP_VERSION} from '../lib/release.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
 
 const hide=event=>{event.currentTarget.style.display='none';};
@@ -15,7 +16,7 @@ function readFranchise(){
 const Cutout=({player,className=''})=>player?<img className={'hub-cutout '+className} src={player.headshotUrl} alt="" onError={hide}/>:null;
 const initials=name=>String(name||'CL').split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,3).toUpperCase();
 
-export default function ModeHub({leagues=[],isDeveloper=false,isTester=false,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onEvents,onSettings}){
+export default function ModeHub({leagues=[],isDeveloper=false,isTester=false,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onEvents,onSettings,onUpdates}){
  const franchise=useMemo(readFranchise,[]);
  const stars=useMemo(()=>readCachedMyNBAPlayerPool().filter(p=>p.headshotUrl).sort((a,b)=>b.overall-a.overall),[]);
  const franchiseStar=useMemo(()=>franchise?stars.find(p=>p.team===franchise.team):null,[franchise,stars]);
@@ -23,7 +24,7 @@ export default function ModeHub({leagues=[],isDeveloper=false,isTester=false,onC
  const news=franchise?.news?.length?franchise.news:['Pick a franchise in MyNBA to start your league news.'];
  const hasMyTeam=isDeveloper||isTester;
  return <main className="hub">
-  <h1 className="hub-title ui-wordmark">My<em>League</em></h1>
+  <header className="hub-top"><h1 className="hub-title ui-wordmark">My<em>League</em></h1><button type="button" onClick={onUpdates}>What’s new <b>{APP_VERSION}</b></button></header>
   <section className={'hub-hero'+(hasMyTeam?' split':'')}>
    <button type="button" className="hub-side hub-nba" onClick={onMyNBA}>
     <Cutout player={franchiseStar||others[0]}/>

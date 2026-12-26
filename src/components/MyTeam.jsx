@@ -6,6 +6,7 @@ import {supabase} from '../lib/supabase.js';
 import {POSITIONS,ratingOf,rarityOf,rarityBounds,fitsPosition,PACK_TYPES,RARITY_ORDER,packCostFor,assignCardToLineup,canSellCard,sellCardValue,cardKey,cardRating,drawPack} from '../lib/myteamRules.js';
 import {normalizeNBAPlayerRecord} from '../lib/playerRatings.js';
 import Overlay from './Overlay.jsx';
+import {onBeforeRefresh} from '../lib/release.js';
 import PackOpening from './PackOpening.jsx';
 import {CardPhoto,PackArt,PlayerCard} from './MyTeamCards.jsx';
 
@@ -125,6 +126,12 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false})
   },700);
   return()=>{if(saveTimer.current)window.clearTimeout(saveTimer.current);};
  },[save,userId]);
+ useEffect(()=>onBeforeRefresh(async()=>{
+  if(!supabase||!userId||!ready.current)return;
+  if(saveTimer.current)window.clearTimeout(saveTimer.current);
+  const {error}=await supabase.from('myteam_saves').upsert(saveRow(userId,save),{onConflict:'user_id,save_slot'});
+  if(error)throw error;
+ }),[save,userId]);
  const lineupCards=useMemo(()=>POSITIONS.map(slot=>({slot,card:save.collection.find(c=>c.id===save.lineup?.[slot])||null})),[save]);
  const lineupRating=useMemo(()=>{const ratings=lineupCards.map(x=>x.card?cardRating(x.card):0).filter(Boolean);return ratings.length?Math.round(ratings.reduce((a,b)=>a+b,0)/ratings.length):0;},[lineupCards]);
  const filtered=useMemo(()=>save.collection.filter(c=>(tier==='ALL'||c.rarity===tier)&&(position==='ALL'||fits(c.player,position))&&c.player.name.toLowerCase().includes(search.trim().toLowerCase())).sort((a,b)=>cardRating(b)-cardRating(a)),[save.collection,position,tier,search]);
