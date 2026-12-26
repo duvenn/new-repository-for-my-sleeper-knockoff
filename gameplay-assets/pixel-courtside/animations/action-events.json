@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "frameEvents": {
+    "idle": [],
+    "dribble": [
+      {
+        "frame": 1,
+        "event": "ball_floor_contact"
+      },
+      {
+        "frame": 4,
+        "event": "ball_hand_contact"
+      }
+    ],
+    "crossover": [
+      {
+        "frame": 2,
+        "event": "ball_cross_body"
+      },
+      {
+        "frame": 4,
+        "event": "ball_hand_contact"
+      }
+    ],
+    "run": [
+      {
+        "frame": 0,
+        "event": "left_foot_contact"
+      },
+      {
+        "frame": 3,
+        "event": "right_foot_contact"
+      }
+    ],
+    "sprint": [
+      {
+        "frame": 0,
+        "event": "left_foot_contact"
+      },
+      {
+        "frame": 3,
+        "event": "right_foot_contact"
+      }
+    ],
+    "chest-pass": [
+      {
+        "frame": 3,
+        "event": "release_ball"
+      }
+    ],
+    "jump-shot": [
+      {
+        "frame": 3,
+        "event": "release_ball"
+      },
+      {
+        "frame": 5,
+        "event": "follow_through"
+      }
+    ],
+    "layup": [
+      {
+        "frame": 4,
+        "event": "release_ball"
+      }
+    ],
+    "dunk": [
+      {
+        "frame": 4,
+        "event": "rim_contact"
+      },
+      {
+        "frame": 5,
+        "event": "release_ball"
+      }
+    ],
+    "defense": [
+      {
+        "frame": 0,
+        "event": "stance_set"
+      }
+    ],
+    "defense-slide": [
+      {
+        "frame": 0,
+        "event": "left_foot_contact"
+      },
+      {
+        "frame": 3,
+        "event": "right_foot_contact"
+      }
+    ],
+    "block": [
+      {
+        "frame": 3,
+        "event": "contest_peak"
+      }
+    ],
+    "rebound": [
+      {
+        "frame": 3,
+        "event": "catch_ball"
+      }
+    ],
+    "steal": [
+      {
+        "frame": 3,
+        "event": "ball_dislodge"
+      }
+    ],
+    "screen": [
+      {
+        "frame": 1,
+        "event": "screen_set"
+      }
+    ],
+    "stepback": [
+      {
+        "frame": 2,
+        "event": "plant_foot"
+      },
+      {
+        "frame": 4,
+        "event": "separation_peak"
+      }
+    ],
+    "free-throw": [
+      {
+        "frame": 4,
+        "event": "release_ball"
+      }
+    ],
+    "backpedal": [
+      {
+        "frame": 0,
+        "event": "right_foot_contact"
+      },
+      {
+        "frame": 3,
+        "event": "left_foot_contact"
+      }
+    ]
+  },
+  "ballPossessionAnchors": {
+    "dribble": {
+      "hand": "right",
+      "localX": 27,
+      "localY": 24,
+      "whenHeld": true
+    },
+    "crossover": {
+      "hand": "alternating",
+      "localX": 20,
+      "localY": 27,
+      "whenHeld": true
+    },
+    "chest-pass": {
+      "hand": "both",
+      "localX": 20,
+      "localY": 18,
+      "releaseFrame": 3
+    },
+    "jump-shot": {
+      "hand": "right",
+      "localX": 29,
+      "localY": 4,
+      "releaseFrame": 3
+    },
+    "layup": {
+      "hand": "right",
+      "localX": 29,
+      "localY": 3,
+      "releaseFrame": 4
+    },
+    "dunk": {
+      "hand": "right",
+      "localX": 30,
+      "localY": 3,
+      "releaseFrame": 5
+    },
+    "free-throw": {
+      "hand": "both",
+      "localX": 20,
+      "localY": 20,
+      "releaseFrame": 4
+    }
+  },
+  "note": "Event hooks and local anchor suggestions for a future renderer/controller. Timing is frame-based and should be tuned against gameplay feel."
+}
