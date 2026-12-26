@@ -7,6 +7,7 @@ import LiveGame from './LiveGame.jsx';
 import Intro from './Intro.jsx';
 import {MEETING_EVERY,TALK_EVERY,daysUntil,lastMeeting,lastTalk,moraleMood,moraleStreak,playerMorale,promiseFor,talkToPlayer,teamMeeting,teamMorale} from '../lib/morale.js';
 import {seedPlayers} from '../data/players.js';
+import {refreshNBAFeeds} from '../lib/nbaFeed.js';
 import {supabase} from '../lib/supabase.js';
 import {loadOrMigrateMyNBASave,persistMyNBASave} from '../lib/mynbaCloud.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
@@ -56,11 +57,8 @@ export default function MyNBA({onBack,isDeveloper=false,initialTab='overview',on
   const applyPool=rows=>{if(cancelled||!rows?.length)return;setPlayerPool(rows);setPlayerPoolStatus('UPDATED');};
   const syncSeasonStats=async()=>{
    try{
-    const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{source:'mynba'}});
-    if(error)throw error;
-    const latest=await refreshMyNBAPlayerPool(supabase,{force:true});
-    applyPool(latest);
-    if(data?.has_more_stats&&!cancelled)timer=window.setTimeout(syncSeasonStats,6500);
+    const ran=await refreshNBAFeeds(supabase);
+    if(ran.some(feed=>feed!=='scores'))applyPool(await refreshMyNBAPlayerPool(supabase,{force:true}));
    }catch(error){
     if(!cancelled)console.warn('MyNBA live stats sync paused; cached and bundled ratings remain available.',error.message||error);
    }

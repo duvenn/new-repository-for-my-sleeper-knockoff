@@ -167,10 +167,10 @@ export async function loadPlayerInjuryStatuses() {
 }
 
 export async function syncInjuryReports(force = false) {
- const { data, error } = await supabase.functions.invoke('sync-nba-injuries', {
-  body: { force: Boolean(force) },
+ const { data, error } = await supabase.functions.invoke('sync-nba-data', {
+  body: { source: 'injuries', feed: 'injuries', force: Boolean(force) },
  });
- fail(error);
+ fail(error);if(data?.error)throw new Error(data.error);
  return data;
 }
 

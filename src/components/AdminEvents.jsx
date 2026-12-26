@@ -21,7 +21,7 @@ export default function AdminEvents({supabase,live:{events,now,reload}}){
    {kind==='message'&&<label className="wide">Message<input maxLength={200} value={form.text} onChange={e=>set('text',e.target.value)} placeholder="What should everyone see?"/></label>}
    <label>{kind==='odds'?'Lasts':kind==='message'?'Show to people who arrive within':'Can be claimed for'}<select value={form.minutes} onChange={e=>set('minutes',e.target.value)}>{[5,15,30,60,180,1440].map(value=><option key={value} value={value}>{value<60?value+' minutes':value===60?'1 hour':value/60+' hours'}</option>)}</select></label>
   </div>
-  <p>{kind==='message'?'Pops up for everyone who is signed in, testers included.':'Reaches everyone with HardwoodVault. That is developers only right now.'}{kind==='pack'||kind==='credits'?' Each person can claim it once.':''}</p>
+  <p>{kind==='message'?'Pops up for everyone who is signed in, testers included.':'Reaches everyone with HardwoodVault. That is developers and testers right now.'}{kind==='pack'||kind==='credits'?' Each person can claim it once.':''}</p>
   {error&&<p className="dv-error" role="alert">{error}</p>}
   {confirming?<div className="ae-confirm"><b>Send {summary({kind,payload})}?</b><button type="button" className="ui-btn" disabled={busy} onClick={()=>call('start_live_event',{p_kind:kind,p_payload:payload,p_minutes:Number(form.minutes)})}>{busy?'Sending…':'Send now'}</button><button type="button" className="ui-btn ghost" onClick={()=>setConfirming(false)}>Cancel</button></div>
    :<button type="button" className="ui-btn" disabled={!valid} onClick={()=>setConfirming(true)}>Review</button>}
