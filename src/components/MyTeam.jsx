@@ -1,11 +1,11 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {ArrowLeft,ArrowRight,CheckCircle2,Coins,PackageOpen,Plus,RefreshCw,Search,Shield,Trash2,Trophy,Users,Wallet,X,Zap} from 'lucide-react';
 import {seedPlayers} from '../data/players.js';
 import {supabase} from '../lib/supabase.js';
-import {POSITIONS,ratingOf,rarityOf,fitsPosition,packTierForRoll,assignCardToLineup,canSellCard,sellCardValue} from '../lib/myteamRules.js';
+import {POSITIONS,ratingOf,rarityOf,fitsPosition,packTierForRoll,rarityBounds,PACK_TYPES,assignCardToLineup,canSellCard,sellCardValue} from '../lib/myteamRules.js';
 import {normalizeNBAPlayerRecord} from '../lib/playerRatings.js';
 
-const PACK_COST=500;
 const uid=()=>globalThis.crypto?.randomUUID?.()||'mt-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 const fits=fitsPosition;
 const initials=name=>String(name||'NBA').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
@@ -44,7 +44,7 @@ function normalizeSave(raw,pool){
  if(!raw||typeof raw!=='object')return createStarterSave(pool);
  const collection=Array.isArray(raw.collection)?raw.collection.map(c=>({
   id:String(c.id||uid()),player:normalizePlayer(c.player||pool.find(p=>String(p.id)===String(c.playerId))||{}),
-  acquiredAt:c.acquiredAt||new Date().toISOString(),rarity:c.rarity||rarityOf(ratingOf(c.player))
+  acquiredAt:c.acquiredAt||new Date().toISOString(),rarity:rarityOf(ratingOf(c.player)),isDuplicate:Boolean(c.isDuplicate)
  })).filter(c=>c.player.name):[];
  const lineup={};
  POSITIONS.forEach(slot=>{const id=raw.lineup?.[slot];if(id&&collection.some(c=>c.id===id))lineup[slot]=id;});
@@ -66,7 +66,7 @@ export default function MyTeam({onBack,userId}){
  const [pool,setPool]=useState(seedPlayers.map(normalizePlayer));
  const [save,setSave]=useState(()=>normalizeSave(readLocal('courtside-myteam-v1:'+String(userId||'local')),seedPlayers));
  const [tab,setTab]=useState('overview'),[search,setSearch]=useState(''),[position,setPosition]=useState('ALL');
- const [selected,setSelected]=useState(null),[assignSlot,setAssignSlot]=useState('PG'),[lastPack,setLastPack]=useState([]),[toast,setToast]=useState('');
+ const [selected,setSelected]=useState(null),[assignSlot,setAssignSlot]=useState('PG'),[lastPack,setLastPack]=useState([]),[packType,setPackType]=useState('pro'),[packSession,setPackSession]=useState(null),[toast,setToast]=useState('');
  const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[loadingPool,setLoadingPool]=useState(false),[showIntro,setShowIntro]=useState(true);
  const ready=useRef(false),saveTimer=useRef(null);
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600);};
@@ -127,18 +127,38 @@ export default function MyTeam({onBack,userId}){
  const isSyncing=Boolean(userId)&&saveStatus==='SYNCING';
  const openPack=()=>{
   if(isSyncing){notify('Loading your saved collection.');return;}
-  if(save.credits<PACK_COST){notify('You need more credits to open a pack.');return;}
-  const drawn=Array.from({length:5},(_,index)=>{
-   const roll=Math.random();
-   const tier=packTierForRoll(roll,index===0);
-   const bounds={DIAMOND:[90,99],GOLD:[85,89],SILVER:[80,84],BRONZE:[40,79]}[tier];
-   let options=pool.filter(p=>ratingOf(p)>=bounds[0]&&ratingOf(p)<=bounds[1]);
-   if(!options.length)options=pool.filter(p=>ratingOf(p)>=bounds[0]);
+  if(packSession){notify('Finish revealing your current pack first.');return;}
+  const config=PACK_TYPES[packType]||PACK_TYPES.pro;
+  if(save.credits<config.cost){notify('You need '+config.cost.toLocaleString()+' credits for this pack.');return;}
+  const used=new Set();
+  const drawn=Array.from({length:config.count},(_,index)=>{
+   const tier=packTierForRoll(Math.random(),packType,index===0);
+   const [min,max]=rarityBounds(tier);
+   let options=pool.filter(player=>!used.has(String(player.id))&&ratingOf(player)>=min&&ratingOf(player)<=max);
+   if(!options.length)options=pool.filter(player=>!used.has(String(player.id))&&ratingOf(player)>=min);
+   if(!options.length)options=pool.filter(player=>!used.has(String(player.id)));
    if(!options.length)options=pool;
-   return makeCard(options[Math.floor(Math.random()*options.length)]);
+   const player=options[Math.floor(Math.random()*options.length)];
+   used.add(String(player.id));
+   const card=makeCard(player);
+   card.isDuplicate=save.collection.some(existing=>String(existing.player.id)===String(card.player.id));
+   return card;
   });
-  setSave(s=>({...s,credits:s.credits-PACK_COST,packsOpened:s.packsOpened+1,collection:[...s.collection,...drawn]}));
-  setLastPack(drawn);setTab('packs');notify('Pack opened. Five new cards added to your collection.');
+  const missingGuarantee=drawn.length?drawn[0].rarity!== 'GALAXY'&&drawn[0].rarity!== 'DIAMOND'&&drawn[0].rarity!== 'GOLD'&&config.guarantee.min==='GOLD'
+    || drawn.length&&config.guarantee.min==='DIAMOND'&&!['GALAXY','DIAMOND'].includes(drawn[0].rarity)
+    || drawn.length&&config.guarantee.min==='SILVER'&&!['GALAXY','DIAMOND','GOLD','SILVER'].includes(drawn[0].rarity)
+    :false;
+  setSave(s=>({...s,credits:s.credits-config.cost,packsOpened:s.packsOpened+1,collection:[...s.collection,...drawn]}));
+  setPackSession({id:uid(),name:config.name,cards:drawn,revealed:0,missingGuarantee:Boolean(missingGuarantee)});
+  setTab('packs');
+  notify(config.name+' purchased. Reveal your cards one at a time.');
+ };
+ const revealNext=()=>setPackSession(current=>current?({...current,revealed:Math.min(current.cards.length,current.revealed+1)}):null);
+ const finishPack=()=>{
+  if(!packSession)return;
+  setLastPack(packSession.cards);
+  setPackSession(null);
+  notify('Pack claimed. '+packSession.cards.filter(card=>card.isDuplicate).length+' duplicate card(s) added.');
  };
  const assign=(cardId,slot)=>{
   if(isSyncing){notify('Loading your saved collection.');return;}
@@ -159,7 +179,7 @@ export default function MyTeam({onBack,userId}){
  const assignedIds=new Set(Object.values(save.lineup||{}).filter(Boolean));
  const openCard=card=>{setSelected(card);setAssignSlot(POSITIONS.find(slot=>fits(card.player,slot))||'PG');};
  return <main className="mt-mode">
-  {showIntro&&<div className="mt-launch-intro"><div className="mt-launch-top"><span>COURTSIDE PRESENTS</span><b>DEVELOPER COLLECTION MODE</b></div><div className="mt-launch-mark"><Shield size={34}/></div><div className="mt-launch-wordmark">MY<span>TEAM</span></div><p>COLLECT THE TALENT. BUILD THE LINEUP. OWN THE COURT.</p><div className="mt-launch-court"><i/><i/><i/></div><div className="mt-launch-progress"><i/></div><button type="button" onClick={()=>setShowIntro(false)}>ENTER MYTEAM <ArrowRight size={17}/></button><small>PRIVATE DEVELOPER BUILD · COLLECTION PROTOTYPE</small></div>}
+  {showIntro&&typeof document!=='undefined'&&createPortal(<div className="mt-launch-intro"><div className="mt-launch-top"><span>COURTSIDE PRESENTS</span><b>DEVELOPER COLLECTION MODE</b></div><div className="mt-launch-mark"><Shield size={34}/></div><div className="mt-launch-wordmark">MY<span>TEAM</span></div><p>COLLECT THE TALENT. BUILD THE LINEUP. OWN THE COURT.</p><div className="mt-launch-court"><i/><i/><i/></div><div className="mt-launch-progress"><i/></div><button type="button" onClick={()=>setShowIntro(false)}>ENTER MYTEAM <ArrowRight size={17}/></button><small>PRIVATE DEVELOPER BUILD · COLLECTION MODE</small></div>,document.body)}
   <header className="mt-header"><button type="button" onClick={onBack}><ArrowLeft size={16}/> BACK TO MODES</button><span><Shield size={14}/> DEVELOPER ACCESS</span></header>
   <section className="mt-hero"><div className="mt-hero-art"><div className="mt-orbit"/><div className="mt-hero-ball">CS</div></div><div className="mt-hero-copy"><small>COURTSIDE · CARD COLLECTION MODE</small><h1>MY<em>TEAM.</em></h1><p>Collect your squad. Build the rotation. Open packs and chase higher-rated cards.</p><div className="mt-hero-badges"><span><CheckCircle2 size={13}/> DEVELOPER BUILD</span><span>{saveStatus}</span></div></div><div className="mt-hero-rating"><small>LINEUP OVR</small><b>{lineupRating||'—'}</b><span>{save.collection.length} CARDS COLLECTED</span></div></section>
   <section className="mt-wallet"><div><span><Wallet size={16}/> CREDITS</span><b>{save.credits.toLocaleString()}</b></div><div><span><Users size={16}/> COLLECTION</span><b>{save.collection.length}</b></div><div><span><Trophy size={16}/> LINEUP RATING</span><b>{lineupRating||'—'}</b></div><div><span><PackageOpen size={16}/> PACKS OPENED</span><b>{save.packsOpened}</b></div></section>
@@ -167,7 +187,16 @@ export default function MyTeam({onBack,userId}){
   {tab==='overview'&&<section className="mt-dashboard"><div className="mt-panel mt-featured"><div><small>YOUR NEXT MOVE</small><h2>Build a team worth remembering.</h2><p>Open a pack to add five players, then set your best five in the lineup builder.</p><button type="button" onClick={()=>setTab('packs')}><PackageOpen size={15}/> OPEN PACKS</button></div><div className="mt-featured-mark">MT</div></div><div className="mt-panel"><div className="mt-panel-heading"><div><small>STARTING FIVE</small><h2>Your lineup</h2></div><button type="button" onClick={()=>setTab('lineup')}>EDIT LINEUP <Plus size={14}/></button></div><div className="mt-lineup-strip">{lineupCards.map(({slot,card})=><button key={slot} className="mt-lineup-mini" onClick={()=>{setAssignSlot(slot);setTab('lineup');}}><small>{slot}</small>{card?<><b>{ratingOf(card.player)}</b><span>{card.player.name}</span></>:<span>EMPTY</span>}</button>)}</div></div><div className="mt-panel"><div className="mt-panel-heading"><div><small>RECENT ADDITIONS</small><h2>Collection highlights</h2></div><button type="button" onClick={()=>setTab('collection')}>VIEW ALL <Plus size={14}/></button></div><div className="mt-card-row">{save.collection.slice(-4).reverse().map(card=><PlayerCard key={card.id} card={card} compact onClick={()=>openCard(card)}/>)}</div></div></section>}
   {tab==='collection'&&<section className="mt-panel"><div className="mt-panel-heading"><div><small>MY PLAYER CARDS</small><h2>Collection</h2></div><span>{filtered.length} / {save.collection.length} CARDS</span></div><div className="mt-filters"><label><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search players"/></label><select value={position} onChange={e=>setPosition(e.target.value)}><option value="ALL">All positions</option>{POSITIONS.map(p=><option key={p}>{p}</option>)}</select></div><div className="mt-card-grid">{filtered.map(card=><PlayerCard key={card.id} card={card} onClick={()=>openCard(card)}/>)}</div>{!filtered.length&&<div className="mt-empty">No cards match that search.</div>}</section>}
   {tab==='lineup'&&<section className="mt-panel"><div className="mt-panel-heading"><div><small>STARTING FIVE · 5 POSITIONS</small><h2>Lineup builder</h2></div><b className="mt-lineup-ovr">{lineupRating} OVR</b></div><div className="mt-lineup-builder">{lineupCards.map(({slot,card})=><div className="mt-lineup-slot" key={slot}><span className="mt-slot-name">{slot}</span>{card?<PlayerCard card={card} compact onClick={()=>openCard(card)}/>:<div className="mt-slot-empty">EMPTY SLOT</div>}<select value={save.lineup?.[slot]||''} disabled={isSyncing} onChange={e=>e.target.value?assign(e.target.value,slot):setSave(s=>({...s,lineup:{...s.lineup,[slot]:null}}))}><option value="">Choose a card</option>{save.collection.filter(c=>fits(c.player,slot)).map(c=><option key={c.id} value={c.id}>{c.player.name} · {ratingOf(c.player)} OVR</option>)}</select></div>)}</div><p className="mt-footnote">A player can only occupy one starting slot at a time. Use the collection to build depth and replace cards as you open packs.</p></section>}
-  {tab==='packs'&&<section className="mt-pack-layout"><div className="mt-pack-art"><div className="mt-pack-symbol">CS</div><small>COURTSIDE · SERIES 1</small><h2>FOUNDATION<br/><em>PACK.</em></h2><p>Five player cards. One guaranteed 85+ rating. Your next franchise cornerstone could be inside.</p><div className="mt-pack-count"><span>5 PLAYER CARDS</span><span>1 GUARANTEED 85+</span></div><button type="button" onClick={openPack} disabled={save.credits<PACK_COST||isSyncing}><PackageOpen size={16}/> OPEN PACK · {PACK_COST} CREDITS</button><small className="mt-pack-balance">BALANCE: {save.credits.toLocaleString()} CREDITS</small></div><div className="mt-panel mt-pack-info"><small>PACK ODDS · DEVELOPER TEST BUILD</small><h3>What can you pull?</h3><div><span><i className="mt-dot diamond"/> Diamond · 90–99</span><b>6%</b></div><div><span><i className="mt-dot gold"/> Gold · 85–89</span><b>16%</b></div><div><span><i className="mt-dot silver"/> Silver · 80–84</span><b>33%</b></div><div><span><i className="mt-dot bronze"/> Bronze · 40–79</span><b>45%</b></div><p>Every pack costs 500 credits and awards five cards. The first card is guaranteed Gold or better.</p><button type="button" onClick={()=>setTab('collection')}>VIEW COLLECTION <ArrowLeft size={14}/></button></div>{!!lastPack.length&&<div className="mt-panel mt-pack-results"><div className="mt-panel-heading"><div><small>JUST PULLED</small><h2>Pack results</h2></div><button type="button" onClick={()=>setLastPack([])}><X size={15}/></button></div><div className="mt-card-row">{lastPack.map(card=><PlayerCard key={card.id} card={card} compact onClick={()=>openCard(card)}/>)}</div></div>}</section>}
+  {tab==='packs'&&<section className="mt-pack-workshop">
+   <div className="mt-pack-workshop-heading"><div><small>COURTSIDE PACK MARKET</small><h2>Pick your pack. Reveal your squad.</h2><p>Every card is added to your collection when the pack is purchased. Reveal the pulls individually; closing the screen never loses them.</p></div><div><small>AVAILABLE CREDITS</small><b>{save.credits.toLocaleString()}</b></div></div>
+   <div className="mt-pack-options">{Object.values(PACK_TYPES).map(config=><button type="button" key={config.id} className={'mt-pack-option '+(packType===config.id?'active':'')} onClick={()=>setPackType(config.id)} disabled={!!packSession}><span className={'mt-pack-option-art '+config.id}><PackageOpen size={25}/></span><small>{config.subtitle}</small><b>{config.name}</b><span>{config.count} PLAYER CARDS</span><strong>{config.cost.toLocaleString()} <small>CREDITS</small></strong><i>{config.guarantee.min}+ GUARANTEE</i></button>)}</div>
+   <div className="mt-pack-content">
+    <div className="mt-pack-art mt-pack-art-upgraded"><div className="mt-pack-symbol">CS</div><small>COURTSIDE · {PACK_TYPES[packType].id.toUpperCase()} SERIES</small><h2>{PACK_TYPES[packType].name.split(' ')[0]}<br/><em>COLLECTION.</em></h2><p>{PACK_TYPES[packType].description} {PACK_TYPES[packType].count} cards are added to your collection immediately, then revealed one by one.</p><div className="mt-pack-count"><span>{PACK_TYPES[packType].count} PLAYER CARDS</span><span>1 GUARANTEED {PACK_TYPES[packType].guarantee.min}+</span></div><button type="button" onClick={openPack} disabled={isSyncing||!!packSession||save.credits<PACK_TYPES[packType].cost}><PackageOpen size={16}/> OPEN · {PACK_TYPES[packType].cost.toLocaleString()} CREDITS</button><small className="mt-pack-balance">BALANCE AFTER PURCHASE: {Math.max(0,save.credits-PACK_TYPES[packType].cost).toLocaleString()}</small></div>
+    <div className="mt-panel mt-pack-info mt-pack-odds"><small>ACTUAL ODDS · PER NON-GUARANTEED CARD</small><h3>{PACK_TYPES[packType].name} drop rates</h3>{[['GALAXY','95–99'],['DIAMOND','90–94'],['GOLD','80–89'],['SILVER','70–79'],['BRONZE','55–69']].map(([tier,range])=><div key={tier}><span><i className={'mt-dot '+tier.toLowerCase()}/>{tier} · {range}</span><b>{PACK_TYPES[packType].odds[tier]}%</b></div>)}<p>First card guarantee: {PACK_TYPES[packType].guarantee.min}+ OVR. The guaranteed-card odds are calculated separately from the standard drop rates.</p><div className="mt-pack-guarantee"><b>GUARANTEED CARD ODDS</b>{[['GALAXY','95–99'],['DIAMOND','90–94'],['GOLD','80–89'],['SILVER','70–79']].filter(([tier])=>PACK_TYPES[packType].guarantee.odds[tier]>0).map(([tier,range])=><span key={tier}>{tier} <b>{PACK_TYPES[packType].guarantee.odds[tier]}%</b></span>)}</div></div>
+   </div>
+   {packSession&&<div className="mt-panel mt-pack-reveal"><div className="mt-panel-heading"><div><small>PACK OPENING · {packSession.name}</small><h2>Card reveal</h2></div><span>{packSession.revealed} / {packSession.cards.length} REVEALED</span></div><div className="mt-reveal-progress"><i style={{width:(packSession.revealed/packSession.cards.length*100)+'%'}}/></div><div className="mt-reveal-grid">{packSession.cards.map((card,index)=>index<packSession.revealed?<div className="mt-reveal-card is-revealed" key={card.id}><PlayerCard card={card} compact onClick={()=>openCard(card)}/>{card.isDuplicate&&<small className="mt-duplicate-tag">DUPLICATE · SELL FOR CREDITS</small>}</div>:<button type="button" className="mt-reveal-card mt-card-back" key={card.id} onClick={revealNext}><span className="mt-card-back-logo">CS</span><b>REVEAL CARD {index+1}</b><small>TAP TO FLIP</small></button>)}</div>{packSession.revealed<packSession.cards.length?<div className="mt-reveal-actions"><button type="button" onClick={revealNext}><Zap size={15}/> REVEAL NEXT CARD</button><button type="button" className="secondary" onClick={()=>setPackSession(current=>current?({...current,revealed:current.cards.length}):current)}>REVEAL ALL</button></div>:<div className="mt-reveal-actions"><button type="button" onClick={finishPack}><CheckCircle2 size={15}/> CLAIM CARDS & CONTINUE</button></div>}{packSession.missingGuarantee&&<p className="mt-footnote">The current player pool did not contain a card in the guaranteed rating tier. The highest available eligible player was used.</p>}</div>}
+   {!!lastPack.length&&!packSession&&<div className="mt-panel mt-pack-results"><div className="mt-panel-heading"><div><small>LAST OPENED PACK</small><h2>Recently acquired</h2></div><button type="button" onClick={()=>setLastPack([])}><X size={15}/></button></div><div className="mt-card-row">{lastPack.map(card=><PlayerCard key={card.id} card={card} compact onClick={()=>openCard(card)}/>)}</div></div>}
+  </section>}
   {selected&&<div className="mt-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null);}}><section className="mt-card-modal"><button className="mt-modal-close" onClick={()=>setSelected(null)} aria-label="Close card"><X size={17}/></button><PlayerCard card={selected}/><div className="mt-card-detail"><small>PLAYER CARD DETAILS</small><h2>{selected.player.name}</h2><p>{selected.player.position} · {selected.player.team} · {selected.player.injuryStatus}</p><div className="mt-detail-stats"><span><b>{ratingOf(selected.player)}</b><small>OVR</small></span><span><b>{Number(selected.player.stats.ppg||0).toFixed(1)}</b><small>PPG</small></span><span><b>{Number(selected.player.stats.rpg||0).toFixed(1)}</b><small>RPG</small></span><span><b>{Number(selected.player.stats.apg||0).toFixed(1)}</b><small>APG</small></span></div><label>ASSIGN TO POSITION<select value={assignSlot} onChange={e=>setAssignSlot(e.target.value)}>{POSITIONS.map(slot=><option key={slot} value={slot} disabled={!fits(selected.player,slot)}>{slot}</option>)}</select></label><button type="button" className="mt-primary" disabled={!fits(selected.player,assignSlot)||isSyncing} onClick={()=>assign(selected.id,assignSlot)}><Plus size={15}/> ADD TO LINEUP</button><button type="button" className="mt-sell" disabled={assignedIds.has(selected.id)||isSyncing} onClick={()=>sell(selected.id)}><Trash2 size={14}/> SELL CARD · {Math.max(60,ratingOf(selected.player)*4)} CREDITS</button></div></section></div>}
   {toast&&<div className="mt-toast"><CheckCircle2 size={15}/>{toast}</div>}
   <footer className="mt-footer"><Shield size={13}/> Developer-only test mode · {loadingPool?'Updating player pool…':'Player pool ready'} · {saveStatus}</footer>
