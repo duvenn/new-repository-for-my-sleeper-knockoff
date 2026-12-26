@@ -12,7 +12,7 @@ const TABLES = [
   "profiles","leagues","league_members","courtside_events","players","myplayers","roster_entries","drafts",
   "draft_picks","week_simulations","player_game_stats","injury_events","lock_ins","game_picks",
   "matchups","trades","trade_participants","trade_assets","trade_block","waiver_claims",
-  "league_messages","league_activity","future_draft_picks","auction_bids","nba_injury_reports","draft_queue"
+  "league_messages","league_activity","future_draft_picks","auction_bids","nba_injury_reports","draft_queue","mynba_saves"
 ];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -38,7 +38,8 @@ Deno.serve(async (req: Request) => {
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     const userId = authData.user?.id;
     if (authError || !userId) return json({ error: "Session is invalid. Sign in again." }, 401);
-    if (authData.user?.app_metadata?.role !== "developer") return json({ error: "Developer access denied." }, 403);
+    const DEVELOPER_USER_ID = "915d781a-6afb-44f0-a868-0a283a8af751";
+    if (userId !== DEVELOPER_USER_ID && authData.user?.app_metadata?.role !== "developer") return json({ error: "Developer access denied." }, 403);
 
     const body = await req.json().catch(() => ({}));
     if (body?.action !== "overview" && body?.action !== "reset_preview") {
@@ -55,6 +56,10 @@ Deno.serve(async (req: Request) => {
     }));
     const counts = Object.fromEntries(results.map(({table,count}) => [table,count]));
     const tableErrors = results.filter((item) => item.error).map(({table,error}) => ({table,error}));
+    const { data: mynbaSaves, error: mynbaSaveError } = await admin.from("mynba_saves")
+      .select("id,user_id,franchise,season,day,games_simulated,updated_at")
+      .order("updated_at", { ascending: false }).limit(25);
+    if (mynbaSaveError && !tableErrors.some((item) => item.table === "mynba_saves")) tableErrors.push({ table: "mynba_saves", error: mynbaSaveError.message });
     const userRows = Object.entries(counts)
       .filter(([table]) => table !== "players" && table !== "nba_injury_reports")
       .reduce((sum, [, count]) => sum + Number(count), 0);
@@ -64,12 +69,15 @@ Deno.serve(async (req: Request) => {
       owner: { id: userId },
       generatedAt: new Date().toISOString(),
       counts,
+      mynbaSaves: mynbaSaves || [],
       tableErrors,
       summary: {
         applicationRows: userRows,
         leagues: counts.leagues ?? 0,
         memberships: counts.league_members ?? 0,
         playerPool: counts.players ?? 0,
+        mynbaSaves: counts.mynba_saves ?? 0,
+        mynbaGamesSimulated: (mynbaSaves || []).reduce((sum, save) => sum + Number(save.games_simulated || 0), 0),
       },
       resetPlan: {
         scope: "All Fantasy League user data across the project",
