@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "Courtside Fantasy Basketball",
+  "name": "Courtside MyNBA and Fantasy Basketball",
   "short_name": "Courtside",
-  "description": "Run your fantasy basketball league.",
+  "description": "Run the NBA universe and your fantasy basketball league.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#12151c",
-  "theme_color": "#12151c",
+  "background_color": "#050506",
+  "theme_color": "#050506",
   "orientation": "any",
   "icons": [
     {
