@@ -29,7 +29,7 @@ function hairShape(style,color) {
   return `<path fill="${color}" d="M179 45Q184 18 209 18Q235 18 242 43L234 52Q207 42 182 55Z"/>`;
 }
 
-function arms(pose, skin, secondary, sleeve, ink) {
+function arms(pose, secondary, sleeve, ink) {
   const left = pose==='jumper'
     ? 'M143 130C117 119 109 94 122 67C129 52 144 49 151 61C158 76 148 94 157 109L176 133Z'
     : pose==='dunk'
@@ -63,7 +63,7 @@ function arms(pose, skin, secondary, sleeve, ink) {
   `;
 }
 
-function legs(pose, primary, secondary, skin) {
+function legs(pose, primary, secondary) {
   const left = pose==='dunk'
     ? 'M184 338C166 375 136 400 143 429C148 448 177 451 191 432L217 374L211 344Z M154 431C143 459 127 490 134 514Q139 532 157 523L184 456Z'
     : pose==='dribble'
@@ -100,8 +100,8 @@ function createSvg(player, variant, requestedPose) {
   const build = ['PG','SG','G'].includes(player?.position) ? .93 : ['C','PF'].includes(player?.position) ? 1.08 : 1;
   const number = safeNumber(player?.jerseyNumber ?? player?.jersey_number ?? player?.number) ?? (seed % 99 + 1);
   const jerseyName = escapeXml(name.split(/\s+/).slice(-1)[0].toUpperCase());
-  const shape = legs(pose,primary,secondary,skin);
-  const armShapes = arms(pose,skin,secondary,sleeve,ink);
+  const shape = legs(pose,primary,secondary);
+  const armShapes = arms(pose,secondary,sleeve,ink);
   const face = `
     <path d="M180 58Q178 25 210 23Q242 25 240 58L235 80Q229 101 210 104Q191 101 185 80Z" fill="url(#skin)" stroke="#241915" stroke-width="2.4"/>
     ${hairShape(hairStyle,hair)}
