@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ratingOf,rarityOf,fitsPosition,packTierForRoll,PACK_TYPES,rarityBounds,assignCardToLineup,
-  canSellCard,sellCardValue,packCostFor,buildEditionPool,cardKey,cardRating,drawPack
+  canSellCard,sellCardValue,packCostFor,buildEditionPool,cardKey,cardRating,drawPack,boostOdds,perfectChance
 } from '../src/lib/myteamRules.js';
 
 test('player ratings are normalized to the 55–99 card scale',()=>{
@@ -27,8 +27,8 @@ test('card rarity boundaries create a five-tier collection ladder',()=>{
 });
 
 test('pack market prices, card counts and base odds are consistent',()=>{
-  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.cost),[250,750,1500,1800,2200,900,900,4000]);
-  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.count),[3,5,5,5,6,4,4,3]);
+  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.cost),[250,750,1500,1800,2200,900,900,4000,5000,6500,2500,3000,12000]);
+  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.count),[3,5,5,5,6,4,4,3,7,7,5,4,1]);
   for(const pack of Object.values(PACK_TYPES)){
     assert.equal(Object.values(pack.odds).reduce((sum,value)=>sum+value,0),100);
     assert.equal(Object.values(pack.guarantee.odds).reduce((sum,value)=>sum+value,0),100);
@@ -139,4 +139,24 @@ test('duplicates are tracked per edition and old cards keep their player rating'
   assert.ok(drawPack(livePool,'pro',{random:()=>0,owned}).every(card=>card.isDuplicate));
   assert.equal(cardRating({player:{overall:84}}),84);
   assert.equal(cardRating({player:{overall:84},ovr:97}),97);
+});
+
+test('99 OVR cards come out at the published rate from any Galaxy player',()=>{
+  let galaxy=0,perfect=0;const names=new Set();
+  for(let n=0;n<5000;n++)for(const card of drawPack(livePool,'galaxy'))if(card.rarity==='GALAXY'){galaxy++;if(card.ovr===99){perfect++;names.add(card.player.id);}}
+  assert.ok(Math.abs(perfect/galaxy-perfectChance('galaxy'))<.05);
+  assert.ok(names.size>30,'many different players can be a 99');
+  for(let n=0;n<200;n++)assert.equal(drawPack(livePool,'perfect99')[0].ovr,99);
+});
+test('Starting Five gives one card for each position',()=>{
+  for(let n=0;n<200;n++)assert.deepEqual(drawPack(livePool,'startingfive').map(card=>card.player.position),['PG','SG','SF','PF','C']);
+});
+test('boosted odds raise the top tiers and still add up to 100',()=>{
+  for(const pack of Object.values(PACK_TYPES))for(const boost of [1,1.5,2,3,5,99])for(const odds of [pack.odds,pack.guarantee.odds]){
+    const next=boostOdds(odds,boost);
+    assert.ok(Math.abs(Object.values(next).reduce((a,b)=>a+b,0)-100)<.01,pack.id+' x'+boost);
+    assert.ok(Object.values(next).every(value=>value>=0));
+    assert.ok(next.GALAXY>=odds.GALAXY);
+  }
+  assert.equal(boostOdds(PACK_TYPES.pro.odds,2).GALAXY,4);
 });

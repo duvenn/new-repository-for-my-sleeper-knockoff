@@ -19,6 +19,7 @@ const normalizeState=(saved)=>{
     playerTransactions:source.playerTransactions&&typeof source.playerTransactions==='object'?source.playerTransactions:{},
     transactions:Array.isArray(source.transactions)?source.transactions:[],
     playoffs:source.playoffs&&typeof source.playoffs==='object'?source.playoffs:null,
+    morale:source.morale&&typeof source.morale==='object'?source.morale:{},
     news:Array.isArray(source.news)?source.news:base.news,
     phase:['regular','playoffs','offseason'].includes(source.phase)?source.phase:base.phase,
   };

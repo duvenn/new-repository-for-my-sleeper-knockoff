@@ -16,13 +16,13 @@ function readFranchise(){
 const Cutout=({player,className=''})=>player?<img className={'hub-cutout '+className} src={player.headshotUrl} alt="" onError={hide}/>:null;
 const initials=name=>String(name||'CL').split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,3).toUpperCase();
 
-export default function ModeHub({leagues=[],isDeveloper=false,isTester=false,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onEvents,onSettings,onUpdates}){
+export default function ModeHub({leagues=[],isDeveloper=false,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onWager,onEvents,onSettings,onUpdates}){
  const franchise=useMemo(readFranchise,[]);
  const stars=useMemo(()=>readCachedMyNBAPlayerPool().filter(p=>p.headshotUrl).sort((a,b)=>b.overall-a.overall),[]);
  const franchiseStar=useMemo(()=>franchise?stars.find(p=>p.team===franchise.team):null,[franchise,stars]);
  const others=stars.filter(p=>p!==franchiseStar);
  const news=franchise?.news?.length?franchise.news:['Pick a franchise in MyNBA to start your league news.'];
- const hasMyTeam=isDeveloper||isTester;
+ const hasMyTeam=isDeveloper;
  return <main className="hub">
   <header className="hub-top"><h1 className="hub-title ui-wordmark">My<em>League</em></h1><button type="button" onClick={onUpdates}>What’s new <b>{APP_VERSION}</b></button></header>
   <section className={'hub-hero'+(hasMyTeam?' split':'')}>
@@ -39,6 +39,7 @@ export default function ModeHub({leagues=[],isDeveloper=false,isTester=false,onC
 
   <section className="hub-tiles" aria-label="More modes">
    {isDeveloper&&<button type="button" className="hub-tile career" onClick={onMyCareer}><Zap size={34}/><b>MyCareer</b></button>}
+   {isDeveloper&&<button type="button" className="hub-tile" onClick={onWager}><Coins size={34}/><b>Wager</b></button>}
    <button type="button" className="hub-tile fantasy" onClick={()=>leagues[0]?onSelect(leagues[0].id):onCreate()}><Users size={34}/><b>Fantasy</b></button>
    {onEvents&&<button type="button" className="hub-tile" onClick={onEvents}><CalendarDays size={34}/><b>Events</b></button>}
    {onSettings&&<button type="button" className="hub-tile" onClick={onSettings}><Settings size={34}/><b>Settings</b></button>}
@@ -56,7 +57,7 @@ export default function ModeHub({leagues=[],isDeveloper=false,isTester=false,onC
     :<div className="ui-empty"><b>No leagues yet</b><p>Create one for your crew, or join with an invite code.</p></div>}
   </section>
 
-  <section className="hub-soon"><header className="ui-head"><h2>Coming later</h2></header><div>{[['MyGM',Shield],['Tournaments',Trophy],['Wager Mode',Coins]].map(([title,Icon])=><span key={title}><Icon size={18}/><b>{title}</b><Lock size={14}/></span>)}</div></section>
+  <section className="hub-soon"><header className="ui-head"><h2>Coming later</h2></header><div>{[['MyGM',Shield],['Tournaments',Trophy]].map(([title,Icon])=><span key={title}><Icon size={18}/><b>{title}</b><Lock size={14}/></span>)}</div></section>
 
   <div className="hub-ticker"><b className="ui-wordmark">My<em>News</em></b><div><p style={{'--n':news.length}}>{[0,1].map(copy=><span key={copy} aria-hidden={copy===1}>{news.map((text,i)=><i key={i}>{text}</i>)}</span>)}</p></div></div>
  </main>;
