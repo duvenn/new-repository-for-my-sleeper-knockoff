@@ -402,22 +402,63 @@ export function prepareLiveSimulation(state,teams=NBA_TEAMS,players=seedPlayers)
  if(!game)throw new Error('No franchise game was found for the current league date.');
  return {nextState,game};
 }
+export function getTradeAssetValue(player,development={}) {
+ const rating=getPlayerRating(player,development);
+ const age=validAge(development?.age??player?.age??player?.stats?.age)??27;
+ const potential=clamp(Number(development?.potential??player?.potential??player?.stats?.potential??rating),rating,99);
+ const youthBonus=age<=22?8:age<=25?5:age<=28?2:age>=34?-8:age>=31?-4:0;
+ const upside=Math.max(0,potential-rating)*.28;
+ return Math.max(10,Math.round(rating*1.15+potential*.42+upside+youthBonus));
+}
+export function tradePackage(state,fromTeam,toTeam,sendIds=[],receiveIds=[],players=seedPlayers) {
+ const source=String(fromTeam||'').toUpperCase(),target=String(toTeam||'').toUpperCase();
+ const outgoing=[...new Set(sendIds.map(String))],incoming=[...new Set(receiveIds.map(String))];
+ if(!NBA_TEAMS.some(team=>team[0]===source)||!NBA_TEAMS.some(team=>team[0]===target)||source===target)throw new Error('Choose two different NBA teams.');
+ if(!outgoing.length||!incoming.length)throw new Error('A trade needs at least one player going in each direction.');
+ if(outgoing.length>3||incoming.length>3)throw new Error('Trade packages are limited to three players per team.');
+ const sourceRoster=getTeamRoster(source,state.playerDevelopment,players,state.playerTransactions);
+ const targetRoster=getTeamRoster(target,state.playerDevelopment,players,state.playerTransactions);
+ const sendPlayers=sourceRoster.filter(player=>outgoing.includes(String(player.id)));
+ const receivePlayers=targetRoster.filter(player=>incoming.includes(String(player.id)));
+ if(sendPlayers.length!==outgoing.length)throw new Error('One or more outgoing players are no longer on your roster.');
+ if(receivePlayers.length!==incoming.length)throw new Error('One or more incoming players are no longer on the other roster.');
+ const newSourceSize=sourceRoster.length-sendPlayers.length+receivePlayers.length;
+ const newTargetSize=targetRoster.length-receivePlayers.length+sendPlayers.length;
+ if(newSourceSize>15||newTargetSize>15)throw new Error('The proposed trade would leave a team over the 15-player roster limit.');
+ const outgoingValue=sendPlayers.reduce((sum,player)=>sum+getTradeAssetValue(player,state.playerDevelopment[player.id]),0);
+ const incomingValue=receivePlayers.reduce((sum,player)=>sum+getTradeAssetValue(player,state.playerDevelopment[player.id]),0);
+ const valueRatio=outgoingValue?incomingValue/outgoingValue:1;
+ if(valueRatio<.82)throw new Error(teamInfo(target)[1]+' reject the offer. They value the incoming package at '+Math.round(valueRatio*100)+'% of what they are sending.');
+ const createdAt=new Date().toISOString(),id='trade-'+state.season+'-'+state.day+'-'+Date.now();
+ const playerTransactions={...(state.playerTransactions||{})};
+ const transactionPlayers=[];
+ sendPlayers.forEach(player=>{
+  playerTransactions[player.id]={...(playerTransactions[player.id]||{}),team:target,previousTeam:source,acquiredAt:createdAt};
+  transactionPlayers.push({id:player.id,name:player.name,fromTeam:source,toTeam:target});
+ });
+ receivePlayers.forEach(player=>{
+  playerTransactions[player.id]={...(playerTransactions[player.id]||{}),team:source,previousTeam:target,acquiredAt:createdAt};
+  transactionPlayers.push({id:player.id,name:player.name,fromTeam:target,toTeam:source});
+ });
+ const transaction={id,type:'trade',fromTeam:source,toTeam:target,players:transactionPlayers,
+  sent:sendPlayers.map(player=>player.name),received:receivePlayers.map(player=>player.name),
+  outgoingValue,incomingValue,valueRatio,season:state.season,day:state.day,createdAt};
+ const description=teamInfo(source)[1]+' and '+teamInfo(target)[1]+' complete a '+sendPlayers.length+'-for-'+receivePlayers.length+' trade: '+sendPlayers.map(p=>p.name).join(', ')+' for '+receivePlayers.map(p=>p.name).join(', ')+'.';
+ return {
+  ...state,playerTransactions,
+  transactions:[transaction,...(state.transactions||[])].slice(0,200),
+  news:[{id,type:'trade',text:description},...(state.news||[])].slice(0,80),
+ };
+}
 export function tradePlayer(state,playerId,targetTeam,players=seedPlayers) {
- const player=players.find(item=>item.id===playerId);
+ const player=players.find(item=>String(item.id)===String(playerId));
  if(!player)throw new Error('Player is not in the player pool.');
  const fromTeam=String(playerTeam(player,state.playerTransactions)).toUpperCase();
  const toTeam=String(targetTeam||'').toUpperCase();
- if(!NBA_TEAMS.some(team=>team[0]===toTeam)||toTeam===fromTeam)throw new Error('Choose a different valid NBA team.');
- const fromRoster=getTeamRoster(fromTeam,state.playerDevelopment,players,state.playerTransactions);
- const toRoster=getTeamRoster(toTeam,state.playerDevelopment,players,state.playerTransactions);
- if(!fromRoster.some(item=>item.id===playerId))throw new Error('Player is no longer on the sending roster.');
- if(toRoster.length>=15)throw new Error(teamInfo(toTeam)[1]+' roster is full. Clear a roster spot first.');
- const transaction={id:'trade-'+state.season+'-'+state.day+'-'+playerId+'-'+Date.now(),type:'trade',playerId,playerName:player.name,fromTeam,toTeam,season:state.season,day:state.day,createdAt:new Date().toISOString()};
- return {
-  ...state,playerTransactions:{...(state.playerTransactions||{}),[playerId]:{team:toTeam,previousTeam:fromTeam,acquiredAt:transaction.createdAt}},
-  transactions:[transaction,...(state.transactions||[])].slice(0,200),
-  news:[{id:transaction.id,type:'trade',text:teamInfo(fromTeam)[1]+' trade '+player.name+' to '+teamInfo(toTeam)[1]+'.'},...(state.news||[])].slice(0,80),
- };
+ const targetRoster=getTeamRoster(toTeam,state.playerDevelopment,players,state.playerTransactions);
+ if(!targetRoster.length)throw new Error('The destination team has no eligible players for a trade return.');
+ const returnPlayer=targetRoster[targetRoster.length-1];
+ return tradePackage(state,fromTeam,toTeam,[playerId],[returnPlayer.id],players);
 }
 export function trainPlayer(state,playerId,focus,players=seedPlayers) {
  const player=players.find(p=>p.id===playerId);if(!player)return state;
