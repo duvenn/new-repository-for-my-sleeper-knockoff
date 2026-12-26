@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {ArrowLeft,Check,ChevronRight,Dumbbell,RotateCcw,Save,Shield,UserRound,Zap} from 'lucide-react';
+import {createPortal} from 'react-dom';
+import {Check,ChevronRight,Dumbbell,Home,Lock,Minus,Plus,RotateCcw,Save,Sparkles,UserRound,Zap} from 'lucide-react';
 import {
   MYCAREER_ARCHETYPES,MYCAREER_ATTRIBUTE_BUDGET,MYCAREER_ATTRIBUTE_MAX,
   MYCAREER_ATTRIBUTE_MIN,MYCAREER_HEIGHTS,MYCAREER_HAIR_STYLES,
@@ -29,41 +30,45 @@ function groupAverage(build,group){
   return Math.round(values.reduce((sum,value)=>sum+value,0)/values.length);
 }
 
-function PlayerPreview({build,overall}){
-  const initials=String(build.name||'PLAYER').trim().split(/\s+/).filter(Boolean).map(part=>part[0]).slice(0,2).join('').toUpperCase();
-  return <div className="mc-player-stage">
-    <div className="mc-stage-kicker"><span/><b>MYPLAYER PREVIEW</b><span>COURTSIDE BUILDER</span></div>
-    <div className="mc-court-halo"/>
-    <div className="mc-athlete" style={{'--mc-skin':build.appearance.skinTone}}>
-      <div className={'mc-athlete-hair mc-athlete-hair-'+build.appearance.hairStyle.toLowerCase().replace(/\s+/g,'-')}/>
-      <div className="mc-athlete-head"><span className="mc-athlete-eyes"/><span className="mc-athlete-mouth"/></div>
-      <div className="mc-athlete-neck"/>
-      <div className="mc-athlete-arm mc-athlete-arm-left"><i/></div>
-      <div className="mc-athlete-arm mc-athlete-arm-right"><i/></div>
-      <div className="mc-athlete-jersey">
-        <span className="mc-athlete-jersey-collar"/>
-        <b>{String(build.number).padStart(2,'0')}</b>
-        <small>{initials}</small>
-      </div>
-      <div className="mc-athlete-shorts"><i/><b/></div>
-      <div className="mc-athlete-leg mc-athlete-leg-left"><i/></div>
-      <div className="mc-athlete-leg mc-athlete-leg-right"><i/></div>
-      <div className="mc-athlete-shoe mc-athlete-shoe-left"/>
-      <div className="mc-athlete-shoe mc-athlete-shoe-right"/>
-    </div>
-    <div className="mc-player-stage-foot">
-      <span>{build.height} · {build.weight} LBS</span>
-      <b>{build.position}</b>
-      <span>{build.handedness.toUpperCase()} HAND</span>
-    </div>
-    <div className="mc-rating-disc"><b>{overall}</b><small>OVR</small></div>
-  </div>;
+const HAIR={
+ 'Short Fade':<path d="M133 104C129 58 158 38 200 38s71 20 67 66c-5-20-13-30-22-33-29-7-61-7-90 0-9 3-17 13-22 33Z"/>,
+ 'Buzz Cut':<path opacity=".72" d="M134 100C131 60 160 43 200 43s69 17 66 57c-6-16-13-23-21-25-29-6-61-6-90 0-8 2-15 9-21 25Z"/>,
+ 'Waves':<g><path d="M132 106C127 56 157 35 200 35s73 21 68 71c-5-22-13-32-23-35-29-7-61-7-90 0-10 3-18 13-23 35Z"/><path fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="3" d="M152 62q12-9 24 0t24 0 24 0 24 0M160 50q10-7 20 0t20 0 20 0 20 0"/></g>,
+ 'Twists':<g>{[136,152,168,184,200,216,232,248,264].map((x,i)=><rect key={x} x={x-9} y={[58,42,33,28,26,28,33,42,58][i]} width="18" height={[52,46,42,40,40,40,42,46,52][i]} rx="9"/>)}</g>,
+ 'Braids':<g><path d="M132 104C127 56 157 36 200 36s73 20 68 68c-5-20-13-30-23-33-29-7-61-7-90 0-10 3-18 13-23 33Z"/><path d="M126 92h13v92q-7 9-13 0ZM261 92h13v92q-7 9-13 0Z"/><path fill="none" stroke="#fff" strokeOpacity=".18" strokeWidth="3" d="M168 40v28M184 37v30M200 36v31M216 37v30M232 40v28"/></g>,
+ 'Afro':<path d="M200 6c62 0 96 40 92 84-2 24-14 38-26 44 2-34-8-54-21-60-29-7-61-7-90 0-13 6-23 26-21 60-12-6-24-20-26-44-4-44 30-84 92-84Z"/>,
+};
+function PlayerArt({build}){
+ const {skinTone,hairStyle}=build.appearance,number=String(build.number),left=build.handedness==='Left';
+ return <svg className="mc-art" viewBox="0 0 400 430" role="img" aria-label={build.name+' in a number '+number+' jersey'}>
+  <defs>
+   <linearGradient id="mcJersey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f3ffe0"/><stop offset=".55" stopColor="#c7fb62"/><stop offset="1" stopColor="#7fb02e"/></linearGradient>
+   <linearGradient id="mcShade" x1="0" x2="1"><stop offset="0" stopOpacity=".34"/><stop offset=".42" stopOpacity="0"/><stop offset=".62" stopOpacity="0"/><stop offset="1" stopOpacity=".42"/></linearGradient>
+   <clipPath id="mcBody"><path d="M60 430C58 340 74 282 128 262l44-16h56l44 16c54 20 70 78 68 168Z"/></clipPath>
+   <clipPath id="mcHead"><path d="M140 92c0-34 26-50 60-50s60 16 60 50v44c0 40-30 74-60 74s-60-34-60-74Z"/></clipPath>
+  </defs>
+  <g transform={left?'translate(400 0) scale(-1 1)':undefined}><circle cx="338" cy="356" r="54" fill="#c4672b"/><path d="M338 302v108M284 356h108M300 318q38 38 0 76M376 318q-38 38 0 76" fill="none" stroke="#5a2a10" strokeWidth="3"/></g>
+  <path fill={skinTone} d="M168 184h64v62c0 24-64 24-64 0Z"/><path fillOpacity=".28" d="M168 196c18 20 46 20 64 0v22c-18 16-46 16-64 0Z"/>
+  <path fill={skinTone} d="M60 430C58 340 74 282 128 262l44-16h56l44 16c54 20 70 78 68 168Z"/>
+  <g clipPath="url(#mcBody)"><path fill="url(#mcShade)" d="M50 240h300v190H50Z"/>
+   <path fill="url(#mcJersey)" d="M112 430V330c2-30 24-44 30-76l24-8c4 46 64 46 68 0l24 8c6 32 28 46 30 76v100Z"/>
+   <path fill="none" stroke="#17200c" strokeWidth="7" d="M112 430V330c2-30 24-44 30-76M288 430V330c-2-30-24-44-30-76M166 247c4 46 64 46 68 0"/>
+   <path fill="url(#mcShade)" fillOpacity=".5" d="M112 246h176v184H112Z"/>
+  </g>
+  <text className="mc-art-number" x="200" y="402" textAnchor="middle">{number}</text>
+  <g fill={skinTone}><ellipse cx="138" cy="126" rx="11" ry="18"/><ellipse cx="262" cy="126" rx="11" ry="18"/><path d="M140 92c0-34 26-50 60-50s60 16 60 50v44c0 40-30 74-60 74s-60-34-60-74Z"/></g>
+  <path clipPath="url(#mcHead)" fill="url(#mcShade)" d="M136 40h128v174H136Z"/>
+  <g fill="none" stroke="#1a100b" strokeLinecap="round"><path strokeWidth="6" d="M160 106q14-8 28-2M212 104q14-6 28 2"/><path strokeWidth="3.5" strokeOpacity=".55" d="M200 122v26q-8 6-2 9h8"/><path strokeWidth="4" d="M180 177q20 8 40 0"/></g>
+  <g><path fill="#f4efe9" d="M163 122q11-9 23 0-12 7-23 0M214 122q11-9 23 0-12 7-23 0"/><circle cx="175" cy="121" r="4.5" fill="#1a100b"/><circle cx="225" cy="121" r="4.5" fill="#1a100b"/></g>
+  <g fill="#15100e">{HAIR[hairStyle]||HAIR['Short Fade']}</g>
+  <path fill="none" stroke="#c7fb62" strokeOpacity=".55" strokeWidth="3" d="M340 428c2-88-14-146-68-166l-34-12M260 100v36c0 26-13 50-30 63"/>
+ </svg>;
 }
 
 export default function MyCareerPreview({onBack,userId}){
   const storageKey=getMyCareerBuildStorageKey(userId);
   const [build,setBuild]=useState(()=>loadBuild(userId));
-  const [tab,setTab]=useState('overview');
+  const [tab,setTab]=useState('menu');
   const [saved,setSaved]=useState(false);
   const [notice,setNotice]=useState('');
   const [lastSavedAt,setLastSavedAt]=useState('');
@@ -105,82 +110,53 @@ export default function MyCareerPreview({onBack,userId}){
     setBuild(createDefaultMyCareerBuild());setSaved(false);setNotice('Starter build restored.');
   };
 
-  return <main className="mc-screen">
-    <header className="mc-header">
-      <button type="button" onClick={onBack}><ArrowLeft size={16}/> MYLEAGUE</button>
-      <div className="mc-header-title"><small>COURTSIDE · PLAYER BUILDER</small><b>MYCAREER <span>/ BUILD STUDIO</span></b></div>
-      <div className="mc-header-actions"><span><Shield size={13}/> DEVELOPER BUILD</span><button className="mc-save-button" type="button" onClick={save}><Save size={15}/> {saved?'SAVED':'SAVE BUILD'}</button></div>
-    </header>
+  const pointsPercent=remaining/MYCAREER_ATTRIBUTE_BUDGET*100;
+  const go=id=>{setTab(id);window.scrollTo({top:0});};
+  const TABS=[['menu','Menu',Home],['body','Player',UserRound],['style','Play style',Zap],['attributes','Attributes',Dumbbell],['look','Look',Sparkles]];
+  const points=<div className="mc-points"><span><b>{remaining}</b> upgrade points left</span><span className="ui-bar"><i style={{width:pointsPercent+'%'}}/></span></div>;
+  const mini=<aside className="mc-mini"><PlayerArt build={build}/><div><b>{build.name||'MyPlayer'}</b><small>{build.position} · {build.height} · {build.weight} lbs</small></div><strong>{overall}<small>OVR</small></strong></aside>;
 
-    <section className="mc-hero">
-      <PlayerPreview build={build} overall={overall}/>
-      <div className="mc-hero-copy">
-        <small>CREATE YOUR PLAYER · BUILD ONLY</small>
-        <h1>YOUR GAME.<br/><em>YOUR BUILD.</em></h1>
-        <p>Design a MyPlayer, distribute attribute points and shape a play style. Storyline and on-court career progression are intentionally not included yet.</p>
-        <div className="mc-hero-tags"><span>{build.position}</span><span>{build.archetype}</span><span>#{build.number}</span></div>
-        <div className="mc-hero-actions"><button type="button" onClick={()=>setTab('attributes')}><Dumbbell size={15}/> EDIT ATTRIBUTES <ChevronRight size={14}/></button><button type="button" onClick={()=>setTab('appearance')}>CUSTOMIZE LOOK</button></div>
-      </div>
-      <div className="mc-overall-panel"><small>PLAYER OVERALL</small><b>{overall}</b><span>BUILD RATING</span><div><i style={{width:overall+'%'}}/></div><small>{remaining} ATTRIBUTE POINTS LEFT</small></div>
-    </section>
+  return <main className="mc-screen ui-mode ui-lime">
+    <header className="ui-modebar"><h1 className="ui-wordmark">My<em>Career</em></h1><button type="button" className={'ui-btn mc-save'+(saved?' saved':'')} onClick={save}>{saved?<Check size={17}/>:<Save size={17}/>}{saved?'Saved':'Save build'}</button></header>
+    <nav className="ui-tabs" aria-label="MyCareer">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
 
-    <nav className="mc-tabs">
-      {[['overview','Build Setup'],['attributes','Attributes'],['appearance','Appearance']].map(([id,label])=><button key={id} type="button" className={tab===id?'active':''} onClick={()=>setTab(id)}>{label}</button>)}
-      <span><i/> STORYLINE NOT ACTIVE</span>
-    </nav>
+    {tab==='menu'&&<div className="mc-menu">
+      <button type="button" className="mc-hero" onClick={()=>go('body')}>
+        <span className="mc-hero-number" aria-hidden="true">{build.number}</span>
+        <PlayerArt build={build}/>
+        <span className="mc-hero-copy"><small>{build.archetype}</small><b>{build.name||'MyPlayer'}</b><span>{build.position} · {build.height} · {build.weight} lbs · {build.handedness} hand</span></span>
+        <span className="mc-hero-ovr"><b>{overall}</b><small>OVR</small></span>
+      </button>
+      <button type="button" className="ui-tile mc-tile-points" onClick={()=>go('attributes')}><Dumbbell size={30}/><span className="ui-tile-copy"><b>Attributes</b><small>{remaining} upgrade points left</small><span className="ui-bar"><i style={{width:pointsPercent+'%'}}/></span></span></button>
+      <button type="button" className="ui-tile" onClick={()=>go('style')}><Zap size={30}/><span className="ui-tile-copy"><b>Play style</b><small>{build.archetype}</small></span></button>
+      <button type="button" className="ui-tile" onClick={()=>go('look')}><Sparkles size={30}/><span className="ui-tile-copy"><b>Look</b><small>{build.appearance.hairStyle}</small></span></button>
+      <div className="ui-tile locked"><Lock size={30}/><span className="ui-tile-copy"><b>Season</b><small>Story mode isn’t open yet</small></span></div>
+      <section className="ui-panel mc-breakdown"><header className="ui-head"><h2>Skill breakdown</h2><button type="button" onClick={()=>go('attributes')}>Upgrade <ChevronRight size={16}/></button></header>{MYCAREER_SKILL_GROUPS.map(group=>{const value=groupAverage(build,group);return <div key={group.id}><span>{group.label.toLowerCase()}</span><span className="ui-bar"><i style={{width:value+'%'}}/></span><b>{value}</b></div>;})}</section>
+    </div>}
 
-    {tab==='overview'&&<section className="mc-overview-grid">
-      <div className="mc-panel mc-identity-panel">
-        <div className="mc-panel-heading"><div><small>01 · PLAYER IDENTITY</small><h2>Build your MyPlayer</h2></div><UserRound size={18}/></div>
-        <label>PLAYER NAME<input value={build.name} maxLength={24} onChange={e=>change('name',e.target.value)} placeholder="Enter player name"/></label>
-        <div className="mc-form-two">
-          <label>POSITION<select value={build.position} onChange={e=>change('position',e.target.value)}>{POSITIONS.map(p=><option key={p}>{p}</option>)}</select></label>
-          <label>JERSEY NUMBER<input type="number" min="0" max="99" value={build.number} onChange={e=>change('number',Math.max(0,Math.min(99,Number(e.target.value)||0)))}/></label>
-        </div>
-        <div className="mc-form-two">
-          <label>HEIGHT<select value={build.height} onChange={e=>change('height',e.target.value)}>{MYCAREER_HEIGHTS.map(height=><option key={height}>{height}</option>)}</select></label>
-          <label>WEIGHT<select value={build.weight} onChange={e=>change('weight',Number(e.target.value))}>{WEIGHTS.map(weight=><option key={weight} value={weight}>{weight} lbs</option>)}</select></label>
-        </div>
-        <div className="mc-form-two">
-          <label>WINGSPAN<select value={build.wingspan} onChange={e=>change('wingspan',e.target.value)}>{MYCAREER_HEIGHTS.map(height=><option key={height}>{height}</option>)}</select></label>
-          <label>SHOOTING HAND<select value={build.handedness} onChange={e=>change('handedness',e.target.value)}>{MYCAREER_HANDS.map(hand=><option key={hand}>{hand}</option>)}</select></label>
-        </div>
-      </div>
-      <div className="mc-panel mc-archetype-panel">
-        <div className="mc-panel-heading"><div><small>02 · PLAY STYLE</small><h2>Choose an archetype</h2></div><Zap size={18}/></div>
-        <div className="mc-archetype-grid">{MYCAREER_ARCHETYPES.map((archetype,index)=><button type="button" key={archetype} className={build.archetype===archetype?'active':''} onClick={()=>change('archetype',archetype)}><span>{String(index+1).padStart(2,'0')}</span><b>{archetype}</b>{build.archetype===archetype&&<Check size={15}/>}</button>)}</div>
-      </div>
-      <div className="mc-panel mc-attribute-summary">
-        <div className="mc-panel-heading"><div><small>03 · PLAYER PROFILE</small><h2>Build breakdown</h2></div><b>{overall} OVR</b></div>
-        {MYCAREER_SKILL_GROUPS.map(group=><div className="mc-summary-row" key={group.id}><span>{group.label}</span><div><i style={{width:groupAverage(build,group)+'%'}}/></div><b>{groupAverage(build,group)}</b></div>)}
-        <div className="mc-budget-row"><span>ATTRIBUTE POINTS</span><b>{remaining} / {MYCAREER_ATTRIBUTE_BUDGET}</b></div><div className="mc-budget-track"><i style={{width:(remaining/MYCAREER_ATTRIBUTE_BUDGET*100)+'%'}}/></div>
-        <button type="button" onClick={()=>setTab('attributes')}>OPEN ATTRIBUTE BUILDER <ChevronRight size={14}/></button>
-      </div>
-    </section>}
+    {tab==='body'&&<div className="mc-edit">{mini}<section className="ui-panel mc-form"><h2>Your player</h2>
+      <label className="wide">Name<input value={build.name} maxLength={24} onChange={e=>change('name',e.target.value)} placeholder="Player name"/></label>
+      <fieldset className="wide"><legend>Position</legend><div className="ui-seg">{POSITIONS.map(p=><button type="button" key={p} className={build.position===p?'active':''} aria-pressed={build.position===p} onClick={()=>change('position',p)}>{p}</button>)}</div></fieldset>
+      <label>Height<select value={build.height} onChange={e=>change('height',e.target.value)}>{MYCAREER_HEIGHTS.map(height=><option key={height}>{height}</option>)}</select></label>
+      <label>Weight<select value={build.weight} onChange={e=>change('weight',Number(e.target.value))}>{WEIGHTS.map(weight=><option key={weight} value={weight}>{weight} lbs</option>)}</select></label>
+      <label>Wingspan<select value={build.wingspan} onChange={e=>change('wingspan',e.target.value)}>{MYCAREER_HEIGHTS.map(height=><option key={height}>{height}</option>)}</select></label>
+      <label>Jersey number<input type="number" inputMode="numeric" min="0" max="99" value={build.number} onChange={e=>change('number',Math.max(0,Math.min(99,Number(e.target.value)||0)))}/></label>
+      <fieldset className="wide"><legend>Shooting hand</legend><div className="ui-seg">{MYCAREER_HANDS.map(hand=><button type="button" key={hand} className={build.handedness===hand?'active':''} aria-pressed={build.handedness===hand} onClick={()=>change('handedness',hand)}>{hand}</button>)}</div></fieldset>
+    </section></div>}
 
-    {tab==='attributes'&&<section className="mc-attributes-screen">
-      <div className="mc-panel mc-attribute-budget">
-        <div><small>ATTRIBUTE POINTS REMAINING</small><b>{remaining}</b><span>Spend points to shape your MyPlayer. Every upgrade uses one point.</span></div>
-        <div className="mc-budget-track"><i style={{width:(remaining/MYCAREER_ATTRIBUTE_BUDGET*100)+'%'}}/></div>
-        <button type="button" onClick={reset}>RESET BUILD <RotateCcw size={13}/></button>
-      </div>
-      <div className="mc-attribute-groups">{MYCAREER_SKILL_GROUPS.map(group=><section className="mc-panel" key={group.id}>
-        <div className="mc-panel-heading"><div><small>PLAYER ATTRIBUTES</small><h2>{group.label}</h2></div><b>{groupAverage(build,group)}</b></div>
-        {group.skills.map(skill=><div className="mc-slider-row" key={skill.id}><div><span>{skill.label}</span><b>{build.attributes[skill.id]}</b></div><input type="range" min={MYCAREER_ATTRIBUTE_MIN} max={MYCAREER_ATTRIBUTE_MAX} value={build.attributes[skill.id]} onChange={e=>changeAttribute(skill.id,e.target.value)} style={{'--mc-range':((build.attributes[skill.id]-MYCAREER_ATTRIBUTE_MIN)/(MYCAREER_ATTRIBUTE_MAX-MYCAREER_ATTRIBUTE_MIN)*100)+'%'}}/></div>)}
-      </section>)}</div>
-    </section>}
+    {tab==='style'&&<div className="mc-edit">{mini}<section className="ui-panel"><h2>Play style</h2><div className="mc-styles">{MYCAREER_ARCHETYPES.map(archetype=><button type="button" key={archetype} className={build.archetype===archetype?'active':''} aria-pressed={build.archetype===archetype} onClick={()=>change('archetype',archetype)}><b>{archetype}</b>{build.archetype===archetype&&<Check size={18}/>}</button>)}</div></section></div>}
 
-    {tab==='appearance'&&<section className="mc-appearance-grid">
-      <div className="mc-panel">
-        <div className="mc-panel-heading"><div><small>04 · PLAYER APPEARANCE</small><h2>Customize your look</h2></div><UserRound size={18}/></div>
-        <div className="mc-appearance-section"><b>COMPLEXION</b><div className="mc-tone-options">{MYCAREER_SKIN_TONES.map(tone=><button type="button" key={tone} className={build.appearance.skinTone===tone?'active':''} style={{background: tone}} onClick={()=>changeAppearance('skinTone',tone)} aria-label="Choose player complexion"/>)}</div></div>
-        <div className="mc-appearance-section"><b>HAIR STYLE</b><div className="mc-hair-options">{MYCAREER_HAIR_STYLES.map(hair=><button type="button" key={hair} className={build.appearance.hairStyle===hair?'active':''} onClick={()=>changeAppearance('hairStyle',hair)}>{hair}</button>)}</div></div>
-        <div className="mc-appearance-section"><b>JERSEY NUMBER</b><div className="mc-number-preview">#{String(build.number).padStart(2,'0')} <span>{(build.name||'MYPLAYER').toUpperCase()}</span></div></div>
-      </div>
-      <div className="mc-panel mc-appearance-preview"><PlayerPreview build={build} overall={overall}/><p>Appearance settings are saved with your player build. Additional face, body, equipment and animation customization can be added in a later creator update.</p></div>
-    </section>}
+    {tab==='attributes'&&<div className="mc-attributes"><section className="mc-attr-bar"><strong>{overall}<small>OVR</small></strong>{points}<button type="button" onClick={reset} aria-label="Reset build"><RotateCcw size={18}/></button></section>
+      <div className="mc-groups">{MYCAREER_SKILL_GROUPS.map(group=><section className="ui-panel" key={group.id}><header className="ui-head"><h2>{group.label.toLowerCase()}</h2><b>{groupAverage(build,group)}</b></header>
+        {group.skills.map(skill=>{const value=build.attributes[skill.id];return <div className="mc-skill" key={skill.id}><span id={'mc-'+skill.id}>{skill.label}</span><b>{value}</b><button type="button" aria-label={'Lower '+skill.label} disabled={value<=MYCAREER_ATTRIBUTE_MIN} onClick={()=>changeAttribute(skill.id,value-1)}><Minus size={16}/></button><input type="range" aria-labelledby={'mc-'+skill.id} min={MYCAREER_ATTRIBUTE_MIN} max={MYCAREER_ATTRIBUTE_MAX} value={value} onChange={e=>changeAttribute(skill.id,e.target.value)} style={{'--fill':((value-MYCAREER_ATTRIBUTE_MIN)/(MYCAREER_ATTRIBUTE_MAX-MYCAREER_ATTRIBUTE_MIN)*100)+'%'}}/><button type="button" aria-label={'Raise '+skill.label} disabled={value>=MYCAREER_ATTRIBUTE_MAX||remaining<=0} onClick={()=>changeAttribute(skill.id,value+1)}><Plus size={16}/></button></div>;})}
+      </section>)}</div></div>}
 
-    {notice&&<div className="mc-toast">{notice}</div>}
-    <footer className="mc-footer"><span><Shield size={13}/> DEVELOPER TEST BUILD</span><span>LOCAL BUILD SAVE · {lastSavedAt||'NOT SAVED THIS SESSION'}</span><button type="button" onClick={save}><Save size={14}/> SAVE PLAYER BUILD</button></footer>
+    {tab==='look'&&<div className="mc-edit">{mini}<section className="ui-panel mc-look"><h2>Look</h2>
+      <h3>Skin tone</h3><div className="mc-tones">{MYCAREER_SKIN_TONES.map((tone,i)=><button type="button" key={tone} className={build.appearance.skinTone===tone?'active':''} style={{background:tone}} onClick={()=>changeAppearance('skinTone',tone)} aria-label={'Skin tone '+(i+1)} aria-pressed={build.appearance.skinTone===tone}/>)}</div>
+      <h3>Hair</h3><div className="mc-hairs">{MYCAREER_HAIR_STYLES.map(hair=><button type="button" key={hair} className={build.appearance.hairStyle===hair?'active':''} aria-pressed={build.appearance.hairStyle===hair} onClick={()=>changeAppearance('hairStyle',hair)}><svg viewBox="100 0 200 220" aria-hidden="true"><path fill={build.appearance.skinTone} d="M140 92c0-34 26-50 60-50s60 16 60 50v44c0 40-30 74-60 74s-60-34-60-74Z"/><g fill="#15100e">{HAIR[hair]}</g></svg>{hair}</button>)}</div>
+    </section></div>}
+
+    {notice&&createPortal(<div className="ui-toast lime" role="status">{notice}</div>,document.body)}
+    <p className="ui-savestate">{lastSavedAt?'Saved on this device at '+lastSavedAt:'Your build is kept on this device.'}</p>
   </main>;
 }
