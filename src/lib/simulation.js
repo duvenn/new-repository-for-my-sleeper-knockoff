@@ -192,7 +192,7 @@ export function simulateMatchupOdds(teamAEntries,teamBEntries,scoring={},runs=10
  }
  margins.sort((x,y)=>x-y);
  const percentile=p=>margins[Math.min(margins.length-1,Math.max(0,Math.floor((margins.length-1)*p)))];
- return {runs:trials,teamAWinProbability:100*(winsA+ties*.5)/trials,teamBWinProbability:100*(winsB+ties*.5)/trials,tieProbability:100*ties/trials,averageTeamA:totalA/trials,averageTeamB:totalB/trials,averageMargin:(totalA-totalB)/trials,medianMargin:percentile(.5),margin10:percentile(.1),margin90:percentile(.9)};
+ return {runs:trials,teamAWinProbability:100*winsA/trials,teamBWinProbability:100*winsB/trials,tieProbability:100*ties/trials,averageTeamA:totalA/trials,averageTeamB:totalB/trials,averageMargin:(totalA-totalB)/trials,medianMargin:percentile(.5),margin10:percentile(.1),margin90:percentile(.9)};
 }
 export function simulateMatchup1000(teamAEntries,teamBEntries,scoring={},runs=1000){
  return simulateMatchupOdds(teamAEntries,teamBEntries,scoring,runs,'points');
