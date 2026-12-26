@@ -1825,3 +1825,47 @@ body {
 
 .mnba-player-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
 .mnba-player-avatar.large img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* 0.6.0 developer access and franchise navigation */
+.cs-dev-intro .intro-court-mark{background:linear-gradient(145deg,#c7fb62,#7aab34);color:#10150c;box-shadow:0 0 50px #c7fb6240}
+.cs-dev-intro .intro-tagline{color:#d2f987;letter-spacing:2px}
+.cs-dev-intro .intro-progress i{background:linear-gradient(90deg,#c7fb62,#f3ffd8)}
+.cs-dev-intro .cs-dev-intro-caption{margin-top:18px;color:#8d9a7b;font-size:8px;font-weight:900;letter-spacing:1.8px}
+.cs-dev-intro .cs-dev-intro-caption i{display:inline-block;width:4px;height:4px;margin:0 8px 2px;border-radius:50%;background:#c7fb62}
+.mnba-dev-intro{background:radial-gradient(ellipse at 50% 35%,#39452b,#101218 56%,#08090d)}
+.mnba-dev-watermark{position:absolute;top:7%;color:#c7fb62;font-size:8px;font-weight:1000;letter-spacing:2px}
+.mnba-record-table{display:flex;flex-direction:column}
+.mnba-record-head,.mnba-record-row{display:grid;grid-template-columns:minmax(160px,1fr) 38px 38px 65px 48px;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #2c3037}
+.mnba-record-head{color:#8d929c;font-size:7px;font-weight:1000;letter-spacing:.7px}
+.mnba-record-row>span{display:flex;align-items:center;gap:8px;min-width:0}
+.mnba-record-row>span>i{width:17px;color:#777e88;font-size:7px;font-style:normal}
+.mnba-record-row>span>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
+.mnba-record-row> b{text-align:center;font-size:8px}
+.mnba-record-row>.mnba-rating{justify-self:center}
+.mnba-record-summary{display:flex;align-items:center;flex-direction:column;gap:7px;padding:20px 8px;border:1px solid #343a40;border-radius:8px;background:#11151a}
+.mnba-record-summary>b{font-size:10px}.mnba-record-summary>strong{font:900 30px 'Barlow Condensed';color:#d7f58e}.mnba-record-summary>span,.mnba-record-summary>small{color:#9299a3;font-size:8px}
+.cs-global-settings,.cs-mycareer{max-width:960px;margin:0 auto;padding:18px 8px 40px;color:#f5f5f5}
+.cs-global-settings>header,.cs-mycareer>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.cs-global-settings>header button,.cs-mycareer>header button{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #363a40;border-radius:7px;background:#14171c;color:#eee;font-size:8px;font-weight:900}
+.cs-global-settings>header>small,.cs-mycareer>header>span{color:#c7fb62;font-size:8px;font-weight:900;letter-spacing:1px}
+.cs-settings-hero{padding:35px;border:1px solid #333840;border-radius:13px;background:radial-gradient(ellipse at 10% 0%,#c7fb6215,transparent 50%),#13171c}
+.cs-settings-hero>svg{color:#c7fb62}.cs-settings-hero>small,.cs-mycareer-hero>small{display:block;margin-top:14px;color:#a0a7a0;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.cs-settings-hero h1,.cs-mycareer-hero h1{margin:8px 0;font:900 48px 'Barlow Condensed';letter-spacing:-1px}
+.cs-settings-hero p,.cs-mycareer-hero p{color:#a4a9b1;font-size:10px}
+.cs-settings-card,.cs-mycareer-builder{margin-top:14px;padding:20px;border:1px solid #32363d;border-radius:10px;background:#14171d}
+.cs-settings-card h2,.cs-mycareer-builder h2{margin:0 0 12px;font-size:13px}
+.cs-setting-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 4px;border:0;border-top:1px solid #2c3037;background:transparent;color:#e9eaec;text-align:left}
+.cs-setting-row>svg{color:#c7fb62}.cs-setting-row>span{display:flex;flex:1;flex-direction:column;gap:4px}.cs-setting-row b{font-size:9px}.cs-setting-row small{color:#9399a3;font-size:8px}
+.cs-setting-row>i{padding:5px 7px;border:1px solid #3a3f46;border-radius:5px;color:#9da2ab;font-size:7px;font-style:normal;font-weight:900}
+.cs-setting-row>i.on{border-color:#526c39;background:#1c2815;color:#d3f48b}
+.cs-mycareer-hero{padding:30px;border:1px solid #333840;border-radius:13px;background:radial-gradient(ellipse at 12% 0%,#8a64d51b,transparent 52%),#13171d}
+.cs-mycareer-hero h1 em{color:#c7fb62;font-style:normal}
+.cs-mycareer-card{display:flex;align-items:center;gap:13px;max-width:470px;margin-top:24px;padding:15px;border:1px solid #3b4149;border-radius:9px;background:#0d1015}
+.cs-mycareer-avatar{display:grid;place-items:center;width:55px;height:55px;border-radius:50%;background:#272d35;color:#d3f58b}
+.cs-mycareer-card>div:nth-child(2){display:flex;flex:1;flex-direction:column;gap:5px}.cs-mycareer-card b{font-size:11px}.cs-mycareer-card small{color:#969da6;font-size:8px}
+.cs-mycareer-card>strong{font:900 25px 'Barlow Condensed';color:#d4f58d}.cs-mycareer-card>strong small{font:900 7px 'DM Sans'}
+.cs-mycareer-builder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.cs-mycareer-builder>div{grid-column:1/-1}.cs-mycareer-builder>div>small{color:#a0a7a0;font-size:8px;font-weight:900;letter-spacing:1px}
+.cs-mycareer-builder label{display:flex;flex-direction:column;gap:6px;color:#969ca5;font-size:7px;font-weight:900;letter-spacing:.8px}
+.cs-mycareer-builder input,.cs-mycareer-builder select{width:100%;background:#0f1217}
+.cs-mycareer-builder>button{display:flex;align-items:center;justify-content:center;gap:7px;grid-column:1/-1;padding:12px;border:1px solid #c7fb62;border-radius:6px;background:#c7fb62;color:#12170c;font-size:8px;font-weight:1000;letter-spacing:1px}
+@media(max-width:650px){.mnba-record-head,.mnba-record-row{grid-template-columns:minmax(115px,1fr) 25px 25px 48px 39px;gap:4px}.mnba-record-row>span{gap:4px}.mnba-record-row>span .mnba-logo{width:22px!important;height:22px!important}.mnba-record-row>span>b{font-size:7px}.cs-mycareer-builder{grid-template-columns:1fr}.cs-settings-hero{padding:22px}}

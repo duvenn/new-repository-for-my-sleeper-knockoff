@@ -1,4 +1,4 @@
 {
-  "version": "0.5.1",
-  "message": "MyNBA now loads and normalizes the live COURTSIDE player pool for team rosters and game simulations."
+  "version": "0.6.0",
+  "message": "Developer access, MyCareer, MyNBA ratings, team records, leaders and sidebar navigation."
 }

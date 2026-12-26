@@ -10,7 +10,7 @@ export const teamLogo = abbr => {
 export const teamInfo = abbr => NBA_TEAMS.find(t=>t[0]===abbr) || NBA_TEAMS[0];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const rand=(min,max)=>min+Math.random()*(max-min);
-export const getPlayerRating = (player,development={}) => clamp(Math.round(Number(player?.stats?.overall ?? player?.overall ?? 70) + Number(development?.overallBoost||0)),55,99);
+export const getPlayerRating = (player,development={}) => {const source=Number(player?.overall??player?.stats?.overall);const base=Number.isFinite(source)&&source>=55&&source<=99?source:70;return clamp(Math.round(base+Number(development?.overallBoost||0)),55,99);};
 export function getTeamRoster(abbr,development={},players=seedPlayers) {
  return players.filter(p=>(p.team||p.nba_team||'').toUpperCase()===abbr)
   .map(p=>{const dev=development[p.id]||{},focus=dev.focus||{},base=p.stats||{};const stats={...base,ppg:Number(base.ppg||10)+(focus.Shooting||0)*.35,rpg:Number(base.rpg||4)+(focus.Rebounding||0)*.22,apg:Number(base.apg||2)+(focus.Playmaking||0)*.2,spg:Number(base.spg||.7)+(focus.Defense||0)*.08,bpg:Number(base.bpg||.4)+(focus.Defense||0)*.04,minutes:Number(base.minutes||30)+(focus.Athleticism||0)*.2};return {...p,position:p.position||p.pos||'G',stats,overall:getPlayerRating(p,dev)};})
@@ -123,7 +123,7 @@ export function trainPlayer(state,playerId,focus,players=seedPlayers) {
  const player=players.find(p=>p.id===playerId);if(!player)return state;
  const old=state.playerDevelopment?.[playerId]||{overallBoost:0,trainingSessions:0,focus:{}};
  if(old.trainingSessions>=15||getPlayerRating(player,old)>=99)return state;
- return {...state,playerDevelopment:{...(state.playerDevelopment||{}),[playerId]:{...old,overallBoost:Math.min(99-(Number(player.stats?.overall||70)),(old.overallBoost||0)+1),trainingSessions:(old.trainingSessions||0)+1,focus:{...(old.focus||{}),[focus]:((old.focus||{})[focus]||0)+1}}},news:[{id:'train-'+playerId+'-'+Date.now(),text:player.name+' completed a '+focus+' development session.'},...(state.news||[])].slice(0,40)};
+ return {...state,playerDevelopment:{...(state.playerDevelopment||{}),[playerId]:{...old,overallBoost:Math.min(99-getPlayerRating(player,{}),(old.overallBoost||0)+1),trainingSessions:(old.trainingSessions||0)+1,focus:{...(old.focus||{}),[focus]:((old.focus||{})[focus]||0)+1}}},news:[{id:'train-'+playerId+'-'+Date.now(),text:player.name+' completed a '+focus+' development session.'},...(state.news||[])].slice(0,40)};
 }
 export function getSeasonLeaders(state,category='pts') {
  return Object.values(state.playerSeasonStats||{}).filter(p=>p.gp>0).map(p=>({...p,avg:Number((p[category]/p.gp).toFixed(1))})).sort((a,b)=>b.avg-a.avg).slice(0,20);
