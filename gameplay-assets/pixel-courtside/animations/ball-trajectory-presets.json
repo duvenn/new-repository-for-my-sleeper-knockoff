@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "coordinateSpace": "normalized court screen coordinates, origin at release point; time normalized 0..1",
+  "curves": {
+    "chestPass": {
+      "type": "quadratic",
+      "control": {
+        "x": 0.5,
+        "y": -0.08
+      },
+      "end": {
+        "x": 1,
+        "y": 0
+      },
+      "durationMs": 360
+    },
+    "bouncePass": {
+      "type": "bounce",
+      "control": {
+        "x": 0.45,
+        "y": 0.35
+      },
+      "bounceAt": 0.56,
+      "end": {
+        "x": 1,
+        "y": 0
+      },
+      "durationMs": 520
+    },
+    "lobPass": {
+      "type": "quadratic",
+      "control": {
+        "x": 0.5,
+        "y": -0.62
+      },
+      "end": {
+        "x": 1,
+        "y": 0
+      },
+      "durationMs": 760
+    },
+    "layup": {
+      "type": "quadratic",
+      "control": {
+        "x": 0.52,
+        "y": -0.5
+      },
+      "end": {
+        "x": 1,
+        "y": 0
+      },
+      "durationMs": 620
+    },
+    "midrangeShot": {
+      "type": "quadratic",
+      "control": {
+        "x": 0.5,
+        "y": -0.82
+      },
+      "end": {
+        "x": 1,
+        "y": 0
+      },
+      "durationMs": 820
+    },
+    "threePointShot": {
+      "type": "quadratic",
+      "control": {
+        "x": 0.5,
+        "y": -1.05
+      },
+      "end": {
+        "x": 1,
+        "y": 0
+      },
+      "durationMs": 980
+    },
+    "dunk": {
+      "type": "shortArc",
+      "control": {
+        "x": 0.5,
+        "y": -0.18
+      },
+      "end": {
+        "x": 1,
+        "y": 0
+      },
+      "durationMs": 420
+    }
+  },
+  "easing": "Use a normalized t parameter and evaluate the selected curve; actual shot success and rim collision remain simulation responsibilities.",
+  "note": "These are visual arc presets, not probability, shot accuracy, or collision data."
+}
