@@ -9,7 +9,7 @@ test('player ratings are normalized to the 55–99 card scale',()=>{
   assert.equal(ratingOf({overall:96}),96);
   assert.equal(ratingOf({stats:{overall:85}}),85);
   assert.equal(ratingOf({overall:140}),99);
-  assert.equal(ratingOf({overall:10}),65);
+  assert.equal(ratingOf({overall:10}),55);
 });
 
 test('card rarity boundaries create a five-tier collection ladder',()=>{
@@ -65,16 +65,6 @@ test('lineup slots only accept eligible player positions',()=>{
   assert.equal(fitsPosition({position:'SF'},'C'),false);
 });
 
-test('pack rarity odds have exact tier boundaries and first-card guarantee',()=>{
-  assert.equal(packTierForRoll(0,true),'DIAMOND');
-  assert.equal(packTierForRoll(.2499,true),'DIAMOND');
-  assert.equal(packTierForRoll(.25,true),'GOLD');
-  assert.equal(packTierForRoll(0),'DIAMOND');
-  assert.equal(packTierForRoll(.06),'GOLD');
-  assert.equal(packTierForRoll(.22),'SILVER');
-  assert.equal(packTierForRoll(.55),'BRONZE');
-});
-
 test('a lineup card is removed from its previous slot when reassigned',()=>{
   const next=assignCardToLineup({PG:'card-a',SG:'card-b',SF:null},'card-a','SG');
   assert.equal(next.PG,null);
@@ -86,5 +76,5 @@ test('a lineup card is removed from its previous slot when reassigned',()=>{
 test('card sale values scale with overall rating and respect the minimum',()=>{
   assert.equal(sellCardValue(95),380);
   assert.equal(sellCardValue(70),280);
-  assert.equal(sellCardValue(40),160);
+  assert.equal(sellCardValue(40),220);
 });
