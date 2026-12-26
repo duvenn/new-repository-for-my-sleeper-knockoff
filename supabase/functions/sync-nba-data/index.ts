@@ -53,6 +53,18 @@ function readTeams(payload: Row): Row[] {
   }
   return found;
 }
+function ageFromBirthDate(value: unknown): number | null {
+  const raw = clean(value);
+  if (!raw) return null;
+  const timestamp = Date.parse(raw);
+  if (!Number.isFinite(timestamp)) return null;
+  const birth = new Date(timestamp);
+  const now = new Date();
+  let age = now.getUTCFullYear() - birth.getUTCFullYear();
+  if (now.getUTCMonth() < birth.getUTCMonth()
+    || (now.getUTCMonth() === birth.getUTCMonth() && now.getUTCDate() < birth.getUTCDate())) age -= 1;
+  return age >= 18 && age <= 50 ? age : null;
+}
 function readRoster(payload: Row, team: Row): Row[] {
   const source = payload?.athletes ?? payload?.players ?? payload?.roster?.athletes ?? [];
   const out: Row[] = [];
@@ -66,6 +78,8 @@ function readRoster(payload: Row, team: Row): Row[] {
         id: clean(value.id),
         name: clean(value.fullName ?? value.displayName ?? [value.firstName, value.lastName].filter(Boolean).join(' ')),
         position: position(value.position),
+        age: number(value.age) ?? ageFromBirthDate(value.dateOfBirth ?? value.birthDate ?? value.dob),
+        birthDate: clean(value.dateOfBirth ?? value.birthDate ?? value.dob) || null,
         team: clean(value.team?.abbreviation ?? team.abbreviation).toUpperCase(),
         // ESPN CDN headshots are keyed by the same athlete ID even when
         // the roster payload omits its optional headshot object.
@@ -221,11 +235,29 @@ function readCategoryStats(payload: Row): Row {
   }
   return stats;
 }
-function overall(stats: Row): number {
-  const score = 47 + Number(stats.ppg || 0) * 0.55 + Number(stats.rpg || 0) * 0.65
-    + Number(stats.apg || 0) * 0.55 + Number(stats.spg || 0) * 0.7
-    + Number(stats.bpg || 0) * 0.7 - Number(stats.topg || 0) * 0.7;
-  return Math.max(45, Math.min(99, Math.round(score)));
+function normalizeSeasonAverages(source: Row): Row {
+  const stats = { ...source };
+  const gp = Math.max(0, Number(stats.gamesPlayed || 0));
+  if (gp > 0) {
+    const thresholds: Record<string, number> = { ppg:100,rpg:30,apg:30,spg:10,bpg:10,topg:15,fppg:100 };
+    for (const [key, threshold] of Object.entries(thresholds)) {
+      const value = Number(stats[key]);
+      if (Number.isFinite(value) && value > threshold) stats[key] = round(value / gp, 2);
+    }
+  }
+  return stats;
+}
+function overall(source: Row, playerPosition = 'G'): number {
+  const stats = normalizeSeasonAverages(source);
+  const score = 60 + Number(stats.ppg || 0) * 0.48
+    + Number(stats.rpg || 0) * (['C','PF','F'].includes(String(playerPosition).toUpperCase()) ? 0.63 : 0.48)
+    + Number(stats.apg || 0) * (['C','PF','F'].includes(String(playerPosition).toUpperCase()) ? 0.40 : 0.53)
+    + Number(stats.spg || 0) * 2.0 + Number(stats.bpg || 0) * 2.0
+    - Number(stats.topg || 0) * 0.65 + Math.max(0, Number(stats.minutes || 28) - 18) * 0.18
+    + (Number(stats.fgPct || 0.44) - 0.44) * 20
+    + (Number(stats.threePct || 0.34) - 0.34) * 12
+    + (Number(stats.ftPct || 0.75) - 0.75) * 5;
+  return Math.max(55, Math.min(99, Math.round(score)));
 }
 function normalizedTeam(value: unknown): string {
   const team = clean(value).toUpperCase();
@@ -240,7 +272,7 @@ async function fetchPlayerStats(athleteId: string, season: number): Promise<Row>
   const path = ESPN_WEB + '/athletes/' + encodeURIComponent(athleteId)
     + '/stats?season=' + season + '&seasontype=2';
   const payload = await espnJson(path);
-  const parsed = readCategoryStats(payload);
+  const parsed = normalizeSeasonAverages(readCategoryStats(payload));
   parsed.statsFetchedAt = new Date().toISOString();
   parsed.statsSeason = season;
   parsed.statsSource = 'ESPN NBA athlete stats endpoint';
@@ -312,7 +344,7 @@ Deno.serve(async (req: Request) => {
         const matches=legacyByNameTeam.get(key)??[];
         const old=currentByEspnId.get(player.id);
         const priorId=old?.id || (matches.length===1 ? matches[0].id : 'espn:'+player.id);
-        const stats=old?.stats || {statsAvailable:false,baseInjuryRisk:0.022};
+        const stats={...(old?.stats || {statsAvailable:false,baseInjuryRisk:0.022}),age:player.age??old?.stats?.age??null,birthDate:player.birthDate??old?.stats?.birthDate??null};
         return {
           id:priorId,
           provider:'courtside',
@@ -323,7 +355,7 @@ Deno.serve(async (req: Request) => {
           position:player.position,
           nba_team:normalizedTeam(player.team),
           stats,
-          overall:stats?.statsAvailable ? overall(stats) : 45,
+          overall:stats?.statsAvailable ? overall(stats,player.position) : 65,
           injury_status:old?.injury_status || 'Healthy',
           injury_profile:old?.injury_profile || {status:null,baseInjuryRisk:0.022,source:'Awaiting current ESPN injury snapshot'},
           source:'Courtside · ESPN NBA roster; season stats pending',
@@ -372,8 +404,8 @@ Deno.serve(async (req: Request) => {
       full_name:result.player.full_name,
       position:result.player.position,
       nba_team:result.player.nba_team,
-      stats:result.stats,
-      overall:result.stats?.statsAvailable ? overall(result.stats) : 45,
+      stats:{...result.stats,age:result.player.stats?.age??null,birthDate:result.player.stats?.birthDate??null},
+      overall:result.stats?.statsAvailable ? overall(result.stats,result.player.position) : 65,
       injury_status:result.player.injury_status || 'Healthy',
       injury_profile:result.player.injury_profile || {},
       source:result.stats?.statsAvailable
