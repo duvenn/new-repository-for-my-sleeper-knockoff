@@ -1627,3 +1627,20 @@ button.cs-mode-tile{cursor:pointer}
  .cs-event-info h3{font-size:12px}
  .cs-event-info p{font-size:7px}
 }
+
+
+/* Global page scrolling: keep the document as the vertical scroll container. */
+html, body, #root {
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+body {
+  min-height: 100vh;
+  overscroll-behavior-y: auto;
+}
+.cs-main-menu,
+.courtside-main-menu {
+  overflow: visible;
+}
