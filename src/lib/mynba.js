@@ -15,8 +15,10 @@ export function simulateNBAday(state,teams=NBA_TEAMS){
  const day=Math.max(1,Number(state.day)||1);
  // Rotate the slate by two teams each day so the universe does not repeat
  // the same fixed set of matchups after every fast-forward.
- const offset=((day-1)*2)%teams.length;
- const order=teams.slice(offset).concat(teams.slice(0,offset));
+ const round=(day-1)%29;
+ const rotating=teams.slice(1);
+ const offset=round%rotating.length;
+ const order=[teams[0],...rotating.slice(offset),...rotating.slice(0,offset)];
  const games=[];
  for(let i=0;i<15;i++){
   const first=order[i],second=order[teams.length-1-i];
