@@ -11,13 +11,13 @@ export const teamInfo = abbr => NBA_TEAMS.find(t=>t[0]===abbr) || NBA_TEAMS[0];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const rand=(min,max)=>min+Math.random()*(max-min);
 export const getPlayerRating = (player,development={}) => clamp(Math.round(Number(player?.stats?.overall ?? player?.overall ?? 70) + Number(development?.overallBoost||0)),55,99);
-export function getTeamRoster(abbr,development={}) {
- return seedPlayers.filter(p=>(p.team||p.nba_team||'').toUpperCase()===abbr)
-  .map(p=>({...p,position:p.position||p.pos||'G',stats:p.stats||{},overall:getPlayerRating(p,development[p.id])}))
+export function getTeamRoster(abbr,development={},players=seedPlayers) {
+ return players.filter(p=>(p.team||p.nba_team||'').toUpperCase()===abbr)
+  .map(p=>{const dev=development[p.id]||{},focus=dev.focus||{},base=p.stats||{};const stats={...base,ppg:Number(base.ppg||10)+(focus.Shooting||0)*.35,rpg:Number(base.rpg||4)+(focus.Rebounding||0)*.22,apg:Number(base.apg||2)+(focus.Playmaking||0)*.2,spg:Number(base.spg||.7)+(focus.Defense||0)*.08,bpg:Number(base.bpg||.4)+(focus.Defense||0)*.04,minutes:Number(base.minutes||30)+(focus.Athleticism||0)*.2};return {...p,position:p.position||p.pos||'G',stats,overall:getPlayerRating(p,dev)};})
   .sort((a,b)=>b.overall-a.overall || String(a.name).localeCompare(String(b.name))).slice(0,15);
 }
-export function getTeamStrength(abbr,development={}) {
- const roster=getTeamRoster(abbr,development);
+export function getTeamStrength(abbr,development={},players=seedPlayers) {
+ const roster=getTeamRoster(abbr,development,players);
  if(!roster.length)return teamInfo(abbr)[2];
  const top=roster.slice(0,8);
  return Math.round(top.reduce((sum,p)=>sum+p.overall,0)/top.length);
@@ -37,8 +37,8 @@ export function getUpcomingMatchup(state,teams=NBA_TEAMS) {
  const slate=makeSlate(Math.max(1,Number(state.day)||1),teams);
  return slate.find(g=>g.home===state.franchise||g.away===state.franchise)||slate[0];
 }
-function generatePlayerBox(abbr,score,development={}) {
- const roster=getTeamRoster(abbr,development).slice(0,10);
+function generatePlayerBox(abbr,score,development={},players=seedPlayers) {
+ const roster=getTeamRoster(abbr,development,players).slice(0,10);
  if(!roster.length)return [];
  const raw=roster.map((p,i)=>{
   const s=p.stats||{},minutes=i<5?rand(25,37):rand(7,22);
@@ -81,11 +81,11 @@ function makePlayByPlay(home,away,homeScore,awayScore,homePlayers,awayPlayers) {
  if(hs!==homeScore||as!==awayScore){const last=plays[plays.length-1];last.homeScore=homeScore;last.awayScore=awayScore;}
  return plays;
 }
-function createGame(state,home,away,day) {
- const homeStrength=getTeamStrength(home,state.playerDevelopment),awayStrength=getTeamStrength(away,state.playerDevelopment);
+function createGame(state,home,away,day,players=seedPlayers) {
+ const homeStrength=getTeamStrength(home,state.playerDevelopment,players),awayStrength=getTeamStrength(away,state.playerDevelopment,players);
  const homeScore=clamp(Math.round(108+(homeStrength-82)*.62+(Math.random()-.5)*25),78,145);
  const awayScore=clamp(Math.round(106+(awayStrength-82)*.62+(Math.random()-.5)*25),78,145);
- const homePlayers=generatePlayerBox(home,homeScore,state.playerDevelopment),awayPlayers=generatePlayerBox(away,awayScore,state.playerDevelopment);
+ const homePlayers=generatePlayerBox(home,homeScore,state.playerDevelopment,players),awayPlayers=generatePlayerBox(away,awayScore,state.playerDevelopment,players);
  return {id:state.season+'-'+day+'-'+home+'-'+away,season:state.season,day,home,away,homeScore,awayScore,homeStrength,awayStrength,homePlayers,awayPlayers,quarterScores:{home:splitQuarter(homeScore),away:splitQuarter(awayScore)},playByPlay:makePlayByPlay(home,away,homeScore,awayScore,homePlayers,awayPlayers),final:true};
 }
 function nextSeason(state) {
@@ -96,12 +96,12 @@ function nextSeason(state) {
 export function createUniverse() {
  return {season:2026,day:1,week:1,paused:false,franchise:'CHA',wins:{},losses:{},gamesSimulated:0,games:[],seasonHistory:[],playerSeasonStats:{},playerDevelopment:{},gmTrust:78,chemistry:76,news:[{id:'welcome',text:'Welcome to your new NBA universe. The front office is yours.'}],introSeen:false};
 }
-export function advanceUniverse(state,requestedDays=1,teams=NBA_TEAMS) {
+export function advanceUniverse(state,requestedDays=1,teams=NBA_TEAMS,players=seedPlayers) {
  const days=Math.max(1,Math.min(820,Math.floor(Number(requestedDays)||1)));
  let next={...createUniverse(),...state,wins:{...(state.wins||{})},losses:{...(state.losses||{})},games:[...(state.games||[])],news:[...(state.news||[])],seasonHistory:[...(state.seasonHistory||[])],playerSeasonStats:{...(state.playerSeasonStats||{})},playerDevelopment:{...(state.playerDevelopment||{})}};
  for(let index=0;index<days;index++){
   if(next.day>82)next=nextSeason(next);
-  const slate=makeSlate(next.day,teams),games=slate.map(g=>createGame(next,g.home,g.away,next.day));
+  const slate=makeSlate(next.day,teams),games=slate.map(g=>createGame(next,g.home,g.away,next.day,players));
   games.forEach(g=>{
    const winner=g.homeScore>g.awayScore?g.home:g.away,loser=winner===g.home?g.away:g.home;
    next.wins[winner]=(next.wins[winner]||0)+1;next.losses[loser]=(next.losses[loser]||0)+1;
@@ -119,8 +119,8 @@ export function advanceUniverse(state,requestedDays=1,teams=NBA_TEAMS) {
  next.week=Math.min(12,Math.max(1,Math.ceil(Math.min(82,next.day)/7)));next.paused=false;
  return next;
 }
-export function trainPlayer(state,playerId,focus) {
- const player=seedPlayers.find(p=>p.id===playerId);if(!player)return state;
+export function trainPlayer(state,playerId,focus,players=seedPlayers) {
+ const player=players.find(p=>p.id===playerId);if(!player)return state;
  const old=state.playerDevelopment?.[playerId]||{overallBoost:0,trainingSessions:0,focus:{}};
  if(old.trainingSessions>=15||getPlayerRating(player,old)>=99)return state;
  return {...state,playerDevelopment:{...(state.playerDevelopment||{}),[playerId]:{...old,overallBoost:Math.min(99-(Number(player.stats?.overall||70)),(old.overallBoost||0)+1),trainingSessions:(old.trainingSessions||0)+1,focus:{...(old.focus||{}),[focus]:((old.focus||{})[focus]||0)+1}}},news:[{id:'train-'+playerId+'-'+Date.now(),text:player.name+' completed a '+focus+' development session.'},...(state.news||[])].slice(0,40)};

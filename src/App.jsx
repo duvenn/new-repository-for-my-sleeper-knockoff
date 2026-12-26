@@ -74,7 +74,7 @@ function App(){
  const isDeveloper=session?.user?.app_metadata?.role==='developer';
  const isTester=session?.user?.app_metadata?.role==='tester';
  const hasEarlyAccess=isDeveloper||isTester;
- const APP_RELEASE='0.5.0';
+ const APP_RELEASE='0.5.1';
  useEffect(()=>{if(!authReady)return;setIntro(true);const timer=window.setTimeout(()=>setIntro(false),2100);return()=>window.clearTimeout(timer);},[authReady]);
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
  const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
