@@ -1,6 +1,6 @@
-const SAVE_KEY='courtside-mynba-v2';
-const SAVE_KEY='courtside-mynba-v2';
 import { createUniverse } from './mynba.js';
+
+const SAVE_KEY='courtside-mynba-v2';
 
 const normalizeState=(saved)=>{
   const base=createUniverse();
