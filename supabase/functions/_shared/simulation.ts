@@ -21,7 +21,9 @@ function profile(player:JsonRecord):JsonRecord{
  return {ppg,rpg,apg:Math.max(0,asNumber(s.apg,2)),spg:Math.max(0,asNumber(s.spg,.8)),bpg:Math.max(0,asNumber(s.bpg,.4)),topg:Math.max(0,asNumber(s.topg,1.8)),
   oreb:Math.max(0,asNumber(s.oreb,rpg*.25)),dreb:Math.max(0,asNumber(s.dreb,rpg*.75)),fga,fta,ftm,ftPct,threeAtt,threes,threePct,twoPct,
   pf:Math.max(0,asNumber(s.pf??s.personal_fouls,2)),tech:Math.max(0,asNumber(s.tech??s.technical_fouls,.02)),flagrant:Math.max(0,asNumber(s.flagrant??s.flagrant_fouls,.001)),
-  minutes:clamp(asNumber(s.minutes??s.mpg,30),4,42),usage,trueShooting,risk:clamp(asNumber(s.baseInjuryRisk??player.injuryProfile?.baseInjuryRisk,.018),.001,.12)};
+  minutes:clamp(asNumber(s.minutes??s.mpg,30),4,42),usage,trueShooting,
+  fppg:Math.max(0,asNumber(s.fppg??s.projectedFppg??s.projected_fppg,0)),
+  risk:clamp(asNumber(s.baseInjuryRisk??player.injuryProfile?.baseInjuryRisk,.018),.001,.12)};
 }
 function sampleBinomial(trials:number,probability:number):number{
  const n=clamp(Math.floor(asNumber(trials,0)),0,100);let made=0;
@@ -36,6 +38,19 @@ function fantasyLine(line:JsonRecord,scoring:JsonRecord):number{
  const categories=Number(line.pts>=10)+Number(line.reb>=10)+Number(line.ast>=10)+Number(line.stl>=10)+Number(line.blk>=10);
  return line.pts*asNumber(scoring.pts,1)+line.reb*asNumber(scoring.reb,1.2)+line.oreb*asNumber(scoring.oreb,0)+line.dreb*asNumber(scoring.dreb,0)+line.ast*asNumber(scoring.ast,1.5)+line.stl*asNumber(scoring.stl,3)+line.blk*asNumber(scoring.blk,3)+line.tov*asNumber(scoring.tov,-1)+Number(categories>=2)*asNumber(scoring.doubleDouble,0)+Number(categories>=3)*asNumber(scoring.tripleDouble,0)+line.tech*asNumber(scoring.tech,-1)+line.flagrant*asNumber(scoring.flagrant,0)+line.pf*asNumber(scoring.pf,0)+line.fgm*asNumber(scoring.fgm,0)+line.fga*asNumber(scoring.fga,0)+line.fgmiss*asNumber(scoring.fgmiss,0)+line.ftm*asNumber(scoring.ftm,0)+line.ftmiss*asNumber(scoring.ftmiss,0)+line.fta*asNumber(scoring.fta,0)+line.threes*asNumber(scoring.three,0)+line.threeAtt*asNumber(scoring.threeAtt,0)+line.threeMiss*asNumber(scoring.threeMiss,0);
 }
+const DEFAULT_SCORING:JsonRecord={pts:1,reb:1.2,oreb:0,dreb:0,ast:1.5,stl:3,blk:3,tov:-1,doubleDouble:0,tripleDouble:0,tech:-1,flagrant:0,pf:0,fgm:0,fga:0,fgmiss:0,ftm:0,ftmiss:0,fta:0,three:0,threeAtt:0,threeMiss:0};
+function projectedFantasyPoints(player:JsonRecord,scoring:JsonRecord={}):number{
+ const b=profile(player);
+ const expected={pts:b.ppg,reb:b.rpg,oreb:b.oreb,dreb:b.dreb,ast:b.apg,stl:b.spg,blk:b.bpg,tov:b.topg,
+  threes:b.threes,threeAtt:b.threeAtt,threeMiss:Math.max(0,b.threeAtt-b.threes),
+  fgm:b.fga>0?b.fga*.46:0,fga:b.fga,fgmiss:b.fga>0?b.fga*.54:0,
+  ftm:b.ftm,fta:b.fta,ftmiss:Math.max(0,b.fta-b.ftm),pf:b.pf,tech:b.tech,flagrant:b.flagrant};
+ const settings={...DEFAULT_SCORING,...scoring};
+ const calculated=Math.max(0,fantasyLine(expected,settings));
+ const isDefault=Object.keys(DEFAULT_SCORING).every(key=>Number(settings[key])===DEFAULT_SCORING[key]);
+ const anchored=isDefault&&b.fppg>0?calculated*.35+b.fppg*.65:calculated;
+ return Math.max(0,anchored);
+}
 export function simulateGame(entries:Entry[],scoring:JsonRecord={},gameNumber=1):JsonRecord{
  const logs:GameLog[]=[],injuries:InjuryEvent[]=[];
  for(const entry of entries){
@@ -48,12 +63,19 @@ export function simulateGame(entries:Entry[],scoring:JsonRecord={},gameNumber=1)
   const availability=['QUESTIONABLE','DAY-TO-DAY'].includes(injuryStatus)?.88:injuryStatus==='DOUBTFUL'?.72:1;
   const minutes=clamp(normal(b.minutes*availability,Math.max(2.6,b.minutes*.115)),0,44);
   if(minutes<4){logs.push(emptyGameLog(entry,gameNumber));continue;}
-  const load=minutes/Math.max(b.minutes,1),form=clamp(normal(1,.13),.62,1.38),usageFactor=clamp(1+(b.usage-.21)*.30,.92,1.06),rateLoad=load*form*usageFactor;
+  const load=minutes/Math.max(b.minutes,1),form=clamp(normal(1,.13),.62,1.38),usageFactor=clamp(1+(b.usage-.21)*.30,.92,1.06);
+  const projected=projectedFantasyPoints(player,scoring);
+  const expected={pts:b.ppg,reb:b.rpg,oreb:b.oreb,dreb:b.dreb,ast:b.apg,stl:b.spg,blk:b.bpg,tov:b.topg,
+   threes:b.threes,threeAtt:b.threeAtt,threeMiss:Math.max(0,b.threeAtt-b.threes),fgm:b.fga*.46,fga:b.fga,fgmiss:b.fga*.54,
+   ftm:b.ftm,fta:b.fta,ftmiss:Math.max(0,b.fta-b.ftm),pf:b.pf,tech:b.tech,flagrant:b.flagrant};
+  const baseline=Math.max(.1,fantasyLine(expected,scoring));
+  const projectionScale=clamp(projected/baseline,.72,1.35);
+  const rateLoad=load*form*usageFactor*projectionScale;
   const threeAtt=Math.max(0,poisson(b.threeAtt*rateLoad)),fga=Math.max(threeAtt,poisson(b.fga*rateLoad)),fta=poisson(b.fta*rateLoad);
   const threes=sampleBinomial(threeAtt,b.threePct),twoMakes=sampleBinomial(Math.max(0,fga-threeAtt),b.twoPct),ftm=sampleBinomial(fta,b.ftPct);
   const fgm=twoMakes+threes,pts=2*twoMakes+3*threes+ftm;
-  const oreb=poisson(Math.max(0,b.oreb*load*form)),dreb=poisson(Math.max(0,b.dreb*load*form)),reb=oreb+dreb;
-  const ast=poisson(Math.max(0,b.apg*rateLoad)),stl=poisson(Math.max(0,b.spg*load*form)),blk=poisson(Math.max(0,b.bpg*load*form)),tov=poisson(Math.max(0,b.topg*rateLoad));
+  const oreb=poisson(Math.max(0,b.oreb*load*form*projectionScale)),dreb=poisson(Math.max(0,b.dreb*load*form*projectionScale)),reb=oreb+dreb;
+  const ast=poisson(Math.max(0,b.apg*rateLoad)),stl=poisson(Math.max(0,b.spg*load*form*projectionScale)),blk=poisson(Math.max(0,b.bpg*load*form*projectionScale)),tov=poisson(Math.max(0,b.topg*rateLoad));
   const line={pts,reb,oreb,dreb,ast,stl,blk,tov,threes,threeAtt,threeMiss:threeAtt-threes,fgm,fga,fgmiss:fga-fgm,ftm,fta,ftmiss:fta-ftm,pf:poisson(Math.max(0,b.pf*load)),tech:poisson(b.tech*load),flagrant:poisson(b.flagrant*load)};
   const customPlayerId=entry.customPlayerId||(player.isMyPlayer?player.id:null);
   logs.push({ownerId:entry.ownerId,playerId:customPlayerId?null:id,customPlayerId,gameNumber,played:true,minutes:Number(minutes.toFixed(1)),...line,fantasyPoints:Number(fantasyLine(line,scoring).toFixed(2)),injury:null});
