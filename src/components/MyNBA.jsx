@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Activity,ArrowLeft,ArrowLeftRight,ArrowRight,BarChart3,CalendarDays,ChevronDown,ChevronRight,ClipboardList,Dumbbell,Newspaper,Pause,Play,RefreshCw,Save,Search,Shield,Trophy,TrendingUp,Users,X,Zap} from 'lucide-react';
 import Overlay from './Overlay.jsx';
+import {onBeforeRefresh} from '../lib/release.js';
 import LiveGame from './LiveGame.jsx';
 import {seedPlayers} from '../data/players.js';
 import {supabase} from '../lib/supabase.js';
@@ -35,6 +36,12 @@ export default function MyNBA({onBack,isDeveloper=false,initialTab='overview',on
  useEffect(()=>{let cancelled=false;cloudLoaded.current=false;if(!supabase||!userId){setCloudStatus('local');return;}setCloudStatus('loading');(async()=>{const localFallback=load();const result=await loadOrMigrateMyNBASave(supabase,userId,localFallback);if(cancelled)return;setUniverse(result.saveState);cloudLoaded.current=true;setCloudStatus('synced');})().catch(error=>{if(cancelled)return;setCloudStatus('error');console.warn('MyNBA cloud load failed; keeping the untouched local franchise save. Cloud autosave is paused until a successful load.',error.message||error);});return()=>{cancelled=true;};},[userId]);
  useEffect(()=>{if(!supabase||!userId||!cloudLoaded.current)return;if(cloudSaveTimer.current)window.clearTimeout(cloudSaveTimer.current);const snapshot={...universe,updatedAt:new Date().toISOString()};cloudSaveTimer.current=window.setTimeout(async()=>{try{await persistMyNBASave(supabase,userId,snapshot);setCloudStatus('synced');}catch(error){setCloudStatus('error');setSaveMessage('Cloud save failed. Your local save is preserved.');console.warn('MyNBA cloud save failed; local save is preserved.',error.message||error);}},900);},[universe,userId]);
  useEffect(()=>{if(!supabase||!userId)return;const flush=()=>{if(cloudSaveTimer.current){window.clearTimeout(cloudSaveTimer.current);cloudSaveTimer.current=null;}if(!cloudLoaded.current)return;persistMyNBASave(supabase,userId,{...latestUniverseRef.current,updatedAt:new Date().toISOString()}).catch(error=>console.warn('MyNBA final save flush failed; local save is preserved.',error.message||error));};window.addEventListener('pagehide',flush);return()=>{window.removeEventListener('pagehide',flush);flush();};},[userId]);
+ useEffect(()=>onBeforeRefresh(async()=>{
+  if(!supabase||!userId||cloudStatus==='loading')return;
+  if(!cloudLoaded.current)throw new Error('The cloud save never loaded.');
+  if(cloudSaveTimer.current){window.clearTimeout(cloudSaveTimer.current);cloudSaveTimer.current=null;}
+  await persistMyNBASave(supabase,userId,{...latestUniverseRef.current,updatedAt:new Date().toISOString()});
+ }),[userId,cloudStatus]);
  useEffect(()=>{
   let cancelled=false,timer=null;
   if(!supabase){setPlayerPoolStatus('BUNDLED');setPlayerPool(bundledPlayers);return;}

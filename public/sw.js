@@ -1,4 +1,4 @@
-const CACHE_NAME = 'courtside-shell-v7-mynba-save-player-preload';
+const CACHE_NAME = 'courtside-shell-v8';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

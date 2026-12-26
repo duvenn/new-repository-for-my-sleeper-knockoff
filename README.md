@@ -129,3 +129,11 @@ The repository is configured for Vite deployment (`npm run build`, output `dist`
 - The online schema and functions are included, but your Supabase project is not provisioned by this repository.
 - The playoff page is a projected bracket; playoff series simulation and season rollover automation remain future work.
 - Auction bidding, trade review, future-pick assets and waiver processing have local-demo and database paths; run real multi-account tests after applying migrations before using a competitive public league.
+
+## Publishing a release
+
+1. Change `version` and `date` in `src/release.json`, and `version` in `package.json`. Nothing else holds the version; the build writes `/version.json` from it.
+2. Add a migration that inserts one `release_notes` row per change (copy the format of `20261226081000_release_notes_history.sql`). Pick the audience for each row: `everyone`, `tester` or `developer`. The database decides who receives it.
+3. Apply the migration, then merge. Notes for a version stay hidden until that version is live.
+
+`npm test` fails if the current version has no notes. If a deploy goes out without a new version number, open pages are not told to refresh, and Developer Tools shows a warning.
