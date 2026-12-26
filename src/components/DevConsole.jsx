@@ -13,7 +13,7 @@ const LABELS={
 };
 export default function DevConsole({supabase,onLaunchTestLeague}){
  const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
- const [lastRefresh,setLastRefresh]=useState(null);
+ const [lastRefresh,setLastRefresh]=useState(null),[launching,setLaunching]=useState(false);
  const load=useCallback(async()=>{
   if(!supabase){setError('Supabase is not configured.');setLoading(false);return;}
   setLoading(true);setError('');
@@ -23,6 +23,7 @@ export default function DevConsole({supabase,onLaunchTestLeague}){
   setLoading(false);
  },[supabase]);
  useEffect(()=>{load();},[load]);
+ async function launchTest(){setLaunching(true);try{await onLaunchTestLeague();}finally{setLaunching(false);}}
  const counts=data?.counts||{};
  const total=Object.entries(counts).reduce((sum,[key,value])=>sum+(key==='players'||key==='nba_injury_reports'?0:Number(value||0)),0);
  const rows=Object.entries(counts).filter(([key])=>key!=='players'&&key!=='nba_injury_reports').sort((a,b)=>Number(b[1])-Number(a[1]));
@@ -37,7 +38,7 @@ export default function DevConsole({supabase,onLaunchTestLeague}){
    <article><span><Activity size={16}/> NBA PLAYER POOL</span><b>{loading?'—':Number(counts.players||0).toLocaleString()}</b><small>Reference data preserved during user resets</small></article>
    <article><span><HardDrive size={16}/> AUTH ACCOUNTS</span><b>Preserved</b><small>Developer reset does not delete sign-in identities</small></article>
   </div>
-  <section className="cs-dev-panel cs-dev-test-panel"><div className="cs-dev-panel-head"><div><small>SAFE SANDBOX · NO DATABASE WRITES</small><h2>Test league</h2></div><span><FlaskConical size={14}/> EPHEMERAL</span></div><p>Launch a fully playable sample fantasy league with demo managers and rosters. Changes stay in memory only and disappear when you exit the test session or reload.</p><div className="cs-dev-test-details"><span>8 sample managers</span><span>Pre-filled NBA rosters</span><span>Draft + matchups sandbox</span><span>Never saved to Supabase or local storage</span></div><button className="cs-dev-test-launch" onClick={onLaunchTestLeague}><Play size={15}/> LAUNCH UNSAVED TEST LEAGUE</button></section>
+  <section className="cs-dev-panel cs-dev-test-panel"><div className="cs-dev-panel-head"><div><small>SAFE SANDBOX · NO DATABASE WRITES</small><h2>Test league</h2></div><span><FlaskConical size={14}/> EPHEMERAL</span></div><p>Launch a fully playable sample fantasy league with demo managers and rosters. Changes stay in memory only and disappear when you exit the test session or reload.</p><div className="cs-dev-test-details"><span>8 sample managers</span><span>Pre-filled NBA rosters</span><span>Draft + matchups sandbox</span><span>Never saved to Supabase or local storage</span></div><button className="cs-dev-test-launch" onClick={launchTest} disabled={launching}><Play size={15}/> {launching?'LOADING NBA PLAYER POOL…':'LAUNCH UNSAVED TEST LEAGUE'}</button></section>
   <section className="cs-dev-panel"><div className="cs-dev-panel-head"><div><small>DATABASE INSPECTOR</small><h2>Data inventory</h2></div><span>{loading?'SYNCING':Object.keys(counts).length+' TABLES'}</span></div>
    <div className="cs-dev-data-grid">{rows.map(([key,value])=><div className="cs-dev-data-row" key={key}><span>{LABELS[key]||key.replaceAll('_',' ')}</span><b>{loading?'—':Number(value||0).toLocaleString()}</b></div>)}</div>
   </section>
@@ -46,6 +47,6 @@ export default function DevConsole({supabase,onLaunchTestLeague}){
    <div className="cs-dev-preserve"><b><CheckCircle2 size={15}/> Preserved by design</b><span>Sign-in accounts and sessions</span><span>The 1,073-player NBA reference pool and NBA data feeds</span></div>
    <div className="cs-dev-reset-foot"><span>The destructive action remains locked until the owner explicitly confirms the global reset scope in ChatGPT.</span><button disabled><Lock size={14}/> RESET DATABASE</button></div>
   </section>
-  <footer className="cs-dev-footer"><ShieldCheck size={14}/> Developer access is checked against a fixed owner UUID in the Edge Function. Test league data is isolated and never persisted.</footer>
+  <footer className="cs-dev-footer"><ShieldCheck size={14}/> Developer access is checked against trusted account metadata. Test league data is isolated and never persisted.</footer>
  </div>;
 }

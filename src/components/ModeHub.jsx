@@ -1,15 +1,13 @@
 import React from 'react';
-import {Activity,ArrowRight,CalendarDays,ChevronRight,Gamepad2,Lock,Plus,Shield,Trophy,Users,Zap} from 'lucide-react';
+import {Activity,ArrowRight,CalendarDays,ChevronRight,Coins,Lock,Plus,Shield,Trophy,Users,Zap} from 'lucide-react';
 
 const futureModes=[
  {title:'MyGM',eyebrow:'FRONT OFFICE',text:'Owner goals, staff decisions, budgets, trades, and roster construction.',icon:Shield},
- {title:'MyWNBA',eyebrow:'WOMEN’S LEAGUE',text:'Run a franchise and build a WNBA contender.',icon:Activity},
  {title:'MyCareer',eyebrow:'PLAYER JOURNEY',text:'Create a player, develop your game, and earn your place.',icon:Zap},
  {title:'MyTeam',eyebrow:'SQUAD BUILDER',text:'Collect players and build lineups for challenges.',icon:Users},
  {title:'Tournaments',eyebrow:'BRACKET PLAY',text:'Build custom cups, playoffs, and elimination events.',icon:Trophy},
- {title:'Play Now',eyebrow:'QUICK GAME',text:'Jump into a single matchup and simulate the result.',icon:Gamepad2}
 ];
-export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA}){
+export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA,onWager}){
  return <main className="cs-myleague-hub">
   <header className="cs-hub-heading">
    <div><div className="cs-eyebrow"><i/> MYLEAGUE · MAIN MENU</div><h1>CHOOSE YOUR<br/><em>DESTINATION.</em></h1><p>One basketball universe. Build it alone, or bring your league online.</p></div>
@@ -21,9 +19,14 @@ export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA}){
     <div className="cs-tile-top"><span>01 / FRANCHISE SIMULATION</span><b><i/> AVAILABLE</b></div>
     <div className="cs-tile-copy"><small>THE LEAGUE IS IN YOUR HANDS</small><h2>MyNBA</h2><p>Pick a team. Run the season. Make the moves. Build your legacy across years of NBA basketball.</p><strong>ENTER MYNBA <ArrowRight size={17}/></strong></div>
    </button>
+   <button className="cs-mode-tile cs-wager-tile" onClick={onWager}>
+    <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">ODDS</span><div className="cs-wager-symbol"><Coins size={30}/></div></div>
+    <div className="cs-tile-top"><span>02 / PREDICTION SIMULATION</span><b><i/> AVAILABLE</b></div>
+    <div className="cs-tile-copy"><small>CALL THE GAME · BUILD YOUR BANK</small><h2>Wager Mode</h2><p>Pick winners on a simulated NBA slate, follow team odds, and build your virtual-credit balance. No real money.</p><strong>ENTER WAGER MODE <ArrowRight size={17}/></strong></div>
+   </button>
    <section className="cs-mode-tile cs-fantasy-tile">
     <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">FANTASY</span><div className="cs-fantasy-symbol"><Users size={30}/></div></div>
-    <div className="cs-tile-top"><span>02 / MULTIPLAYER LEAGUE</span><b><i/> AVAILABLE</b></div>
+    <div className="cs-tile-top"><span>03 / MULTIPLAYER LEAGUE</span><b><i/> AVAILABLE</b></div>
     <div className="cs-tile-copy"><small>YOUR CREW · YOUR RULES</small><h2>Fantasy League</h2><p>Compete with friends. Draft NBA players, set lineups, make trades, work waivers, and track matchup odds.</p>
      <div className="cs-fantasy-actions"><button onClick={onCreate}><Plus size={15}/> CREATE LEAGUE</button><button onClick={onJoin}>JOIN WITH CODE <ChevronRight size={15}/></button></div>
     </div>
@@ -37,6 +40,6 @@ export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA}){
    <div className="cs-section-head"><div><small>MORE MODES · ON THE WAY</small><h2>Expand your universe</h2></div><span>PLANNED MODES</span></div>
    <div className="cs-future-grid">{futureModes.map(({title,eyebrow,text,icon:Icon},index)=><article className="cs-future-card" key={title}><div className="cs-future-icon"><Icon size={18}/></div><div><small>0{index+3} / {eyebrow}</small><b>{title}</b><p>{text}</p></div><span><Lock size={12}/> PLANNED</span></article>)}</div>
   </section>
-  <footer className="cs-hub-footer"><Activity size={14}/> MyNBA is your local franchise universe. Fantasy League is the connected multiplayer experience.</footer>
+  <footer className="cs-hub-footer"><Activity size={14}/> MyNBA is your local franchise universe. Wager Mode uses virtual credits only. Fantasy League is the connected multiplayer experience.</footer>
  </main>;
 }
