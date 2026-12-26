@@ -87,7 +87,7 @@ function normalizeSave(raw,pool){
 function readLocal(key){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value&&typeof value==='object'?value:null;}catch{return null;}}
 function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(error){console.warn('HardwoodVault local save failed:',error);}}
 function saveRow(userId,saveState){return {user_id:userId,save_slot:'main',save_state:saveState,updated_at:new Date().toISOString()};}
-export default function MyTeam({onBack,userId,isDeveloper=false,live}){
+export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,live}){
  const storageKey='courtside-myteam-v1:'+String(userId||'local');
  const [pool,setPool]=useState(seedPlayers.map(normalizePlayer));
  const [save,setSave]=useState(()=>normalizeSave(readLocal('courtside-myteam-v1:'+String(userId||'local')),seedPlayers));
@@ -176,7 +176,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,live}){
  const shownGallery=useMemo(()=>gallery.filter(c=>(tier==='ALL'||c.rarity===tier)&&(position==='ALL'||fits(c.player,position))&&c.player.name.toLowerCase().includes(search.trim().toLowerCase())),[gallery,tier,position,search]);
  const tierCounts=useMemo(()=>Object.fromEntries(RARITY_ORDER.map(name=>[name,save.collection.filter(c=>c.rarity===name).length])),[save.collection]);
  const isSyncing=Boolean(userId)&&saveStatus==='SYNCING';
- const accessLevel=isDeveloper&&!save.payWithCredits?'developer':'public';
+ const accessLevel=(isDeveloper||isTester)&&!save.payWithCredits?isDeveloper?'developer':'tester':'public';
  const freeCount=save.freePacks[packType]||0;
  const liveNow=live?.live||[],boostEvent=liveNow.find(event=>event.kind==='odds'),boost=Number(boostEvent?.payload.multiplier)||1;
  const drops=liveNow.filter(event=>(event.kind==='pack'||event.kind==='credits')&&!save.claims.includes(event.id));
@@ -245,7 +245,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,live}){
  const assignedIds=new Set(Object.values(save.lineup||{}).filter(Boolean));
  const benchFor=slot=>save.collection.filter(card=>fits(card.player,slot)).sort((a,b)=>cardRating(b)-cardRating(a));
  const goTo=(id,next)=>{setTab(id);if(id==='collection')setView(next||'mine');window.scrollTo({top:0});};
- if(!isDeveloper)return <main className="mt-mode"><section className="ui-panel"><h2>Private beta</h2><p>HardwoodVault is open to developer accounts right now.</p><button type="button" className="ui-btn" onClick={onBack}>Back to modes</button></section></main>;
+ if(!isDeveloper&&!isTester)return <main className="mt-mode"><section className="ui-panel"><h2>Private beta</h2><p>HardwoodVault is open to testers right now.</p><button type="button" className="ui-btn" onClick={onBack}>Back to modes</button></section></main>;
  const introArt=(lineupCards.map(row=>photoFor(row.card)).filter(Boolean).length>=5?lineupCards.map(row=>photoFor(row.card)):[]).concat(stars.slice(0,12).map(p=>p.headshotUrl));
  const pack=PACK_TYPES[packType],odds=[...RARITY_ORDER].reverse(),rangeOf=name=>rarityBounds(name).join('–');
  const packSeries=(pack.pool==='legends'||pack.legendChance?['legend']:pack.series?.ids||[]).map(id=>SERIES[id]);
@@ -286,7 +286,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,live}){
     <div className="mt-pack-facts"><span><b>{pack.count}</b> {pack.count===1?'card':'cards'}</span><span className={'tier-'+pack.guarantee.min.toLowerCase()}><b>{pack.guarantee.min}+</b> guaranteed</span></div>
     {packSeries.length>0&&<ul className="mt-series">{packSeries.map(item=><li key={item.id} className={'series-'+item.id}><b>{item.name}</b><span>{item.text}</span></li>)}</ul>}
     <button type="button" className="ui-btn mt-open" onClick={openPack} disabled={isSyncing||save.credits<activePackCost}><PackageOpen size={19}/>{activePackCost?'Open for '+activePackCost.toLocaleString():freeCount?'Open free pack ('+freeCount+' left)':'Open free pack'}</button>
-    <small className="mt-open-note">{activePackCost?(save.credits<activePackCost?'You need '+(activePackCost-save.credits).toLocaleString()+' more credits.':'Leaves you with '+(save.credits-activePackCost).toLocaleString()+' credits.'):freeCount?'From a reward or a live event.':'Free for developers. Regular price is '+pack.cost.toLocaleString()+' credits.'}</small>
+    <small className="mt-open-note">{activePackCost?(save.credits<activePackCost?'You need '+(activePackCost-save.credits).toLocaleString()+' more credits.':'Leaves you with '+(save.credits-activePackCost).toLocaleString()+' credits.'):freeCount?'From a reward or a live event.':'Free during the beta. Regular price is '+pack.cost.toLocaleString()+' credits.'}</small>
     <label className="mt-pay"><input type="checkbox" checked={save.payWithCredits} onChange={e=>{const on=e.target.checked;setSave(s=>({...s,payWithCredits:on}));}}/> Spend credits like a regular player</label>
    </section>
    <section className="ui-panel mt-odds"><header className="ui-head"><h2>Drop rates</h2></header>

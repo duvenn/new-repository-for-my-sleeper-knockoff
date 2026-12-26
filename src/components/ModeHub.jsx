@@ -1,9 +1,12 @@
-import React,{useMemo} from 'react';
+import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {CalendarDays,ChevronRight,Lock,Music,Newspaper,Plus,Settings,Shield,Trophy} from 'lucide-react';
 import MenuStage from './MenuStage.jsx';
 import {openMusic} from './MusicPlayer.jsx';
 import {TEAM_COLORS} from '../lib/athleteArt.js';
-import {readCachedMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
+import NbaToday,{headline} from './NbaToday.jsx';
+import {supabase} from '../lib/supabase.js';
+import {gameDay,useNBAGames} from '../lib/nbaFeed.js';
+import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
 import {APP_VERSION} from '../lib/release.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
 
@@ -18,17 +21,22 @@ function readFranchise(){
 }
 const initials=name=>String(name||'CL').split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,3).toUpperCase();
 
-export default function ModeHub({leagues=[],isDeveloper=false,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onWager,onEvents,onSettings,onUpdates}){
+export default function ModeHub({leagues=[],isDeveloper=false,hasVault=false,userId,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onWager,onEvents,onSettings,onUpdates}){
  const franchise=useMemo(readFranchise,[]);
- const stars=useMemo(()=>readCachedMyNBAPlayerPool().filter(p=>p.headshotUrl).sort((a,b)=>b.overall-a.overall),[]);
+ const [pool,setPool]=useState(readCachedMyNBAPlayerPool);
+ const stars=useMemo(()=>pool.filter(p=>p.headshotUrl).sort((a,b)=>b.overall-a.overall),[pool]);
+ const loadPool=useCallback(force=>{refreshMyNBAPlayerPool(supabase,{force}).then(rows=>{if(rows?.length)setPool(rows);}).catch(()=>{});},[]);
+ useEffect(()=>{loadPool(false);},[loadPool]);
+ const nba=useNBAGames(supabase,Boolean(userId),()=>loadPool(true));
  const franchiseStar=useMemo(()=>franchise?stars.find(p=>p.team===franchise.team):null,[franchise,stars]);
  const others=stars.filter(p=>p!==franchiseStar);
- const news=franchise?.news?.length?franchise.news:['Pick a franchise in MyFranchise to start your league news.'];
+ const today=gameDay(new Date().toISOString()),recent=nba.games.filter(game=>game.state!=='pre'||gameDay(game.starts_at)===today).slice(-12);
+ const news=recent.length?recent.map(headline):franchise?.news?.length?franchise.news:['Real NBA scores show up here on game days.'];
  const league=leagues[0];
  const modes=[
   {id:'mynba',title:['My','Franchise'],joined:true,tone:'red',pose:'layup',colors:TEAM_COLORS[franchise?.team]||['#c41a30','#ffffff'],photo:(franchiseStar||others[0])?.headshotUrl,blurb:'Run a franchise. Trade, train and chase the title.',facts:franchise?[franchise.name,franchise.record,franchise.phase==='playoffs'?'Playoffs':franchise.phase==='offseason'?'Offseason':'Game '+Math.min(82,franchise.played+1)]:[],cta:franchise?'Continue':'Pick a team',onOpen:onMyNBA},
-  isDeveloper&&{id:'myteam',title:['Hardwood','Vault'],joined:true,tone:'purple',pose:'dunk',colors:['#7a2fa8','#ffd97a'],rim:'#e3b6ff',photo:others[1]?.headshotUrl,blurb:'Rip packs, build a five and take it online.',facts:['4 ways to play','Legends'],onOpen:onMyTeam},
-  isDeveloper&&{id:'mycareer',title:['Road to','the Ring'],tone:'lime',pose:'stand',colors:['#5f8a1c','#ffffff'],rim:'#c7fb62',blurb:'Build your player and walk out of the tunnel.',onOpen:onMyCareer},
+  hasVault&&{id:'myteam',title:['Hardwood','Vault'],joined:true,tone:'purple',pose:'dunk',colors:['#7a2fa8','#ffd97a'],rim:'#e3b6ff',photo:others[1]?.headshotUrl,blurb:'Rip packs, build a five and take it online.',facts:['4 ways to play','Legends'],onOpen:onMyTeam},
+  isDeveloper&&{id:'mycareer',title:['Road to','the Ring'],tone:'lime',pose:'stand',colors:['#5f8a1c','#ffffff'],rim:'#c7fb62',blurb:'Build a player, get drafted and chase the ring.',onOpen:onMyCareer},
   {id:'fantasy',title:['Fantasy','League'],tone:'crimson',pose:'jumper',colors:['#8c1526','#ffc7cd'],blurb:'Draft, trade and beat your friends every week.',facts:league?[league.name]:[],cta:league?'Open league':'Create a league',onOpen:()=>league?onSelect(league.id):onCreate()},
   isDeveloper&&{id:'wager',title:['Wager','Mode'],tone:'gold',pose:'cross',colors:['#8a5a0c','#ffe7a6'],blurb:'Call the games with virtual credits.',onOpen:onWager},
  ].filter(Boolean);
@@ -43,6 +51,8 @@ export default function ModeHub({leagues=[],isDeveloper=false,onCreate,onJoin,on
    <strong>{franchise.record}</strong><ChevronRight size={20}/>
   </button>}
 
+  {userId&&<NbaToday nba={nba} players={pool}/>}
+
   <section className="hub-leagues"><header className="ui-head"><h2>Fantasy leagues</h2><span><button type="button" onClick={onCreate}><Plus size={16}/> Create</button><button type="button" onClick={onJoin}>Join</button></span></header>
    {leagues.length?<div className="hub-league-list">{leagues.map(league=><button type="button" key={league.id} onClick={()=>onSelect(league.id)}><i>{initials(league.name)}</i><span><b>{league.name}</b><small>{league.format||'Fantasy'}</small></span><em>{league.role==='commissioner'?'Commissioner':'Manager'}</em><ChevronRight size={18}/></button>)}</div>
     :<div className="ui-empty"><b>No leagues yet</b><p>Create one for your crew, or join with an invite code.</p></div>}
@@ -50,6 +60,6 @@ export default function ModeHub({leagues=[],isDeveloper=false,onCreate,onJoin,on
 
   <section className="hub-soon"><header className="ui-head"><h2>Coming later</h2></header><div>{[['MyGM',Shield],['Tournaments',Trophy]].map(([title,Icon])=><span key={title}><Icon size={18}/><b>{title}</b><Lock size={14}/></span>)}</div></section>
 
-  <div className="hub-ticker"><b className="ui-wordmark">League<em> News</em></b><div><p style={{'--n':news.length}}>{[0,1].map(copy=><span key={copy} aria-hidden={copy===1}>{news.map((text,i)=><i key={i}>{text}</i>)}</span>)}</p></div></div>
+  <div className="hub-ticker"><b className="ui-wordmark">{recent.length?<>NBA<em> Scores</em></>:<>League<em> News</em></>}</b><div><p style={{'--n':news.length}}>{[0,1].map(copy=><span key={copy} aria-hidden={copy===1}>{news.map((text,i)=><i key={i}>{text}</i>)}</span>)}</p></div></div>
  </main>;
 }
