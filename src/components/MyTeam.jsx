@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,CheckCircle2,Coins,PackageOpen,Plus,RefreshCw,Search,Shield,Star,Trash2,Users,Wallet,X,Zap} from 'lucide-react';
+import {ArrowLeft,ArrowRight,CheckCircle2,Coins,PackageOpen,Plus,RefreshCw,Search,Shield,Trash2,Trophy,Users,Wallet,X,Zap} from 'lucide-react';
 import {seedPlayers} from '../data/players.js';
 import {supabase} from '../lib/supabase.js';
 import {POSITIONS,ratingOf,rarityOf,fitsPosition,packTierForRoll,assignCardToLineup,canSellCard,sellCardValue} from '../lib/myteamRules.js';
@@ -63,7 +63,7 @@ export default function MyTeam({onBack,userId}){
  const [save,setSave]=useState(()=>normalizeSave(readLocal('courtside-myteam-v1:'+String(userId||'local')),seedPlayers));
  const [tab,setTab]=useState('overview'),[search,setSearch]=useState(''),[position,setPosition]=useState('ALL');
  const [selected,setSelected]=useState(null),[assignSlot,setAssignSlot]=useState('PG'),[lastPack,setLastPack]=useState([]),[toast,setToast]=useState('');
- const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[loadingPool,setLoadingPool]=useState(false);
+ const [saveStatus,setSaveStatus]=useState(userId?'SYNCING':'LOCAL SAVE'),[loadingPool,setLoadingPool]=useState(false),[showIntro,setShowIntro]=useState(true);
  const ready=useRef(false),saveTimer=useRef(null);
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600);};
  useEffect(()=>{
@@ -155,6 +155,7 @@ export default function MyTeam({onBack,userId}){
  const assignedIds=new Set(Object.values(save.lineup||{}).filter(Boolean));
  const openCard=card=>{setSelected(card);setAssignSlot(POSITIONS.find(slot=>fits(card.player,slot))||'PG');};
  return <main className="mt-mode">
+  {showIntro&&<div className="mt-launch-intro"><div className="mt-launch-top"><span>COURTSIDE PRESENTS</span><b>DEVELOPER COLLECTION MODE</b></div><div className="mt-launch-mark"><Shield size={34}/></div><div className="mt-launch-wordmark">MY<span>TEAM</span></div><p>COLLECT THE TALENT. BUILD THE LINEUP. OWN THE COURT.</p><div className="mt-launch-court"><i/><i/><i/></div><div className="mt-launch-progress"><i/></div><button type="button" onClick={()=>setShowIntro(false)}>ENTER MYTEAM <ArrowRight size={17}/></button><small>PRIVATE DEVELOPER BUILD · COLLECTION PROTOTYPE</small></div>}
   <header className="mt-header"><button type="button" onClick={onBack}><ArrowLeft size={16}/> BACK TO MODES</button><span><Shield size={14}/> DEVELOPER ACCESS</span></header>
   <section className="mt-hero"><div className="mt-hero-art"><div className="mt-orbit"/><div className="mt-hero-ball">CS</div></div><div className="mt-hero-copy"><small>COURTSIDE · CARD COLLECTION MODE</small><h1>MY<em>TEAM.</em></h1><p>Collect your squad. Build the rotation. Open packs and chase higher-rated cards.</p><div className="mt-hero-badges"><span><CheckCircle2 size={13}/> DEVELOPER BUILD</span><span>{saveStatus}</span></div></div><div className="mt-hero-rating"><small>LINEUP OVR</small><b>{lineupRating||'—'}</b><span>{save.collection.length} CARDS COLLECTED</span></div></section>
   <section className="mt-wallet"><div><span><Wallet size={16}/> CREDITS</span><b>{save.credits.toLocaleString()}</b></div><div><span><Users size={16}/> COLLECTION</span><b>{save.collection.length}</b></div><div><span><Trophy size={16}/> LINEUP RATING</span><b>{lineupRating||'—'}</b></div><div><span><PackageOpen size={16}/> PACKS OPENED</span><b>{save.packsOpened}</b></div></section>
