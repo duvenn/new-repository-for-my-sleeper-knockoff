@@ -11,7 +11,54 @@ export function ratingOf(player) {
 
 export function rarityOf(rating) {
   const value = Number(rating) || 0;
-  return value >= 90 ? 'DIAMOND' : value >= 85 ? 'GOLD' : value >= 80 ? 'SILVER' : 'BRONZE';
+  if (value >= 95) return 'GALAXY';
+  if (value >= 90) return 'DIAMOND';
+  if (value >= 80) return 'GOLD';
+  if (value >= 70) return 'SILVER';
+  return 'BRONZE';
+}
+
+export const PACK_TYPES = {
+  scouting: {
+    id:'scouting', name:'SCOUTING PACK',subtitle:'Build your rotation',
+    cost:250,count:3,description:'A low-cost look at the player market.',
+    odds:{GALAXY:1,DIAMOND:4,GOLD:15,SILVER:35,BRONZE:45},
+    guarantee:{min:'SILVER',odds:{GALAXY:1,DIAMOND:7,GOLD:22,SILVER:70,BRONZE:0}},
+  },
+  pro: {
+    id:'pro',name:'PRO PACK',subtitle:'The main event',
+    cost:750,count:5,description:'Five cards with one guaranteed Gold-or-better pull.',
+    odds:{GALAXY:2,DIAMOND:8,GOLD:20,SILVER:35,BRONZE:35},
+    guarantee:{min:'GOLD',odds:{GALAXY:5,DIAMOND:20,GOLD:75,SILVER:0,BRONZE:0}},
+  },
+  elite: {
+    id:'elite',name:'ELITE PACK',subtitle:'Chase a difference-maker',
+    cost:1500,count:5,description:'Five cards with one guaranteed Diamond-or-better pull.',
+    odds:{GALAXY:6,DIAMOND:18,GOLD:36,SILVER:30,BRONZE:10},
+    guarantee:{min:'DIAMOND',odds:{GALAXY:25,DIAMOND:75,GOLD:0,SILVER:0,BRONZE:0}},
+  },
+};
+
+const RARITY_ORDER = ['BRONZE','SILVER','GOLD','DIAMOND','GALAXY'];
+export function packTierForRoll(roll,packType='pro',guaranteedSlot=false) {
+  const config=PACK_TYPES[packType]||PACK_TYPES.pro;
+  const odds=guaranteedSlot?config.guarantee.odds:config.odds;
+  let remaining=Math.max(0,Math.min(0.999999,Number(roll)||0))*100;
+  for (const rarity of [...RARITY_ORDER].reverse()) {
+    remaining-=Number(odds[rarity]||0);
+    if (remaining<0) return rarity;
+  }
+  return RARITY_ORDER[0];
+}
+
+export function rarityBounds(rarity) {
+  return ({
+    BRONZE:[55,69],
+    SILVER:[70,79],
+    GOLD:[80,89],
+    DIAMOND:[90,94],
+    GALAXY:[95,99],
+  })[rarity] || [55,99];
 }
 
 export function fitsPosition(player, slot) {
