@@ -1,9 +1,13 @@
-// The live court game: real-time half-court basketball used by HardwoodVault and Road to the Ring.
-// Everything is in feet and seconds and nothing here touches the screen, so whole games can be
-// played in a test. x runs 0-50 across the floor, y runs 0 (baseline) to 47 (half court).
+// The live court game: real-time basketball used by HardwoodVault, MyFranchise and Road to the Ring.
+// Everything is in feet and seconds and nothing here touches the screen, so whole games can be played in a test.
+// Positions are always seen from the team with the ball: x runs 0-50 across the floor and y runs from the baseline
+// they attack (0) to the other one (94, or 47 in a half-court game). In a full-court game the whole floor turns around
+// when the ball changes hands, so one set of basketball rules covers both baskets. worldOf turns it back for drawing.
 import {SERIES,cardRating} from './myteamRules.js';
 
-export const COURT={w:50,h:47},HOOP={x:25,y:5.3},ARC=23.75,SHOT_CLOCK=16;
+export const COURT={w:50,h:47},HOOP={x:25,y:5.3},ARC=23.75,SHOT_CLOCK=16,FULL=94;
+let LEN=47;// how long the floor is in the game being worked on
+const on=s=>{LEN=s.full?FULL:47;return s;};
 const {hypot,min,max,abs}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,dist=(a,b)=>hypot(a.x-b.x,a.y-b.y);
 export const fromHoop=p=>hypot(p.x-HOOP.x,p.y-HOOP.y);
 export const isThree=p=>fromHoop(p)>=ARC||(p.y<14&&(p.x<=3.4||p.x>=46.6));
@@ -30,11 +34,22 @@ export const brainOf=sharp=>({sharp,react:lerp(.5,.13,sharp),think:lerp(.62,.26,
 
 const SPOTS=[[25,30.5],[7.5,23.5],[42.5,23.5],[2.8,7],[47.2,7],[15.5,7],[34.5,7],[25,17.5]],BIG=new Set([5,6,7]);
 const blank=()=>({pts:0,made:0,shots:0,threes:0,reb:0,ast:0,stl:0,blk:0,tov:0});
-export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,resolve=false}){
+export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,full=false,pvp=false}){
  const P=[...you.map((card,i)=>({card,side:'you',i})),...cpu.map((card,i)=>({card,side:'cpu',i}))].map((row,id)=>({...row,id,x:25,y:30,vx:0,vy:0,fx:0,fy:-1,en:100,hot:0,sk:skillsOf(row.card),ovr:cardRating(row.card),air:0,airMax:0,stun:0,dash:0,cool:0,wait:0,sprint:false,shot:null,seen:{x:25,y:20},goal:null,cut:0}));
- const s={P,n:you.length,score:{you:0,cpu:0},target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,moment,resolve,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0};
- setUp(s);return s;
+ const s={P,n:you.length,score:{you:0,cpu:0},target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,moment,full,pvp,ctrl2:pvp?0:null,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0};
+ on(s);if(full)turnFloor(s,s.side==='you');setUp(s);for(const p of s.P)if(p.goal){p.x=p.goal.x;p.y=p.goal.y;}const h=holder(s);s.ball.x=h.x;s.ball.y=h.y;return s;
 }
+// ---- which way the floor faces ----
+const turned=p=>({x:50-p.x,y:FULL-p.y});
+function turnFloor(s,skip){
+ if(skip)return;for(const p of s.P){p.x=50-p.x;p.y=FULL-p.y;p.vx=-p.vx;p.vy=-p.vy;p.fx=-p.fx;p.fy=-p.fy;if(p.dx!==undefined){p.dx=-p.dx;p.dy=-p.dy;}p.seen=turned(p.seen);p.goal=null;p.cut=0;}
+ const b=s.ball;b.x=50-b.x;b.y=FULL-b.y;for(const key of ['from','to'])if(b[key])b[key]={...b[key],...turned(b[key])};
+}
+// Gives the ball to the other team, turning the floor with it in a full-court game.
+function swapSides(s,side){if(s.side===side)return;s.side=side;if(s.full)turnFloor(s);}
+// Where something is on the real floor, where 'you' always attack y = 0. Pass 'cpu' for the other bench's view.
+export const worldOf=(s,p,view='you')=>s.full&&(s.side!==view)?{x:50-p.x,y:FULL-p.y}:{x:p.x,y:p.y};
+export const facing=(s,view='you')=>s.full&&s.side!==view?-1:1;
 const other=side=>side==='you'?'cpu':'you';
 const teamOf=(s,side)=>s.P.filter(p=>p.side===side);
 const say=(s,kind,data={})=>{const event={id:s.events.length+1,at:s.t,kind,...data};s.events.push(event);return event;};
@@ -46,18 +61,30 @@ function matchUp(s){
  const used=new Set();for(const [,d,o] of pairs.sort((a,b)=>a[0]-b[0]))if(!used.has(d)&&free.has(o)){s.marks[d]=o;used.add(d);free.delete(o);}
 }
 function setUp(s){
+ if(s.full&&s.poss>0){inbound(s);return;}
  const O=teamOf(s,s.side),D=teamOf(s,other(s.side)),lead=s.lock!==null&&s.moment&&s.side==='you'&&s.random()<.7?s.P[s.lock]:O.reduce((a,b)=>b.sk.handle>a.sk.handle?b:a);
- s.ball={s:'held',h:lead.id,x:25,y:30,z:3};s.phase='check';s.pause=1.05;s.clock=SHOT_CLOCK;s.clear=false;s.last=null;s.called=false;s.poss++;
+ s.ball={s:'held',h:lead.id,x:25,y:30,z:3};s.phase='check';s.pause=1.05;s.clock=clockOf(s);s.clear=false;s.last=null;s.called=false;s.poss++;
  for(const p of s.P){p.shot=null;p.stun=0;p.dash=0;p.air=0;p.cool=0;p.wait=.2+s.random()*.3;p.cut=0;}
  place(s,lead);
  for(const d of D)s.marks[d.id]=O.find(p=>p.i===d.i)?.id??O[0].id;
  for(const d of D){const m=s.P[s.marks[d.id]],at=m.goal||m,k=m===lead?.2:.24;d.goal={x:lerp(at.x,HOOP.x,k),y:lerp(at.y,HOOP.y,k)};}
- s.ctrl=s.lock??(s.side==='you'?lead.id:D.find(d=>s.marks[d.id]===lead.id).id);
+ s.ctrl=s.lock??(s.side==='you'?lead.id:D.find(d=>s.marks[d.id]===lead.id).id);if(s.pvp)s.ctrl2=s.side==='cpu'?lead.id:D.find(d=>s.marks[d.id]===lead.id).id;
  say(s,'check',{side:s.side});
+}
+const clockOf=s=>s.full?24:SHOT_CLOCK;
+// Full court after a basket or a dead ball: one man takes it out under his own rim and throws it to the ball handler,
+// while everyone else runs. Nobody is moved by hand, so a team that jogs back gets beaten back.
+function inbound(s){
+ const O=teamOf(s,s.side),D=teamOf(s,other(s.side)),lead=O.reduce((a,b)=>b.sk.handle>a.sk.handle?b:a),thrower=O.filter(p=>p!==lead).sort((a,b)=>dist(a,{x:25,y:90})-dist(b,{x:25,y:90}))[0]||lead,left=lead.x<25;
+ s.phase='inbound';s.pause=1.25;s.clock=clockOf(s);s.clear=false;s.last=null;s.called=false;s.poss++;for(const p of s.P){p.shot=null;p.stun=min(p.stun,.2);p.dash=0;p.cool=0;p.cut=0;p.wait=.2+s.random()*.3;}
+ s.throwIn={from:thrower.id,to:lead.id};s.ball={s:'held',h:thrower.id,x:thrower.x,y:thrower.y,z:3};matchUp(s);place(s,lead);
+ lead.goal={x:left?17:33,y:79};thrower.goal={x:left?21:29,y:92.4};
+ s.ctrl=s.lock??(s.side==='you'?lead.id:guardOf(s,lead.id)??s.ctrl);if(s.pvp)s.ctrl2=s.side==='cpu'?lead.id:guardOf(s,lead.id)??s.ctrl2;
+ say(s,'inbound',{side:s.side});
 }
 // Off-ball spacing: bigs near the rim, everyone else around the arc, nobody on top of the ball.
 function place(s,ball){
- const O=teamOf(s,s.side).filter(p=>p!==ball),taken=new Set();if(s.phase==='check')ball.goal={x:25,y:29.5};
+ const O=teamOf(s,s.side).filter(p=>p!==ball),taken=new Set();if(s.phase==='check')ball.goal={x:25,y:s.full?46:29.5};
  const near=SPOTS.map(([x,y],i)=>[hypot(x-(ball.goal?.x??ball.x),y-(ball.goal?.y??ball.y)),i]).filter(([d])=>d<9).map(([,i])=>i);near.forEach(i=>taken.add(i));
  let bigs=0;
  for(const p of [...O].sort((a,b)=>b.sk.rebound-a.sk.rebound)){
@@ -88,11 +115,18 @@ export const pointsAt=(s,at)=>s.mods.has('fourpoint')&&fromHoop(at)>=28?4:isThre
 export const canShoot=s=>s.phase==='live'&&s.ball.s==='held'&&!s.clear;
 export const METER=.8;
 export const windowOf=(p,contest=0)=>clamp(.036+((zoneOf(p)==='three'?p.sk.three:p.sk.mid)-75)*.0014-contest*.018,.02,.075);
+// What pressing shoot does from here, so a phone playing online can start its own meter without waiting for an answer.
+const attackRim=p=>{const d=fromHoop(p),toward=(p.vx*(HOOP.x-p.x)+p.vy*(HOOP.y-p.y))/max(1,d);return {d,toward,rim:d<5.5||(d<10&&toward>5)};};
+const jumperTime=p=>lerp(.92,.68,clamp((p.sk.mid-60)/40,0,1));
+export const jumperFrom=(s,p)=>canShoot(s)&&s.ball.h===p.id&&!p.shot&&p.stun<=0&&!attackRim(p).rim?jumperTime(p):0;
+export const topOf=(s,p)=>(12.4+(p.sk.speed-75)*.075)*(s.mods.has('turbo')?1.32:1)*(p.en<20?.86:1)*(holder(s)===p?.93:1);
+// Picks a saved game back up with a dead ball for whoever had it.
+export function resumeCourt(s){on(s);if(s.phase==='over')return s;for(const p of s.P){p.vx=p.vy=0;p.shot=null;p.goal=null;p.stun=p.air=p.dash=0;p.seen={x:p.x,y:p.y};}const b=s.ball;s.ball={s:'net',x:clamp(b.x,2,48),y:clamp(b.y,2,LEN-2),z:1,t:0};s.poss=max(1,s.poss);dead(s,.6);return s;}
 function startShot(s,p,by){
  if(!canShoot(s)||s.ball.h!==p.id||p.shot||p.stun>0)return;
- const d=fromHoop(p),toward=(p.vx*(HOOP.x-p.x)+p.vy*(HOOP.y-p.y))/max(1,d),rim=d<5.5||(d<10&&toward>5);
+ const {d,toward,rim}=attackRim(p);
  if(rim){const lane=contestOn(s,p),dunk=p.sk.finish>=80&&d<9&&lane<.55&&(toward>4||p.sk.finish>90);p.shot={kind:dunk?'dunk':'layup',t:0,dur:dunk?.5:.44,by};}
- else p.shot={kind:'jump',t:0,dur:lerp(.92,.68,clamp((p.sk.mid-60)/40,0,1)),by,goal:null};
+ else p.shot={kind:'jump',t:0,dur:jumperTime(p),by,goal:null};
  p.air=p.airMax=p.shot.kind==='jump'?0:p.shot.dur+.15;
  if(by==='ai'&&p.shot.kind==='jump'){const b=s.brains[p.side],roll=s.random(),w=windowOf(p);p.shot.goal=METER+(s.random()<.5?-1:1)*(roll<b.timing*.45?w*.5:roll<b.timing+.25?.08:.15+s.random()*.08);}
  say(s,'gather',{p:p.id,shot:p.shot.kind});
@@ -107,16 +141,14 @@ function release(s,p,timing){
    say(s,'block',{p:p.id,by:d.id});return;}
  }
  const chance=makeChance(s,p,{timing,contest,at})+(kind==='dunk'?.16:0),far=fromHoop(at);
- st.shots++;s.ball={s:'shot',x:p.x,y:p.y,z:8,from:{x:p.x,y:p.y,z:kind==='dunk'?10:8},t:0,dur:(kind==='dunk'?.18:kind==='layup'?.42:.62+far*.018)*(s.mods.has('moon')?1.5:1),arc:kind==='dunk'?.5:(kind==='layup'?3:7+far*.16)*(s.mods.has('moon')?1.6:1),made:s.resolve?null:s.random()<chance,shooter:p.id,pts,zone,kind,timing,contest,chance};
+ st.shots++;s.ball={s:'shot',x:p.x,y:p.y,z:8,from:{x:p.x,y:p.y,z:kind==='dunk'?10:8},t:0,dur:(kind==='dunk'?.18:kind==='layup'?.42:.62+far*.018)*(s.mods.has('moon')?1.5:1),arc:kind==='dunk'?.5:(kind==='layup'?3:7+far*.16)*(s.mods.has('moon')?1.6:1),made:s.random()<chance,shooter:p.id,pts,zone,kind,timing,contest,chance};
  say(s,'shot',{p:p.id,zone,shot:kind,timing,contest,pts,chance});
 }
-const clampSpot=(x,y)=>({x:clamp(x,2,48),y:clamp(y,2,44)});
-// Online games: the server decides, and the ball sits on the rim until it answers.
-export const setResult=(s,made)=>{if(s.ball.s==='shot')s.ball.made=made;};
+const clampSpot=(x,y)=>({x:clamp(x,2,48),y:clamp(y,2,LEN-3)});
 
 function pass(s,p,to){
  if(!to||to===p||s.ball.s!=='held'||s.ball.h!==p.id||p.shot)return false;
- const lead={x:clamp(to.x+to.vx*.22,1.5,48.5),y:clamp(to.y+to.vy*.22,1.5,45.5)},far=max(1,hypot(lead.x-p.x,lead.y-p.y)),dur=far/46+.06;let pick=null;
+ const lead={x:clamp(to.x+to.vx*.22,1.5,48.5),y:clamp(to.y+to.vy*.22,1.5,LEN-1.5)},far=max(1,hypot(lead.x-p.x,lead.y-p.y)),dur=far/46+.06;let pick=null;
  for(const d of s.P){if(d.side===p.side||d.stun>0)continue;
   const u=((d.x-p.x)*(lead.x-p.x)+(d.y-p.y)*(lead.y-p.y))/(far*far);if(u<.12||u>.96)continue;
   const off=hypot(p.x+(lead.x-p.x)*u-d.x,p.y+(lead.y-p.y)*u-d.y);if(off>2.6||d.id===guardOf(s,p.id)&&u<.3)continue;
@@ -126,14 +158,14 @@ function pass(s,p,to){
 }
 function flip(s,winner,kind){
  // The other team got it live: they have to take it back past the arc before they can score.
- s.side=winner.side;s.clear=fromHoop(winner)<ARC;s.clock=SHOT_CLOCK;s.last=null;s.called=false;s.poss++;give(s,winner);matchUp(s);s.P.forEach(p=>{p.cut=0;p.wait=.15+s.random()*.3;});place(s,winner);winner.goal=null;
+ swapSides(s,winner.side);s.clear=!s.full&&fromHoop(winner)<ARC;s.clock=clockOf(s);s.last=null;s.called=false;s.poss++;give(s,winner);matchUp(s);s.P.forEach(p=>{p.cut=0;p.wait=.15+s.random()*.3;});place(s,winner);winner.goal=null;
  if(s.moment)end(s,kind);
 }
-function give(s,p){p.held=0;p.goal=p.goal?.drive?null:p.goal;s.ball={s:'held',h:p.id,x:p.x,y:p.y,z:3};p.wait=max(p.wait,.12);p.shot=null;if(s.lock===null)s.ctrl=p.side==='you'?p.id:guardOf(s,p.id)??s.ctrl;}
+function give(s,p){p.held=0;p.goal=p.goal?.drive?null:p.goal;s.ball={s:'held',h:p.id,x:p.x,y:p.y,z:3};p.wait=max(p.wait,.12);p.shot=null;if(s.lock===null)s.ctrl=p.side==='you'?p.id:guardOf(s,p.id)??s.ctrl;if(s.pvp)s.ctrl2=p.side==='cpu'?p.id:guardOf(s,p.id)??s.ctrl2;}
 const guardOf=(s,id)=>{const d=Object.keys(s.marks).find(key=>s.marks[key]===id);return d===undefined?null:Number(d);};
 function end(s,why){s.phase='over';s.over={why,...s.over};}
 function dead(s,pause){s.phase='dead';s.pause=pause;}
-function turnover(s,p,why){s.stats[p.id].tov++;say(s,'turnover',{p:p.id,why});s.side=other(s.side);if(s.moment){end(s,'turnover');return;}dead(s,.9);}
+function turnover(s,p,why){s.stats[p.id].tov++;say(s,'turnover',{p:p.id,why});swapSides(s,other(s.side));if(s.moment){end(s,'turnover');return;}dead(s,.9);}
 
 // ---- the computer ------------------------------------------------------------------------------------
 const openness=(s,p)=>{let gap=99;for(const d of s.P)if(d.side!==p.side)gap=min(gap,dist(d,p));return gap;};
@@ -142,6 +174,11 @@ const worth=(s,p)=>{const c=contestOn(s,p);return makeChance(s,p,{timing:'good',
 function think(s,p){
  const b=s.brains[p.side],n=()=>(s.random()+s.random()-1)*b.noise,mates=teamOf(s,p.side).filter(q=>q!==p),d=fromHoop(p);
  p.wait=b.think*(.7+s.random()*.6);
+ if(LEN>47&&p.y>38){
+  // Bringing it up: throw it ahead if someone is alone, attack if nobody is back, otherwise walk into a set.
+  const ahead=mates.filter(q=>q.y<p.y-16&&openness(s,q)>7&&dist(p,q)<48).sort((a,b)=>a.y-b.y)[0];if(ahead&&p.held>.25&&s.random()<.42&&pass(s,p,ahead))return;
+  const back=s.P.filter(q=>q.side!==p.side&&q.stun<=0&&q.y<p.y-3&&q.y<48).length,clean=(back===0||back===1&&s.n>3&&s.random()<.3)&&laneBlockers(s,p)<.6;p.wait=.3;p.goal=clean?{x:HOOP.x+(p.x<25?-1.6:1.6),y:HOOP.y+1.2,drive:true}:{x:clamp(25+(p.x-25)*.75+n()*6,8,42),y:27.5,push:true};return;
+ }
  if(s.clear){const far=d<ARC+.8;p.goal=far?outward(p):null;if(far){const free=mates.filter(q=>isThree(q)&&openness(s,q)>5)[0];if(free&&s.random()<.5&&openness(s,p)<5)pass(s,p,free);}return;}
  if(s.lock!==null&&p.side==='you'&&p.id!==s.lock&&s.called){const me=s.P[s.lock];if(openness(s,me)>3.2||s.random()<.4){if(pass(s,p,me))return;}}
  const late=clamp((5.5-s.clock)/5.5,0,1),bar=lerp(1.12,.2,late)-(p.hot>1?.08:0);
@@ -162,8 +199,9 @@ function drive(s,p,dt){
  const d=fromHoop(p);if(d<6.2||(d<8&&s.random()<dt*7)){startShot(s,p,'ai');return;}
  if(d>9.5&&d<19&&!isThree(p)&&openness(s,p)>3.9&&s.random()<dt*clamp(.9+(p.sk.mid-p.sk.finish)*.09,.15,2.6)){startShot(s,p,'ai');return;}
  const v=hypot(p.vx,p.vy);p.stall=v<4.5&&p.dash<=0?(p.stall||0)+dt:0;
+ if(LEN>47&&d>36&&laneBlockers(s,p)>1){p.goal=null;p.wait=0;return;}
  const man=s.P.filter(q=>q.side!==p.side&&q.stun<=0&&dist(q,p)<4.4&&fromHoop(q)<d).sort((a,b)=>dist(a,p)-dist(b,p))[0];
- if(man){const ux=(HOOP.x-p.x)/d,uy=(HOOP.y-p.y)/d,side=(man.x-p.x)*uy-(man.y-p.y)*ux>0?-1:1;p.goal={x:clamp(p.x+ux*6-uy*side*-5,2,48),y:clamp(p.y+uy*6+ux*side*-5,2,45),drive:true};
+ if(man){const ux=(HOOP.x-p.x)/d,uy=(HOOP.y-p.y)/d,side=(man.x-p.x)*uy-(man.y-p.y)*ux>0?-1:1;p.goal={x:clamp(p.x+ux*6-uy*side*-5,2,48),y:clamp(p.y+uy*6+ux*side*-5,2,LEN-2),drive:true};
   if(p.cool<=0&&p.en>22&&dist(man,p)<3.7&&s.random()<dt*(1+s.brains[p.side].sharp*3))crossover(s,p,HOOP);}
  else p.goal={x:HOOP.x+(p.x<HOOP.x?-1.4:1.4),y:HOOP.y+1,drive:true};
  if(p.stall>.38||(p.wait<=0&&laneBlockers(s,p)>1.25)){p.stall=0;p.goal=null;p.held=1;
@@ -208,6 +246,9 @@ function defend(s,d,dt,auto){
  if(h&&!onBall&&!s.clear&&fromHoop(h)<18){const g=guardOf(s,h.id);const beat=g===null||s.P[g].stun>0||fromHoop(s.P[g])>fromHoop(h)-.4;
   if(beat){const helper=s.P.filter(q=>q.side===d.side&&q.id!==g&&q.stun<=0).sort((x,y)=>dist(x,HOOP)+dist(x,h)*.6-dist(y,HOOP)-dist(y,h)*.6)[0];if(helper===d&&(d.helping=d.helping??(s.random()<b.help)))goal={x:lerp(h.x,HOOP.x,.55),y:lerp(h.y,HOOP.y,.55)};}else d.helping=undefined;}
  else d.helping=undefined;
+ // Open floor: get back first, then pick up your man. The one on the ball gives ground until half court.
+ if(LEN>47&&h&&h.y>42){if(onBall)goal={x:lerp(m.x,HOOP.x,.3),y:clamp(m.y-13,21,58)};else{const at=m.goal||{x:m.x,y:min(m.y,28)};goal={x:lerp(at.x,HOOP.x,.32),y:min(d.y,lerp(at.y,HOOP.y,.34)+3)};}}
+ else if(LEN>47&&!h&&s.ball.s==='pass'&&s.ball.y>50&&!onBall)goal={x:lerp(goal.x,HOOP.x,.3),y:min(goal.y,30)};
  d.goal=goal;
  if(auto)return;
  const shooter=h?.shot?h:null;
@@ -226,33 +267,44 @@ function offBall(s,p,ball,dt){
 }
 
 // ---- one tick ----------------------------------------------------------------------------------------------
-// input: {x,y} stick, shoot and sprint (held), and one-shot taps: pass, passTo (player id + 1), move (true, or left, right, back, rim), steal, jump, swap. Null plays both sides by computer.
-export function stepCourt(s,dt,input=null){
- if(s.phase==='over')return s;
- s.t+=dt;const turbo=s.mods.has('turbo')?1.32:1,runner=input?s.ctrl:null,take=key=>{if(!input||!input[key])return false;const value=input[key];input[key]=false;return value;};
- for(const p of s.P){if(p.id!==runner)p.sprint=false;p.cool=max(0,p.cool-dt);p.stun=max(0,p.stun-dt);p.dash=max(0,p.dash-dt);p.air=max(0,p.air-dt);}
- if(s.phase==='dead'){s.pause-=dt;coast(s,dt);flight(s,dt);if(s.pause<=0)setUp(s);return s;}
+// input: {x,y} stick, shoot and sprint (held), and one-shot taps: pass, passTo (player id + 1), move (true, or left, right, back, rim), steal, jump, swap.
+// Null plays that side by computer. input runs 'you'; input2 is a second person running the other team.
+const TAPS=['pass','move','steal','jump','swap','passTo'],clearTaps=input=>{if(input)for(const key of TAPS)input[key]=false;};
+export function stepCourt(s,dt,input=null,input2=null){
+ on(s);if(s.phase==='over')return s;if(!s.pvp)input2=null;
+ s.t+=dt;const users=[];if(input)users.push({in:input,side:'you',key:'ctrl',p:s.P[s.ctrl]});if(input2)users.push({in:input2,side:'cpu',key:'ctrl2',p:s.P[s.ctrl2]});
+ for(const p of s.P){if(!users.some(u=>u.p===p)){p.sprint=false;p.steer=null;}p.cool=max(0,p.cool-dt);p.stun=max(0,p.stun-dt);p.dash=max(0,p.dash-dt);p.air=max(0,p.air-dt);}
+ // The stick is read from the seat you're sitting in, so it turns with the floor.
+ const steer=u=>{const k=s.full&&s.side!==u.side?-1:1,x=(u.in.x||0)*k,y=(u.in.y||0)*k,stick=min(1,hypot(x,y)),me=u.p;me.steer=stick>.12?{x:x/max(1,hypot(x,y)),y:y/max(1,hypot(x,y)),k:stick}:null;me.sprint=Boolean(u.in.sprint&&me.steer&&me.stun<=0&&(me.sprint?me.en>1:me.en>14));};
+ if(s.phase==='dead'){s.pause-=dt;coast(s,dt);flight(s,dt);if(s.pause<=0)setUp(s);clearTaps(input);clearTaps(input2);return s;}
  if(s.phase==='check'){
   s.pause-=dt;for(const p of s.P){const g=p.goal||p,k=min(1,dt*7);p.vx=(g.x-p.x)*5;p.vy=(g.y-p.y)*5;p.x+=(g.x-p.x)*k;p.y+=(g.y-p.y)*k;p.en=min(100,p.en+dt*7);}
   const h=holder(s);s.ball.x=h.x;s.ball.y=h.y;if(s.pause<=0){s.phase='live';for(const p of s.P){p.vx=p.vy=0;p.seen={x:p.x,y:p.y};}s.P.forEach(p=>{const m=s.P[s.marks[p.id]];if(m)p.seen={x:m.x,y:m.y};});}
-  if(input)for(const key of ['pass','move','steal','jump','swap','passTo'])input[key]=false;return s;
+  clearTaps(input);clearTaps(input2);return s;
  }
- const h=holder(s),me=input?s.P[s.ctrl]:null,offense=s.side==='you';
- // The person playing.
- if(me){
-  const stick=min(1,hypot(input.x||0,input.y||0));me.steer=stick>.12?{x:input.x/max(1,hypot(input.x,input.y)),y:input.y/max(1,hypot(input.x,input.y)),k:stick}:null;me.sprint=Boolean(input.sprint&&me.steer&&me.stun<=0&&(me.sprint?me.en>1:me.en>14));
+ if(s.phase==='inbound'){
+  for(const u of users)steer(u);s.pause-=dt;const {from,to}=s.throwIn,thrower=s.P[from],lead=s.P[to];
+  for(const p of s.P){if(p.side!==s.side&&!p.steer){const m=s.P[s.marks[p.id]]||lead,at=m===lead?{x:lerp(lead.goal.x,25,.3),y:60}:m.goal||m;p.goal={x:lerp(at.x,HOOP.x,.3),y:m===lead?58:lerp(at.y,HOOP.y,.32)+3};}}
+  move(s,dt);s.ball.x=thrower.x;s.ball.y=thrower.y;s.ball.z=4;clearTaps(input);clearTaps(input2);
+  if(s.pause<=0&&(dist(thrower,thrower.goal||thrower)<9||s.pause<-1.2)){s.phase='live';thrower.goal=null;lead.goal=lead.steer?null:lead.goal;pass(s,thrower,lead);}
+  return s;
+ }
+ const h=holder(s);
+ // The people playing.
+ for(const u of users){
+  const me=u.p,input=u.in,offense=s.side===u.side,take=key=>{if(!input[key])return false;const value=input[key];input[key]=false;return value;};steer(u);
   if(h===me){
-   if(input.shoot&&!me.shot&&!me.tapped){me.tapped=true;if(s.clear)say(s,'clearfirst');else startShot(s,me,'you');}
+   if(input.shoot&&!me.shot&&!me.tapped){me.tapped=true;if(s.clear)say(s,'clearfirst');else startShot(s,me,u.side);}
    const way=take('move');if(way)crossover(s,me,moveAim(me,way),way==='back');
    const direct=take('passTo'),tap=take('pass'),to=direct?s.P[direct-1]:tap?bestPass(s,me):null;if(to&&to.side===me.side&&!me.shot)pass(s,me,to);
   }else if(offense){if(take('pass')&&s.lock!==null&&h){s.called=true;h.wait=min(h.wait,.25);say(s,'call',{p:me.id});}take('move');if(input.shoot&&s.ball.s==='loose')jump(s,me);}
-  else{if(take('steal'))reach(s,me);if(take('jump'))jump(s,me);if(take('swap')&&s.lock===null){const list=teamOf(s,'you').filter(p=>p!==me).sort((a,b)=>dist(a,s.ball)-dist(b,s.ball));s.ctrl=list[0].id;}}
-  if(!input.shoot)me.tapped=false;
-  for(const key of ['pass','move','steal','jump','swap','passTo'])input[key]=false;
+  else{if(take('steal'))reach(s,me);if(take('jump'))jump(s,me);if(take('swap')&&(s.lock===null||u.side==='cpu')){const list=teamOf(s,u.side).filter(p=>p!==me).sort((a,b)=>dist(a,s.ball)-dist(b,s.ball));s[u.key]=list[0].id;}}
+  if(!input.shoot)me.tapped=false;clearTaps(input);
  }
+ const mineNow=p=>users.some(u=>u.p===p);
  // Everyone else.
  for(const p of s.P){
-  const mine=p===me;
+  const mine=mineNow(p);
   if(s.ball.s==='loose'){const list=teamOf(s,p.side).sort((a,b)=>dist(a,s.ball.to)-dist(b,s.ball.to));if(!mine||!p.steer)p.goal=list.indexOf(p)<2?s.ball.to:p.goal;continue;}
   if(p.side===s.side){
    if(p===h){p.held=(p.held||0)+dt;if(!mine&&!p.shot)drive(s,p,dt);}
@@ -263,13 +315,13 @@ export function stepCourt(s,dt,input=null){
  for(const p of s.P)if(p.shot){
   const q=p.shot;q.t+=dt;
   if(q.kind==='jump'){const fill=q.t/q.dur;
-   if(q.by==='you'&&input){if(!input.shoot||fill>=1.28){if(fill<.3){p.shot=null;p.cool=.25;say(s,'fake',{p:p.id});for(const d of s.P)if(d.side!==p.side&&d.id!==s.ctrl&&dist(d,p)<5.5&&s.random()<s.brains[d.side].bite){jump(s,d);d.stun=max(d.stun,.2);}}else release(s,p,gradeOf(p,min(fill,1.2),contestOn(s,p)));}}
+   const held=users.find(u=>u.side===q.by);if(held){const seen=held.in.fill>=0?held.in.fill:fill;if(!held.in.shoot||fill>=(held.in.remote?1.75:1.28)){if(seen<.3){p.shot=null;p.cool=.25;say(s,'fake',{p:p.id});for(const d of s.P)if(d.side!==p.side&&!mineNow(d)&&dist(d,p)<5.5&&s.random()<s.brains[d.side].bite){jump(s,d);d.stun=max(d.stun,.2);}}else release(s,p,gradeOf(p,min(seen,1.2),contestOn(s,p)));if(held.in.remote)held.in.fill=-1;}}
    else if(fill>=(q.goal??METER))release(s,p,gradeOf(p,fill,contestOn(s,p)));
   }else if(q.t>=q.dur)release(s,p,s.random()<.25+(p.sk.finish-75)*.012?'perfect':'good');
  }
- move(s,dt,turbo,me);
+ move(s,dt);
  if(s.ball.s==='held'){const p=s.P[s.ball.h];s.ball.x=p.x+p.fx*1.3;s.ball.y=p.y+p.fy*1.3;s.ball.z=p.shot?7+p.shot.t*4:2.4;
-  if(s.clear&&fromHoop(p)>=ARC){s.clear=false;s.clock=SHOT_CLOCK-2;say(s,'cleared',{side:s.side});place(s,p);}
+  if(s.clear&&fromHoop(p)>=ARC){s.clear=false;s.clock=clockOf(s)-2;say(s,'cleared',{side:s.side});place(s,p);}
   s.clock-=dt;if(s.clock<=0&&!p.shot)turnover(s,p,'clock');}
  else if(s.ball.s==='pass')s.clock=max(.4,s.clock-dt);
  flight(s,dt);
@@ -280,27 +332,27 @@ function bestPass(s,p){
  for(const q of mates){const d=dist(p,q)||1,dir=st?((q.x-p.x)*st.x+(q.y-p.y)*st.y)/d:0,value=(st?dir*3.2:0)+min(8,openness(s,q))*.16-d*.012+(q.cut>0?.4:0);if(!best||value>best[0])best=[value,q];}
  return best?.[1];
 }
-export const passTarget=s=>{const h=holder(s);return h&&h.id===s.ctrl?bestPass(s,h)?.id:null;};
-function coast(s,dt){for(const p of s.P){p.vx*=.9;p.vy*=.9;p.x=clamp(p.x+p.vx*dt,1.4,48.6);p.y=clamp(p.y+p.vy*dt,1.6,45.6);}}
-function move(s,dt,turbo,me){
+export const passTarget=(s,key='ctrl')=>{const h=holder(s);return h&&h.id===s[key]?bestPass(s,h)?.id:null;};
+function coast(s,dt){for(const p of s.P){p.vx*=.9;p.vy*=.9;p.x=clamp(p.x+p.vx*dt,1.4,48.6);p.y=clamp(p.y+p.vy*dt,1.6,LEN-1.4);}}
+function move(s,dt){
  const h=holder(s);
  for(const p of s.P){
-  let top=(12.4+(p.sk.speed-75)*.075)*turbo*(p.en<20?.86:1)*(p===h?.93:1),wx=0,wy=0,sharp=46;
+  let top=topOf(s,p),wx=0,wy=0,sharp=46;
   if(p.stun>0){top*=.12;}
   if(p.shot){if(p.shot.kind==='jump')top*=.16;else{const d=fromHoop(p)||1,k=d>2.4?1:0;wx=(HOOP.x-p.x)/d*k;wy=(HOOP.y-p.y)/d*k;top=max(top,15);sharp=90;}}
   else if(p.dash>0){wx=p.dx;wy=p.dy;top*=1.62;sharp=130;}
-  else if(p===me&&p.steer){wx=p.steer.x*p.steer.k;wy=p.steer.y*p.steer.k;if(p.sprint)top*=1.17;}
-  else if(p.goal){const dx=p.goal.x-p.x,dy=p.goal.y-p.y,d=hypot(dx,dy);if(d>.5){const k=min(1,d/3.2);wx=dx/d*k;wy=dy/d*k;}if(p.side===s.side&&p!==h&&!p.cut)top*=.78;}
+  else if(p.steer){wx=p.steer.x*p.steer.k;wy=p.steer.y*p.steer.k;if(p.sprint)top*=1.17;}
+  else if(p.goal){const dx=p.goal.x-p.x,dy=p.goal.y-p.y,d=hypot(dx,dy);if(d>.5){const k=min(1,d/3.2);wx=dx/d*k;wy=dy/d*k;}if(p.side===s.side&&p!==h&&!p.cut&&p.y<36)top*=.78;}
   if(p.shot&&p.shot.kind==='jump'){wx=0;wy=0;}
   const ax=wx*top-p.vx,ay=wy*top-p.vy,a=hypot(ax,ay),lim=sharp*dt;p.vx+=a>lim?ax/a*lim:ax;p.vy+=a>lim?ay/a*lim:ay;
   const v=hypot(p.vx,p.vy);if(v>1.5){const k=min(1,dt*12);p.fx+=(p.vx/v-p.fx)*k;p.fy+=(p.vy/v-p.fy)*k;}
-  p.en=clamp(p.en+dt*(p.sprint&&v>7?(p===h?-13:-9):v>9?p===h?-3.4:-.9:4.2),0,100);p.x+=p.vx*dt;p.y+=p.vy*dt;
+  p.en=clamp(p.en+dt*(p.sprint&&v>7?(p===h?-13:-9)*(LEN>47?.72:1):v>9?p===h?(LEN>47?-1.6:-3.4):(LEN>47?-.35:-.9):4.2),0,100);p.x+=p.vx*dt;p.y+=p.vy*dt;
  }
  // Bodies do not pass through each other, so a defender in the way has to be beaten.
  for(let i=0;i<s.P.length;i++)for(let j=i+1;j<s.P.length;j++){const a=s.P[i],b=s.P[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy)||.01,need=a.side===b.side?2:2.5;if(d>=need)continue;
-  const push=(need-d)/2,ux=dx/d,uy=dy/d,ka=a.stun>0?1.7:b.stun>0?.3:a===h?.62:1,kb=2-ka;a.x-=ux*push*ka;a.y-=uy*push*ka;b.x+=ux*push*kb;b.y+=uy*push*kb;
+  const push=(need-d)/2,ux=dx/d,uy=dy/d,ka=a.stun>0?1.7:b.stun>0?.3:a===h?.62:s.pvp&&b===h?1.38:1,kb=2-ka;a.x-=ux*push*ka;a.y-=uy*push*ka;b.x+=ux*push*kb;b.y+=uy*push*kb;
   if(a.side!==b.side){for(const [p,q,sx,sy] of [[a,b,ux,uy],[b,a,-ux,-uy]]){const into=p.vx*sx+p.vy*sy;if(into>0&&q.stun<=0){const k=min(.8,dt*(p===h?7:11));p.vx-=sx*into*k;p.vy-=sy*into*k;}}}}
- for(const p of s.P){p.x=clamp(p.x,1.4,48.6);p.y=clamp(p.y,1.6,45.6);}
+ for(const p of s.P){p.x=clamp(p.x,1.4,48.6);p.y=clamp(p.y,1.6,LEN-1.4);}
 }
 function flight(s,dt){
  const b=s.ball;
@@ -310,18 +362,18 @@ function flight(s,dt){
   if(u>=1){const to=s.P[b.target];s.last={by:b.by,at:s.t};to.x=lerp(to.x,b.to.x,.5);to.y=lerp(to.y,b.to.y,.5);give(s,to);say(s,'catch',{p:to.id});}
  }else if(b.s==='shot'){
   b.t+=dt;const u=min(1,b.t/b.dur);b.x=lerp(b.from.x,HOOP.x,u);b.y=lerp(b.from.y,HOOP.y,u);b.z=lerp(b.from.z,10.3,u)+Math.sin(u*Math.PI)*b.arc;
-  if(u<1)return;if(b.made===null){b.x=HOOP.x+Math.sin(s.t*22)*.5;b.z=10.8;return;}
+  if(u<1)return;
   const p=s.P[b.shooter];
   if(b.made){
    s.score[p.side]+=b.pts;const st=s.stats[p.id];st.made++;st.pts+=b.pts;if(b.pts>=3)st.threes++;p.hot++;
    let helper=null;if(s.last&&s.t-s.last.at<4.2+b.dur&&s.last.by!==p.id&&s.P[s.last.by].side===p.side){helper=s.last.by;s.stats[helper].ast++;}
    say(s,'make',{p:p.id,pts:b.pts,shot:b.kind,zone:b.zone,timing:b.timing,helper});s.ball={s:'net',x:HOOP.x,y:HOOP.y,z:9,t:0};
    if(s.score[p.side]>=s.target){s.over={winner:p.side};end(s,'score');return;}
-   s.side=other(p.side);if(s.moment){end(s,'make');return;}dead(s,1.25);
+   if(s.moment){s.side=other(p.side);end(s,'make');return;}dead(s,s.full?.7:1.25);swapSides(s,other(p.side));
   }else{
    p.hot=0;say(s,'miss',{p:p.id,zone:b.zone,timing:b.timing,contest:b.contest});const far=hypot(b.from.x-HOOP.x,b.from.y-HOOP.y),a=Math.atan2(HOOP.y-b.from.y,HOOP.x-b.from.x)+Math.PI+(s.random()<.55?Math.PI:0)+(s.random()-.5)*1.9,r=3+s.random()*(3+far*.3);
    s.ball={s:'loose',x:HOOP.x,y:HOOP.y,z:10.6,t:0,dur:.72+s.random()*.25,from:{x:HOOP.x,y:HOOP.y,z:10.6},to:clampSpot(HOOP.x+Math.cos(a)*r,HOOP.y+abs(Math.sin(a))*r*.9+.6),shooter:p.id};
-   if(s.lock===null){const near=teamOf(s,'you').sort((x,y)=>dist(x,s.ball.to)-dist(y,s.ball.to))[0];s.ctrl=near.id;}
+   for(const [side,key] of [['you','ctrl'],...(s.pvp?[['cpu','ctrl2']]:[])])if(side==='cpu'||s.lock===null)s[key]=teamOf(s,side).sort((x,y)=>dist(x,s.ball.to)-dist(y,s.ball.to))[0].id;
   }
  }else if(b.s==='loose'){
   b.t+=dt;const u=min(1,b.t/b.dur);b.x=lerp(b.from.x,b.to.x,u);b.y=lerp(b.from.y,b.to.y,u);b.z=max(1,lerp(b.from.z,1.2,u*u)+Math.sin(u*Math.PI)*3);
@@ -330,8 +382,8 @@ function flight(s,dt){
   let total=0;const row=reachy.map(p=>{const w=max(.05,(p.sk.rebound-38)*.03*(1.2-dist(p,b)/6)*(p.air>0?1.35:1)*(p.side===s.side?.82:1));total+=w;return [p,w];});
   let roll=s.random()*total,got=row[0][0];for(const [p,w] of row){roll-=w;if(roll<=0){got=p;break;}}
   s.stats[got.id].reb++;say(s,'rebound',{p:got.id,offense:got.side===s.side});
-  if(got.side===s.side){s.clock=max(s.clock,9);s.last=null;give(s,got);got.wait=.2;matchUp(s);}else flip(s,got,'rebound');
+  if(got.side===s.side){s.clock=max(s.clock,s.full?14:9);s.last=null;give(s,got);got.wait=.2;matchUp(s);}else flip(s,got,'rebound');
  }
 }
 // Plays the rest by computer: for Skip, for previews, and for tests.
-export function simCourt(s,limit=900){const until=s.t+limit;while(s.phase!=='over'&&s.t<until)stepCourt(s,1/30,null);if(s.phase!=='over'){s.over={winner:s.score.you>=s.score.cpu?'you':'cpu'};end(s,'time');}return s;}
+export function simCourt(s,limit=1500){const until=s.t+limit;while(s.phase!=='over'&&s.t<until)stepCourt(s,1/30,null);if(s.phase!=='over'){s.over={winner:s.score.you>=s.score.cpu?'you':'cpu'};end(s,'time');}return s;}
