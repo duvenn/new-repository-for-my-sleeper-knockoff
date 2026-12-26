@@ -1,44 +1,42 @@
 # Pixel Courtside Gameplay Pack
 
-Original pixel-art basketball assets for a readable 2D basketball game. The art direction takes broad genre inspiration from retro/top-down basketball titles such as Hoop Land, without copying proprietary artwork.
+Original pixel-art basketball gameplay assets for a readable 2D top-down / three-quarter court game. The look takes broad genre inspiration from classic pixel basketball games without copying proprietary artwork.
 
-## Player sprites and appearance
-- `players/player-actions-v2.svg`: 18 action clips × 6 frames = 108 frames, 40×48 logical pixels.
-- `players/player-actions-v2.json`: frame coordinates, frame rates, looping and ball-attachment metadata.
-- `players/player-identities.svg`: 12 varied starter athlete looks across guard, wing, forward and center builds.
-- `players/player-identities.json`: 6 skin palettes, 6 hairstyle silhouettes, 4 body builds and identity atlas coordinates.
-- `players/jersey-numbers.svg`: pixel number glyphs 0–9 for jersey decoration.
-- `players/jersey-numbers.json`: digit atlas coordinates.
+## Players and animation
+- `players/directional-player-atlas-v3.svg`: 192 frames, 4 directions × 12 actions × 4 frames, 32×40 logical-pixel cells.
+- `players/directional-player-atlas-v3.json`: exact frame coordinates, rates, loops, possession flags and palette slots.
+- `players/player-actions-v2.svg`: alternate 108-frame pose set covering 18 action clips at 40×48.
+- `players/player-identities.svg`: 12 starter athlete looks; metadata provides 6 skin palettes, 6 hairstyles and 4 body builds.
+- `players/jersey-numbers.svg`: pixel numerals 0–9.
+- `players/player-shadow-atlas.svg`: 8 separate shadow sizes for jumps and elevation.
+- `players/referee-actions.svg`: 6 official signals: idle, whistle, foul, made basket, inbound and jump ball.
 
 ## Uniforms and equipment
-- `uniforms/uniform-kits.svg`: 12 home, away and alternate uniform colorways.
-- `uniforms/uniform-kits.json`: uniform frame coordinates and palette values.
-- `equipment/ball-sprites.svg` and its JSON sidecar: 8 basketball frames for spin and dribble loops.
-- `equipment/gear-atlas.svg`: 10 equipment sprites for footwear, headwear, bands, sleeves, pads, socks and compression gear.
+- `uniforms/uniform-kits.svg`: 12 home, away and alternate colorways.
+- `equipment/ball-sprites.svg`: 8-frame ball spin strip.
+- `equipment/ball-flight-atlas.svg`: 12-frame flight / elevation strip with separate shadow dimensions.
+- `equipment/gear-atlas.svg`: footwear, headwear, bands, sleeves, pads, socks and compression gear.
+- `equipment/hoop-net-reaction.svg`: 8-frame net response.
+- `equipment/pixel-hoop-assembly.svg`: 4 backboard / rim / support variations.
 
 ## Courts and arenas
-- `courts/pixel-arena.svg`: indoor pixel arena court.
-- `courts/blacktop-court.svg`: outdoor blacktop court.
+- `courts/pixel-arena.svg`: pixel-art full arena court.
+- `courts/pixel-halfcourt.svg`: pixel-art half-court scene.
+- `courts/blacktop-court.svg`: outdoor blacktop.
 - `courts/practice-gym.svg`: indoor practice gym.
-- `courts/hardwood-tiles.svg`: repeating hardwood floor tile set.
-- `courts/court-markings.svg`: transparent court-line overlay.
-- `arenas/crowd-sprite-strip.svg`: crowd sprite strip.
-- `arenas/hoop-net-frames.svg`: six hoop/net animation frames.
-- `arenas/environment-props.svg`: 12 arena and sideline props including benches, scorer table, ball rack, stanchion, ad boards, shot clock and lighting.
+- `courts/hardwood-tiles.svg` and `courts/court-markings.svg`: floor texture and line overlays.
+- `arenas/crowd-sprite-strip.svg` and `arenas/crowd-cheer-atlas.svg`: static and animated crowd art.
+- `arenas/environment-props.svg`: 12 sideline / arena objects, including bench, scorer table, ball rack, shot clock, ad board and arena banner.
 
-## Animation support
-- `animations/movement-controller.json`: suggested clip transitions, possession flags, root-motion hints and cancel behavior.
-- `animations/action-events.json`: frame-specific events for foot plants, ball release, rim contact, catches and defensive interactions.
-- `RENDERER-CONTRACT.md`: draw order, atlas mapping and rendering requirements for a future canvas/sprite renderer.
+## Gameplay event and motion support
+- `animations/movement-controller.json`: suggested action transitions, possession flags and cancel / blend hints.
+- `animations/action-events.json`: frame events for foot plants, ball releases, rim contact, catches and defensive actions.
+- `animations/ball-trajectory-presets.json`: 7 visual paths for passes, lobs, layups, shots and dunks.
+- `effects/gameplay-effects-v2.svg`: 12 overlay effects for screens, blocks, swishes, rebounds, steals, foot plants and ball bounces.
+- `RENDERER-CONTRACT.md`: renderer handoff and integration expectations.
 
-## Action clips
-Idle, dribble, crossover, run, sprint, chest pass, jump shot, layup, dunk, defense, defensive slide, block, rebound, steal, screen, stepback, free throw and backpedal.
+## Rendering requirements
+Use frame sizes and source rectangles from JSON sidecars. Disable image smoothing, use nearest-neighbor sampling, and scale by integer multiples. Draw player shadows on the court plane independently from player height; use ball-flight metadata to offset the ball visually while leaving its shadow on the floor.
 
-## Rendering rules
-Use the logical dimensions in each JSON sidecar. Keep nearest-neighbor sampling enabled, disable image smoothing and scale by integer multiples. The SVG sheets use hard-edged pixel blocks; preserve their aspect ratio and transparent regions.
-
-## Earlier foundation
-The sibling folders in the parent `gameplay-assets/` folder include the first-generation vector court, player and basketball assets. The v2 player action and appearance sheets here are the preferred pixel-art direction.
-
-## Scope and limitations
-This pack contains actual visual sprites, court scenes, equipment atlases, arena props and animation metadata. It is not a 3D model set, motion-captured rig, physics engine or finished basketball simulation. The assets are not integrated into app source code or the live deployment; all work remains isolated in this dedicated asset folder and branch.
+## Scope and integration status
+This pack contains visual sprites, courts, equipment atlases, arena props and animation metadata. It is not a 3D model set, motion-captured rig, physics engine, collision system or finished basketball simulation. It has not been integrated into the web app. All work remains isolated in this asset folder and branch; no application source, Supabase schema or deployment files are changed.
