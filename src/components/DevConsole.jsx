@@ -30,6 +30,7 @@ export default function DevConsole({supabase}){
   <header className="cs-dev-header"><div><div className="cs-eyebrow"><i/> RESTRICTED ACCESS · OWNER ONLY</div><h1>DEVELOPER<br/><em>CONTROL ROOM.</em></h1><p>System diagnostics, database overview, and guarded maintenance controls.</p></div><div className="cs-dev-stamp"><Code2 size={22}/><b>DEV MODE</b><small>OWNER ACCESS</small><span><ShieldCheck size={12}/> VERIFIED SESSION</span></div></header>
   <div className="cs-dev-toolbar"><div><span className="cs-dev-pulse"/><b>{loading?'Checking systems':'Developer session active'}</b><small>{lastRefresh?'Last check '+lastRefresh.toLocaleTimeString():'Diagnostics not loaded'}</small></div><button onClick={load} disabled={loading}><RefreshCw size={15} className={loading?'cs-spin':''}/> REFRESH SYSTEMS</button></div>
   {error&&<div className="cs-dev-error"><AlertTriangle size={17}/><span>{error}</span></div>}
+  {!!data?.tableErrors?.length&&<div className="cs-dev-error"><AlertTriangle size={17}/><span>Some database tables could not be read: {data.tableErrors.map(item=>item.table).join(', ')}. Other counts are still available.</span></div>}
   <div className="cs-dev-stat-grid">
    <article><span><Database size={16}/> DATABASE ROWS</span><b>{loading?'—':total.toLocaleString()}</b><small>Application data excluding reference player pool</small></article>
    <article><span><Users size={16}/> FANTASY LEAGUES</span><b>{loading?'—':Number(counts.leagues||0).toLocaleString()}</b><small>All leagues in the connected project</small></article>
