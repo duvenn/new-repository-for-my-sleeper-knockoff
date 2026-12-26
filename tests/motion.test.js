@@ -24,3 +24,9 @@ test('song names are read, never invented',()=>{
  assert.deepEqual(parseName('randomfile.m4a'),{artist:'',title:'randomfile'});
  assert.ok(isAudio({name:'x.MP3',type:''}));assert.ok(!isAudio({name:'x.pdf',type:'application/pdf'}));
 });
+import {toTracks} from '../src/lib/dropbox.js';
+test('Dropbox lists only audio, in number order, without repeat uploads',()=>{
+ const file=(name,size=10)=>({'.tag':'file',id:'id:'+name,name,size});
+ const tracks=toTracks([file('34. A - B (1).mp3'),file('34. A - B.mp3'),file('notes.txt'),{'.tag':'folder',id:'f',name:'x.mp3'},file('2. C - D.mp3'),file('160. \u3164 - Song.mp3')]);
+ assert.deepEqual(tracks.map(track=>track.title),['D','B','Song']);assert.equal(tracks[2].artist,'');assert.equal(tracks[1].fileName,'34. A - B.mp3');
+});

@@ -11,7 +11,7 @@ export const isAudio=file=>/^audio\//.test(file.type||'')||/\.(mp3|m4a|aac|wav|o
 export function parseName(name){
  const base=String(name).replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ').trim(),clean=base.replace(/^\d{1,3}\s*[.-]\s+/,'');
  const cut=clean.match(/^(.+?)\s+[-–—]\s+(.+)$/);
- return cut?{artist:cut[1].trim(),title:cut[2].trim()}:{artist:'',title:clean||base||'Untitled'};
+ return cut&&/[\p{L}\p{N}]/u.test(cut[1].replace(/\u3164/g,''))?{artist:cut[1].trim(),title:cut[2].trim()}:cut?{artist:'',title:cut[2].trim()}:{artist:'',title:clean||base||'Untitled'};
 }
 export async function addFiles(files,known=[]){
  const have=new Set(known.map(track=>track.fileName+':'+track.size));let added=0,skipped=0;
