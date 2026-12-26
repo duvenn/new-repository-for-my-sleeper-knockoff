@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "frameWidth": 40,
+  "frameHeight": 48,
+  "columns": 6,
+  "rows": 2,
+  "players": [
+    {
+      "id": "guard-01",
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "skin": "deep",
+      "hair": "short-curls",
+      "kit": "royal-home",
+      "build": "slim",
+      "role": "guard"
+    },
+    {
+      "id": "guard-02",
+      "x": 40,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "skin": "warm",
+      "hair": "twists",
+      "kit": "scarlet-home",
+      "build": "slim",
+      "role": "guard"
+    },
+    {
+      "id": "wing-01",
+      "x": 80,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "skin": "brown",
+      "hair": "locs",
+      "kit": "ocean-home",
+      "build": "athletic",
+      "role": "wing"
+    },
+    {
+      "id": "wing-02",
+      "x": 120,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "skin": "olive",
+      "hair": "fade",
+      "kit": "forest-home",
+      "build": "average",
+      "role": "wing"
+    },
+    {
+      "id": "forward-01",
+      "x": 160,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "skin": "tan",
+      "hair": "short-curls",
+      "kit": "gold-home",
+      "build": "power",
+      "role": "forward"
+    },
+    {
+      "id": "forward-02",
+      "x": 200,
+      "y": 0,
+      "width": 40,
+      "height": 48,
+      "skin": "light",
+      "hair": "buzz",
+      "kit": "blackout",
+      "build": "athletic",
+      "role": "forward"
+    },
+    {
+      "id": "center-01",
+      "x": 0,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "skin": "deep",
+      "hair": "headband",
+      "kit": "royal-away",
+      "build": "power",
+      "role": "center"
+    },
+    {
+      "id": "center-02",
+      "x": 40,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "skin": "warm",
+      "hair": "locs",
+      "kit": "scarlet-away",
+      "build": "power",
+      "role": "center"
+    },
+    {
+      "id": "guard-03",
+      "x": 80,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "skin": "olive",
+      "hair": "twists",
+      "kit": "ocean-away",
+      "build": "slim",
+      "role": "guard"
+    },
+    {
+      "id": "wing-03",
+      "x": 120,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "skin": "brown",
+      "hair": "buzz",
+      "kit": "forest-away",
+      "build": "athletic",
+      "role": "wing"
+    },
+    {
+      "id": "forward-03",
+      "x": 160,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "skin": "light",
+      "hair": "fade",
+      "kit": "gold-away",
+      "build": "power",
+      "role": "forward"
+    },
+    {
+      "id": "allrounder-01",
+      "x": 200,
+      "y": 48,
+      "width": 40,
+      "height": 48,
+      "skin": "tan",
+      "hair": "headband",
+      "kit": "ice",
+      "build": "average",
+      "role": "allrounder"
+    }
+  ],
+  "skinPalettes": [
+    {
+      "id": "deep",
+      "skin": "#70452f",
+      "light": "#986448",
+      "dark": "#4f3024"
+    },
+    {
+      "id": "brown",
+      "skin": "#89563c",
+      "light": "#b87855",
+      "dark": "#603a2b"
+    },
+    {
+      "id": "warm",
+      "skin": "#a8684b",
+      "light": "#cf8b67",
+      "dark": "#75432f"
+    },
+    {
+      "id": "tan",
+      "skin": "#bf805d",
+      "light": "#dfa17b",
+      "dark": "#88543d"
+    },
+    {
+      "id": "olive",
+      "skin": "#bd936c",
+      "light": "#dbb18b",
+      "dark": "#886344"
+    },
+    {
+      "id": "light",
+      "skin": "#d5a27e",
+      "light": "#efc39f",
+      "dark": "#9d6b4e"
+    }
+  ],
+  "hairStyles": [
+    {
+      "id": "fade",
+      "color": "#17151d",
+      "style": 0
+    },
+    {
+      "id": "short-curls",
+      "color": "#251c1c",
+      "style": 1
+    },
+    {
+      "id": "twists",
+      "color": "#201b1b",
+      "style": 2
+    },
+    {
+      "id": "locs",
+      "color": "#211918",
+      "style": 3
+    },
+    {
+      "id": "buzz",
+      "color": "#282327",
+      "style": 4
+    },
+    {
+      "id": "headband",
+      "color": "#17151d",
+      "style": 5
+    }
+  ],
+  "bodyBuilds": [
+    "slim",
+    "average",
+    "athletic",
+    "power"
+  ]
+}
