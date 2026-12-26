@@ -51,6 +51,14 @@ test('matchup win probabilities total 100 percent',()=>{
  assert.equal(result.runs,80);
 });
 
+test('all-draw matchup simulations allocate probability only to the draw segment',()=>{
+ const result=simulateMatchupOdds([],[],scoring,40,'points');
+ assert.equal(result.teamAWinProbability,0);
+ assert.equal(result.teamBWinProbability,0);
+ assert.equal(result.tieProbability,100);
+ assert.equal(result.teamAWinProbability+result.teamBWinProbability+result.tieProbability,100);
+});
+
 test('an already locked Lock-In result stays fixed in matchup projections',()=>{
  const a=[{ownerId:'a',playerId:'a1',player:player('a1')}];
  const b=[{ownerId:'b',playerId:'b1',player:player('b1')}];
