@@ -21,7 +21,7 @@ import MyCareerPreview from './components/MyCareerPreview.jsx';
 import AppSettings from './components/AppSettings.jsx';
 import {isDeveloperAccount} from './lib/dev.js';
 import {migrateExistingLocalMyNBASave} from './lib/mynbaCloud.js';
-import {refreshMyNBAPlayerPool} from './lib/mynbaPlayerPool.js';
+import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool,preloadMyNBAPortraits} from './lib/mynbaPlayerPool.js';
 
 
 const NAV=[['menu','MyLEAGUE Home',Home],['events','Events',CalendarDays],['home','Overview',Activity],['matchups','Matchups',CalendarDays],['roster','Roster',Users],['players','Players',Search],['league','League',Trophy]];
@@ -76,12 +76,44 @@ function Login({onClose,initialMode='signup'}){
 function App(){
  const [session,setSession]=useState(null),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[demo,setDemo]=useState(false),[authMode,setAuthMode]=useState('signup');
  const [state,setState]=useState(loadDemo),[leagues,setLeagues]=useState([]),[activeLeague,setActiveLeague]=useState(null),[page,setPage]=useState('menu'),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[busy,setBusy]=useState(false),[mobile,setMobile]=useState(false);
- const [intro,setIntro]=useState(false),[testMode,setTestMode]=useState(false),[mynbaTab,setMynbaTab]=useState('overview');
+ const [intro,setIntro]=useState(false),[startupStage,setStartupStage]=useState('RESTORING COURTSIDE'),[startupProgress,setStartupProgress]=useState(0),[testMode,setTestMode]=useState(false),[mynbaTab,setMynbaTab]=useState('overview');
+ const startupProgressRef=useRef(0);
  const isDeveloper=isDeveloperAccount(session?.user);
  const isTester=session?.user?.app_metadata?.role==='tester';
  const hasEarlyAccess=isDeveloper||isTester;
  const APP_RELEASE='0.8.0';
- useEffect(()=>{if(!authReady)return;setIntro(true);const timer=window.setTimeout(()=>setIntro(false),2100);return()=>window.clearTimeout(timer);},[authReady]);
+ useEffect(()=>{
+  if(!authReady)return;
+  let active=true,hideTimer=null;
+  const startedAt=Date.now();
+  setIntro(true);setStartupProgress(3);setStartupStage('RESTORING COURTSIDE');
+  (async()=>{
+   let pool=readCachedMyNBAPlayerPool();
+   setStartupStage('LOADING PLAYER DATABASE');setStartupProgress(pool.length?8:3);
+   try{
+    const live=await refreshMyNBAPlayerPool(supabase);
+    if(live.length)pool=live;
+   }catch(error){
+    console.warn('Startup player refresh failed; using cached or bundled players.',error.message||error);
+   }
+   if(!pool.length)pool=seedPlayers;
+   if(!active)return;
+   setStartupStage('PRELOADING '+pool.length+' PLAYER PORTRAITS');
+   setStartupProgress(10);
+   await preloadMyNBAPortraits(pool,progress=>{
+    if(!active)return;
+    const percent=10+Math.round(progress.percent*.88);
+    if(percent!==startupProgressRef.current){startupProgressRef.current=percent;setStartupProgress(percent);}
+   },{concurrency:14,timeoutMs:6500,totalTimeoutMs:18000});
+   if(!active)return;
+   setStartupProgress(100);setStartupStage('COURTSIDE READY');
+   hideTimer=window.setTimeout(()=>{if(active)setIntro(false);},Math.max(500,1900-(Date.now()-startedAt)));
+  })().catch(error=>{
+   console.warn('Courtside startup preload failed; continuing with cached assets.',error);
+   if(active){setStartupStage('COURTSIDE READY');setStartupProgress(100);hideTimer=window.setTimeout(()=>setIntro(false),700);}
+  });
+  return()=>{active=false;if(hideTimer)window.clearTimeout(hideTimer);};
+ },[authReady]);
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
  const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
  const meId=demo?'demo-0':session?.user?.id,me=state.members?.find(m=>m.userId===meId)||state.members?.[0],league=state.league||{},commissioner=me?.role==='commissioner'||league.commissionerId===meId;
@@ -99,7 +131,7 @@ function App(){
  const refresh=async()=>{const id=activeLeagueRef.current;if(!supabase||demo||!id)return;try{const b=await api.loadLeagueBundle(id);if(activeLeagueRef.current===id)setState(normalize(b,meIdRef.current));}catch(error){console.warn('Courtside sync:',error.message||error);}};
  useEffect(()=>{if(!supabase){setAuthReady(true);return;}let active=true;supabase.auth.getSession().then(async({data})=>{if(!active)return;let current=data.session;if(current){try{const refreshed=await supabase.auth.refreshSession();if(refreshed.data?.session)current=refreshed.data.session;}catch{}}if(active){setSession(current);setAuthReady(true);setDemo(false);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==='SIGNED_IN'&&s){setDemo(false);setModal(null);setPage('menu');}if(event==='SIGNED_OUT'){setPage('menu');setDemo(false);}});return()=>{active=false;subscription.unsubscribe();};},[]);
  useEffect(()=>{if(!session?.user?.id||demo||!supabase)return;let active=true;migrateExistingLocalMyNBASave(supabase,session.user.id).catch(error=>{if(active)console.warn('Could not migrate the existing local MyNBA save to cloud storage:',error.message||error);});return()=>{active=false;};},[session?.user?.id,demo]);
- useEffect(()=>{if(!supabase)return;let active=true;refreshMyNBAPlayerPool(supabase).catch(error=>{if(active)console.warn('MyNBA portrait prefetch failed; the cached or bundled player pool remains available.',error.message||error);});return()=>{active=false;};},[]);
+
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true,false);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage('menu');}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
  useEffect(()=>{if(demo&&!testMode)localStorage.setItem('courtside-react-v2',JSON.stringify(state));},[state,demo,testMode]);
  useEffect(()=>{if(testMode&&page==='menu')setPage('home');},[testMode,page]);
@@ -516,7 +548,7 @@ async function resetDraft(){
  const useDeveloperNav=!showFantasyNav&&isDeveloper&&page!=='mynba';
  const sidebarItems=showFantasyNav?[...NAV,...(isDeveloper?devNavItems:[])]:page==='mynba'?mynbaNavItems:useDeveloperNav?devNavItems:[];
  if(isSupabaseConfigured&&!authReady)return <div className="splash"><Activity/><b>COURTSIDE</b><span>Restoring your session…</span></div>;
- if(intro)return <div className={'courtside-intro '+(isDeveloper?'courtside-dev-intro':'')} aria-label="Loading Courtside"><div className="intro-court-mark">{isDeveloper?<Code2 size={36}/>:<Activity size={34}/>}</div><div className="intro-wordmark">COURT<span>SIDE</span></div><div className="intro-tagline">{isDeveloper?'DEVELOPER ACCESS · FOUNDER BUILD':'THE GAME IS YOURS'}</div>{isDeveloper&&<div className="cs-dev-intro-caption">CONTROL ROOM <i/> PRIVATE BUILD <i/> ALL SYSTEMS ACCESS</div>}<div className="intro-progress"><i/></div></div>;
+ if(intro)return <div className={'courtside-intro is-loading '+(isDeveloper?'courtside-dev-intro':'')} aria-label="Loading Courtside"><div className="intro-court-mark">{isDeveloper?<Code2 size={36}/>:<Activity size={34}/>}</div><div className="intro-wordmark">COURT<span>SIDE</span></div><div className="intro-tagline">{isDeveloper?'DEVELOPER ACCESS · FOUNDER BUILD':'THE GAME IS YOURS'}</div>{isDeveloper&&<div className="cs-dev-intro-caption">CONTROL ROOM <i/> PRIVATE BUILD <i/> ALL SYSTEMS ACCESS</div>}<div className="intro-loading-meta"><span>{startupStage}</span><b>{startupProgress}%</b></div><div className="intro-progress"><i style={{width:startupProgress+'%'}}/></div><small className="intro-loading-foot">PLAYER DATA · ROSTER PORTRAITS · GAME ASSETS</small></div>;
  if(!session&&!demo)return <><Landing onExplore={demoMode} onSignIn={()=>openAuth('signin')} onSignUp={()=>openAuth('signup')} accountAvailable={isSupabaseConfigured}/>{modal?.type==='auth'&&<Login onClose={()=>setModal(null)} initialMode={authMode}/>}</>;
  if(!hasEarlyAccess)return <ComingSoonScreen onSignOut={logout}/>;
  return <div className={'app-shell '+(showFantasyNav?'has-fantasy-nav':'')}><UpdateNotice currentVersion={APP_RELEASE} isDeveloper={isDeveloper}/><aside className={'sidebar '+(mobile?'mobile-open':'')}><div className="brand"><span className="brand-mark"><Activity size={18}/></span><b>COURTSIDE</b><button className="mobile-close" onClick={()=>setMobile(false)}><X/></button></div>{sidebarItems.map(([id,label,Icon],i)=><React.Fragment key={id}>{showFantasyNav&&i===1&&<div className="nav-caption">FANTASY LEAGUE</div>}{showFantasyNav&&isDeveloper&&i===NAV.length&&<div className="nav-caption">DEVELOPER TOOLS</div>}{page==='mynba'&&i===0&&<div className="nav-caption">MYNBA</div>}{useDeveloperNav&&i===0&&<div className="nav-caption">DEVELOPER TOOLS</div>}<button className={'nav-item '+((page===id)||(page==='mynba'&&id==='mynba')||(page==='mynba'&&id.startsWith('mynba-')&&mynbaTab===id.slice(6))?'active':'')} onClick={()=>{if(id==='mynba'||id.startsWith('mynba-')){setPage('mynba');setMynbaTab(id==='mynba'?'overview':id.slice(6));}else setPage(id);setMobile(false);}}><Icon size={18}/><span>{label}</span></button></React.Fragment>)}<div className="sidebar-bottom">{showFantasyNav&&<button className="league-name" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/><span><b>{league.name||'No league selected'}</b><small>{demo?'LOCAL DEMO':'ONLINE LEAGUE'}</small></span><ChevronDown size={14}/></button>}<div className="profile-row"><span className="profile-avatar">{initials(me?.displayName)}</span><div><b>{me?.displayName||'Manager'}</b><small>{me?.role||'manager'}</small></div><button onClick={logout}><LogOut size={16}/></button></div></div></aside>{mobile&&<button type="button" className="mobile-nav-overlay" aria-label="Close navigation menu" onClick={()=>setMobile(false)}/>}
