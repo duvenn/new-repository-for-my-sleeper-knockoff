@@ -39,7 +39,7 @@ export function advanceUniverse(state,requestedDays=1,teams=NBA_TEAMS){
  }
  // day points to the next playable date, while the scoreboard just completed
  // remains attached to the previous calendar day.
- next.week=Math.min(12,Math.ceil(Math.min(82,next.day-1)/7)+1);
+ next.week=Math.min(12,Math.max(1,Math.ceil(Math.min(82,next.day)/7)));
  next.paused=false;
  return next;
 }
