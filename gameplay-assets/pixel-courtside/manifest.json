@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "style": "original-pixel-courtside",
+  "files": [
+    "README.md",
+    "manifest.json",
+    "players/player-actions-v2.svg",
+    "players/player-actions-v2.json",
+    "players/player-identities.svg",
+    "players/player-identities.json",
+    "uniforms/uniform-kits.svg",
+    "uniforms/uniform-kits.json",
+    "equipment/gear-atlas.svg",
+    "equipment/gear-atlas.json",
+    "courts/blacktop-court.svg",
+    "courts/practice-gym.svg",
+    "arenas/crowd-sprite-strip.svg",
+    "arenas/hoop-net-frames.svg",
+    "animations/movement-controller.json"
+  ],
+  "counts": {
+    "actions": 18,
+    "actionFrames": 108,
+    "playerLooks": 12,
+    "uniformKits": 12,
+    "gearItems": 10
+  },
+  "renderer": {
+    "pixelArt": true,
+    "shapeRendering": "crispEdges",
+    "disableImageSmoothing": true,
+    "integerScale": true
+  }
+}
