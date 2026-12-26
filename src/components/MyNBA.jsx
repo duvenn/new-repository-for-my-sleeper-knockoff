@@ -28,7 +28,33 @@ export default function MyNBA({onBack,isDeveloper=false,initialTab='overview',on
  useEffect(()=>{let cancelled=false;cloudLoaded.current=false;if(!supabase||!userId){setCloudStatus('local');return;}setCloudStatus('loading');(async()=>{const localFallback=load();const result=await loadOrMigrateMyNBASave(supabase,userId,localFallback);if(cancelled)return;setUniverse(result.saveState);cloudLoaded.current=true;setCloudStatus('synced');})().catch(error=>{if(cancelled)return;setCloudStatus('error');console.warn('MyNBA cloud load failed; keeping the untouched local franchise save. Cloud autosave is paused until a successful load.',error.message||error);});return()=>{cancelled=true;};},[userId]);
  useEffect(()=>{if(!supabase||!userId||!cloudLoaded.current)return;if(cloudSaveTimer.current)window.clearTimeout(cloudSaveTimer.current);const snapshot={...universe,updatedAt:new Date().toISOString()};cloudSaveTimer.current=window.setTimeout(async()=>{try{await persistMyNBASave(supabase,userId,snapshot);setCloudStatus('synced');setSaveMessage('Franchise saved to the cloud.');}catch(error){setCloudStatus('error');setSaveMessage('Cloud save failed. Your local save is preserved.');console.warn('MyNBA cloud save failed; local save is preserved.',error.message||error);}},900);},[universe,userId]);
  useEffect(()=>{if(!supabase||!userId)return;const flush=()=>{if(cloudSaveTimer.current){window.clearTimeout(cloudSaveTimer.current);cloudSaveTimer.current=null;}if(!cloudLoaded.current)return;persistMyNBASave(supabase,userId,{...latestUniverseRef.current,updatedAt:new Date().toISOString()}).catch(error=>console.warn('MyNBA final save flush failed; local save is preserved.',error.message||error));};window.addEventListener('pagehide',flush);return()=>{window.removeEventListener('pagehide',flush);flush();};},[userId]);
- useEffect(()=>{let cancelled=false;if(!supabase){setPlayerPoolStatus('BUNDLED');setPlayerPool(bundledPlayers);return;}refreshMyNBAPlayerPool(supabase).then(normalized=>{if(cancelled)return;if(normalized.length){setPlayerPool(normalized);setPlayerPoolStatus('UPDATED');}}).catch(error=>{if(!cancelled){setPlayerPoolStatus(readCachedMyNBAPlayerPool().length?'CACHED':'BUNDLED');if(!readCachedMyNBAPlayerPool().length)setPlayerPool(bundledPlayers);console.warn('Using cached or bundled MyNBA player pool because the live pool could not load.',error.message||error);}});return()=>{cancelled=true;};},[]);
+ useEffect(()=>{
+  let cancelled=false,timer=null;
+  if(!supabase){setPlayerPoolStatus('BUNDLED');setPlayerPool(bundledPlayers);return;}
+  const applyPool=rows=>{if(cancelled||!rows?.length)return;setPlayerPool(rows);setPlayerPoolStatus('UPDATED');};
+  const syncSeasonStats=async()=>{
+   try{
+    const {data,error}=await supabase.functions.invoke('sync-nba-data',{body:{source:'mynba'}});
+    if(error)throw error;
+    const latest=await refreshMyNBAPlayerPool(supabase,{force:true});
+    applyPool(latest);
+    if(data?.has_more_stats&&!cancelled)timer=window.setTimeout(syncSeasonStats,6500);
+   }catch(error){
+    if(!cancelled)console.warn('MyNBA live stats sync paused; cached and bundled ratings remain available.',error.message||error);
+   }
+  };
+  refreshMyNBAPlayerPool(supabase).then(rows=>{
+   applyPool(rows);
+   if(!cancelled)timer=window.setTimeout(syncSeasonStats,1800);
+  }).catch(error=>{
+   if(!cancelled){
+    setPlayerPoolStatus(readCachedMyNBAPlayerPool().length?'CACHED':'BUNDLED');
+    if(!readCachedMyNBAPlayerPool().length)setPlayerPool(bundledPlayers);
+    console.warn('Using cached or bundled MyNBA player pool because the live player pool could not load.',error.message||error);
+   }
+  });
+  return()=>{cancelled=true;if(timer)window.clearTimeout(timer);};
+ },[userId]);;
  const team=teamInfo(universe.franchise),roster=useMemo(()=>getTeamRoster(universe.franchise,universe.playerDevelopment,playerPool,universe.playerTransactions),[universe.franchise,universe.playerDevelopment,universe.playerTransactions,playerPool]);
  useEffect(()=>{const images=roster.slice(0,12).map(p=>p.headshotUrl).filter(Boolean);images.forEach(url=>{const image=new Image();image.decoding='async';image.loading='eager';image.src=url;});},[roster]);
  const opponent=useMemo(()=>getUpcomingMatchup(universe),[universe.franchise,universe.day,universe.phase,universe.playoffs?.roundIndex]),opponentCode=opponent.home===universe.franchise?opponent.away:opponent.home;
