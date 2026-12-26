@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ratingOf,rarityOf,fitsPosition,packTierForRoll,PACK_TYPES,rarityBounds,assignCardToLineup,
-  canSellCard,sellCardValue,packCostFor
+  canSellCard,sellCardValue,packCostFor,buildEditionPool,cardKey,cardRating,drawPack
 } from '../src/lib/myteamRules.js';
 
 test('player ratings are normalized to the 55–99 card scale',()=>{
@@ -27,8 +27,8 @@ test('card rarity boundaries create a five-tier collection ladder',()=>{
 });
 
 test('pack market prices, card counts and base odds are consistent',()=>{
-  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.cost),[250,750,1500,1800,2200]);
-  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.count),[3,5,5,5,6]);
+  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.cost),[250,750,1500,1800,2200,900,900,4000]);
+  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.count),[3,5,5,5,6,4,4,3]);
   for(const pack of Object.values(PACK_TYPES)){
     assert.equal(Object.values(pack.odds).reduce((sum,value)=>sum+value,0),100);
     assert.equal(Object.values(pack.guarantee.odds).reduce((sum,value)=>sum+value,0),100);
@@ -100,4 +100,43 @@ test('private beta MyTeam packs are free but public catalog pricing stays intact
     assert.equal(packCostFor(packId,'tester'),0);
     assert.equal(packCostFor(packId,'public'),PACK_TYPES[packId].cost);
   }
+});
+
+// Mirrors production: 530 players, nobody rated above 88.
+const livePool=Array.from({length:530},(_,i)=>({id:'p'+i,name:'Player '+i,position:['PG','SG','SF','PF','C'][i%5],overall:i<15?88-Math.floor(i/2):i<93?79-Math.floor((i-15)/8):Math.max(59,69-Math.floor((i-93)/40))}));
+
+test('every rarity can be pulled even though no live player is rated 90+',()=>{
+  const editions=buildEditionPool(livePool);
+  for(const [tier,cards] of Object.entries(editions)){
+    assert.ok(cards.length>=5,tier+' has cards');
+    for(const card of cards)assert.equal(rarityOf(card.ovr),tier);
+  }
+});
+
+test('packs always honour their guarantee and never repeat a player',()=>{
+  const order=['BRONZE','SILVER','GOLD','DIAMOND','GALAXY'];
+  for(const [id,pack] of Object.entries(PACK_TYPES))for(let n=0;n<300;n++){
+    const cards=drawPack(livePool,id);
+    assert.equal(cards.length,pack.count);
+    assert.ok(order.indexOf(cards[0].rarity)>=order.indexOf(pack.guarantee.min),id+' guarantee');
+    assert.equal(new Set(cards.map(card=>card.player.id)).size,cards.length);
+    for(const card of cards){
+      assert.equal(rarityOf(card.ovr),card.rarity);
+      if(pack.positions)assert.ok(pack.positions.includes(card.player.position));
+    }
+  }
+});
+
+test('pulled rarities match the published odds',()=>{
+  const tally={};let total=0;
+  for(let n=0;n<6000;n++)for(const card of drawPack(livePool,'pro').slice(1)){tally[card.rarity]=(tally[card.rarity]||0)+1;total++;}
+  for(const [tier,odds] of Object.entries(PACK_TYPES.pro.odds))assert.ok(Math.abs(tally[tier]/total*100-odds)<1.5,tier);
+});
+
+test('duplicates are tracked per edition and old cards keep their player rating',()=>{
+  const first=drawPack(livePool,'pro',{random:()=>0});
+  const owned=new Set(first.map(card=>cardKey({name:card.player.name,id:'other-id'},card.rarity)));
+  assert.ok(drawPack(livePool,'pro',{random:()=>0,owned}).every(card=>card.isDuplicate));
+  assert.equal(cardRating({player:{overall:84}}),84);
+  assert.equal(cardRating({player:{overall:84},ovr:97}),97);
 });
