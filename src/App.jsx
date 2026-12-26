@@ -13,6 +13,8 @@ import MyNBA from './components/MyNBA.jsx';
 import DevConsole from './components/DevConsole.jsx';
 import EventsHub from './components/EventsHub.jsx';
 import WagerMode from './components/WagerMode.jsx';
+import ComingSoonScreen from './components/ComingSoonScreen.jsx';
+import MyTeamPreview from './components/MyTeamPreview.jsx';
 
 
 const NAV=[['menu','MyLEAGUE Home',Home],['events','Events',CalendarDays],['home','Overview',Activity],['matchups','Matchups',CalendarDays],['roster','Roster',Users],['players','Players',Search],['league','League',Trophy]];
