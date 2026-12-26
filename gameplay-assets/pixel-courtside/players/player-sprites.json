@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "frameWidth": 32,
+  "frameHeight": 40,
+  "columns": 4,
+  "rows": 9,
+  "frames": [
+    {
+      "action": "idle",
+      "frame": 0,
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "idle",
+      "frame": 1,
+      "x": 32,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "idle",
+      "frame": 2,
+      "x": 64,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "idle",
+      "frame": 3,
+      "x": 96,
+      "y": 0,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dribble",
+      "frame": 0,
+      "x": 0,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dribble",
+      "frame": 1,
+      "x": 32,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dribble",
+      "frame": 2,
+      "x": 64,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dribble",
+      "frame": 3,
+      "x": 96,
+      "y": 40,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "crossover",
+      "frame": 0,
+      "x": 0,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "crossover",
+      "frame": 1,
+      "x": 32,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "crossover",
+      "frame": 2,
+      "x": 64,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "crossover",
+      "frame": 3,
+      "x": 96,
+      "y": 80,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "pass",
+      "frame": 0,
+      "x": 0,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "pass",
+      "frame": 1,
+      "x": 32,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "pass",
+      "frame": 2,
+      "x": 64,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "pass",
+      "frame": 3,
+      "x": 96,
+      "y": 120,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "shoot",
+      "frame": 0,
+      "x": 0,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "shoot",
+      "frame": 1,
+      "x": 32,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "shoot",
+      "frame": 2,
+      "x": 64,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "shoot",
+      "frame": 3,
+      "x": 96,
+      "y": 160,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "layup",
+      "frame": 0,
+      "x": 0,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "layup",
+      "frame": 1,
+      "x": 32,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "layup",
+      "frame": 2,
+      "x": 64,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "layup",
+      "frame": 3,
+      "x": 96,
+      "y": 200,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dunk",
+      "frame": 0,
+      "x": 0,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dunk",
+      "frame": 1,
+      "x": 32,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dunk",
+      "frame": 2,
+      "x": 64,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "dunk",
+      "frame": 3,
+      "x": 96,
+      "y": 240,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "defend",
+      "frame": 0,
+      "x": 0,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "defend",
+      "frame": 1,
+      "x": 32,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "defend",
+      "frame": 2,
+      "x": 64,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "defend",
+      "frame": 3,
+      "x": 96,
+      "y": 280,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "block",
+      "frame": 0,
+      "x": 0,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "block",
+      "frame": 1,
+      "x": 32,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "block",
+      "frame": 2,
+      "x": 64,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    },
+    {
+      "action": "block",
+      "frame": 3,
+      "x": 96,
+      "y": 320,
+      "width": 32,
+      "height": 40
+    }
+  ],
+  "actions": {
+    "idle": {
+      "row": 0,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "dribble": {
+      "row": 1,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "crossover": {
+      "row": 2,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "pass": {
+      "row": 3,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "shoot": {
+      "row": 4,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "layup": {
+      "row": 5,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dunk": {
+      "row": 6,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "defend": {
+      "row": 7,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": true
+    },
+    "block": {
+      "row": 8,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "note": "Original pixel-art sprite sheet; four frames per action. Palette recoloring can be applied to jersey and skin colors."
+}
