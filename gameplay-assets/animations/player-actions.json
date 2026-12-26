@@ -104,6 +104,77 @@
       "loop": true,
       "blendInMs": 90,
       "blendOutMs": 120
+    },
+    "pass": {
+      "frames": [
+        {
+          "sprite": "../players/actions/pass.svg",
+          "durationMs": 340
+        }
+      ],
+      "loop": false,
+      "blendInMs": 90,
+      "blendOutMs": 130
+    },
+    "rebound": {
+      "frames": [
+        {
+          "sprite": "../players/actions/rebound.svg",
+          "durationMs": 420
+        }
+      ],
+      "loop": false,
+      "blendInMs": 80,
+      "blendOutMs": 140
+    },
+    "steal": {
+      "frames": [
+        {
+          "sprite": "../players/actions/steal.svg",
+          "durationMs": 300
+        }
+      ],
+      "loop": false,
+      "blendInMs": 70,
+      "blendOutMs": 120
+    },
+    "screen": {
+      "frames": [
+        {
+          "sprite": "../players/actions/screen.svg",
+          "durationMs": 520
+        }
+      ],
+      "loop": true,
+      "blendInMs": 120,
+      "blendOutMs": 160
+    },
+    "sprint": {
+      "frames": [
+        {
+          "sprite": "../players/actions/sprint.svg",
+          "durationMs": 190
+        },
+        {
+          "sprite": "../players/actions/sprint.svg",
+          "durationMs": 190,
+          "mirror": true
+        }
+      ],
+      "loop": true,
+      "blendInMs": 80,
+      "blendOutMs": 110
+    },
+    "boxOut": {
+      "frames": [
+        {
+          "sprite": "../players/actions/box-out.svg",
+          "durationMs": 460
+        }
+      ],
+      "loop": true,
+      "blendInMs": 100,
+      "blendOutMs": 140
     }
   }
 }
