@@ -18,7 +18,7 @@ import MyTeam from './components/MyTeam.jsx';
 import UpdateNotice from './components/UpdateNotice.jsx';
 import MyCareerPreview from './components/MyCareerPreview.jsx';
 import AppSettings from './components/AppSettings.jsx';
-import {DEVELOPER_USER_ID} from './lib/dev.js';
+import {isDeveloperAccount} from './lib/dev.js';
 import {migrateExistingLocalMyNBASave} from './lib/mynbaCloud.js';
 
 
@@ -75,7 +75,7 @@ function App(){
  const [session,setSession]=useState(null),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[demo,setDemo]=useState(false),[authMode,setAuthMode]=useState('signup');
  const [state,setState]=useState(loadDemo),[leagues,setLeagues]=useState([]),[activeLeague,setActiveLeague]=useState(null),[page,setPage]=useState('menu'),[modal,setModal]=useState(null),[toast,setToast]=useState(''),[busy,setBusy]=useState(false),[mobile,setMobile]=useState(false);
  const [intro,setIntro]=useState(false),[testMode,setTestMode]=useState(false),[mynbaTab,setMynbaTab]=useState('overview');
- const isDeveloper=session?.user?.id===DEVELOPER_USER_ID||session?.user?.app_metadata?.role==='developer';
+ const isDeveloper=isDeveloperAccount(session?.user);
  const isTester=session?.user?.app_metadata?.role==='tester';
  const hasEarlyAccess=isDeveloper||isTester;
  const APP_RELEASE='0.7.0';
