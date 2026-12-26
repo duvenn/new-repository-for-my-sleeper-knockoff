@@ -3,7 +3,7 @@ import {fakePool} from './pool.js';
 import {CODES,DEADLINE_DAY,confOf,divisionOf,scheduleFor,standings} from '../src/lib/gm/league.js';
 import * as S from '../src/lib/gm/season.js';import * as M from '../src/lib/gm/market.js';
 import {alive,answerCall,openCall} from '../src/lib/gm/story.js';
-import {boxAt} from '../src/lib/gm/game.js';import {takeoverSetup,finishTakeover} from '../src/lib/gm/takeover.js';
+import {boxAt} from '../src/lib/gm/game.js';import {startTakeover,takeoverSetup,finishTakeover} from '../src/lib/gm/takeover.js';
 import {createCourt,simCourt} from '../src/lib/court.js';
 import * as Save from '../src/lib/gm/save.js';import {migrate} from '../src/lib/gm/migrate.js';
 import {addToFranchise,makeCreated} from '../src/lib/createdPlayers.js';
@@ -66,10 +66,13 @@ test('phone calls change something, and go away if nobody answers',()=>{
  let s=start('BOS'),call=null;for(let i=0;i<120&&!call;i++){s=S.advance(s,1);call=openCall(s);}assert.ok(call,'the phone rings within a season');
  const done=answerCall(s,call.id,0);assert.notEqual(done,s);assert.equal(openCall(done)?.id===call.id,false);assert.equal(openCall({...s,day:call.day+20}),null);
 });
-test('taking over keeps the first three quarters and finishes at the target',()=>{
- const got=S.prepareWatch(start('BOS')),g=got.game,index=g.playByPlay.findIndex(p=>p.quarter===4),setup=takeoverSetup(got.state,g,index),court=createCourt({you:setup.you,cpu:setup.cpu,target:setup.target,sharp:setup.sharp});court.score={you:setup.score.you,cpu:setup.score.cpu};simCourt(court);
- const out=finishTakeover(g,setup,court);assert.ok(Math.max(out.homeScore,out.awayScore)>=setup.target);assert.equal(sum(out.homePlayers,'pts'),out.homeScore);assert.equal(sum(out.awayPlayers,'pts'),out.awayScore);
- const at=boxAt(g,index);assert.ok(out.homeScore>=at.home&&out.awayScore>=at.away);const next=S.advance(got.state,'game',{result:out});assert.equal(next.games[0].homeScore,out.homeScore);
+test('a franchise game can move to the court at any moment, and the box score still adds up',()=>{
+ const got=S.prepareWatch(start('BOS')),g=got.game;
+ for(const index of [0,g.playByPlay.findIndex(p=>p.quarter===4)]){
+  const setup=takeoverSetup(got.state,g,index),court=createCourt({you:setup.you,cpu:setup.cpu,bench:setup.bench,timed:setup.timed,real:true,full:true,sharp:setup.sharp});startTakeover(court,setup);simCourt(court);assert.equal(court.over.why,'time');
+  const out=finishTakeover(g,setup,court);assert.equal(sum(out.homePlayers,'pts'),out.homeScore);assert.equal(sum(out.awayPlayers,'pts'),out.awayScore);for(const side of ['home','away']){assert.equal(out.quarterScores[side].reduce((a,b)=>a+b,0),out[side+'Score'],side+' quarters');for(const p of out[side+'Players']){assert.ok(p.fgm<=p.fga&&p.threes<=p.threeAtt&&p.fgm>=p.threes,p.name);}const minutes=sum(out[side+'Players'],'minutes');assert.ok(minutes>225&&minutes<310,side+' '+minutes);}
+  const at=boxAt(g,index);assert.ok(out.homeScore>=at.home&&out.awayScore>=at.away);assert.ok(out.homeScore>70&&out.homeScore<175,String(out.homeScore));const next=S.advance(got.state,'game',{result:out});assert.equal(next.games[0].homeScore,out.homeScore);
+ }
 });
 test('created players only join the save they are added to',()=>{
  let s=start('LAL');const spare=M.rosterOf(s,'LAL').at(-1);s=M.release(s,spare.id);const p=makeCreated({name:'Kev Duvenn',overall:88,position:'PG'}),before=JSON.stringify(s),after=addToFranchise(s,p);

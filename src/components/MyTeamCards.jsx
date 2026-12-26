@@ -1,11 +1,11 @@
-import React,{memo,useEffect,useRef,useState} from 'react';
-import {Crown,Flame,Gem,Gift,Hexagon,PartyPopper,Rocket,Search,Shield,Snowflake,Sparkles,Star,Target,TreePine,Trophy,Users,Zap} from 'lucide-react';
-import Jersey from './Jersey.jsx';
+import React,{memo,startTransition,useEffect,useRef,useState} from 'react';
 import {cardArt} from '../lib/cardArt.js';
 import {faceUrl} from '../lib/faces.js';
-import {legendFace} from '../data/legends.js';
 import {TEAM_COLORS} from '../lib/teamColors.js';
-import {PACK_TYPES,RARITY_EDITIONS,SERIES,cardRating} from '../lib/myteamRules.js';
+import {PACK_TYPES,RARITIES,SERIES,cardRating,packStar} from '../lib/myteamRules.js';
+import {TYPES,seasonLabel,teamName} from '../lib/cardLibrary.js';
+import {useLibrary} from '../lib/useLibrary.js';
+import {teamLogo} from '../lib/mynba.js';
 
 const initials=name=>String(name||'NBA').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase();
 // Small first, the full-size original if the small one is missing, then initials.
@@ -14,31 +14,38 @@ export function CardPhoto({url,name,width=200,onGone}){
  return <span className="tc-photo">{src?<img src={src} alt="" loading="lazy" decoding="async" onError={()=>{setFailed(list=>[...list,src]);if(src===url)onGone?.(url);}}/>:<i>{initials(name)}</i>}</span>;
 }
 export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false}){
- const p=card.player,[gone,setGone]=useState(null),art=cardArt(p.name),Tag=as,rarity=card.rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),best=art||photo||p.headshotUrl||legendFace(p),face=best===gone?null:best,[main]=TEAM_COLORS[p.team]||['#3a3a48'],last=rest.join(' ')||first;
- return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+', '+ovr+' overall, '+rarity.toLowerCase()+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(ovr>=99?' is-99':'')+(series?' series-'+series.id:'')+(missing?' missing':'')+(face?'':' no-face')}>
-  <span className="tc-back" aria-hidden="true">{ovr}</span>
-  {face?<CardPhoto url={face} name={p.name} width={compact?260:480} onGone={p.number!==undefined?setGone:undefined}/>:p.number!==undefined?<Jersey className="tc-jersey" team={p.team} number={p.number} name={p.name}/>:<CardPhoto name={p.name}/>}
-  <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span><span className="tc-team">{p.team}</span>
+ const p=card.player,art=cardArt(p.name),Tag=as,rarity=card.rarity,tier=RARITIES[rarity]?.name||rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=art||photo||p.headshotUrl,[main,trim]=TEAM_COLORS[p.team]||['#3a3a48','#fff'],last=rest.join(' ')||first,season=Number(p.season)||0,kind=TYPES[card.type]?.[0];
+ return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+(season?', '+seasonLabel(season):'')+' '+teamName(p.team)+', '+ovr+' overall, '+tier+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main,'--trim':trim}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(series?' foil series-'+series.id:'')+(missing?' missing':'')+(art?' has-art':'')}>
+  {!(missing&&compact)&&<span className="tc-fx" aria-hidden="true"/>}<span className="tc-back" aria-hidden="true">{ovr}</span>
+  <CardPhoto url={face} name={p.name} width={compact?260:480}/>
+  <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span><span className="tc-team"><b>{p.team}</b>{season>0&&<small>{seasonLabel(season).slice(2)}</small>}</span>
   <span className="tc-plate"><small>{rest.length?first:'\u00a0'}</small><b style={{fontSize:Math.min(13.4,142/Math.max(1,last.length))+'cqw'}}>{last}</b></span>
-  <span className="tc-edition">{series?series.name:rarity}<i>{series?rarity:RARITY_EDITIONS[rarity]}</i></span>
+  <span className="tc-edition"><b>{series?series.name:tier}</b><i>{series?tier:kind&&kind!=='SEASON'?kind:teamName(p.team)}</i></span>
+  {missing&&<span className="tc-shade" aria-hidden="true"/>}
  </Tag>;
 });
-// Draws a page of cards, then another as you get near the end, so a huge collection opens instantly.
-export function CardGrid({cards,photoFor,onPick,isMissing}){
- const PAGE=30,[count,setCount]=useState(PAGE),end=useRef(null);
- useEffect(()=>setCount(PAGE),[cards]);
+// One block of the grid. Blocks already on the page are left alone when the next one is added.
+const CardBlock=memo(function CardBlock({cards,from,to,photoFor,onPick,isMissing}){
+ return cards.slice(from,to).map(card=><PlayerCard key={card.id} card={card} photo={photoFor(card)} compact onPick={onPick} missing={isMissing?.(card)||false}/>);
+});
+// Draws a page of cards, then a few more at a time as you get near the end, so a huge collection opens instantly and scrolls smoothly.
+export function CardGrid({cards,photoFor,onPick,isMissing,listKey=''}){
+ const PAGE=24,MORE=12,[{key,count},setShown]=useState({key:listKey,count:PAGE}),end=useRef(null);
+ // A new search or filter starts from the top. Selling a card does not.
+ if(key!==listKey)setShown({key:listKey,count:PAGE});
  useEffect(()=>{
   if(count>=cards.length||!end.current)return;
-  const watch=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))setCount(value=>value+PAGE);},{rootMargin:'1400px'});
+  const watch=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))startTransition(()=>setShown(was=>({...was,count:was.count+MORE})));},{rootMargin:'1800px'});
   watch.observe(end.current);return()=>watch.disconnect();
  },[count,cards]);
- return <><div className="mt-grid">{cards.slice(0,count).map(card=><PlayerCard key={card.id} card={card} photo={photoFor(card)} compact onPick={onPick} missing={isMissing?.(card)||false}/>)}</div>{count<cards.length&&<div ref={end} className="mt-more">Showing {count} of {cards.length}</div>}</>;
+ return <><div className="mt-grid">{Array.from({length:Math.ceil(Math.min(count,cards.length)/MORE)},(_,i)=><CardBlock key={i} cards={cards} from={i*MORE} to={(i+1)*MORE} photoFor={photoFor} onPick={onPick} isMissing={isMissing}/>)}</div>{count<cards.length&&<div ref={end} className="mt-more">Showing {count} of {cards.length}</div>}</>;
 }
-const MARK={frostbite:Snowflake,christmascheer:Gift,newyearspecial:Sparkles,christmas:TreePine,newyears:PartyPopper,legends:Crown,legendchance:Crown,sharpshooter:Target,rimrattlers:Flame,scouting:Search,pro:Hexagon,backcourt:Zap,frontcourt:Shield,startingfive:Users,elite:Gem,primetime:Star,galaxy:Rocket,perfect99:Trophy};
+// The front of a pack: its own colors and pattern, and the best player who can really come out of it.
 export function PackArt({type,small=false}){
- const pack=PACK_TYPES[type]||PACK_TYPES.pro,[lead,...rest]=pack.name.replace(' PACK','').split(' '),Icon=MARK[pack.id]||Hexagon;
- return <span className={'pk pk-'+pack.id+(small?' small':'')} aria-hidden="true">
-  <span className="pk-crimp"/><span className="pk-rays"/><span className="pk-mark"><Icon strokeWidth={1.4}/></span><span className="pk-shine"/>
-  <span className="pk-title"><b>{lead}</b>{rest.length>0&&<b>{rest.join(' ')}</b>}</span><span className="pk-count">{pack.count===1?'1 card':pack.count+' cards'}</span><span className="pk-crimp low"/>
+ const {library}=useLibrary(),pack=PACK_TYPES[type]||PACK_TYPES.tipoff,star=packStar(library,pack.id),words=pack.name.split(' '),lines=words.length>2?[words.slice(0,-1).join(' '),words.at(-1)]:words,room=Math.max(...lines.map(line=>line.length)),[a,b]=TEAM_COLORS[pack.franchise]||[];
+ return <span className={'pk lk-'+pack.look+(small?' small':'')} style={a?{'--a':a,'--c':b}:undefined} aria-hidden="true">
+  <span className="pk-crimp"/><span className="pk-bg"/>{pack.franchise&&<img className="pk-logo" src={teamLogo(pack.franchise)} alt="" decoding="async"/>}
+  {star&&<CardPhoto url={star.player.headshotUrl} name={star.player.name} width={350}/>}
+  <span className="pk-shine"/><span className="pk-title">{lines.map(line=><b key={line} style={{fontSize:Math.min(23,150/Math.max(4,room))+'cqw'}}>{line}</b>)}</span><span className="pk-count">{pack.count===1?'1 card':pack.count+' cards'}</span><span className="pk-crimp low"/>
  </span>;
 }

@@ -48,3 +48,28 @@ test('two people can play at once, and neither side has an edge',()=>{
   wins+=s.over?.winner==='you';}
  assert.ok(wins>N*.3&&wins<N*.7,String(wins));
 });
+
+const still=(s,ticks,input={x:0,y:0})=>{const me=()=>s.P[s.ctrl];let id=me().id,at={...C.worldOf(s,me())},worst=0;for(let i=0;i<ticks&&s.phase!=='over';i++){C.stepCourt(s,1/60,input);const now=C.worldOf(s,me());if(me().id!==id){id=me().id;at={...now};continue;}if(!me().shot&&me().dash<=0)worst=Math.max(worst,Math.hypot(now.x-at.x,now.y-at.y)-2);else at={...now};}return worst;};
+test('your player only moves when you move him: let go of the stick and he stays there, on offense, defense and dead balls',()=>{
+ for(const first of ['you','cpu'])for(let seed=1;seed<7;seed++){const s=C.createCourt({you:five(85),cpu:five(85),full:true,first,random:seeded(seed)});for(let i=0;i<90;i++)C.stepCourt(s,1/60,{x:0,y:0});
+  // Bodies still bump, so a few feet over a whole minute is fine. Walking back on defense would be dozens.
+  let drift=0;for(let k=0;k<12;k++)drift=Math.max(drift,still(s,120));assert.ok(drift<5,first+' '+seed+' drifted '+drift.toFixed(1));}
+});
+test('holding the stick goes that way in every phase of the game, even right after a basket',()=>{
+ const s=C.createCourt({you:five(85),cpu:five(85),full:true,first:'cpu',random:seeded(12)});let tried=0;for(let i=0;i<60*90&&s.phase!=='over';i++){const input={x:Math.sin(i/70)>0?1:-1,y:0},me=s.P[s.ctrl],before=C.worldOf(s,me).x,id=me.id,phase=s.phase;C.stepCourt(s,1/60,input);if(phase==='dead'&&s.phase==='dead'&&s.P[s.ctrl].id===id){const now=C.worldOf(s,s.P[s.ctrl]).x;if(Math.sign(s.P[s.ctrl].vx)*C.facing(s)===input.x){tried++;assert.ok((now-before)*input.x>=-.01);}}}
+ assert.ok(tried>20,'moved during dead balls '+tried);
+});
+test('a game with a clock plays four quarters, keeps score by quarter, and goes to overtime when it is tied',()=>{
+ let overtimes=0;for(let seed=1;seed<=24;seed++){const s=C.simCourt(C.createCourt({you:five(85),cpu:five(85),full:true,timed:{quarters:4,length:40},random:seeded(seed)}));assert.equal(s.over.why,'time');assert.notEqual(s.score.you,s.score.cpu);assert.equal(s.over.winner,s.score.you>s.score.cpu?'you':'cpu');assert.ok(s.time.q>=4);if(s.time.q>4)overtimes++;
+  for(const side of ['you','cpu'])assert.equal(s.time.lines[side].reduce((a,b)=>a+b,0),s.score[side]);assert.equal(s.events.filter(e=>e.kind==='quarter').length,s.time.q);}
+ assert.ok(overtimes>0,'some of them were tied');
+});
+test('benches check in, nobody plays twice, and every point belongs to somebody',()=>{
+ const bench=n=>five(76).map((c,i)=>({...c,id:n+i,share:.3})),s=C.simCourt(C.createCourt({you:five(85).map(c=>({...c,share:.6})),cpu:five(85).map(c=>({...c,share:.6})),bench:{you:bench('yb'),cpu:bench('cb')},full:true,real:true,timed:{quarters:4,length:300,rate:1.75},random:seeded(4)})),lines=C.everyLine(s);
+ assert.equal(lines.length,20);assert.ok(s.events.some(e=>e.kind==='sub'));for(const side of ['you','cpu']){const mine=lines.filter(l=>l.side===side);assert.equal(mine.reduce((n,l)=>n+l.row.pts,0),s.score[side]);assert.equal(new Set(mine.map(l=>l.card)).size,10);const played=mine.reduce((n,l)=>n+l.mins,0)/5,clock=s.time.of*s.time.len+(s.time.q-4)*s.time.ot;assert.ok(Math.abs(played-clock)<2,played+' '+clock);assert.ok(mine.filter(l=>!l.on||l.mins>0).length>5);}
+});
+test('a timeout stops play, costs one, and gives you your legs back',()=>{
+ const s=C.createCourt({you:five(85),cpu:five(85),full:true,first:'you',timed:{quarters:4,length:120},random:seeded(2)});while(!(s.phase==='live'&&s.side==='you'&&s.ball.s==='held'))C.stepCourt(s,1/60,{x:0,y:0});s.P.forEach(p=>{p.en=20;});assert.equal(C.callTimeout(s,'cpu'),false,'only the team with the ball');
+ assert.equal(C.callTimeout(s,'you'),true);assert.equal(s.time.outs.you,2);assert.equal(s.phase,'dead');assert.ok(s.P[0].en>=60);const left=s.time.left;for(let i=0;i<60;i++)C.stepCourt(s,1/60,{x:0,y:0});assert.equal(s.time.left,left,'the clock waits');while(s.phase!=='live')C.stepCourt(s,1/60,{x:0,y:0});assert.equal(s.side,'you');
+ const plain=C.createCourt({you:five(85),cpu:five(85),full:true});assert.equal(C.callTimeout(plain,'you'),false);
+});

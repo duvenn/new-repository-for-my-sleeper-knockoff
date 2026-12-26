@@ -1,19 +1,23 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {Clapperboard,Dices,Eye,FlaskConical,Gamepad2,PartyPopper,Send,Volume2} from 'lucide-react';
+import {Clapperboard,Dices,Eye,FlaskConical,Gamepad2,Gauge,PackageOpen,PartyPopper,Send,Volume2} from 'lucide-react';
 import Intro from './Intro.jsx';
 import ScreenFx,{FX} from './ScreenFx.jsx';
 import VaultGame from './VaultGame.jsx';
+import CourtGame from './CourtGame.jsx';
+import PackOpening from './PackOpening.jsx';
 import {CardPhoto,PlayerCard} from './MyTeamCards.jsx';
-import {MODS} from '../lib/court.js';
+import {MODS,createCourt,everyLine,simCourt} from '../lib/court.js';
+import {fpsOn,toggleFps} from '../lib/fps.js';
+import {seasonTeams,teamTitle} from '../lib/seasonTeams.js';
 import {LEVELS,buildOpponent,emptyRecord} from '../lib/myteamGame.js';
-import {PACK_TYPES,POSITIONS,SERIES,rarityOf} from '../lib/myteamRules.js';
-import {LEGENDS} from '../data/legends.js';
-import {readCachedMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
+import {PACK_TYPES,POSITIONS,RARITIES,RARITY_ORDER,SERIES,openVaultPack,rarityOf,realOdds,sellCardValue} from '../lib/myteamRules.js';
+import {cleanName,seasonLabel,teamName} from '../lib/cardLibrary.js';
+import {useLibrary} from '../lib/useLibrary.js';
 import {isLive,timeLeft} from '../lib/liveEvents.js';
 import {SOUND_NAMES,sfx} from '../lib/sound.js';
 
-export const labelOf=(kind,payload)=>kind==='odds'?payload.multiplier+'x Diamond and Galaxy odds':kind==='double'?payload.multiplier+'x credits':kind==='mod'?MODS[payload.mod]?.name||payload.mod:kind==='fx'?FX[payload.fx]?.name||payload.fx:kind==='pack'?payload.quantity+' '+(PACK_TYPES[payload.pack]?.name||payload.pack):kind==='credits'?Number(payload.amount).toLocaleString()+' credits':'“'+payload.text+'”';
-const WHEEL=[['fx',{fx:'confetti'},5],['credits',{amount:1000},60],['mod',{mod:'bighead'},30],['pack',{pack:'pro',quantity:1},60],['double',{multiplier:2},30],['fx',{fx:'disco'},5],['pack',{pack:'galaxy',quantity:1},30],['mod',{mod:'moon'},30],['credits',{amount:5000},60],['odds',{multiplier:3},30]];
+export const labelOf=(kind,payload)=>kind==='odds'?payload.multiplier+'x Diamond and better odds':kind==='double'?payload.multiplier+'x credits':kind==='mod'?MODS[payload.mod]?.name||payload.mod:kind==='fx'?FX[payload.fx]?.name||payload.fx:kind==='pack'?payload.quantity+' '+(PACK_TYPES[payload.pack]?.name||payload.pack):kind==='credits'?Number(payload.amount).toLocaleString()+' credits':'“'+payload.text+'”';
+const WHEEL=[['fx',{fx:'confetti'},5],['credits',{amount:1000},60],['mod',{mod:'bighead'},30],['pack',{pack:'tipoff',quantity:1},60],['double',{multiplier:2},30],['fx',{fx:'disco'},5],['pack',{pack:'galaxychase',quantity:1},30],['mod',{mod:'moon'},30],['credits',{amount:5000},60],['odds',{multiplier:3},30]];
 const WHEEL_COLORS=['#ff3b50','#7a2fa8','#1d5f8a','#c98a16','#2f7d4f','#a81f33','#5b2a86','#2c7fb8','#c2410c','#8a4a86'];
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const THEATER=[['boot','App opening'],['dev','Dev opening'],['mynba','MyFranchise'],['myteam','HardwoodVault'],['mycareer','Road to the Ring'],['fantasy','Fantasy']];
@@ -37,39 +41,74 @@ function Party({supabase,live}){
    <h3>Game twists, live court games</h3><div className="dp-tiles">{Object.values(MODS).map(mod=>tile('mod'+mod.id,mod.name,mod.text,[['mod',{mod:mod.id},minutes]]))}{[2,3,5].map(value=>tile('x'+value,value+'x credits','Every HardwoodVault win pays more',[['double',{multiplier:value},minutes]]))}</div>
    <button type="button" className={'dp-chaos'+(armed==='chaos'?' armed':'')} disabled={!!busy} onClick={()=>tap('chaos',chaos())}><b>{armed==='chaos'?'Tap again. No going back':'Chaos button'}</b><small>A random effect, two twists and extra credits, all at once</small></button>
    {running.length>0&&<button type="button" className="ui-btn ghost" disabled={!!busy} onClick={()=>stop()}>Stop everything ({running.length})</button>}</section>
-  <section className="ui-panel dp-wheel"><header className="ui-head"><h2><Dices size={20}/> Drop wheel</h2></header><div className="dp-round"><i aria-hidden="true"/><svg viewBox="-100 -100 200 200" style={{transform:'rotate('+spin.turn+'deg)'}} className={spin.moving?'go':''} aria-hidden="true">{WHEEL.map(([kind,payload],i)=>{const a=(i*size-90)*Math.PI/180,b=((i+1)*size-90)*Math.PI/180,mid=(i+.5)*size;return <g key={i}><path fill={WHEEL_COLORS[i]} d={`M0 0L${Math.cos(a)*98} ${Math.sin(a)*98}A98 98 0 0 1 ${Math.cos(b)*98} ${Math.sin(b)*98}Z`}/><text transform={`rotate(${mid}) translate(0 -58) rotate(90)`} textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff">{labelOf(kind,payload).replace(' Diamond and Galaxy',' rare')}</text></g>;})}<circle r="17" fill="#0d0c12"/></svg></div>
+  <section className="ui-panel dp-wheel"><header className="ui-head"><h2><Dices size={20}/> Drop wheel</h2></header><div className="dp-round"><i aria-hidden="true"/><svg viewBox="-100 -100 200 200" style={{transform:'rotate('+spin.turn+'deg)'}} className={spin.moving?'go':''} aria-hidden="true">{WHEEL.map(([kind,payload],i)=>{const a=(i*size-90)*Math.PI/180,b=((i+1)*size-90)*Math.PI/180,mid=(i+.5)*size;return <g key={i}><path fill={WHEEL_COLORS[i]} d={`M0 0L${Math.cos(a)*98} ${Math.sin(a)*98}A98 98 0 0 1 ${Math.cos(b)*98} ${Math.sin(b)*98}Z`}/><text transform={`rotate(${mid}) translate(0 -58) rotate(90)`} textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff">{labelOf(kind,payload).replace(' Diamond and better',' rare')}</text></g>;})}<circle r="17" fill="#0d0c12"/></svg></div>
    <p role="status">{spin.moving?'Spinning…':won?labelOf(won[0],won[1]):'Spin for something to send everyone.'}</p><div className="rr-row"><button type="button" className="ui-btn ghost" disabled={spin.moving} onClick={roll}>Spin</button><button type="button" className="ui-btn" disabled={!won||!!busy} onClick={()=>tap('wheel',[won])}><Send size={17}/>{armed==='wheel'?'Tap again to send':'Send it'}</button></div></section>
   {preview&&<ScreenFx preview kind={preview} onClose={()=>setPreview(null)}/>}</>;
 }
-function Sandbox({pool}){
+const teamsFor=(library,kind,slots)=>buildOpponent(library,{rating:kind==='stars'?97:kind==='good'?86:70,sharp:0,reward:0,name:''},Math.random,slots).map((card,i)=>({...card,id:'you-'+i}));
+function Sandbox({library}){
  const [level,setLevel]=useState('allstar'),[mods,setMods]=useState([]),[team,setTeam]=useState('stars'),[size,setSize]=useState(5),[game,setGame]=useState(null);
- const start=()=>{const slots=size===3?['PG','SF','C']:POSITIONS;let lineup;if(team==='legends'){const used=new Set();lineup=slots.map((slot,i)=>{const player=pick(LEGENDS.filter(p=>p.position===slot&&!used.has(p.id)));used.add(player.id);return {id:'you-'+i,player,ovr:player.overall,rarity:rarityOf(player.overall)};});}else lineup=buildOpponent(pool,{rating:team==='stars'?97:72,sharp:0,reward:0,name:''},Math.random,slots).map((card,i)=>({...card,id:'you-'+i}));setGame({id:Date.now(),lineup,slots,level,mods});};
+ const start=()=>{const slots=size===3?['PG','SF','C']:POSITIONS;setGame({id:Date.now(),lineup:teamsFor(library,team,slots),slots,level,mods,timed:size===5?{quarters:4,length:60}:null});};
  return <section className="ui-panel dp"><header className="ui-head"><h2><Gamepad2 size={20}/> Sandbox game</h2></header><p>Only on your screen. Nothing is saved and no credits are paid.</p>
-  <div className="dp-row"><div className="ui-seg" role="group" aria-label="Your team">{[['stars','Superstars'],['legends','Legends'],['bench','Bench guys']].map(([id,name])=><button type="button" key={id} className={team===id?'active':''} aria-pressed={team===id} onClick={()=>setTeam(id)}>{name}</button>)}</div><div className="ui-seg" role="group" aria-label="Size">{[5,3].map(n=><button type="button" key={n} className={size===n?'active':''} aria-pressed={size===n} onClick={()=>setSize(n)}>{n} on {n}</button>)}</div></div>
+  <div className="dp-row"><div className="ui-seg" role="group" aria-label="Your team">{[['stars','Superstars'],['good','Starters'],['bench','Bench guys']].map(([id,name])=><button type="button" key={id} className={team===id?'active':''} aria-pressed={team===id} onClick={()=>setTeam(id)}>{name}</button>)}</div><div className="ui-seg" role="group" aria-label="Size">{[5,3].map(n=><button type="button" key={n} className={size===n?'active':''} aria-pressed={size===n} onClick={()=>setSize(n)}>{n} on {n}</button>)}</div></div>
   <div className="ui-seg" role="group" aria-label="CPU level">{Object.values(LEVELS).map(item=><button type="button" key={item.id} className={level===item.id?'active':''} aria-pressed={level===item.id} onClick={()=>setLevel(item.id)}>{item.name}</button>)}</div>
   <div className="dp-chips">{Object.values(MODS).map(mod=>{const on=mods.includes(mod.id);return <button type="button" key={mod.id} className={on?'on':''} aria-pressed={on} onClick={()=>setMods(list=>on?list.filter(id=>id!==mod.id):[...list,mod.id])}>{mod.name}</button>;})}</div>
-  <button type="button" className="ui-btn" onClick={start}>Play</button>
-  {game&&<VaultGame key={game.id} lineup={game.lineup} pool={pool} level={game.level} slots={game.slots} target={game.slots.length===3?11:15} mods={game.mods} record={emptyRecord()} photoFor={card=>card.player.headshotUrl} settle={()=>({record:emptyRecord(),credits:0,pack:null,note:'Sandbox game. Nothing was saved.'})} onFinish={()=>{}} onClose={()=>setGame(null)} onRematch={start}/>}</section>;
+  <button type="button" className="ui-btn" disabled={!library} onClick={start}>Play</button>
+  {game&&<VaultGame key={game.id} lineup={game.lineup} library={library} level={game.level} slots={game.slots} target={game.slots.length===3?11:15} timed={game.timed} mods={game.mods} record={emptyRecord()} photoFor={card=>card.player.headshotUrl} settle={()=>({record:emptyRecord(),credits:0,pack:null,note:'Sandbox game. Nothing was saved.'})} onFinish={()=>{}} onClose={()=>setGame(null)} onRematch={start}/>}</section>;
 }
-// Makes any card you like and adds it to your own collection. It only ever adds.
-function CardLab({supabase,userId,pool}){
- const people=useMemo(()=>[...pool,...LEGENDS],[pool]),[query,setQuery]=useState(''),[player,setPlayer]=useState(null),[ovr,setOvr]=useState(99),[series,setSeries]=useState(''),[state,setState]=useState({busy:false,note:'',bad:false});
- const who=player||people[0],found=query.trim().length>1?people.filter(p=>p.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0,6):[];
- if(!who)return null;const card={id:'lab',player:who,ovr,rarity:rarityOf(ovr),...(series?{series}:{})};
- const add=async()=>{setState({busy:true,note:'',bad:false});try{
-   const {data,error}=await supabase.from('myteam_saves').select('save_state').eq('user_id',userId).eq('save_slot','main').maybeSingle();if(error)throw error;if(!data?.save_state)throw new Error('Open HardwoodVault once first, so you have a collection.');
-   const next={...data.save_state,collection:[...(data.save_state.collection||[]),{...card,id:'lab-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),acquiredAt:new Date().toISOString(),isDuplicate:false}]};
-   const {error:problem}=await supabase.from('myteam_saves').upsert({user_id:userId,save_slot:'main',save_state:next,updated_at:new Date().toISOString()},{onConflict:'user_id,save_slot'});if(problem)throw problem;
-   sfx(ovr>=95?'galaxy':'rare');setState({busy:false,note:who.name+' '+ovr+' is in your collection.',bad:false});}
-  catch(problem){sfx('no');setState({busy:false,note:problem.message||'That card could not be saved.',bad:true});}};
- return <section className="ui-panel dp-lab"><header className="ui-head"><h2><FlaskConical size={20}/> Card lab</h2></header><div className="dp-bench"><PlayerCard card={card} photo={who.headshotUrl} as="div"/><div><label>Player<input value={query} onChange={event=>setQuery(event.target.value)} placeholder={who.name}/></label>{found.map(p=><button type="button" className="dp-find" key={p.id} onClick={()=>{setPlayer(p);setQuery('');}}><CardPhoto url={p.headshotUrl} name={p.name}/><b>{p.name}</b><small>{p.team}</small></button>)}
-  <label>Rating <b>{ovr}</b><input type="range" min="55" max="99" value={ovr} onChange={event=>setOvr(Number(event.target.value))}/></label><label>Series<select value={series} onChange={event=>setSeries(event.target.value)}><option value="">Standard</option>{Object.values(SERIES).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div></div>
-  <button type="button" className="ui-btn" disabled={state.busy} onClick={add}>{state.busy?'Adding…':'Add to my cards'}</button>{state.note&&<p className={state.bad?'dv-error':''} role="status">{state.note}</p>}</section>;
+// Plays the same matchup over and over with the real engine and adds it all up.
+function SimLab({library}){
+ const teams=useMemo(()=>[...seasonTeams(library).values()].sort((a,b)=>b.season-a.season||b.rating-a.rating),[library]),[pick,setPick]=useState(['CHI-1996','GSW-2017']),[games,setGames]=useState(20),[out,setOut]=useState(null),[busy,setBusy]=useState(0),[watch,setWatch]=useState(false),stop=useRef(false);
+ useEffect(()=>()=>{stop.current=true;},[]);
+ const run=async()=>{const [a,b]=pick.map(key=>teams.find(team=>team.key===key));if(!a||!b)return;stop.current=false;const sum={n:0,wins:0,you:0,cpu:0,ot:0,best:0,players:new Map(),fg:0,fga:0};setOut(null);
+  for(let i=0;i<games&&!stop.current;i++){const s=createCourt({you:a.cards,cpu:b.cards,bench:{you:a.bench,cpu:b.bench},timed:{quarters:4,length:720,rate:1.75},real:true,full:true,sharp:.75,mateSharp:.75,first:i%2?'you':'cpu'});simCourt(s);sum.n++;if(s.over.winner==='you')sum.wins++;sum.you+=s.score.you;sum.cpu+=s.score.cpu;if(s.time.q>4)sum.ot++;sum.best=Math.max(sum.best,Math.abs(s.score.you-s.score.cpu));
+   for(const l of everyLine(s)){const key=l.side+l.card.player.name,row=sum.players.get(key)||{name:l.card.player.name,team:l.side,pts:0,reb:0,ast:0};row.pts+=l.row.pts;row.reb+=l.row.reb;row.ast+=l.row.ast;sum.players.set(key,row);sum.fg+=l.row.made;sum.fga+=l.row.shots;}
+   setBusy(i+1);setOut({...sum,a,b,top:[...sum.players.values()].sort((x,y)=>y.pts-x.pts).slice(0,6)});await new Promise(done=>setTimeout(done,0));}
+  setBusy(0);sfx('buzzer');};
+ return <section className="ui-panel dp dp-sim"><header className="ui-head"><h2><FlaskConical size={20}/> Game lab</h2></header><p>Runs full 48-minute games between any two teams with the real court engine.</p>
+  <div className="dp-pair">{pick.map((key,i)=><select key={i} value={key} aria-label={'Team '+(i+1)} onChange={event=>setPick(list=>list.map((old,k)=>k===i?event.target.value:old))}>{teams.map(team=><option key={team.key} value={team.key}>{teamTitle(team)} ({team.rating})</option>)}</select>)}</div>
+  <div className="ui-seg" role="group" aria-label="How many games">{[1,20,82].map(n=><button type="button" key={n} className={games===n?'active':''} aria-pressed={games===n} onClick={()=>setGames(n)}>{n} {n===1?'game':'games'}</button>)}</div>
+  <div className="rr-row"><button type="button" className="ui-btn" onClick={busy?()=>{stop.current=true;}:run}>{busy?'Stop at '+busy:'Run it'}</button><button type="button" className="ui-btn ghost" onClick={()=>setWatch(true)}>Watch one</button></div>
+  {out&&<><p className="dp-big" role="status"><b>{out.wins}</b> – <b>{out.n-out.wins}</b></p><p>{teamTitle(out.a)} average {(out.you/out.n).toFixed(1)}, {teamTitle(out.b)} {(out.cpu/out.n).toFixed(1)}. {(out.fg/Math.max(1,out.fga)*100).toFixed(1)}% shooting, {out.ot} overtime, biggest win by {out.best}.</p><ul className="dp-top">{out.top.map(p=><li key={p.team+p.name}><b>{p.name}</b><span>{(p.pts/out.n).toFixed(1)} pts, {(p.reb/out.n).toFixed(1)} reb, {(p.ast/out.n).toFixed(1)} ast</span></li>)}</ul></>}
+  {watch&&(()=>{const [a,b]=pick.map(key=>teams.find(team=>team.key===key));return a&&b?<CourtGame title={teamTitle(a)+' vs '+teamTitle(b)} you={a} cpu={b} timed={{quarters:4,length:720,rate:1.75}} real sharp={.75} watching mark="LAB" skipReady onDone={()=>setWatch(false)} onQuit={()=>setWatch(false)}/>:null;})()}</section>;
+}
+// Opens a pack thousands of times and checks what comes out against the odds on the screen.
+function OddsLab({library}){
+ const [id,setId]=useState('tipoff'),[boost,setBoost]=useState(1),[out,setOut]=useState(null),[show,setShow]=useState(null),pack=PACK_TYPES[id];
+ const run=()=>{const seen=Object.fromEntries(RARITY_ORDER.map(name=>[name,0]));let value=0,cards=0,foils=0,best=null;for(let i=0;i<1000;i++)for(const card of openVaultPack(library,id,{boost})){seen[card.rarity]++;cards++;value+=sellCardValue(card.ovr);if(card.series)foils++;if(!best||card.ovr>best.ovr)best=card;}setOut({id,boost,seen,cards,foils,best,value:Math.round(value/1000)});sfx('rip');};
+ const usual=realOdds(library,id,'odds',boost),sure=realOdds(library,id,'guarantee',boost),expect=name=>((pack.count-1)*usual[name]+sure[name])/pack.count;
+ const session=(name,list)=>setShow({id:'lab'+Date.now(),name,packType:id,cards:list.map((card,i)=>({...card,id:'lab-'+i+'-'+card.v,isDuplicate:false}))});
+ const everyRarity=()=>session('EVERY RARITY',RARITY_ORDER.map(name=>pick(library.list.filter(card=>card.rarity===name))));
+ return <section className="ui-panel dp dp-odds"><header className="ui-head"><h2><PackageOpen size={20}/> Pack lab</h2></header><p>Nothing opened here is saved.</p>
+  <div className="dp-pair"><select value={id} onChange={event=>{setId(event.target.value);setOut(null);}} aria-label="Pack">{Object.values(PACK_TYPES).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select><select value={boost} onChange={event=>{setBoost(Number(event.target.value));setOut(null);}} aria-label="Odds boost">{[1,2,3,5].map(n=><option key={n} value={n}>{n===1?'Normal odds':n+'x boost'}</option>)}</select></div>
+  <div className="rr-row"><button type="button" className="ui-btn" onClick={run}>Open 1,000</button><button type="button" className="ui-btn ghost" onClick={()=>session(pack.name,openVaultPack(library,id,{boost}))}>Open one</button><button type="button" className="ui-btn ghost" onClick={everyRarity}>See every rarity’s reveal</button></div>
+  {out&&<><table><thead><tr><th scope="col">Rarity</th><th scope="col">Should be</th><th scope="col">Came out</th></tr></thead><tbody>{[...RARITY_ORDER].reverse().filter(name=>out.seen[name]||expect(name)).map(name=><tr key={name} className={'tier-'+name.toLowerCase()}><th scope="row">{RARITIES[name].name}</th><td>{expect(name).toFixed(2)}%</td><td>{(out.seen[name]/out.cards*100).toFixed(2)}%</td></tr>)}</tbody></table><p>Sells back for {out.value.toLocaleString()} on average, against a price of {pack.cost.toLocaleString()}. {(out.foils/out.cards*100).toFixed(1)}% foils. Best pull: {out.best.player.name} {seasonLabel(out.best.player.season)}, {out.best.ovr}.</p></>}
+  {show&&<PackOpening session={show} photoFor={card=>card.player.headshotUrl} sellable={new Set()} onSellDuplicates={()=>{}} onOpenAnother={()=>show.name==='EVERY RARITY'?everyRarity():session(pack.name,openVaultPack(library,id,{boost}))} onClose={()=>setShow(null)}/>}</section>;
+}
+const SLOT='season2';
+async function changeSave(supabase,userId,change){
+ const {data,error}=await supabase.from('myteam_saves').select('save_state').eq('user_id',userId).eq('save_slot',SLOT).maybeSingle();if(error)throw error;if(!data?.save_state)throw new Error('Open HardwoodVault once first, so you have a save.');
+ const {error:problem}=await supabase.from('myteam_saves').upsert({user_id:userId,save_slot:SLOT,save_state:change(data.save_state),updated_at:new Date().toISOString()},{onConflict:'user_id,save_slot'});if(problem)throw problem;
+}
+// Any card in the library, or a made-up rating for one, added to your own collection. It only ever adds.
+function CardLab({supabase,userId,library}){
+ const [query,setQuery]=useState(''),[who,setWho]=useState('lebronjames'),[v,setV]=useState(null),[ovr,setOvr]=useState(null),[series,setSeries]=useState(''),[state,setState]=useState({busy:false,note:'',bad:false}),[gift,setGift]=useState('tipoff');
+ const mine=library.people.get(who)||[],base=mine.find(card=>card.v===v)||[...mine].sort((a,b)=>b.ovr-a.ovr)[0],wanted=cleanName(query),found=wanted.length>2?[...library.people.entries()].filter(([key])=>key.includes(wanted)).slice(0,6).map(([key,list])=>[key,[...list].sort((a,b)=>b.ovr-a.ovr)[0]]):[];
+ if(!base)return null;const rating=ovr??base.ovr,made=rating!==base.ovr,card={...base,ovr:rating,rarity:rarityOf(rating),...(series?{series}:{}),id:'lab'};
+ const go=async(change,done)=>{setState({busy:true,note:'',bad:false});try{await changeSave(supabase,userId,change);sfx('coin');setState({busy:false,note:done,bad:false});}catch(problem){sfx('no');setState({busy:false,note:problem.message||'That could not be saved.',bad:true});}};
+ const add=()=>go(save=>{const id='lab-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),{stats,...player}=base.player;return {...save,collection:[...(save.collection||[]),{...card,id,v:made?id:base.v,player:made?base.player:player,acquiredAt:new Date().toISOString(),isDuplicate:false}]};},base.player.name+' '+rating+' is in your collection.');
+ return <section className="ui-panel dp-lab"><header className="ui-head"><h2><FlaskConical size={20}/> Card lab</h2></header><div className="dp-bench"><PlayerCard card={card} photo={base.player.headshotUrl} as="div"/><div><label>Player<input value={query} onChange={event=>setQuery(event.target.value)} placeholder={base.player.name}/></label>{found.map(([key,best])=><button type="button" className="dp-find" key={key} onClick={()=>{setWho(key);setV(null);setOvr(null);setQuery('');}}><CardPhoto url={best.player.headshotUrl} name={best.player.name}/><b>{best.player.name}</b><small>best {best.ovr}</small></button>)}
+  <label>Season<select value={base.v} onChange={event=>{setV(event.target.value);setOvr(null);}}>{[...mine].reverse().map(item=><option key={item.v} value={item.v}>{seasonLabel(item.player.season)} {teamName(item.player.team)}, {item.ovr}</option>)}</select></label>
+  <label>Rating <b>{rating}</b>{made&&' (made up)'}<input type="range" min="55" max="99" value={rating} onChange={event=>setOvr(Number(event.target.value))}/></label><label>Foil<select value={series} onChange={event=>setSeries(event.target.value)}><option value="">None</option>{Object.values(SERIES).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div></div>
+  <button type="button" className="ui-btn" disabled={state.busy} onClick={add}>{state.busy?'Saving…':'Add to my cards'}</button>
+  <div className="dp-wallet"><button type="button" className="ui-btn ghost" disabled={state.busy} onClick={()=>go(save=>({...save,credits:(Number(save.credits)||0)+50000}),'50,000 credits added.')}>Give me 50,000 credits</button><select value={gift} onChange={event=>setGift(event.target.value)} aria-label="Pack to give yourself">{Object.values(PACK_TYPES).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select><button type="button" className="ui-btn ghost" disabled={state.busy} onClick={()=>go(save=>({...save,freePacks:{...(save.freePacks||{}),[gift]:Math.min(999,(Number(save.freePacks?.[gift])||0)+5)}}),'Five '+PACK_TYPES[gift].name+' packs added.')}>Give me 5</button></div>
+  {state.note&&<p className={state.bad?'dv-error':''} role="status">{state.note}</p>}</section>;
 }
 export default function DevPlayground({supabase,live,userId}){
- const pool=useMemo(()=>readCachedMyNBAPlayerPool(),[]),[show,setShow]=useState(null),art=useMemo(()=>[...pool].sort((a,b)=>b.overall-a.overall).slice(0,15).map(p=>p.headshotUrl).filter(Boolean),[pool]);
- return <div className="dp-all"><Party supabase={supabase} live={live}/><Sandbox pool={pool}/><CardLab supabase={supabase} userId={userId} pool={pool}/>
-  <section className="ui-panel dp"><header className="ui-head"><h2><Clapperboard size={20}/> Intro theater</h2></header><div className="dp-chips">{THEATER.map(([id,name])=><button type="button" key={id} data-sfx="none" onClick={()=>setShow(id)}>{name}</button>)}</div></section>
+ const {library,failed}=useLibrary(),[show,setShow]=useState(null),[fps,setFps]=useState(fpsOn()),art=useMemo(()=>library?library.list.filter(card=>card.type==='CURRENT').sort((a,b)=>b.ovr-a.ovr).slice(0,15).map(card=>card.player.headshotUrl):[],[library]);
+ return <div className="dp-all"><Party supabase={supabase} live={live}/>{library?<><SimLab library={library}/><OddsLab library={library}/><CardLab supabase={supabase} userId={userId} library={library}/><Sandbox library={library}/></>:<section className="ui-panel dp"><p role="status">{failed?'The card library didn’t load. Reload to try again.':'Loading the card library…'}</p></section>}
+  <section className="ui-panel dp"><header className="ui-head"><h2><Clapperboard size={20}/> Intro theater</h2></header><div className="dp-chips">{THEATER.map(([id,name])=><button type="button" key={id} data-sfx="none" onClick={()=>setShow(id)}>{name}</button>)}</div>
+   <header className="ui-head"><h2><Gauge size={20}/> Frame counter</h2></header><p>Shows real frames per second on top of every screen until you turn it off or reload.</p><button type="button" className="ui-btn ghost" aria-pressed={fps} onClick={()=>setFps(toggleFps())}>{fps?'Turn it off':'Turn it on'}</button></section>
   <section className="ui-panel dp"><header className="ui-head"><h2><Volume2 size={20}/> Soundboard</h2></header><div className="dp-chips sounds">{SOUND_NAMES.map(name=><button type="button" key={name} data-sfx={name}>{name}</button>)}</div></section>
   {show&&<Intro theme={show} images={art} meta={1} replay onDone={()=>setShow(null)}/>}</div>;
 }

@@ -7,7 +7,7 @@ import {labelOf} from './DevPlayground.jsx';
 const summary=event=>labelOf(event.kind,event.payload);
 const KINDS=[['odds','Boosted odds',TrendingUp],['pack','Free packs',PackageOpen],['credits','Credit drop',Coins],['message','Screen message',Megaphone]];
 export default function AdminEvents({supabase,live:{events,now,reload}}){
- const [kind,setKind]=useState('odds'),[form,setForm]=useState({multiplier:2,pack:'primetime',quantity:1,amount:1000,text:'',minutes:30}),[confirming,setConfirming]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [kind,setKind]=useState('odds'),[form,setForm]=useState({multiplier:2,pack:'primes',quantity:1,amount:1000,text:'',minutes:30}),[confirming,setConfirming]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const set=(key,value)=>{setForm(current=>({...current,[key]:value}));setConfirming(false);};
  const payload=kind==='odds'?{multiplier:Number(form.multiplier)}:kind==='pack'?{pack:form.pack,quantity:Number(form.quantity)}:kind==='credits'?{amount:Number(form.amount)}:{text:form.text.trim()};
  const valid=kind!=='message'||payload.text;
@@ -16,7 +16,7 @@ export default function AdminEvents({supabase,live:{events,now,reload}}){
  return <><section className="ui-panel ae"><header className="ui-head"><h2>Start an event</h2></header>
   <div className="ui-seg">{KINDS.map(([id,label,Icon])=><button type="button" key={id} className={kind===id?'active':''} aria-pressed={kind===id} onClick={()=>{setKind(id);setConfirming(false);setError('');}}><Icon size={16}/>{label}</button>)}</div>
   <div className="ae-form">
-   {kind==='odds'&&<label>Diamond and Galaxy odds<select value={form.multiplier} onChange={e=>set('multiplier',e.target.value)}>{[1.5,2,3,5].map(value=><option key={value} value={value}>{value}x</option>)}</select></label>}
+   {kind==='odds'&&<label>Diamond, Galaxy and Supernova odds<select value={form.multiplier} onChange={e=>set('multiplier',e.target.value)}>{[1.5,2,3,5].map(value=><option key={value} value={value}>{value}x</option>)}</select></label>}
    {kind==='pack'&&<><label>Pack<select value={form.pack} onChange={e=>set('pack',e.target.value)}>{Object.values(PACK_TYPES).map(pack=><option key={pack.id} value={pack.id}>{pack.name}</option>)}</select></label><label>How many each<input type="number" min="1" max="10" value={form.quantity} onChange={e=>set('quantity',e.target.value)}/></label></>}
    {kind==='credits'&&<label>Credits each<input type="number" min="1" max="100000" value={form.amount} onChange={e=>set('amount',e.target.value)}/></label>}
    {kind==='message'&&<label className="wide">Message<input maxLength={200} value={form.text} onChange={e=>set('text',e.target.value)} placeholder="What should everyone see?"/></label>}

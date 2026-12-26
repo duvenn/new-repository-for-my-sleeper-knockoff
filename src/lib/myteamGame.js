@@ -1,6 +1,8 @@
 // HardwoodVault: opponents, rewards, The Climb and the three-point contest.
 // The basketball itself is in court.js.
-import {buildEditionPool,cardRating,fitsPosition,POSITIONS,RARITY_ORDER,SERIES} from './myteamRules.js';
+import {cardRating,fitsPosition,POSITIONS,SERIES} from './myteamRules.js';
+import {franchiseOf} from './cardLibrary.js';
+import {NBA_TEAMS} from './mynba.js';
 
 export const TARGET=15;
 export const LEVELS={
@@ -22,28 +24,24 @@ export function shotSkill(card,shot){
  return cardRating(card)+FIT[bucket(card.player.position)][shot]+touch+(SERIES[card.series]?.boost[shot]||0);
 }
 export const timingGrade=distance=>distance<=.05?'perfect':distance<=.16?'good':distance<=.34?'ok':'bad';
-export function buildOpponent(pool,level,random=Math.random,slots=POSITIONS){
- const target=levelOf(level).rating,editions=buildEditionPool(pool),rows=[],used=new Set();
- for(const rarity of RARITY_ORDER)for(const row of editions[rarity])rows.push({...row,rarity});
- return slots.map(slot=>{
-  const wanted=target+Math.round((random()-.5)*5);
-  const fit=rows.filter(row=>!used.has(String(row.player.id))&&fitsPosition(row.player,slot)).sort((a,b)=>Math.abs(a.ovr-wanted)-Math.abs(b.ovr-wanted)).slice(0,8);
-  const list=fit.length?fit:rows.filter(row=>!used.has(String(row.player.id)));
-  const row=list[Math.min(list.length-1,Math.floor(random()*list.length))];
-  used.add(String(row.player.id));
-  return {id:'cpu-'+slot,player:row.player,ovr:row.ovr,rarity:row.rarity};
- });
+// A CPU team is a real idea and not five random cards: one franchise's history, one decade, or a pickup five.
+const THEMES=[...NBA_TEAMS.map(([code,name])=>['All-time '+name.split(' ').pop(),card=>franchiseOf(card.player.team)===code]),['The seventies',c=>c.player.season<=1979&&c.player.season>=1970],['The eighties',c=>c.player.season>=1980&&c.player.season<=1989],['The nineties',c=>c.player.season>=1990&&c.player.season<=1999],['The two thousands',c=>c.player.season>=2000&&c.player.season<=2009],['The twenty-tens',c=>c.player.season>=2010&&c.player.season<=2019],['Today’s stars',c=>c.type==='CURRENT'],['Rookies',c=>c.type==='ROOKIE']];
+export function buildOpponent(library,level,random=Math.random,slots=POSITIONS){
+ const target=levelOf(level).rating,near=library.list.filter(card=>Math.abs(card.ovr-target)<=7),pick=list=>list[Math.min(list.length-1,Math.floor(random()*list.length))];
+ const build=(list,strict)=>{const used=new Set(),out=[];for(const slot of slots){const wanted=target+Math.round((random()-.5)*5),fit=list.filter(card=>!used.has(card.player.id)&&fitsPosition(card.player,slot)).sort((a,b)=>Math.abs(a.ovr-wanted)-Math.abs(b.ovr-wanted));if(!fit.length||strict&&Math.abs(fit[0].ovr-wanted)>3)return null;const close=fit.filter(c=>Math.abs(c.ovr-wanted)<=3),card=pick(close.length?close:fit.slice(0,2));used.add(card.player.id);out.push({...card,id:'cpu-'+slot});}return out;};
+ for(let i=0;i<5&&random()<.85;i++){const [label,only]=pick(THEMES),cards=build(near.filter(only),true);if(cards)return Object.assign(cards,{label,code:label.startsWith('All-time')?franchiseOf(cards[0].player.team):undefined});}
+ return Object.assign(build(near)||build(library.list),{label:'Pickup five'});
 }
 export const emptyRecord=()=>({wins:0,losses:0,streak:0,best:0});
 export function settleMatch(record,level,won){
  const old={...emptyRecord(),...(record||{})},reward=levelOf(level).reward;
  if(!won)return {record:{...old,losses:old.losses+1,streak:0},credits:Math.round(reward*.2),pack:null};
  const wins=old.wins+1,streak=old.streak+1;
- return {record:{...old,wins,streak,best:Math.max(old.best,streak)},credits:Math.round(reward*(1+Math.min(5,streak-1)*.1)),pack:wins%5===0?'primetime':null};
+ return {record:{...old,wins,streak,best:Math.max(old.best,streak)},credits:Math.round(reward*(1+Math.min(5,streak-1)*.1)),pack:wins%5===0?'primes':null};
 }
 
 // The Climb: ten floors, three lives, and a reward for every floor cleared.
-export const FLOORS=Array.from({length:10},(_,i)=>({floor:i+1,name:'Floor '+(i+1),rating:[70,74,78,82,85,88,91,94,96,98][i],sharp:.06+i*.1,reward:120+i*70,pack:i===4?'elite':i===9?'galaxy':null}));
+export const FLOORS=Array.from({length:10},(_,i)=>({floor:i+1,name:'Floor '+(i+1),rating:[70,74,78,82,85,88,91,94,96,98][i],sharp:.06+i*.1,reward:120+i*70,pack:i===4?'rubyrush':i===9?'galaxychase':null}));
 export const emptyClimb=()=>({floor:1,lives:3,best:0,clears:0});
 export function settleClimb(climb,won){
  const now={...emptyClimb(),...(climb||{})},floor=FLOORS[now.floor-1];
@@ -59,10 +57,10 @@ export function contestChance(card,timing){
  const skill=shotSkill(card,'three');
  return clamp(.42+(skill-80)*.008+({perfect:.38,good:.17,ok:-.06,bad:-.3})[timing],.05,.98);
 }
-export function contestRivals(pool,random=Math.random){
- const rows=buildEditionPool(pool).DIAMOND.concat(buildEditionPool(pool).GOLD),used=new Set();
+export function contestRivals(library,random=Math.random){
+ const rows=library.list.filter(card=>card.ovr>=80&&card.player.stats.threes>=1.8&&card.player.stats.threePct>=.37),used=new Set();
  return Array.from({length:3},()=>{let row;do{row=rows[Math.floor(random()*rows.length)];}while(used.has(row.player.id)&&used.size<rows.length);used.add(row.player.id);
-  let score=0;for(let ball=0;ball<RACKS*BALLS;ball++){const roll=random(),timing=roll<.12?'perfect':roll<.5?'good':roll<.85?'ok':'bad';if(random()<contestChance({player:row.player,ovr:row.ovr},timing))score+=ballValue(ball);}
-  return {player:row.player,ovr:row.ovr,score};});
+  let score=0;for(let ball=0;ball<RACKS*BALLS;ball++){const roll=random(),timing=roll<.12?'perfect':roll<.5?'good':roll<.85?'ok':'bad';if(random()<contestChance(row,timing))score+=ballValue(ball);}
+  return {...row,score};});
 }
 export const contestCredits=(score,place)=>score*8+(place===1?250:place===2?100:0);

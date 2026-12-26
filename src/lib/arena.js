@@ -14,7 +14,7 @@ export function makeCamera(eye,look,fov,w,h){
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 // The whole floor, lines and all, painted once. Covers x -12..62 and y -14..108.
 export const FLOOR=[-12,-14,74,122];
-export function paintCourt(tone,mark,k=14){
+export function paintCourt(tone,mark,k=14,tv=false){
  const c=canvasOf(FLOOR[2]*k,FLOOR[3]*k),g=c.getContext('2d');g.scale(k,k);g.translate(-FLOOR[0],-FLOOR[1]);
  g.fillStyle='#14111b';g.fillRect(FLOOR[0],FLOOR[1],FLOOR[2],FLOOR[3]);g.fillStyle=tone.paint;g.fillRect(-4.5,-5.5,59,105);
  const wood=g.createLinearGradient(0,0,0,94);wood.addColorStop(0,'#cf9a5b');wood.addColorStop(.5,'#dcaa6b');wood.addColorStop(1,'#cf9a5b');g.fillStyle=wood;g.fillRect(0,0,50,94);
@@ -24,7 +24,7 @@ export function paintCourt(tone,mark,k=14){
   const a=Math.acos(22/23.75);g.beginPath();g.moveTo(3,0);g.lineTo(3,5.25+sin(a)*23.75);g.arc(25,5.25,23.75,PI-a,a,true);g.lineTo(47,0);g.stroke();
   g.fillStyle='#ffffffe0';g.textAlign='center';g.textBaseline='middle';g.font='italic 800 3.6px "Barlow Condensed","Arial Narrow",sans-serif';g.save();g.translate(25,-2.8);if(end)g.rotate(PI);g.fillText(mark,0,0,44);g.restore();g.restore();}
  g.strokeRect(.12,.12,49.76,93.76);g.beginPath();g.moveTo(0,47);g.lineTo(50,47);g.stroke();g.fillStyle=tone.paint;g.beginPath();g.arc(25,47,6,0,TAU);g.fill();g.stroke();g.beginPath();g.arc(25,47,2,0,TAU);g.stroke();
- g.save();g.translate(25,47);g.fillStyle='#ffffffd9';g.textAlign='center';g.textBaseline='middle';g.font='italic 800 3.4px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText('COURTSIDE',0,.2,10.6);g.restore();
+ g.save();g.translate(25,47);if(tv)g.rotate(-PI/2);g.fillStyle='#ffffffd9';g.textAlign='center';g.textBaseline='middle';g.font='italic 800 3.4px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText('COURTSIDE',0,.2,10.6);g.restore();
  return c;
 }
 const hex=(h,a=1)=>{const n=parseInt(String(h).slice(1,7),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255,a];};
@@ -46,22 +46,23 @@ precision mediump float;in vec2 uv;in vec3 col;in float far;uniform sampler2D s;
 function stampSheet(){const c=canvasOf(256,128),g=c.getContext('2d');[['#6b4630','#1c1512'],['#c99b75','#3a2417'],['#8d5b3c','#0f0c0b'],['#e0b793','#6b4a2a']].forEach(([skin,hair],i)=>{g.save();g.translate(i*64,0);g.fillStyle='#ffffff';g.beginPath();g.roundRect(8,62,48,70,[20,20,0,0]);g.fill();g.fillStyle=skin;g.beginPath();g.ellipse(32,38,14,17,0,0,TAU);g.fill();g.fillRect(26,50,12,14);if(i%2){g.save();g.lineWidth=9;g.lineCap='round';g.strokeStyle=skin;g.beginPath();g.moveTo(11,70);g.lineTo(5,34);g.moveTo(53,70);g.lineTo(59,34);g.stroke();g.restore();}g.fillStyle=hair;g.beginPath();g.ellipse(32,29,15,12,0,PI,TAU);g.fill();g.restore();});return c;}
 function ribbon(tone,mark){const c=canvasOf(1024,64),g=c.getContext('2d');g.fillStyle='#07060b';g.fillRect(0,0,1024,64);g.font='italic 800 46px "Barlow Condensed","Arial Narrow",sans-serif';g.textBaseline='middle';g.textAlign='center';[['COURTSIDE','#ffffff'],[mark,tone.you],['MAKE SOME NOISE','#ffffff'],[mark,tone.you]].forEach(([text,color],i)=>{g.fillStyle=color;g.fillText(text,128+i*256,34,236);});return c;}
 
-export function createArena(canvas,tone,mark,{calm=false,light=false}={}){
+export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false}={}){
  let gl=null;try{gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});}catch{/* older device */}if(!gl)return null;
  const make=(v,f)=>{const p=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'shader');gl.attachShader(p,s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'link');const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name.replace('[0]','');u[n]=gl.getUniformLocation(p,n);}return {p,u};};
  const texture=(source,repeat)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const more=gl.getExtension('EXT_texture_filter_anisotropic');if(more)gl.texParameterf(gl.TEXTURE_2D,more.TEXTURE_MAX_ANISOTROPY_EXT,min(8,gl.getParameter(more.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t;};
  const mesh=quads=>{const data=[];for(const q of quads){const [a,b,c,d,u=1,v=1]=q;for(const [p,t] of [[a,[0,0]],[b,[u,0]],[c,[u,v]],[a,[0,0]],[c,[u,v]],[d,[0,v]]])data.push(...p,...t);}const vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);gl.bindVertexArray(null);return {vao,n:data.length/5};};
  try{
   const floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),crowdP=make(CROWD_V,CROWD_F),[fx,fy,fw,fh]=FLOOR;
-  const floorT=texture(paintCourt(tone,mark,light?9:14)),crowdT=texture(stampSheet()),adT=texture(ribbon(tone,mark),true);
+  const floorT=texture(paintCourt(tone,mark,light?9:14,tv)),crowdT=texture(stampSheet()),adT=texture(ribbon(tone,mark),true);
   const floor=mesh([[[fx,fy,0],[fx+fw,fy,0],[fx+fw,fy+fh,0],[fx,fy+fh,0]]]);
-  // Stands on both sides and behind the far basket. The near end is where the camera lives.
-  const ROWS=light?7:12,rise=1.75,run=2.7,side=11,back=13,top=ROWS*rise,deep=ROWS*run,steps=[];
-  for(let i=0;i<ROWS;i++){const z=i*rise+1.6,x0=-side-i*run,x1=50+side+i*run,y0=-back-i*run;steps.push([[x0-run,-back,z],[x0,-back,z],[x0,112,z],[x0-run,112,z]],[[x1,-back,z],[x1+run,-back,z],[x1+run,112,z],[x1,112,z]],[[-side,y0-run,z],[50+side,y0-run,z],[50+side,y0,z],[-side,y0,z]]);}
-  const stands=mesh(steps),ads=mesh([[[-side+.2,112,2.6],[-side+.2,-back,2.6],[-side+.2,-back,0],[-side+.2,112,0],6,1],[[50+side-.2,-back,2.6],[50+side-.2,112,2.6],[50+side-.2,112,0],[50+side-.2,-back,0],6,1],[[-side,-back+.2,2.6],[50+side,-back+.2,2.6],[50+side,-back+.2,0],[-side,-back+.2,0],3,1]]);
+  // Stands on both sides and behind the far basket. The near end is where the camera lives. On TV the camera lives on
+  // the near sideline instead, so that side is open and both ends have fans.
+  const ROWS=light?7:12,rise=1.75,run=2.7,side=11,back=13,NY=94+13,top=ROWS*rise,deep=ROWS*run,steps=[];
+  for(let i=0;i<ROWS;i++){const z=i*rise+1.6,x0=-side-i*run,x1=50+side+i*run,y0=-back-i*run;const y2=NY+i*run;steps.push([[x0-run,-back,z],[x0,-back,z],[x0,tv?NY:112,z],[x0-run,tv?NY:112,z]],...(tv?[[[-side,y2,z],[50+side,y2,z],[50+side,y2+run,z],[-side,y2+run,z]]]:[[[x1,-back,z],[x1+run,-back,z],[x1+run,112,z],[x1,112,z]]]),[[-side,y0-run,z],[50+side,y0-run,z],[50+side,y0,z],[-side,y0,z]]);}
+  const stands=mesh(steps),ads=mesh([[[-side+.2,tv?NY:112,2.6],[-side+.2,-back,2.6],[-side+.2,-back,0],[-side+.2,tv?NY:112,0],6,1],tv?[[50+side,NY-.2,2.6],[-side,NY-.2,2.6],[-side,NY-.2,0],[50+side,NY-.2,0],3,1]:[[50+side-.2,-back,2.6],[50+side-.2,112,2.6],[50+side-.2,112,0],[50+side-.2,-back,0],6,1],[[-side,-back+.2,2.6],[50+side,-back+.2,2.6],[50+side,-back+.2,0],[-side,-back+.2,0],3,1]]);
   const seats=[],pal=[tone.you,'#e8e2d6','#3a3345','#4a4159','#2f2939','#574c69','#6e2230','#20405e'].flatMap(h=>hex(h).slice(0,3)),shirt=()=>{const r=Math.random();return r<.2?0:r<.32?1:2+Math.floor(Math.random()*6);};
   const seat=(x,y,z)=>{if(Math.random()<.04)return;seats.push(x,y,z,Math.random(),Math.random(),shirt(),Math.floor(Math.random()*4)+.01);};
-  for(let i=0;i<ROWS;i++){const z=i*rise+1.6;for(let y=-back;y<112;y+=light?2.6:1.55){seat(-side-i*run-run*.5,y+(i%2)*.7,z);seat(50+side+i*run+run*.5,y+(i%2)*.7,z);}for(let x=-side;x<50+side;x+=light?2.6:1.55)seat(x+(i%2)*.7,-back-i*run-run*.5,z);}
+  for(let i=0;i<ROWS;i++){const z=i*rise+1.6;for(let y=-back;y<(tv?NY:112);y+=light?2.6:1.55){seat(-side-i*run-run*.5,y+(i%2)*.7,z);if(!tv)seat(50+side+i*run+run*.5,y+(i%2)*.7,z);}for(let x=-side;x<50+side;x+=light?2.6:1.55){seat(x+(i%2)*.7,-back-i*run-run*.5,z);if(tv)seat(x+(i%2)*.7,NY+i*run+run*.5,z);}}
   const crowd=gl.createVertexArray(),n=seats.length/7;gl.bindVertexArray(crowd);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,0,.5,0,.5,1,-.5,0,.5,1,-.5,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(seats),gl.STATIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,0);gl.vertexAttribDivisor(1,1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,28,12);gl.vertexAttribDivisor(2,1);gl.bindVertexArray(null);void top;void deep;
   const glow=hex(tone.glow),m=new Float32Array(16);let lost=false;canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;});
   return {

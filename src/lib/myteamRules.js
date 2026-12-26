@@ -1,260 +1,146 @@
-import { calculateNBAOverall } from './playerRatings.js';
+// HardwoodVault cards and packs. A card is one season of one player (see cardLibrary.js), so its rating, team and
+// rarity are facts about the card and never roll. What a pack rolls is the rarity, and then which season you get.
+import {NBA_TEAMS} from './mynba.js';
+import {RARITIES,RARITY_ORDER,rarityBounds,rarityOf,rarityRank,sellCardValue} from './rarity.js';
+import {franchiseOf} from './cardLibrary.js';
+export {RARITIES,RARITY_ORDER,rarityBounds,rarityOf,rarityRank,sellCardValue};
+export const POSITIONS=['PG','SG','SF','PF','C'];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export const cardRating=card=>{const own=Number(card?.ovr??card?.player?.overall);return Number.isFinite(own)&&own>0?clamp(Math.round(own),55,99):65;};
 
-export const POSITIONS = ['PG','SG','SF','PF','C'];
-
-export function ratingOf(player) {
-  const stats = player?.stats || {};
-  if (stats.statsAvailable === true) return calculateNBAOverall(stats, player?.position);
-  const value = Number(player?.overall ?? stats.overall ?? player?.rating);
-  return Number.isFinite(value) && value > 0
-    ? Math.max(55,Math.min(99,Math.round(value)))
-    : 65;
-}
-
-export function rarityOf(rating) {
-  const value = Number(rating) || 0;
-  if (value >= 95) return 'GALAXY';
-  if (value >= 90) return 'DIAMOND';
-  if (value >= 80) return 'GOLD';
-  if (value >= 70) return 'SILVER';
-  return 'BRONZE';
-}
-
-// Special card series. The boost only counts in HardwoodVault games.
-export const SERIES = {
-  frostbite:{id:'frostbite',name:'FROSTBITE',boost:{drive:3,mid:3,three:3},defense:2,text:'+3 on every shot and +2 on defense'},
-  deeprange:{id:'deeprange',name:'DEEP RANGE',boost:{three:7},defense:0,text:'+7 from three'},
-  rimrattler:{id:'rimrattler',name:'RIM RATTLER',boost:{drive:7},defense:0,text:'+7 on drives'},
-  clamps:{id:'clamps',name:'CLAMPS',boost:{},defense:6,text:'+6 on defense'},
-  legend:{id:'legend',name:'LEGEND',boost:{mid:4},defense:2,text:'+4 from mid-range and +2 on defense'},
+// Foils. A foil is a card with something extra that counts in games. Any Gold or better card can come out as one.
+export const SERIES={
+ frostbite:{id:'frostbite',name:'FROSTBITE',boost:{drive:3,mid:3,three:3},defense:2,text:'+3 on every shot and +2 on defense'},
+ deeprange:{id:'deeprange',name:'DEEP RANGE',boost:{three:7},defense:0,text:'+7 from three'},
+ rimrattler:{id:'rimrattler',name:'RIM RATTLER',boost:{drive:7},defense:0,text:'+7 on drives'},
+ clamps:{id:'clamps',name:'CLAMPS',boost:{},defense:6,skill:{steal:4},text:'+6 on defense and +4 on steals'},
+ general:{id:'general',name:'GENERAL',boost:{},defense:0,skill:{pass:8,handle:6},text:'+8 passing and +6 handle'},
+ glass:{id:'glass',name:'GLASS EATER',boost:{drive:2},defense:0,skill:{rebound:9,block:4},text:'+9 rebounding and +4 on blocks'},
+ burner:{id:'burner',name:'BURNER',boost:{drive:2},defense:0,skill:{speed:8},text:'+8 speed'},
 };
-// Chance that a Gold or better card comes out as a special series.
-export const SERIES_CHANCE = .12;
-export const PACK_GROUPS = [['winter','Winter drop'],['special','Specials'],['store','Everyday'],['premium','Premium']];
+export const SERIES_CHANCE=.12;
 
-const odds=(GALAXY,DIAMOND,GOLD,SILVER,BRONZE)=>({GALAXY,DIAMOND,GOLD,SILVER,BRONZE});
-export const PACK_TYPES = {
-  frostbite:{id:'frostbite',name:'FROSTBITE PACK',group:'winter',cost:3500,count:5,series:{ids:['frostbite'],chance:.5,first:true},theme:'winter',description:'Five cards, no Bronze. The guaranteed card is always a Frostbite.',odds:odds(6,20,44,30,0),guarantee:{min:'GOLD',odds:odds(20,40,40,0,0)}},
-  christmascheer:{id:'christmascheer',name:'CHRISTMAS CHEER',group:'winter',cost:5000,count:7,series:{ids:['frostbite'],chance:.25},theme:'christmas',description:'Seven cards, no Bronze. The guaranteed card is a Galaxy more often than not.',odds:odds(10,30,35,25,0),perfect:.5,guarantee:{min:'DIAMOND',odds:odds(55,45,0,0,0)}},
-  newyearspecial:{id:'newyearspecial',name:'NEW YEARS SPECIAL',group:'winter',cost:6500,count:7,theme:'newyears',description:'Seven cards, no Bronze, and one guaranteed Galaxy.',odds:odds(14,36,35,15,0),perfect:.5,guarantee:{min:'GALAXY',odds:odds(100,0,0,0,0)}},
-  christmas:{id:'christmas',name:'CHRISTMAS PACK',group:'winter',cost:1800,count:5,theme:'christmas',description:'Five holiday cards with a guaranteed Gold or better.',odds:odds(2,10,25,33,30),guarantee:{min:'GOLD',odds:odds(10,30,60,0,0)}},
-  newyears:{id:'newyears',name:'NEW YEAR PACK',group:'winter',cost:2200,count:6,theme:'newyears',description:'Six cards with a guaranteed Diamond or better.',odds:odds(4,16,30,30,20),guarantee:{min:'DIAMOND',odds:odds(30,70,0,0,0)}},
-  legends:{id:'legends',name:'LEGENDS PACK',group:'special',cost:7500,count:3,pool:'legends',description:'Three retired greats, all Diamond or Galaxy.',odds:odds(35,65,0,0,0),guarantee:{min:'GALAXY',odds:odds(100,0,0,0,0)}},
-  legendchance:{id:'legendchance',name:'LEGEND CHANCE',group:'special',cost:2800,count:4,legendChance:.3,description:'Four cards, no Bronze. The guaranteed card has a 30% chance to be a legend.',odds:odds(5,20,45,30,0),guarantee:{min:'DIAMOND',odds:odds(35,65,0,0,0)}},
-  sharpshooter:{id:'sharpshooter',name:'SHARP SHOOTER',group:'special',cost:2600,count:4,series:{ids:['deeprange'],chance:.4,first:true},positions:['PG','SG','SF','G'],description:'Guards and wings only. The guaranteed card is always a Deep Range.',odds:odds(5,18,42,35,0),guarantee:{min:'GOLD',odds:odds(15,40,45,0,0)}},
-  rimrattlers:{id:'rimrattlers',name:'RIM RATTLERS',group:'special',cost:2600,count:4,series:{ids:['rimrattler','clamps'],chance:.4,first:true},positions:['SF','PF','C','F'],description:'Forwards and bigs only. The guaranteed card is a Rim Rattler or a Clamps.',odds:odds(5,18,42,35,0),guarantee:{min:'GOLD',odds:odds(15,40,45,0,0)}},
-  scouting:{id:'scouting',name:'SCOUTING PACK',group:'store',cost:250,count:3,description:'Three cards and a low price.',odds:odds(1,4,15,35,45),guarantee:{min:'SILVER',odds:odds(1,7,22,70,0)}},
-  pro:{id:'pro',name:'PRO PACK',group:'store',cost:750,count:5,description:'Five cards with a guaranteed Gold or better.',odds:odds(2,8,20,35,35),guarantee:{min:'GOLD',odds:odds(5,20,75,0,0)}},
-  backcourt:{id:'backcourt',name:'BACKCOURT PACK',group:'store',cost:900,count:4,positions:['PG','SG','G'],description:'Four guards with a guaranteed Gold or better.',odds:odds(2,9,24,35,30),guarantee:{min:'GOLD',odds:odds(6,24,70,0,0)}},
-  frontcourt:{id:'frontcourt',name:'FRONTCOURT PACK',group:'store',cost:900,count:4,positions:['SF','PF','C','F'],description:'Four forwards and centers with a guaranteed Gold or better.',odds:odds(2,9,24,35,30),guarantee:{min:'GOLD',odds:odds(6,24,70,0,0)}},
-  startingfive:{id:'startingfive',name:'STARTING FIVE',group:'store',cost:2500,count:5,slots:['PG','SG','SF','PF','C'],description:'One card for every position. No Bronze.',odds:odds(5,15,45,35,0),guarantee:{min:'GOLD',odds:odds(15,35,50,0,0)}},
-  elite:{id:'elite',name:'ELITE PACK',group:'premium',cost:1500,count:5,description:'Five cards with a guaranteed Diamond or better.',odds:odds(6,18,36,30,10),guarantee:{min:'DIAMOND',odds:odds(25,75,0,0,0)}},
-  primetime:{id:'primetime',name:'PRIME TIME',group:'premium',cost:3000,count:4,description:'Four cards, all Gold or better, with a guaranteed Diamond or better.',odds:odds(10,35,55,0,0),guarantee:{min:'DIAMOND',odds:odds(35,65,0,0,0)}},
-  galaxy:{id:'galaxy',name:'GALAXY CHASE',group:'premium',cost:4000,count:3,description:'Three cards, no Bronze, and an even shot at a Galaxy on the guaranteed card.',odds:odds(12,33,35,20,0),guarantee:{min:'DIAMOND',odds:odds(50,50,0,0,0)}},
-  perfect99:{id:'perfect99',name:'PERFECT 99',group:'premium',cost:12000,count:1,description:'One Galaxy card that is always a 99 OVR.',odds:odds(100,0,0,0,0),perfect:1,guarantee:{min:'GALAXY',odds:odds(100,0,0,0,0)}},
+// ---- packs ---------------------------------------------------------------------------------------------
+// Odds are listed from Bronze up to Supernova and always add up to 100.
+const odds=(...list)=>Object.fromEntries(RARITY_ORDER.map((name,i)=>[name,list[i]||0]));
+const MIX={
+ low:odds(34,26,18,10,6,3.5,1.5,.7,.25,.05),mid:odds(18,24,22,15,10,6,2.8,1.5,.6,.1),high:odds(0,10,22,24,18,13,7,4,1.7,.3),chase:odds(0,0,0,20,26,24,15,9,5,1),
+ GOLD:odds(0,0,52,25,12,7,2.5,1,.4,.1),SAPPHIRE:odds(0,0,0,0,50,30,11,6,2.5,.5),RUBY:odds(0,0,0,0,0,58,22,13,6,1),AMETHYST:odds(0,0,0,0,0,0,55,30,12,3),DIAMOND:odds(0,0,0,0,0,0,0,65,28,7),GALAXY:odds(0,0,0,0,0,0,0,0,80,20),SUPERNOVA:odds(0,0,0,0,0,0,0,0,0,100),
 };
+const S=key=>card=>Number(card.player.stats[key])||0,ppg=S('ppg'),rpg=S('rpg'),apg=S('apg'),threes=S('threes'),pct=S('threePct');
+const years=(from,to)=>card=>card.player.season>=from&&card.player.season<=to;
+const pack=(id,name,group,cost,count,mix,sure,description,extra={})=>[id,{id,name,group,cost,count,description,odds:MIX[mix],guarantee:{min:sure,odds:MIX[sure]},...extra}];
+export const PACK_GROUPS=[['season','Holiday'],['teams','Teams'],['eras','Eras'],['types','Themes'],['store','Everyday'],['chase','Chase']];
+export const PACK_TYPES=Object.fromEntries([
+ pack('frostbite','FROSTBITE','season',3200,5,'high','SAPPHIRE','Five cards. The best one is always a Frostbite foil.',{series:{ids:['frostbite'],chance:.4,first:true},look:'snow'}),
+ pack('christmasday','CHRISTMAS DAY','season',4800,7,'high','RUBY','Seven cards from the players people unwrap on Christmas: 20 a night or better.',{only:card=>ppg(card)>=20||card.ovr<80,look:'gift'}),
+ pack('newyearseve','NEW YEAR’S EVE','season',6500,6,'chase','AMETHYST','Six cards and no filler. Everything is Emerald or better.',{look:'fireworks'}),
+ ...NBA_TEAMS.map(([code,full])=>{const name=code==='POR'?'TRAIL BLAZERS':full.split(' ').pop().toUpperCase();return pack('team'+code.toLowerCase(),name,'teams',1500,5,'mid','SAPPHIRE','Five cards from every season of '+full+' history, old cities included.',{franchise:code,look:'team',only:card=>franchiseOf(card.player.team)===code});}),
+ pack('era70s','BEFORE THE ARC','eras',1700,5,'mid','SAPPHIRE','Five cards from 1950 to 1979. No three-point line.',{only:years(1950,1979),look:'film'}),
+ pack('era80s','SHOWTIME ERA','eras',1700,5,'mid','SAPPHIRE','Five cards from 1980 to 1989.',{only:years(1980,1989),look:'neon'}),
+ pack('era90s','THE NINETIES','eras',1700,5,'mid','SAPPHIRE','Five cards from 1990 to 1999.',{only:years(1990,1999),look:'splash'}),
+ pack('era00s','Y2K','eras',1700,5,'mid','SAPPHIRE','Five cards from 2000 to 2009.',{only:years(2000,2009),look:'chrome'}),
+ pack('era10s','SPACE AND PACE','eras',1700,5,'mid','SAPPHIRE','Five cards from 2010 to 2019.',{only:years(2010,2019),look:'arc'}),
+ pack('era20s','THE TWENTIES','eras',1700,5,'mid','SAPPHIRE','Five cards from 2020 to now.',{only:years(2020,2100),look:'grid'}),
+ pack('today','RIGHT NOW','types',1500,5,'mid','SAPPHIRE','Five cards of this season’s players, rated on how they’re playing.',{only:card=>card.type==='CURRENT',look:'live'}),
+ pack('rookies','ROOKIE YEAR','types',1400,5,'mid','GOLD','Five first-season cards. Somebody in here turned into something.',{only:card=>card.type==='ROOKIE',look:'draft'}),
+ pack('primes','IN THEIR PRIME','types',3400,4,'high','RUBY','Four cards, each the best season that player ever had.',{only:card=>card.prime,look:'crown'}),
+ pack('mvps','MVP SEASON','types',9000,1,'chase','DIAMOND','One card from a season that won MVP.',{only:card=>card.type==='MVP',look:'trophy'}),
+ pack('snipers','SNIPERS','types',2200,4,'mid','SAPPHIRE','Four shooters: two threes a game at 38% or better. The best one is a Deep Range foil.',{only:card=>threes(card)>=2&&pct(card)>=.38,series:{ids:['deeprange'],chance:.35,first:true},look:'target'}),
+ pack('glasscleaners','GLASS CLEANERS','types',2200,4,'mid','SAPPHIRE','Four players who grabbed 10 a night. The best one is a Glass Eater foil.',{only:card=>rpg(card)>=10,series:{ids:['glass'],chance:.35,first:true},look:'glass'}),
+ pack('dimes','DIME DROPPERS','types',2200,4,'mid','SAPPHIRE','Four players with 7 assists a night. The best one is a General foil.',{only:card=>apg(card)>=7,series:{ids:['general'],chance:.35,first:true},look:'lines'}),
+ pack('buckets','25 A NIGHT','types',3600,3,'chase','AMETHYST','Three cards of players who averaged 25 or more.',{only:card=>ppg(card)>=25,look:'flame'}),
+ pack('lockdown','LOCKDOWN','types',2600,3,'high','SAPPHIRE','Three stoppers: All-Defense, steals or blocks. The best one is a Clamps foil.',{only:card=>['LOCKDOWN','DEFENSE'].includes(card.type)||S('spg')(card)>=1.8||S('bpg')(card)>=2,series:{ids:['clamps'],chance:.35,first:true},look:'shield'}),
+ pack('oldheads','OLD HEADS','types',1300,4,'mid','GOLD','Four cards of players 35 and older who still had it.',{only:card=>card.type==='VETERAN',look:'wood'}),
+ pack('warmup','WARM UP','store',350,3,'low','SILVER','Three cards for not much.',{look:'stripes'}),
+ pack('tipoff','TIP OFF','store',800,5,'low','GOLD','Five cards with a guaranteed Gold or better.',{look:'ball'}),
+ pack('backcourt','BACKCOURT','store',950,4,'low','GOLD','Four guards with a guaranteed Gold or better.',{positions:['PG','SG'],look:'bolt'}),
+ pack('frontcourt','FRONTCOURT','store',950,4,'low','GOLD','Four forwards and centers with a guaranteed Gold or better.',{positions:['SF','PF','C'],look:'block'}),
+ pack('startingfive','STARTING FIVE','store',2400,5,'mid','SAPPHIRE','One card for every position.',{slots:POSITIONS,look:'five'}),
+ pack('rubyrush','RUBY RUSH','chase',2800,4,'high','RUBY','Four cards with a guaranteed Ruby or better.',{look:'ruby'}),
+ pack('diamondvault','DIAMOND VAULT','chase',7000,4,'chase','DIAMOND','Four cards, Emerald or better, with a guaranteed Diamond or better.',{look:'vault'}),
+ pack('galaxychase','GALAXY CHASE','chase',12500,3,'chase','GALAXY','Three cards with a guaranteed Galaxy or better.',{look:'galaxy'}),
+ pack('supernova','SUPERNOVA','chase',26000,1,'chase','SUPERNOVA','One card. Always a 98 or a 99.',{look:'nova'}),
+]);
+PACK_TYPES.warmup.guarantee={min:'SILVER',odds:odds(0,48,26,13,7,3.8,1.4,.55,.2,.05)};
 // Every tenth pack you open earns a free Galaxy Chase.
-export const METER_SIZE = 10, METER_REWARD = 'galaxy';
+export const METER_SIZE=10,METER_REWARD='galaxychase';
 
-// Chance that a Galaxy card comes out as a perfect 99, whoever the player is.
-export const PERFECT_CHANCE = .35;
-export const perfectChance = packType => PACK_TYPES[packType]?.perfect ?? PERFECT_CHANCE;
+// Live event boost: Diamond and better are multiplied, and the extra comes out of the lowest tiers first, so the
+// numbers always add up to 100.
+const round=v=>Math.round(v*100)/100;
+export function boostOdds(list,multiplier=1){
+ const boost=clamp(Number(multiplier)||1,1,5),next={...list};if(boost===1)return next;const low=RARITY_ORDER.filter(name=>rarityRank(name)<rarityRank('DIAMOND'));
+ for(const tier of ['SUPERNOVA','GALAXY','DIAMOND']){let extra=Math.min(low.reduce((sum,name)=>sum+next[name],0),(list[tier]||0)*(boost-1)),owed=extra;next[tier]=round((list[tier]||0)+extra);for(const name of low){const take=Math.min(owed,next[name]);next[name]=round(next[name]-take);owed-=take;}}
+ return next;
+}
+export const packCostFor=(id,access='public')=>access==='developer'||access==='tester'?0:(PACK_TYPES[id]||PACK_TYPES.tipoff).cost;
 
-// Live event boost: Galaxy and Diamond odds are multiplied, and the extra comes
-// out of the lowest tiers first, so the numbers always add up to 100.
-export function boostOdds(odds, multiplier=1) {
-  const boost=Math.max(1,Math.min(5,Number(multiplier)||1)),next={...odds};
-  if(boost===1)return next;
-  let room=(next.BRONZE||0)+(next.SILVER||0)+(next.GOLD||0);
-  for(const tier of ['GALAXY','DIAMOND']){
-    const extra=Math.min(room,Math.round((odds[tier]||0)*(boost-1)*10)/10);
-    next[tier]=Math.round(((odds[tier]||0)+extra)*10)/10;room-=extra;
-    let owed=extra;
-    for(const low of ['BRONZE','SILVER','GOLD']){const take=Math.min(owed,next[low]||0);next[low]=Math.round(((next[low]||0)-take)*10)/10;owed-=take;}
+// ---- opening one ------------------------------------------------------------------------------------------
+const shelves=new WeakMap();
+// The cards that can come out of a pack, sorted by rarity. Worked out once for each pack.
+export function shelfOf(library,id){
+ let known=shelves.get(library);if(!known)shelves.set(library,known=new Map());
+ if(!known.has(id)){const config=PACK_TYPES[id]||PACK_TYPES.tipoff,shelf=Object.fromEntries(RARITY_ORDER.map(name=>[name,[]]));for(const card of library.list)if((!config.positions||config.positions.includes(card.player.position))&&(!config.only||config.only(card)))shelf[card.rarity].push(card);known.set(id,shelf);}
+ return known.get(id);
+}
+// Who is on the front of the pack: the best card in it, never the same face twice in one row of the store.
+const covers=new WeakMap();
+export function packStar(library,id){
+ if(!library)return null;let known=covers.get(library);if(!known)covers.set(library,known={});const group=PACK_TYPES[id]?.group;
+ if(!known[id]){const taken=new Set();for(const config of Object.values(PACK_TYPES).filter(item=>item.group===group)){const shelf=shelfOf(library,config.id),best=[...RARITY_ORDER].reverse().flatMap(name=>shelf[name].length>400?[]:[...shelf[name]].sort((a,b)=>b.ovr-a.ovr||b.player.season-a.player.season));known[config.id]=best.find(card=>!taken.has(card.player.id))||best[0]||null;if(known[config.id])taken.add(known[config.id].player.id);}}
+ return known[id]||null;
+}
+// Some packs have no cards at a rarity (no MVP was ever a Silver). That share moves down to the next rarity the pack
+// does have, or up if there is nothing below, and the odds on screen are these real ones.
+export function realOdds(library,id,which='odds',boost=1){
+ const config=PACK_TYPES[id]||PACK_TYPES.tipoff,wanted=boostOdds(which==='odds'?config.odds:config.guarantee.odds,boost);if(!library)return wanted;
+ const shelf=shelfOf(library,id),floor=which==='odds'?0:rarityRank(config.guarantee.min),out=odds(),has=i=>shelf[RARITY_ORDER[i]].length>0;
+ RARITY_ORDER.forEach((name,i)=>{if(!wanted[name])return;let to=i;while(to>=floor&&!has(to))to--;if(to<floor){to=i;while(to<RARITY_ORDER.length&&!has(to))to++;}if(to<RARITY_ORDER.length)out[RARITY_ORDER[to]]=round(out[RARITY_ORDER[to]]+wanted[name]);});
+ return out;
+}
+export function rollRarity(list,roll){let left=clamp(Number(roll)||0,0,.999999)*Object.values(list).reduce((a,b)=>a+b,0);for(const name of [...RARITY_ORDER].reverse()){left-=list[name]||0;if(left<0)return name;}return RARITY_ORDER.find(name=>list[name]>0)||'BRONZE';}
+export const cardKey=card=>(card.v||card.id)+(card.series?':'+card.series:'');
+// Draws a pack. `owned` holds the cardKey of every card already collected.
+export function openVaultPack(library,id,{owned=new Set(),random=Math.random,boost=1}={}){
+ const config=PACK_TYPES[id]||PACK_TYPES.tipoff,shelf=shelfOf(library,id),usual=realOdds(library,id,'odds',boost),sure=realOdds(library,id,'guarantee',boost),used=new Set(),seen=new Set(owned);
+ return Array.from({length:config.count},(_,index)=>{
+  const rolled=rarityRank(rollRarity(index?usual:sure,random())),slot=config.slots?.[index],order=[...RARITY_ORDER.slice(rolled),...RARITY_ORDER.slice(0,rolled).reverse()];
+  for(const rarity of order){
+   const free=shelf[rarity].filter(card=>!used.has(card.player.id)&&(!slot||card.player.position===slot));if(!free.length)continue;
+   // Pick the player first, then the season, so somebody with twenty seasons isn't twenty times as likely.
+   const names=[...new Set(free.map(card=>card.player.id))],who=names[Math.min(names.length-1,Math.floor(random()*names.length))],mine=free.filter(card=>card.player.id===who),pick=mine[Math.min(mine.length-1,Math.floor(random()*mine.length))];
+   let series=null;if(rarityRank(rarity)>=2){const rule=config.series,certain=!index&&rule?.first;if(certain||random()<(rule?.chance??SERIES_CHANCE)){const ids=rule?.ids||['deeprange','rimrattler','clamps','general','glass','burner'];series=ids[Math.min(ids.length-1,Math.floor(random()*ids.length))];}}
+   used.add(who);const pull={...pick,...(series?{series}:{})},key=cardKey(pull),isDuplicate=seen.has(key);seen.add(key);return {...pull,isDuplicate};
   }
-  return next;
+  return null;
+ }).filter(Boolean);
 }
 
-export function packCostFor(packType, access='public') {
-  const config=PACK_TYPES[packType]||PACK_TYPES.pro;
-  return access==='developer'||access==='tester'?0:config.cost;
+// ---- lineups and selling --------------------------------------------------------------------------------
+export function fitsPosition(player,slot){const position=String(player?.position||'').toUpperCase();return ({PG:['PG','G'],SG:['SG','G','PG'],SF:['SF','F','SG'],PF:['PF','F','C'],C:['C','PF']}[slot]||[slot]).includes(position);}
+export function assignCardToLineup(lineup,cardId,slot){const next={...(lineup||{})};for(const key of Object.keys(next))if(next[key]===cardId)next[key]=null;next[slot]=cardId;return next;}
+export const canSellCard=(cardId,lineup)=>!Object.values(lineup||{}).includes(cardId);
+// The best lineup these cards can make. Never uses the same player twice, whatever the season.
+export function bestLineup(cards){
+ const personOf=card=>card.player.id;
+ const options=POSITIONS.map(slot=>{const seen=new Set();return cards.filter(card=>fitsPosition(card.player,slot)).sort((a,b)=>cardRating(b)-cardRating(a)).filter(card=>!seen.has(personOf(card))&&seen.add(personOf(card))).slice(0,6);});
+ let best={score:-1,cards:[]};
+ const search=(index,picked,used,score)=>{
+  if(index===POSITIONS.length){if(score>best.score)best={score,cards:picked};return;}
+  for(const card of options[index])if(!used.has(personOf(card)))search(index+1,[...picked,card],new Set(used).add(personOf(card)),score+cardRating(card)+1000);
+  search(index+1,[...picked,null],used,score);
+ };
+ search(0,[],new Set(),0);
+ return Object.fromEntries(POSITIONS.map((slot,index)=>[slot,best.cards[index]?.id||null]).filter(([,id])=>id));
 }
-
-export const RARITY_ORDER = ['BRONZE','SILVER','GOLD','DIAMOND','GALAXY'];
-export function packTierForRoll(roll,packType='pro',guaranteedSlot=false,boost=1) {
-  const config=PACK_TYPES[packType]||PACK_TYPES.pro;
-  const odds=boostOdds(guaranteedSlot?config.guarantee.odds:config.odds,boost);
-  let remaining=Math.max(0,Math.min(0.999999,Number(roll)||0))*100;
-  for (const rarity of [...RARITY_ORDER].reverse()) {
-    remaining-=Number(odds[rarity]||0);
-    if (remaining<0) return rarity;
-  }
-  return RARITY_ORDER[0];
-}
-
-export function rarityBounds(rarity) {
-  return ({
-    BRONZE:[55,69],
-    SILVER:[70,79],
-    GOLD:[80,89],
-    DIAMOND:[90,94],
-    GALAXY:[95,99],
-  })[rarity] || [55,99];
-}
-
-export function fitsPosition(player, slot) {
-  const position = String(player?.position || '').toUpperCase();
-  const eligible = {
-    PG: ['PG','G'], SG: ['SG','G','PG'], SF: ['SF','F','SG'],
-    PF: ['PF','F','C'], C: ['C','PF'],
-  }[slot] || [slot];
-  return eligible.includes(position);
-}
-
-export function assignCardToLineup(lineup, cardId, slot) {
-  const next = { ...(lineup || {}) };
-  for (const key of Object.keys(next)) {
-    if (next[key] === cardId) next[key] = null;
-  }
-  next[slot] = cardId;
-  return next;
-}
-
-export function canSellCard(cardId, lineup) {
-  return !Object.values(lineup || {}).includes(cardId);
-}
-
-export function sellCardValue(rating) {
-  return Math.max(60, Math.round(ratingOf({ overall: rating }) * 4));
-}
-
-// ---------------------------------------------------------------------------
-// Card editions
-// Live player ratings top out in the high 80s, so a card's tier cannot be read
-// straight off the player: Diamond and Galaxy would be impossible to pull.
-// A MyTeam card is an edition of a player. It keeps its own rating, and the
-// player's real OVR (used by MyNBA and Fantasy) is never changed.
-// ---------------------------------------------------------------------------
-export const RARITY_EDITIONS = {
-  BRONZE:'BASE', SILVER:'ROTATION', GOLD:'STARTER', DIAMOND:'ALL-STAR', GALAXY:'ICON',
-};
-// Share of the pool, best players first, that can appear in each boosted tier.
-const EDITION_DEPTH = { BRONZE:1, SILVER:.7, GOLD:.4, DIAMOND:.2, GALAXY:.08 };
-
-export function cardRating(card) {
-  const own = Number(card?.ovr);
-  return Number.isFinite(own) && own > 0 ? Math.max(55,Math.min(99,Math.round(own))) : ratingOf(card?.player);
-}
-
-export function buildEditionPool(players = []) {
-  const ranked = players.map(player => ({ player, base:ratingOf(player) })).sort((a,b) => b.base-a.base);
-  return Object.fromEntries(RARITY_ORDER.map(tier => {
-    const [min,max] = rarityBounds(tier);
-    const depth = Math.max(5,Math.ceil(ranked.length*EDITION_DEPTH[tier]));
-    const eligible = ranked.filter((row,index) => row.base<=max && (row.base>=min || index<depth));
-    return [tier,eligible.map((row,index) => ({
-      player:row.player,
-      ovr:row.base>=min ? row.base : max-Math.round((max-min)*index/Math.max(1,eligible.length-1)),
-    }))];
-  }));
-}
-
-// Matches by name: starter cards come from the bundled list and carry different
-// player ids than the same players in the live pool.
-export function cardKey(player, rarity, series) {
-  const name = String(player?.name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  return (name || String(player?.id))+':'+rarity+(series && series!=='legend' ? ':'+series : '');
-}
-
-// Draws an entire pack. `owned` holds the cardKey of every card already collected.
-export function drawPack(players, packType, { owned = new Set(), random = Math.random, boost = 1 } = {}) {
-  const config = PACK_TYPES[packType] || PACK_TYPES.pro;
-  const inPack = config.positions
-    ? players.filter(player => config.positions.includes(String(player.position||'').toUpperCase()))
-    : players;
-  const editions = buildEditionPool(inPack.length>=config.count ? inPack : players);
-  const used = new Set(), seen = new Set(owned);
-  return Array.from({ length:config.count },(_,index) => {
-    const rolled = packTierForRoll(random(),packType,index===0,boost);
-    const slot = config.slots?.[index];
-    // If a tier is exhausted, move up before moving down so a guarantee is never broken.
-    const from = RARITY_ORDER.indexOf(rolled);
-    const order = [...RARITY_ORDER.slice(from),...RARITY_ORDER.slice(0,from).reverse()];
-    for (const rarity of order) {
-      let options = editions[rarity].filter(row => !used.has(String(row.player.id)));
-      if (slot) {
-        const exact = options.filter(row => String(row.player.position).toUpperCase()===slot);
-        options = exact.length ? exact : options.filter(row => fitsPosition(row.player,slot));
-      }
-      if (!options.length) continue;
-      const pick = options[Math.min(options.length-1,Math.floor(random()*options.length))];
-      const key = cardKey(pick.player,rarity);
-      const isDuplicate = seen.has(key);
-      used.add(String(pick.player.id)); seen.add(key);
-      // The 99 chance shown to players is exact, so any other Galaxy tops out at 98.
-      const ovr = rarity!=='GALAXY' ? pick.ovr : random()<perfectChance(config.id) ? 99 : Math.min(98,pick.ovr);
-      return { player:pick.player, ovr, rarity, isDuplicate };
-    }
-    return null;
-  }).filter(Boolean);
-}
-
-// A whole pack, with legends and special series applied on top of the published odds.
-export function openVaultPack(players, legends, packType, { owned = new Set(), random = Math.random, boost = 1 } = {}) {
-  const config = PACK_TYPES[packType] || PACK_TYPES.pro;
-  const pulls = drawPack(config.pool==='legends' ? legends : players,packType,{ random,boost });
-  if (config.legendChance && pulls.length && random()<config.legendChance) {
-    const [pull] = drawPack(legends,packType,{ random,boost });
-    if (pull) pulls[0] = pull;
-  }
-  const seen = new Set(owned);
-  return pulls.map((pull,index) => {
-    const legend = String(pull.player.id).startsWith('legend-');
-    let series = legend ? 'legend' : null;
-    if (!legend && RARITY_ORDER.indexOf(pull.rarity)>=2) {
-      const rule = config.series, certain = index===0 && rule?.first;
-      if (certain || random()<(rule?.chance ?? SERIES_CHANCE)) {
-        const ids = rule?.ids || ['deeprange','rimrattler','clamps'];
-        series = ids[Math.min(ids.length-1,Math.floor(random()*ids.length))];
-      }
-    }
-    const key = cardKey(pull.player,pull.rarity,series), isDuplicate = seen.has(key);
-    seen.add(key);
-    return { ...pull,series,isDuplicate };
-  });
-}
-
-// Every card that can be pulled in its standard version, plus the legends.
-export function buildGallery(players, legends = []) {
-  const editions = buildEditionPool(players), rows = [];
-  for (const rarity of RARITY_ORDER) for (const row of editions[rarity]) rows.push({ id:cardKey(row.player,rarity),player:row.player,ovr:row.ovr,rarity,series:null });
-  for (const player of legends) { const ovr=ratingOf(player),rarity=rarityOf(ovr); rows.push({ id:cardKey(player,rarity),player,ovr,rarity,series:'legend' }); }
-  return rows.sort((a,b) => b.ovr-a.ovr || a.player.name.localeCompare(b.player.name));
-}
-
-// The best lineup these cards can make. Never uses the same player twice.
-export function bestLineup(cards) {
-  const personOf = card => cardKey(card.player,'');
-  const options = POSITIONS.map(slot => {
-    const seen = new Set();
-    return cards.filter(card => fitsPosition(card.player,slot)).sort((a,b) => cardRating(b)-cardRating(a)).filter(card => !seen.has(personOf(card)) && seen.add(personOf(card))).slice(0,6);
-  });
-  let best = { score:-1,cards:[] };
-  const search = (index,picked,used,score) => {
-    if (index===POSITIONS.length) { if (score>best.score) best={ score,cards:picked }; return; }
-    for (const card of options[index]) if (!used.has(personOf(card))) search(index+1,[...picked,card],new Set(used).add(personOf(card)),score+cardRating(card)+1000);
-    search(index+1,[...picked,null],used,score);
-  };
-  search(0,[],new Set(),0);
-  return Object.fromEntries(POSITIONS.map((slot,index) => [slot,best.cards[index]?.id||null]).filter(([,id]) => id));
-}
-
-// Cards an auto-sell would take. Lineup, locked, special and Gold-or-better cards are never included.
-export const AUTO_SELL_TIERS = ['BRONZE','SILVER'];
-export function autoSellList(cards, lineup, locked = [], { tiers = AUTO_SELL_TIERS, duplicatesOnly = false } = {}) {
-  const kept = new Set(locked), allowed = tiers.filter(tier => AUTO_SELL_TIERS.includes(tier)), counts = new Map();
-  const free = card => allowed.includes(card.rarity) && !card.series && !kept.has(card.id) && canSellCard(card.id,lineup);
-  if (!duplicatesOnly) return cards.filter(free);
-  for (const card of cards) { const key=cardKey(card.player,card.rarity); counts.set(key,(counts.get(key)||0)+1); }
-  return cards.filter(card => { const key=cardKey(card.player,card.rarity); if (!free(card) || counts.get(key)<2) return false; counts.set(key,counts.get(key)-1); return true; });
+// The same player can't be in a lineup twice as two different seasons.
+export const clashIn=(lineup,cards,card,slot)=>Object.entries(lineup||{}).some(([key,id])=>key!==slot&&id&&id!==card.id&&cards.find(item=>item.id===id)?.player.id===card.player.id);
+// Cards an auto-sell would take. Lineup, locked, foil and Emerald-or-better cards are never included.
+export const AUTO_SELL_TIERS=['BRONZE','SILVER','GOLD'];
+export function autoSellList(cards,lineup,locked=[],{tiers=['BRONZE','SILVER'],duplicatesOnly=false}={}){
+ const kept=new Set(locked),allowed=tiers.filter(tier=>AUTO_SELL_TIERS.includes(tier)),counts=new Map(),free=card=>allowed.includes(card.rarity)&&!card.series&&!kept.has(card.id)&&canSellCard(card.id,lineup);
+ if(!duplicatesOnly)return cards.filter(free);
+ for(const card of cards)counts.set(cardKey(card),(counts.get(cardKey(card))||0)+1);
+ return cards.filter(card=>{const key=cardKey(card);if(!free(card)||counts.get(key)<2)return false;counts.set(key,counts.get(key)-1);return true;});
 }

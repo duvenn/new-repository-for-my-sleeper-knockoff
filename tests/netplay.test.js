@@ -35,3 +35,10 @@ test('strange messages are ignored and pictures stay small',()=>{
  const T=table();T.run(6);for(const junk of [null,{},{f0:'guest',k:'i',x:'9e9',a:'nope'},{f0:'host',k:'s'},{f0:'host',k:'s',p:[1]},{f0:'guest',k:'i',a:[['score',99],['constructor',1]]}]){T.host.receive(junk);T.guest.receive(junk);}T.run(1);
  assert.ok(T.sim.P.every(p=>Number.isFinite(p.x+p.y+p.vx+p.vy)));assert.ok(JSON.stringify(pack(T.sim)).length<2200);
 });
+
+test('online, letting go of the stick stops you: your player does not slide back',()=>{
+ for(const who of ['guest','host']){let total=0,n=0,react=0;for(let run=0;run<4;run++){const mk=()=>createCourt({you:five(85),cpu:five(85),target:50,sharp:.62,mateSharp:.62,full:true,pvp:true}),A=mk(),B=mk(),V=mk(),wire=[];let now=0;const push=(to,m)=>wire.push({to,at:now+.05,j:JSON.stringify(m)}),H=hostGame({sim:A,game:V,send:m=>push('B',m)}),G=joinGame({game:B,send:m=>push('A',m)}),ia={x:0,y:0},ib={x:0,y:0},I=who==='guest'?ib:ia,S=who==='guest'?B:V,L=who==='guest'?G:H,seat=who==='guest'?'cpu':'you',key=who==='guest'?'ctrl2':'ctrl';
+   let t=0,mode=0,id=null,start=0,low=0,high=0;while(now<30){now+=1/60;for(let i=0;i<wire.length;)if(wire[i].at<=now){const {to,j}=wire.splice(i,1)[0];(to==='A'?H:G).receive(JSON.parse(j));}else i++;H.step(1/60,ia);G.step(1/60,ib);if(now<6)continue;
+    const p=S.P[S[key]],x=worldOf(S,p,seat).x+L.lead.x;t+=1/60;if(mode===0){I.x=0;if(t>.8){mode=1;t=0;id=p.id;start=x;I.x=x<25?1:-1;}}else if(mode===1){if(p.id!==id){mode=0;t=0;}else if(t>.6){mode=2;t=0;I.x=0;react+=Math.abs(x-start)>2;}}else{if(p.id!==id||S.phase!=='live'){mode=0;t=0;continue;}if(t<.3){low=high=x;}else{low=Math.min(low,x);high=Math.max(high,x);}if(t>1.1){total+=high-low;n++;mode=0;t=0;}}}}
+  assert.ok(n>8,'enough stops '+n);assert.ok(total/n<.9,who+' drifts '+(total/n).toFixed(2));assert.ok(react>=n*.7,'and he answers right away');}
+});
