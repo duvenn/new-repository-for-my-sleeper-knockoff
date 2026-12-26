@@ -19,13 +19,21 @@ test('fast-forward advances exactly the requested number of days',()=>{
  assert.equal(seven.news[0].text,'Day 7 is in the books. All 15 NBA games have gone final.');
 });
 
-test('daily slate changes instead of replaying the same matchups',()=>{
- const first=simulateNBAday(createUniverse());
- const second=simulateNBAday({...first,day:2});
- const firstPairs=new Set(first.games.map(g=>[g.home,g.away].sort().join('-')));
- assert.equal(second.games.some(g=>firstPairs.has([g.home,g.away].sort().join('-'))),false);
+test('daily slate rotates through 29 unique opponent rounds',()=>{
+ let state=createUniverse();
+ const pairs=new Set();
+ for(let day=1;day<=29;day++){
+  state=simulateNBAday({...state,day});
+  const daily=state.games.filter(game=>game.day===day);
+  assert.equal(daily.length,15);
+  for(const game of daily){
+   const pair=[game.home,game.away].sort().join('-');
+   assert.equal(pairs.has(pair),false,'opponent pairing repeated on day '+day+': '+pair);
+   pairs.add(pair);
+  }
+ }
+ assert.equal(pairs.size,435);
 });
-
 test('82 simulated days roll into a saved new season without losing season history',()=>{
  const result=advanceUniverse(createUniverse(),83);
  assert.equal(result.season,2027);
