@@ -4,10 +4,9 @@ import {Activity,ArrowRight,CalendarDays,ChevronRight,Coins,Lock,Plus,Shield,Tro
 const futureModes=[
  {title:'MyGM',eyebrow:'FRONT OFFICE',text:'Owner goals, staff decisions, budgets, trades, and roster construction.',icon:Shield},
  {title:'MyCareer',eyebrow:'PLAYER JOURNEY',text:'Create a player, develop your game, and earn your place.',icon:Zap},
- {title:'MyTeam',eyebrow:'SQUAD BUILDER',text:'Collect players and build lineups for challenges.',icon:Users},
  {title:'Tournaments',eyebrow:'BRACKET PLAY',text:'Build custom cups, playoffs, and elimination events.',icon:Trophy},
 ];
-export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA,onWager}){
+export default function ModeHub({leagues=[],isDeveloper=false,onCreate,onJoin,onSelect,onMyNBA,onMyTeam}){
  return <main className="cs-myleague-hub">
   <header className="cs-hub-heading">
    <div><div className="cs-eyebrow"><i/> MYLEAGUE · MAIN MENU</div><h1>CHOOSE YOUR<br/><em>DESTINATION.</em></h1><p>One basketball universe. Build it alone, or bring your league online.</p></div>
@@ -24,9 +23,14 @@ export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA,onW
     <div className="cs-tile-top"><span>02 / PREDICTION SIMULATION</span><b><Lock size={11}/> LOCKED</b></div>
     <div className="cs-tile-copy"><small>COMING SOON</small><h2>Wager Mode</h2><p>Prediction simulation and virtual-credit wagers will return in a future update.</p><strong>MODE LOCKED <Lock size={14}/></strong></div>
    </button>
+   <button className={'cs-mode-tile cs-myteam-tile '+(isDeveloper?'':'cs-mode-locked')} type="button" onClick={isDeveloper?onMyTeam:undefined} disabled={!isDeveloper}>
+    <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">MT</span><div className="cs-myteam-symbol"><Users size={30}/></div></div>
+    <div className="cs-tile-top"><span>03 / CARD COLLECTION</span><b>{isDeveloper?<><i/> DEV ACCESS</>:<><Lock size={11}/> LOCKED</>}</b></div>
+    <div className="cs-tile-copy"><small>{isDeveloper?'DEVELOPER PREVIEW':'DEVELOPER ACCESS ONLY'}</small><h2>MyTeam</h2><p>Build a collection, create lineups, and take your squad into challenges. Early access is restricted to developers.</p><strong>{isDeveloper?'OPEN MYTEAM':'COMING SOON'} <ArrowRight size={17}/></strong></div>
+   </button>
    <section className="cs-mode-tile cs-fantasy-tile">
     <div className="cs-tile-backdrop"><span className="cs-tile-court"/><span className="cs-tile-giant">FANTASY</span><div className="cs-fantasy-symbol"><Users size={30}/></div></div>
-    <div className="cs-tile-top"><span>03 / MULTIPLAYER LEAGUE</span><b><i/> AVAILABLE</b></div>
+    <div className="cs-tile-top"><span>04 / MULTIPLAYER LEAGUE</span><b><i/> AVAILABLE</b></div>
     <div className="cs-tile-copy"><small>YOUR CREW · YOUR RULES</small><h2>Fantasy League</h2><p>Compete with friends. Draft NBA players, set lineups, make trades, work waivers, and track matchup odds.</p>
      <div className="cs-fantasy-actions"><button onClick={onCreate}><Plus size={15}/> CREATE LEAGUE</button><button onClick={onJoin}>JOIN WITH CODE <ChevronRight size={15}/></button></div>
     </div>
@@ -38,7 +42,7 @@ export default function ModeHub({leagues=[],onCreate,onJoin,onSelect,onMyNBA,onW
   </section>
   <section className="cs-future-section">
    <div className="cs-section-head"><div><small>MORE MODES · ON THE WAY</small><h2>Expand your universe</h2></div><span>PLANNED MODES</span></div>
-   <div className="cs-future-grid">{futureModes.map(({title,eyebrow,text,icon:Icon},index)=><article className="cs-future-card" key={title}><div className="cs-future-icon"><Icon size={18}/></div><div><small>0{index+3} / {eyebrow}</small><b>{title}</b><p>{text}</p></div><span><Lock size={12}/> PLANNED</span></article>)}</div>
+   <div className="cs-future-grid">{futureModes.map(({title,eyebrow,text,icon:Icon},index)=><article className="cs-future-card" key={title}><div className="cs-future-icon"><Icon size={18}/></div><div><small>0{index+4} / {eyebrow}</small><b>{title}</b><p>{text}</p></div><span><Lock size={12}/> PLANNED</span></article>)}</div>
   </section>
   <footer className="cs-hub-footer"><Activity size={14}/> MyNBA is your local franchise universe. Wager Mode uses virtual credits only. Fantasy League is the connected multiplayer experience.</footer>
  </main>;
