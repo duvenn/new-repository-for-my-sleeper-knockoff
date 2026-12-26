@@ -192,7 +192,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
   const drawn=openVaultPack(pool,LEGENDS,packType,{owned,boost}).map(pull=>makeCard(pull.player,pull));
   if(!drawn.length){notify('The player pool is still loading. Try again in a moment.');return;}
   setSave(s=>({...s,credits:s.credits-cost,freePacks:addPacks(s.freePacks,{...(free?{[packType]:-1}:{}),...(s.meter+1>=METER_SIZE?{[METER_REWARD]:1+(free&&packType===METER_REWARD?-1:0)}:{})}),meter:(s.meter+1)%METER_SIZE,packsOpened:s.packsOpened+1,collection:[...s.collection,...drawn]}));
-  sfx('rip');setPackSession({id:uid(),packType:config.id,name:config.name,cards:drawn,missingGuarantee:RARITY_ORDER.indexOf(drawn[0].rarity)<RARITY_ORDER.indexOf(config.guarantee.min)});
+  setPackSession({id:uid(),packType:config.id,name:config.name,cards:drawn,missingGuarantee:RARITY_ORDER.indexOf(drawn[0].rarity)<RARITY_ORDER.indexOf(config.guarantee.min)});
  };
  const claim=async event=>{
   if(claiming||isSyncing)return;
