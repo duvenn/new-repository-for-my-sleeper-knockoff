@@ -20,86 +20,41 @@ export function rarityOf(rating) {
   return 'BRONZE';
 }
 
-export const PACK_TYPES = {
-  scouting: {
-    id:'scouting', name:'SCOUTING PACK',subtitle:'Build your rotation',
-    cost:250,count:3,description:'A low-cost look at the player market.',
-    odds:{GALAXY:1,DIAMOND:4,GOLD:15,SILVER:35,BRONZE:45},
-    guarantee:{min:'SILVER',odds:{GALAXY:1,DIAMOND:7,GOLD:22,SILVER:70,BRONZE:0}},
-  },
-  pro: {
-    id:'pro',name:'PRO PACK',subtitle:'The main event',
-    cost:750,count:5,description:'Five cards with one guaranteed Gold-or-better pull.',
-    odds:{GALAXY:2,DIAMOND:8,GOLD:20,SILVER:35,BRONZE:35},
-    guarantee:{min:'GOLD',odds:{GALAXY:5,DIAMOND:20,GOLD:75,SILVER:0,BRONZE:0}},
-  },
-  elite: {
-    id:'elite',name:'ELITE PACK',subtitle:'Chase a difference-maker',
-    cost:1500,count:5,description:'Five cards with one guaranteed Diamond-or-better pull.',
-    odds:{GALAXY:6,DIAMOND:18,GOLD:36,SILVER:30,BRONZE:10},
-    guarantee:{min:'DIAMOND',odds:{GALAXY:25,DIAMOND:75,GOLD:0,SILVER:0,BRONZE:0}},
-  },
-  christmas: {
-    id:'christmas',name:'CHRISTMAS PACK',subtitle:'Holiday drop · winter edition',
-    cost:1800,count:5,description:'A limited winter collection with a guaranteed Gold-or-better player.',
-    odds:{GALAXY:2,DIAMOND:10,GOLD:25,SILVER:33,BRONZE:30},
-    guarantee:{min:'GOLD',odds:{GALAXY:10,DIAMOND:30,GOLD:60,SILVER:0,BRONZE:0}},theme:'christmas',
-  },
-  newyears: {
-    id:'newyears',name:'NEW YEAR PACK',subtitle:'The year starts with a bang',
-    cost:2200,count:6,description:'Six-card New Year drop with a guaranteed Diamond-or-better pull.',
-    odds:{GALAXY:4,DIAMOND:16,GOLD:30,SILVER:30,BRONZE:20},
-    guarantee:{min:'DIAMOND',odds:{GALAXY:30,DIAMOND:70,GOLD:0,SILVER:0,BRONZE:0}},theme:'newyears',
-  },
-  backcourt: {
-    id:'backcourt',name:'BACKCOURT PACK',subtitle:'Guards only',
-    cost:900,count:4,description:'Four point guards and shooting guards with one guaranteed Gold-or-better pull.',
-    odds:{GALAXY:2,DIAMOND:9,GOLD:24,SILVER:35,BRONZE:30},
-    guarantee:{min:'GOLD',odds:{GALAXY:6,DIAMOND:24,GOLD:70,SILVER:0,BRONZE:0}},positions:['PG','SG','G'],
-  },
-  frontcourt: {
-    id:'frontcourt',name:'FRONTCOURT PACK',subtitle:'Forwards and bigs only',
-    cost:900,count:4,description:'Four forwards and centers with one guaranteed Gold-or-better pull.',
-    odds:{GALAXY:2,DIAMOND:9,GOLD:24,SILVER:35,BRONZE:30},
-    guarantee:{min:'GOLD',odds:{GALAXY:6,DIAMOND:24,GOLD:70,SILVER:0,BRONZE:0}},positions:['SF','PF','C','F'],
-  },
-  galaxy: {
-    id:'galaxy',name:'GALAXY CHASE',subtitle:'The best odds in the market',
-    cost:4000,count:3,description:'Three cards, no Bronze, and an even shot at a Galaxy on the guaranteed card.',
-    odds:{GALAXY:12,DIAMOND:33,GOLD:35,SILVER:20,BRONZE:0},
-    guarantee:{min:'DIAMOND',odds:{GALAXY:50,DIAMOND:50,GOLD:0,SILVER:0,BRONZE:0}},
-  },
-  christmascheer: {
-    id:'christmascheer',name:'CHRISTMAS CHEER',subtitle:'The big holiday box',
-    cost:5000,count:7,description:'Seven cards with no Bronze. The guaranteed card is a Galaxy more often than not.',
-    odds:{GALAXY:10,DIAMOND:30,GOLD:35,SILVER:25,BRONZE:0},perfect:.5,
-    guarantee:{min:'DIAMOND',odds:{GALAXY:55,DIAMOND:45,GOLD:0,SILVER:0,BRONZE:0}},theme:'christmas',
-  },
-  newyearspecial: {
-    id:'newyearspecial',name:'NEW YEARS SPECIAL',subtitle:'Ring it in with a Galaxy',
-    cost:6500,count:7,description:'Seven cards with no Bronze and one guaranteed Galaxy.',
-    odds:{GALAXY:14,DIAMOND:36,GOLD:35,SILVER:15,BRONZE:0},perfect:.5,
-    guarantee:{min:'GALAXY',odds:{GALAXY:100,DIAMOND:0,GOLD:0,SILVER:0,BRONZE:0}},theme:'newyears',
-  },
-  startingfive: {
-    id:'startingfive',name:'STARTING FIVE',subtitle:'One card for every position',
-    cost:2500,count:5,description:'A point guard, shooting guard, small forward, power forward and center. No Bronze.',
-    odds:{GALAXY:5,DIAMOND:15,GOLD:45,SILVER:35,BRONZE:0},
-    guarantee:{min:'GOLD',odds:{GALAXY:15,DIAMOND:35,GOLD:50,SILVER:0,BRONZE:0}},slots:['PG','SG','SF','PF','C'],
-  },
-  primetime: {
-    id:'primetime',name:'PRIME TIME',subtitle:'Gold or better, every card',
-    cost:3000,count:4,description:'Four cards and all of them are Gold or better, with one guaranteed Diamond or better.',
-    odds:{GALAXY:10,DIAMOND:35,GOLD:55,SILVER:0,BRONZE:0},
-    guarantee:{min:'DIAMOND',odds:{GALAXY:35,DIAMOND:65,GOLD:0,SILVER:0,BRONZE:0}},
-  },
-  perfect99: {
-    id:'perfect99',name:'PERFECT 99',subtitle:'One card. 99 overall.',
-    cost:12000,count:1,description:'A single Galaxy card that is always 99 OVR.',
-    odds:{GALAXY:100,DIAMOND:0,GOLD:0,SILVER:0,BRONZE:0},perfect:1,
-    guarantee:{min:'GALAXY',odds:{GALAXY:100,DIAMOND:0,GOLD:0,SILVER:0,BRONZE:0}},
-  },
+// Special card series. The boost only counts in HardwoodVault games.
+export const SERIES = {
+  frostbite:{id:'frostbite',name:'FROSTBITE',boost:{drive:3,mid:3,three:3},defense:2,text:'+3 on every shot and +2 on defense'},
+  deeprange:{id:'deeprange',name:'DEEP RANGE',boost:{three:7},defense:0,text:'+7 from three'},
+  rimrattler:{id:'rimrattler',name:'RIM RATTLER',boost:{drive:7},defense:0,text:'+7 on drives'},
+  clamps:{id:'clamps',name:'CLAMPS',boost:{},defense:6,text:'+6 on defense'},
+  legend:{id:'legend',name:'LEGEND',boost:{mid:4},defense:2,text:'+4 from mid-range and +2 on defense'},
 };
+// Chance that a Gold or better card comes out as a special series.
+export const SERIES_CHANCE = .12;
+export const PACK_GROUPS = [['winter','Winter drop'],['special','Specials'],['store','Everyday'],['premium','Premium']];
+
+const odds=(GALAXY,DIAMOND,GOLD,SILVER,BRONZE)=>({GALAXY,DIAMOND,GOLD,SILVER,BRONZE});
+export const PACK_TYPES = {
+  frostbite:{id:'frostbite',name:'FROSTBITE PACK',group:'winter',cost:3500,count:5,series:{ids:['frostbite'],chance:.5,first:true},theme:'winter',description:'Five cards, no Bronze. The guaranteed card is always a Frostbite.',odds:odds(6,20,44,30,0),guarantee:{min:'GOLD',odds:odds(20,40,40,0,0)}},
+  christmascheer:{id:'christmascheer',name:'CHRISTMAS CHEER',group:'winter',cost:5000,count:7,series:{ids:['frostbite'],chance:.25},theme:'christmas',description:'Seven cards, no Bronze. The guaranteed card is a Galaxy more often than not.',odds:odds(10,30,35,25,0),perfect:.5,guarantee:{min:'DIAMOND',odds:odds(55,45,0,0,0)}},
+  newyearspecial:{id:'newyearspecial',name:'NEW YEARS SPECIAL',group:'winter',cost:6500,count:7,theme:'newyears',description:'Seven cards, no Bronze, and one guaranteed Galaxy.',odds:odds(14,36,35,15,0),perfect:.5,guarantee:{min:'GALAXY',odds:odds(100,0,0,0,0)}},
+  christmas:{id:'christmas',name:'CHRISTMAS PACK',group:'winter',cost:1800,count:5,theme:'christmas',description:'Five holiday cards with a guaranteed Gold or better.',odds:odds(2,10,25,33,30),guarantee:{min:'GOLD',odds:odds(10,30,60,0,0)}},
+  newyears:{id:'newyears',name:'NEW YEAR PACK',group:'winter',cost:2200,count:6,theme:'newyears',description:'Six cards with a guaranteed Diamond or better.',odds:odds(4,16,30,30,20),guarantee:{min:'DIAMOND',odds:odds(30,70,0,0,0)}},
+  legends:{id:'legends',name:'LEGENDS PACK',group:'special',cost:7500,count:3,pool:'legends',description:'Three retired greats, all Diamond or Galaxy.',odds:odds(35,65,0,0,0),guarantee:{min:'GALAXY',odds:odds(100,0,0,0,0)}},
+  legendchance:{id:'legendchance',name:'LEGEND CHANCE',group:'special',cost:2800,count:4,legendChance:.3,description:'Four cards, no Bronze. The guaranteed card has a 30% chance to be a legend.',odds:odds(5,20,45,30,0),guarantee:{min:'DIAMOND',odds:odds(35,65,0,0,0)}},
+  sharpshooter:{id:'sharpshooter',name:'SHARP SHOOTER',group:'special',cost:2600,count:4,series:{ids:['deeprange'],chance:.4,first:true},positions:['PG','SG','SF','G'],description:'Guards and wings only. The guaranteed card is always a Deep Range.',odds:odds(5,18,42,35,0),guarantee:{min:'GOLD',odds:odds(15,40,45,0,0)}},
+  rimrattlers:{id:'rimrattlers',name:'RIM RATTLERS',group:'special',cost:2600,count:4,series:{ids:['rimrattler','clamps'],chance:.4,first:true},positions:['SF','PF','C','F'],description:'Forwards and bigs only. The guaranteed card is a Rim Rattler or a Clamps.',odds:odds(5,18,42,35,0),guarantee:{min:'GOLD',odds:odds(15,40,45,0,0)}},
+  scouting:{id:'scouting',name:'SCOUTING PACK',group:'store',cost:250,count:3,description:'Three cards and a low price.',odds:odds(1,4,15,35,45),guarantee:{min:'SILVER',odds:odds(1,7,22,70,0)}},
+  pro:{id:'pro',name:'PRO PACK',group:'store',cost:750,count:5,description:'Five cards with a guaranteed Gold or better.',odds:odds(2,8,20,35,35),guarantee:{min:'GOLD',odds:odds(5,20,75,0,0)}},
+  backcourt:{id:'backcourt',name:'BACKCOURT PACK',group:'store',cost:900,count:4,positions:['PG','SG','G'],description:'Four guards with a guaranteed Gold or better.',odds:odds(2,9,24,35,30),guarantee:{min:'GOLD',odds:odds(6,24,70,0,0)}},
+  frontcourt:{id:'frontcourt',name:'FRONTCOURT PACK',group:'store',cost:900,count:4,positions:['SF','PF','C','F'],description:'Four forwards and centers with a guaranteed Gold or better.',odds:odds(2,9,24,35,30),guarantee:{min:'GOLD',odds:odds(6,24,70,0,0)}},
+  startingfive:{id:'startingfive',name:'STARTING FIVE',group:'store',cost:2500,count:5,slots:['PG','SG','SF','PF','C'],description:'One card for every position. No Bronze.',odds:odds(5,15,45,35,0),guarantee:{min:'GOLD',odds:odds(15,35,50,0,0)}},
+  elite:{id:'elite',name:'ELITE PACK',group:'premium',cost:1500,count:5,description:'Five cards with a guaranteed Diamond or better.',odds:odds(6,18,36,30,10),guarantee:{min:'DIAMOND',odds:odds(25,75,0,0,0)}},
+  primetime:{id:'primetime',name:'PRIME TIME',group:'premium',cost:3000,count:4,description:'Four cards, all Gold or better, with a guaranteed Diamond or better.',odds:odds(10,35,55,0,0),guarantee:{min:'DIAMOND',odds:odds(35,65,0,0,0)}},
+  galaxy:{id:'galaxy',name:'GALAXY CHASE',group:'premium',cost:4000,count:3,description:'Three cards, no Bronze, and an even shot at a Galaxy on the guaranteed card.',odds:odds(12,33,35,20,0),guarantee:{min:'DIAMOND',odds:odds(50,50,0,0,0)}},
+  perfect99:{id:'perfect99',name:'PERFECT 99',group:'premium',cost:12000,count:1,description:'One Galaxy card that is always a 99 OVR.',odds:odds(100,0,0,0,0),perfect:1,guarantee:{min:'GALAXY',odds:odds(100,0,0,0,0)}},
+};
+// Every tenth pack you open earns a free Galaxy Chase.
+export const METER_SIZE = 10, METER_REWARD = 'galaxy';
 
 // Chance that a Galaxy card comes out as a perfect 99, whoever the player is.
 export const PERFECT_CHANCE = .35;
@@ -206,9 +161,9 @@ export function buildEditionPool(players = []) {
 
 // Matches by name: starter cards come from the bundled list and carry different
 // player ids than the same players in the live pool.
-export function cardKey(player, rarity) {
+export function cardKey(player, rarity, series) {
   const name = String(player?.name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  return (name || String(player?.id))+':'+rarity;
+  return (name || String(player?.id))+':'+rarity+(series && series!=='legend' ? ':'+series : '');
 }
 
 // Draws an entire pack. `owned` holds the cardKey of every card already collected.
@@ -242,4 +197,64 @@ export function drawPack(players, packType, { owned = new Set(), random = Math.r
     }
     return null;
   }).filter(Boolean);
+}
+
+// A whole pack, with legends and special series applied on top of the published odds.
+export function openVaultPack(players, legends, packType, { owned = new Set(), random = Math.random, boost = 1 } = {}) {
+  const config = PACK_TYPES[packType] || PACK_TYPES.pro;
+  const pulls = drawPack(config.pool==='legends' ? legends : players,packType,{ random,boost });
+  if (config.legendChance && pulls.length && random()<config.legendChance) {
+    const [pull] = drawPack(legends,packType,{ random,boost });
+    if (pull) pulls[0] = pull;
+  }
+  const seen = new Set(owned);
+  return pulls.map((pull,index) => {
+    const legend = String(pull.player.id).startsWith('legend-');
+    let series = legend ? 'legend' : null;
+    if (!legend && RARITY_ORDER.indexOf(pull.rarity)>=2) {
+      const rule = config.series, certain = index===0 && rule?.first;
+      if (certain || random()<(rule?.chance ?? SERIES_CHANCE)) {
+        const ids = rule?.ids || ['deeprange','rimrattler','clamps'];
+        series = ids[Math.min(ids.length-1,Math.floor(random()*ids.length))];
+      }
+    }
+    const key = cardKey(pull.player,pull.rarity,series), isDuplicate = seen.has(key);
+    seen.add(key);
+    return { ...pull,series,isDuplicate };
+  });
+}
+
+// Every card that can be pulled in its standard version, plus the legends.
+export function buildGallery(players, legends = []) {
+  const editions = buildEditionPool(players), rows = [];
+  for (const rarity of RARITY_ORDER) for (const row of editions[rarity]) rows.push({ id:cardKey(row.player,rarity),player:row.player,ovr:row.ovr,rarity,series:null });
+  for (const player of legends) { const ovr=ratingOf(player),rarity=rarityOf(ovr); rows.push({ id:cardKey(player,rarity),player,ovr,rarity,series:'legend' }); }
+  return rows.sort((a,b) => b.ovr-a.ovr || a.player.name.localeCompare(b.player.name));
+}
+
+// The best lineup these cards can make. Never uses the same player twice.
+export function bestLineup(cards) {
+  const personOf = card => cardKey(card.player,'');
+  const options = POSITIONS.map(slot => {
+    const seen = new Set();
+    return cards.filter(card => fitsPosition(card.player,slot)).sort((a,b) => cardRating(b)-cardRating(a)).filter(card => !seen.has(personOf(card)) && seen.add(personOf(card))).slice(0,6);
+  });
+  let best = { score:-1,cards:[] };
+  const search = (index,picked,used,score) => {
+    if (index===POSITIONS.length) { if (score>best.score) best={ score,cards:picked }; return; }
+    for (const card of options[index]) if (!used.has(personOf(card))) search(index+1,[...picked,card],new Set(used).add(personOf(card)),score+cardRating(card)+1000);
+    search(index+1,[...picked,null],used,score);
+  };
+  search(0,[],new Set(),0);
+  return Object.fromEntries(POSITIONS.map((slot,index) => [slot,best.cards[index]?.id||null]).filter(([,id]) => id));
+}
+
+// Cards an auto-sell would take. Lineup, locked, special and Gold-or-better cards are never included.
+export const AUTO_SELL_TIERS = ['BRONZE','SILVER'];
+export function autoSellList(cards, lineup, locked = [], { tiers = AUTO_SELL_TIERS, duplicatesOnly = false } = {}) {
+  const kept = new Set(locked), allowed = tiers.filter(tier => AUTO_SELL_TIERS.includes(tier)), counts = new Map();
+  const free = card => allowed.includes(card.rarity) && !card.series && !kept.has(card.id) && canSellCard(card.id,lineup);
+  if (!duplicatesOnly) return cards.filter(free);
+  for (const card of cards) { const key=cardKey(card.player,card.rarity); counts.set(key,(counts.get(key)||0)+1); }
+  return cards.filter(card => { const key=cardKey(card.player,card.rarity); if (!free(card) || counts.get(key)<2) return false; counts.set(key,counts.get(key)-1); return true; });
 }

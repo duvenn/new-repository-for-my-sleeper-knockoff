@@ -27,8 +27,9 @@ test('card rarity boundaries create a five-tier collection ladder',()=>{
 });
 
 test('pack market prices, card counts and base odds are consistent',()=>{
-  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.cost),[250,750,1500,1800,2200,900,900,4000,5000,6500,2500,3000,12000]);
-  assert.deepEqual(Object.values(PACK_TYPES).map(pack=>pack.count),[3,5,5,5,6,4,4,3,7,7,5,4,1]);
+  // The first thirteen packs keep the price and size they launched with.
+  const launch={scouting:[250,3],pro:[750,5],elite:[1500,5],christmas:[1800,5],newyears:[2200,6],backcourt:[900,4],frontcourt:[900,4],galaxy:[4000,3],christmascheer:[5000,7],newyearspecial:[6500,7],startingfive:[2500,5],primetime:[3000,4],perfect99:[12000,1]};
+  for(const [id,[cost,count]] of Object.entries(launch))assert.deepEqual([PACK_TYPES[id].cost,PACK_TYPES[id].count],[cost,count],id);
   for(const pack of Object.values(PACK_TYPES)){
     assert.equal(Object.values(pack.odds).reduce((sum,value)=>sum+value,0),100);
     assert.equal(Object.values(pack.guarantee.odds).reduce((sum,value)=>sum+value,0),100);

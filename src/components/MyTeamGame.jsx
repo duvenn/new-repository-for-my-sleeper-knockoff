@@ -2,11 +2,11 @@ import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {FastForward,Flag,Trophy,X} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
-import {cardRating} from '../lib/myteamRules.js';
-import {DEFENSES,LEVELS,SHOTS,TARGET,buildOpponent,createMatch,finishMatch,planCpu,playPossession,settleMatch,shotChance,timingGrade} from '../lib/myteamGame.js';
+import {PACK_TYPES,cardRating} from '../lib/myteamRules.js';
+import {DEFENSES,LEVELS,SHOTS,TARGET,levelOf,buildOpponent,createMatch,finishMatch,planCpu,playPossession,settleMatch,shotChance,timingGrade} from '../lib/myteamGame.js';
 
 const SLOTS=['PG','SG','SF','PF','C'];
-const SPOTS=[[50,82],[84,64],[16,64],[74,34],[35,30]];
+const FIVE=[[50,82],[84,64],[16,64],[74,34],[35,30]],THREE=[[50,80],[80,46],[20,46]];
 const RIM=[50,12];
 const surname=name=>String(name).split(' ').slice(1).join(' ')||name;
 const WORDS={perfect:'Perfect release',good:'Good release',ok:'Slightly off',bad:'Bad release'};
@@ -20,7 +20,7 @@ const describe=(event,card,helper)=>{
 };
 
 // Sweeps back and forth; stop it in the middle.
-function Meter({speed,onRelease}){
+export function Meter({speed,onRelease}){
  const bar=useRef(null),value=useRef(0),done=useRef(false),release=useRef(null);
  release.current=()=>{if(done.current)return;done.current=true;onRelease(timingGrade(Math.abs(value.current-.5)*2));};
  useEffect(()=>{
@@ -38,8 +38,9 @@ export function LevelPicker({record,onPick,lineupReady}){
  return <div className="mg-levels">{Object.values(LEVELS).map(level=><button type="button" key={level.id} disabled={!lineupReady} onClick={()=>onPick(level.id)}><b>{level.name}</b><small>{level.rating} OVR opponents</small><strong>{Math.round(level.reward*(1+Math.min(5,record.streak)*.1)).toLocaleString()} credits</strong></button>)}</div>;
 }
 
-export default function MyTeamGame({lineup,pool,level,record,photoFor,onFinish,onClose,onRematch}){
- const [match,setMatch]=useState(()=>createMatch(lineup,buildOpponent(pool,level),level));
+export default function MyTeamGame({lineup,pool,level,record,photoFor,onFinish,onClose,onRematch,target=TARGET,slots=SLOTS,settle,again='Play again'}){
+ const info=levelOf(level),SPOTS=slots.length===3?THREE:FIVE,judge=won=>settle?{record,...settle(won)}:settleMatch(record,level,won);
+ const [match,setMatch]=useState(()=>createMatch(lineup,buildOpponent(pool,level,Math.random,slots),level,Math.random,target));
  const [pickIndex,setPickIndex]=useState(0),[shot,setShot]=useState(null),[plan,setPlan]=useState(null),[play,setPlay]=useState(null),[quit,setQuit]=useState(false),[result,setResult]=useState(null);
  const timers=useRef([]),settled=useRef(false);
  const later=(work,ms)=>{timers.current.push(window.setTimeout(work,ms));};
@@ -50,7 +51,7 @@ export default function MyTeamGame({lineup,pool,level,record,photoFor,onFinish,o
  useEffect(()=>{
   if(!match.over||busy||settled.current)return;
   settled.current=true;
-  const outcome=settleMatch(record,level,match.over==='you');setResult(outcome);onFinish(outcome,match);
+  const outcome=judge(match.over==='you');setResult(outcome);onFinish(outcome,match);
  },[match,busy]);
  const run=useCallback((action)=>{
   const next=playPossession(match,action);if(next===match)return;
@@ -63,12 +64,12 @@ export default function MyTeamGame({lineup,pool,level,record,photoFor,onFinish,o
  useEffect(()=>{if(!play){setShownScore(match.score);return;}setShownScore(play.before);const timer=window.setTimeout(()=>setShownScore(match.score),620);return()=>window.clearTimeout(timer);},[play,match.score]);
  const handler=mine?pickIndex:plan?.index??0,from=SPOTS[event?event.index:handler];
  const skip=()=>{timers.current.forEach(window.clearTimeout);setPlay(null);setShot(null);setPlan(null);setMatch(current=>finishMatch(current));};
- const forfeit=()=>{if(!settled.current){settled.current=true;onFinish(settleMatch(record,level,false),match);}onClose();};
+ const forfeit=()=>{if(!settled.current){settled.current=true;onFinish(judge(false),match);}onClose();};
  const attack=event?event.side:match.ball,offense=match[attack],defense=match[attack==='you'?'cpu':'you'];
  const chance=(index,kind)=>Math.round(shotChance(match,'you',index,kind)*100);
  const over=match.over&&!busy;
- return <Overlay className={'mg-screen ui-purple'+(event?.kind==='make'?' scored-'+event.side:'')} onClose={()=>over?onClose():setQuit(true)} label={'MyTeam game, '+LEVELS[level].name}>
-  <header className="mg-top"><span className={mine||over?'':'dim'}><small>Your five</small><b key={'y'+shownScore.you}>{shownScore.you}</b></span><div><small>{LEVELS[level].name}</small><strong>First to {TARGET}</strong></div><span className={!mine||over?'':'dim'}><small>CPU</small><b key={'c'+shownScore.cpu}>{shownScore.cpu}</b></span><button type="button" onClick={()=>over?onClose():setQuit(true)} aria-label="Leave game"><X size={18}/></button></header>
+ return <Overlay className={'mg-screen ui-purple'+(event?.kind==='make'?' scored-'+event.side:'')} onClose={()=>over?onClose():setQuit(true)} label={'HardwoodVault game, '+info.name}>
+  <header className="mg-top"><span className={mine||over?'':'dim'}><small>You</small><b key={'y'+shownScore.you}>{shownScore.you}</b></span><div><small>{info.name}</small><strong>First to {target}</strong></div><span className={!mine||over?'':'dim'}><small>CPU</small><b key={'c'+shownScore.cpu}>{shownScore.cpu}</b></span><button type="button" onClick={()=>over?onClose():setQuit(true)} aria-label="Leave game"><X size={18}/></button></header>
   {!over&&<div className="mg-floor">
    <div className="mg-court"><svg viewBox="0 0 500 470" preserveAspectRatio="none" aria-hidden="true"><path d="M3 3H497V467H3Z"/><path d="M170 3V190H330V3"/><circle cx="250" cy="190" r="60"/><path d="M30 3V120A238 238 0 0 0 470 120V3"/><path d="M190 467A60 60 0 0 1 310 467"/><path className="rim" d="M215 38H285"/><circle className="rim" cx="250" cy="55" r="11"/></svg>
     {defense.map((card,index)=><span key={card.id} className={'mg-def tier-'+card.rarity.toLowerCase()+(event?.helper===card.id&&event.kind!=='miss'&&event.kind!=='second'?' big':'')} style={{left:SPOTS[index][0]+(RIM[0]-SPOTS[index][0])*.2+'%',top:SPOTS[index][1]+(RIM[1]-SPOTS[index][1])*.2+'%'}}><CardPhoto url={photoFor(card)} name={card.player.name}/></span>)}
@@ -86,8 +87,8 @@ export default function MyTeamGame({lineup,pool,level,record,photoFor,onFinish,o
    :plan?<><p><b>{match.cpu[plan.index].player.name}</b> is coming at you. Guess the shot to shut it down.</p><div className="mg-shots">{Object.entries(DEFENSES).map(([id,label])=><button type="button" key={id} onClick={()=>run({index:plan.index,shot:plan.shot,timing:plan.timing,defense:id})}><b>{label}</b><small>{plan.tell[id]}% likely</small></button>)}</div></>:null}
    {!quit&&!shot&&!busy&&<button type="button" className="mg-skip" onClick={skip}><FastForward size={16}/> Sim to the end</button>}
   </footer>}
-  {over&&result&&<div className="mg-final"><div className={match.over==='you'?'won':'lost'}><Trophy size={34}/><h2>{match.over==='you'?'You win':'You lose'}</h2><strong>{match.score.you} – {match.score.cpu}</strong><p>+{result.credits.toLocaleString()} credits{result.record.streak>1?', '+result.record.streak+' wins in a row':''}{result.pack?', plus a free Prime Time pack':''}</p></div>
-   <table><thead><tr><th scope="col">Your five</th><th scope="col">PTS</th><th scope="col">FG</th><th scope="col">REB</th><th scope="col">STL</th><th scope="col">BLK</th></tr></thead><tbody>{match.you.map((card,index)=>{const row=match.stats[card.id];return <tr key={card.id}><th scope="row"><CardPhoto url={photoFor(card)} name={card.player.name}/><span><b>{card.player.name}</b><small>{SLOTS[index]}</small></span></th><td>{row.pts}</td><td>{row.made}/{row.shots}</td><td>{row.reb}</td><td>{row.stl}</td><td>{row.blk}</td></tr>;})}</tbody></table>
-   <div className="mg-again"><button type="button" className="ui-btn" onClick={onRematch}>Play again</button><button type="button" className="ui-btn ghost" onClick={onClose}>Done</button></div></div>}
+  {over&&result&&<div className="mg-final"><div className={match.over==='you'?'won':'lost'}><Trophy size={34}/><h2>{match.over==='you'?'You win':'You lose'}</h2><strong>{match.score.you} – {match.score.cpu}</strong><p>+{result.credits.toLocaleString()} credits{result.record.streak>1?', '+result.record.streak+' wins in a row':''}{result.pack?', plus a free '+(PACK_TYPES[result.pack]?.name||'pack'):''}</p>{result.note&&<p>{result.note}</p>}</div>
+   <table><thead><tr><th scope="col">Your team</th><th scope="col">PTS</th><th scope="col">FG</th><th scope="col">REB</th><th scope="col">STL</th><th scope="col">BLK</th></tr></thead><tbody>{match.you.map((card,index)=>{const row=match.stats[card.id];return <tr key={card.id}><th scope="row"><CardPhoto url={photoFor(card)} name={card.player.name}/><span><b>{card.player.name}</b><small>{slots[index]}</small></span></th><td>{row.pts}</td><td>{row.made}/{row.shots}</td><td>{row.reb}</td><td>{row.stl}</td><td>{row.blk}</td></tr>;})}</tbody></table>
+   <div className="mg-again"><button type="button" className="ui-btn" onClick={onRematch}>{result.again||again}</button><button type="button" className="ui-btn ghost" onClick={onClose}>Done</button></div></div>}
  </Overlay>;
 }
