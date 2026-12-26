@@ -1,4 +1,5 @@
 {
-  "version": "0.6.0",
-  "message": "Developer access, MyCareer, MyNBA ratings, team records, leaders and sidebar navigation."
+  "version": "0.7.0",
+  "audience": "developer",
+  "message": "Developer-only MyTeam collection mode, lineup builder, pack opening, cloud saves and navigation fixes."
 }
