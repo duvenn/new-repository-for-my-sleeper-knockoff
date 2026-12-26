@@ -77,7 +77,7 @@ export function joinGame({game:s,send,seat='cpu',watch=false}){
   receive(m){
    if(!m||m.f0!=='host'||m.k!=='s'||!Array.isArray(m.p)||m.p.length!==s.P.length)return;
    // The other device started over (a reload, say). Hand it the game we still have before listening to its empty one.
-   if(from!==null&&m.g!==from&&newest&&m.t<newest.t-1&&offers<8){if(!offering){offering=true;hello=-9;}return;}offering=false;offers=0;
+   if(!watch&&from!==null&&m.g!==from&&newest&&m.t<newest.t-1&&offers<8){if(!offering){offering=true;hello=-9;}return;}offering=false;offers=0;
    last=clock;w=m.w;if(m.g!==from){from=m.g;buffer.length=0;waiting.length=0;next=newest?0:m.ei+m.e.length;play=null;}
    if(buffer.length&&m.t<buffer.at(-1).t)return;newest=m;if(buffer.at(-1)?.t===m.t)buffer[buffer.length-1]=m;else buffer.push(m);if(buffer.length>30)buffer.shift();
    m.e.forEach((event,i)=>{if(m.ei+i>=next){waiting.push(event);next=m.ei+i+1;}});
