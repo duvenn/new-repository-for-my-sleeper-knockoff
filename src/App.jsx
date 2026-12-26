@@ -12,7 +12,7 @@ import PlayerAvatar from './components/PlayerAvatar.jsx';
 import MyNBA from './components/MyNBA.jsx';
 import DevConsole from './components/DevConsole.jsx';
 import EventsHub from './components/EventsHub.jsx';
-import {DEVELOPER_USER_ID} from './lib/dev.js';
+
 
 const NAV=[['menu','MyLEAGUE Home',Home],['events','Events',CalendarDays],['home','Overview',Activity],['matchups','Matchups',CalendarDays],['roster','Roster',Users],['players','Players',Search],['league','League',Trophy]];
 const STARTERS=['PG','SG','SF','PF','C','G','F','UTIL','UTIL'],SLOTS=[...STARTERS,'BN','BN','BN','BN','BN','IR','IR'];
@@ -71,7 +71,7 @@ function App(){
  const [search,setSearch]=useState(''),[pos,setPos]=useState('All'),[sort,setSort]=useState('overall'),[chatText,setChatText]=useState('');
  const openAuth=(mode='signup')=>{setAuthMode(mode);setModal({type:'auth'});};
  const meId=demo?'demo-0':session?.user?.id,me=state.members?.find(m=>m.userId===meId)||state.members?.[0],league=state.league||{},commissioner=me?.role==='commissioner'||league.commissionerId===meId;
- const isDeveloper=Boolean(session?.user?.id&&session.user.id===DEVELOPER_USER_ID);
+ const isDeveloper=session?.user?.app_metadata?.role==='developer';
  const byId=useMemo(()=>new Map((state.players||[]).map(p=>[p.id,p])),[state.players]);
  const roster=(state.roster||[]).filter(r=>r.ownerId===meId).map(r=>({...r,player:r.player||byId.get(r.playerId)})).filter(r=>r.player);
  const available=(state.players||[]).filter(p=>!(state.roster||[]).some(r=>r.playerId===p.id));
