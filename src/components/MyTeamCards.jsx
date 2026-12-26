@@ -18,7 +18,7 @@ function BodyArt({url,className}){
 export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false}){
  const p=card.player,Tag=as,rarity=card.rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=photo||p.headshotUrl;
  const fullBody=playerCardArtwork(p);
- return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+', '+ovr+' overall, '+rarity.toLowerCase()+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+' has-art'+(ovr>=99?' is-99':'')+(series?' series-'+series.id:'')+(missing?' missing':'')}>
+ return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+', '+ovr+' overall, '+rarity.toLowerCase()+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(ovr>=99?' is-99':'')+(series?' series-'+series.id:'')+(missing?' missing':'')}>
   <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span>
   <span className="tc-team">{p.team}</span>
   <BodyArt className="tc-body" url={fullBody}/>
