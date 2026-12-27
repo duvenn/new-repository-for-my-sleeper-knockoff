@@ -32,7 +32,21 @@ Keep the source/photographer/license attribution when cards use the image. A cop
 
 ## Current status from this assistant run
 
-The full roster map is committed. The current execution environment could read public pages and verify candidate source pages, but could not retrieve external image binaries into the repository. No photo binaries are falsely marked as downloaded. Run the script from Claude's network-enabled environment to populate and review the asset folder.
+The isolated branch now contains **3 actual JPEG photo files**, each with a JSON attribution sidecar:
+
+| Player | Database team | Team shown in photo | Asset |
+|---|---:|---:|---|
+| Damian Lillard | POR | POR | `damian-lillard-por.jpg` |
+| Giannis Antetokounmpo | MIA | MIL | `giannis-antetokounmpo-mia.jpg` |
+| Luka Doncic | LAL | DAL | `luka-doncic-lal.jpg` |
+
+These are real files committed to Git, not links or placeholders. Their source pages, photographers, CC BY 2.0 licenses, and image dates are recorded in the matching `.json` files.
+
+A GitHub Actions workflow now runs the paced Commons search against all 1,073 roster rows and writes `photo-source-manifest.json`. It records each database team independently from any historical team shown in the photograph. The current run is:
+
+https://github.com/duvenn/new-repository-for-my-sleeper-knockoff/actions/runs/52056167649
+
+The full-roster scan has started but is not yet complete. When it finishes, use the manifest to see which players received a licensed photo candidate, which had no qualified match, and which need a retry. Every downloaded candidate still needs visual review before being enabled on cards.
 
 
 ## Manually checked starter candidates
