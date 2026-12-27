@@ -30,6 +30,8 @@ const args = process.argv.slice(2);
 const searchOnly = args.includes('--search-only');
 const limitIndex = args.indexOf('--limit');
 const limit = limitIndex >= 0 ? Math.max(1, Number(args[limitIndex + 1]) || 1) : Infinity;
+const offsetIndex = args.indexOf('--offset');
+const offset = offsetIndex >= 0 ? Math.max(0, Number(args[offsetIndex + 1]) || 0) : 0;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const normalize = value => String(value ?? '')
@@ -50,9 +52,16 @@ const plain = value => String(value ?? '')
 const slug = value => normalize(value).replace(/\s+/g, '-');
 
 async function getJson(url) {
-  const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-  return response.json();
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+    if (response.ok) return response.json();
+    if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 3) {
+      throw new Error(`HTTP ${response.status} for ${url}`);
+    }
+    const retryAfter = Number(response.headers.get('retry-after') || 0) * 1000;
+    await sleep(Math.max(retryAfter, 1000 * (attempt + 1)));
+  }
+  throw new Error(`Unable to fetch JSON after retries: ${url}`);
 }
 
 function licenseFor(info) {
@@ -165,7 +174,8 @@ async function downloadCandidate(candidate, player) {
   }
 
   const ext = candidate.mime === 'image/png' ? 'png' : candidate.mime === 'image/webp' ? 'webp' : 'jpg';
-  const filename = candidate.curatedFilename || `${slug(player.name)}-${slug(player.team)}.${ext}`;
+  const idSuffix = slug(String(player.id).split(':').at(-1)).slice(0, 8);
+  const filename = candidate.curatedFilename || `${slug(player.name)}-${slug(player.team)}-${idSuffix}.${ext}`;
   const fullPath = path.join(OUTPUT_DIR, filename);
   await fs.writeFile(fullPath, buffer);
   return { filename, bytes: buffer.length };
@@ -175,11 +185,13 @@ async function main() {
   const roster = JSON.parse(await fs.readFile(ROSTER_FILE, 'utf8'));
   const curatedManifest = JSON.parse(await fs.readFile(CURATED_FILE, 'utf8'));
   const curatedCandidates = curatedManifest.allowedForDownload ?? [];
-  const players = roster.players.slice(0, limit);
+  const players = roster.players.slice(offset, offset + limit);
   const manifest = {
     generatedAt: new Date().toISOString(),
     source: 'Wikimedia Commons API',
     rosterSnapshotDate: roster.snapshotDate,
+    rosterTotalPlayers: roster.players.length,
+    offset,
     totalPlayersChecked: players.length,
     downloadedCount: 0,
     needsReviewCount: 0,
@@ -189,12 +201,13 @@ async function main() {
   };
 
   await fs.mkdir(OUTPUT_DIR, { recursive: true });
-  for (let index = 0; index < players.length; index += 3) {
-    const group = players.slice(index, index + 3);
+  // Commons API requests are deliberately sequential and paced to avoid overloading the service.
+  for (let index = 0; index < players.length; index += 1) {
+    const group = players.slice(index, index + 1);
     const results = await Promise.all(group.map(async player => {
       try {
         const candidate = await findCandidate(player, curatedCandidates);
-        await sleep(180);
+        await sleep(700);
         if (!candidate) {
           return { playerId: player.id, name: player.name, databaseTeam: player.team, status: 'no-qualified-photo-found' };
         }
