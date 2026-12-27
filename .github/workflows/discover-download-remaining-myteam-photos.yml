@@ -1,0 +1,43 @@
+name: Discover and download remaining MyTeam historical photos
+
+on:
+  push:
+    branches:
+      - assets/myteam-commons-licensed-photos
+    paths:
+      - .github/workflows/discover-download-remaining-myteam-photos.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: myteam-remaining-photo-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover-download-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the isolated photo branch
+        uses: actions/checkout@v4
+        with:
+          ref: assets/myteam-commons-licensed-photos
+          persist-credentials: true
+
+      - name: Discover and download exact-team licensed photo candidates
+        run: node scripts/discover-download-remaining-myteam-photos.mjs
+
+      - name: Commit photo files, attribution, reports, and updated target status
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/myteam-player-photos
+          if git diff --cached --quiet; then
+            echo "No photo discovery updates to commit."
+            exit 1
+          fi
+          git commit -m "assets: add remaining licensed historical MyTeam photo candidates"
+          git push origin HEAD:assets/myteam-commons-licensed-photos
