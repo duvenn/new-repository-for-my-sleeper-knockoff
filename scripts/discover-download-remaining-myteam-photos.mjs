@@ -53,9 +53,22 @@ const TEAM_ALIASES = {
 
 const PLAYER_ALIASES = {
   "Shaquille O'Neal": ["Shaquille O'Neal", "Shaq"],
-  "Kareem Abdul-Jabbar": ["Kareem Abdul-Jabbar", "Kareem Abdul Jabbar"],
+  "Kareem Abdul-Jabbar": ["Kareem Abdul-Jabbar", "Kareem Abdul Jabbar", "Kareem"],
   "Magic Johnson": ["Magic Johnson", "Earvin Johnson"],
   "Jokić": ["Nikola Jokic", "Nikola Jokić"]
+};
+
+const CURATED_FILE_TITLES = {
+  "019-trae-young-hawks": "Trae Young.jpg",
+  "021-donovan-mitchell-jazz": "Donovan Mitchell Utah.jpg",
+  "028-shaquille-o-neal-heat": "Shaqmiami.jpg",
+  "039-vince-carter-nets": "Vinsanity.jpg",
+  "040-paul-pierce-celtics": "Paul Pierce 2008-01-13.jpg",
+  "041-jason-kidd-nets": "KiddFTline2.jpg",
+  "044-michael-jordan-bulls": "Michael Jordan1.jpg",
+  "046-scottie-pippen-bulls": "Scottie Pippen, Chicago Bulls at the Meadowlands Sports Complex, NJ, US.jpg",
+  "051-kareem-abdul-jabbar-lakers": "Kareem Magic Lipofsky (hq).jpg",
+  "009-kawhi-leonard-raptors": "1 kawhi leonard 2019 (cropped).jpg"
 };
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -98,10 +111,12 @@ function teamMatches(target, haystack) {
 function allowedLicense(shortName, licenseUrl) {
   const name = String(shortName || "").trim();
   const url = String(licenseUrl || "").toLowerCase();
-  return (
-    (/^CC BY 2\.0$/i.test(name) && url.includes("creativecommons.org/licenses/by/2.0")) ||
-    (/^CC BY-SA 2\.0$/i.test(name) && url.includes("creativecommons.org/licenses/by-sa/2.0"))
-  );
+  if (/\b(NC|ND)\b/i.test(name) || /-(nc|nd)(\/|$)/i.test(url)) return false;
+  const match = name.match(/^CC BY(-SA)? (2\.0|2\.5|3\.0|4\.0)$/i);
+  if (!match) return false;
+  const flavor = match[1] ? "by-sa" : "by";
+  const version = match[2];
+  return url.includes("creativecommons.org/licenses/" + flavor + "/" + version);
 }
 function licenseMetadata(info) {
   const ext = info.extmetadata || {};
@@ -163,8 +178,27 @@ async function commonsSearch(target) {
     formatversion: "2"
   }).toString();
 
+  const pages = [];
+  const curatedTitle = CURATED_FILE_TITLES[target.id];
+  if (curatedTitle) {
+    const curatedUrl = new URL("https://commons.wikimedia.org/w/api.php");
+    curatedUrl.search = new URLSearchParams({
+      action: "query",
+      titles: "File:" + curatedTitle,
+      prop: "imageinfo|categories",
+      cllimit: "max",
+      iiprop: "url|size|mime|extmetadata",
+      format: "json",
+      formatversion: "2"
+    }).toString();
+    const curatedData = await getJson(curatedUrl);
+    pages.push(...(curatedData.query?.pages || []));
+  }
   const data = await getJson(url);
-  const pages = data.query?.pages || [];
+  const seenTitles = new Set(pages.map(page => page.title));
+  for (const page of (data.query?.pages || [])) {
+    if (!seenTitles.has(page.title)) pages.push(page);
+  }
   const candidates = [];
   for (const page of pages) {
     const info = page.imageinfo?.[0];
@@ -218,7 +252,7 @@ async function saveJson(file, data) {
   await writeFile(file, JSON.stringify(data, null, 2) + "\n", "utf8");
 }
 async function buildCredits(photos) {
-  const sections = ["# PlayCourtside MyTeam photo credits", "", "These images are unmodified JPEGs from Wikimedia Commons. Every source page was checked for its stated license. Photos discovered in the second pass remain pending human visual review before app integration.", ""];
+  const sections = ["# PlayCourtside MyTeam photo credits", "", "These images are unmodified JPEGs from Wikimedia Commons. Every source page was checked for its stated license. Photos discovered in the search remain pending human visual review before app integration.", ""];
   for (const photo of photos) {
     sections.push("## " + photo.player + " — " + photo.team);
     sections.push("- Local file: \`" + path.basename(photo.localPath) + "\`");
@@ -231,8 +265,8 @@ async function buildCredits(photos) {
     sections.push("");
   }
   sections.push("## Attribution notes", "");
-  sections.push("- CC BY 2.0 requires attribution, a link to the license, and an indication of changes.");
-  sections.push("- CC BY-SA 2.0 adds ShareAlike requirements for adaptations. Keep source images unchanged; check compatibility before distributing any adaptation.");
+  sections.push("- CC BY licenses require attribution, a link to the license, and an indication of changes.");
+  sections.push("- CC BY-SA licenses add ShareAlike requirements for adaptations. Keep source images unchanged; check compatibility before distributing any adaptation.");
   sections.push("- CSS display cropping does not alter the saved source file.");
   sections.push("- These credits record the source page's stated license; they do not clear other third-party rights such as trademarks or publicity rights.");
   return sections.join("\n") + "\n";
@@ -277,7 +311,7 @@ async function main() {
       const candidate = await commonsSearch(target);
       if (!candidate) {
         target.status = "needs-licensed-photo";
-        report.noQualifiedCandidate.push({ targetId: target.id, player: target.player, team: target.team, reason: "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks." });
+        report.noQualifiedCandidate.push({ targetId: target.id, player: target.player, team: target.team, reason: "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)." });
       } else {
         const filename = target.id + ".jpg";
         const localPath = path.join(OUT, filename);
@@ -431,7 +465,7 @@ async function main() {
     "Branch: \`assets/myteam-commons-licensed-photos\`.\n\n" +
     "- Exact-source license candidates downloaded: " + downloaded + "\n" +
     "- Targets still without a qualified candidate: " + unresolved.length + "\n" +
-    "- Every downloaded file has a Commons source page, author, and CC BY 2.0 or CC BY-SA 2.0 license recorded.\n" +
+    "- Every downloaded file has a Commons source page, author, and approved CC BY or CC BY-SA 2.0, 2.5, 3.0, or 4.0 license recorded.\n" +
     "- Newly discovered assets are candidate files pending human visual review; only approve them in-app after checking face visibility, team jersey, and obstruction.\n\n" +
     "See \`licensed-photo-manifest.json\` and \`remaining-target-discovery-report.json\` for exact results.\n", "utf8");
   await writeFile(path.join(OUT, "LICENSED-PHOTO-HANDOFF.md"),
