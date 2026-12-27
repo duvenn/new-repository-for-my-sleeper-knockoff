@@ -21,9 +21,9 @@ const OUTPUT_DIR = path.join(ROOT, 'public/assets/myteam-player-photos');
 const MANIFEST_FILE = path.join(OUTPUT_DIR, 'photo-source-manifest.json');
 const USER_AGENT = 'PlayCourtsidePhotoAssetResearch/1.0 (development asset curation)';
 const MAX_BYTES = 5 * 1024 * 1024;
-const ALLOWED_LICENSES = /^(CC BY (2\\.0|3\\.0|4\\.0)|CC0|Public domain|Public Domain|PD-self|PD-USGov)$/i;
-const ACTION_CONTEXT = /\\b(game|playing|played|shoot|shooting|dunk|dunking|court|match|nba|layup|rebound|dribble|action|defend|defense|three[- ]point|free throw|basketball)\\b/i;
-const BLOCKED_CONTEXT = /\\b(portrait|headshot|trading card|logo|signature|statue|wax figure|video game|2k[0-9]{2})\\b/i;
+const ALLOWED_LICENSES = /^(CC BY (2\.0|3\.0|4\.0)|CC0|Public domain|Public Domain|PD-self|PD-USGov)$/i;
+const ACTION_CONTEXT = /\b(game|playing|played|shoot|shooting|dunk|dunking|court|match|nba|layup|rebound|dribble|action|defend|defense|three[- ]point|free throw|basketball)\b/i;
+const BLOCKED_CONTEXT = /\b(portrait|headshot|trading card|logo|signature|statue|wax figure|video game|2k[0-9]{2})\b/i;
 
 const args = process.argv.slice(2);
 const searchOnly = args.includes('--search-only');
@@ -33,7 +33,7 @@ const limit = limitIndex >= 0 ? Math.max(1, Number(args[limitIndex + 1]) || 1) :
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const normalize = value => String(value ?? '')
   .normalize('NFKD')
-  .replace(/[\\u0300-\\u036f]/g, '')
+  .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()
   .replace(/[^a-z0-9]+/g, ' ')
   .trim();
@@ -44,9 +44,9 @@ const plain = value => String(value ?? '')
   .replace(/&#39;/g, "'")
   .replace(/&lt;/g, '<')
   .replace(/&gt;/g, '>')
-  .replace(/\\s+/g, ' ')
+  .replace(/\s+/g, ' ')
   .trim();
-const slug = value => normalize(value).replace(/\\s+/g, '-');
+const slug = value => normalize(value).replace(/\s+/g, '-');
 
 async function getJson(url) {
   const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
@@ -64,7 +64,7 @@ function licenseFor(info) {
 
 function makeCandidate(player, page) {
   const info = page.imageinfo?.[0];
-  if (!info || !/^image\\/(jpeg|png|webp)$/i.test(info.mime || '')) return null;
+  if (!info || !/^image\/(jpeg|png|webp)$/i.test(info.mime || '')) return null;
   const license = licenseFor(info);
   if (!license) return null;
 
@@ -80,8 +80,8 @@ function makeCandidate(player, page) {
 
   const titleText = normalize(title);
   const exactTitle = titleText.includes(playerName) ? 12 : 0;
-  const actionWords = /\\b(in action|game action|during a game|shooting|dunking|playing)\\b/i.test(title + ' ' + description) ? 4 : 0;
-  const portraitPenalty = /\\b(portrait|headshot)\\b/i.test(title + ' ' + description) ? 20 : 0;
+  const actionWords = /\b(in action|game action|during a game|shooting|dunking|playing)\b/i.test(title + ' ' + description) ? 4 : 0;
+  const portraitPenalty = /\b(portrait|headshot)\b/i.test(title + ' ' + description) ? 20 : 0;
   return {
     title,
     description,
