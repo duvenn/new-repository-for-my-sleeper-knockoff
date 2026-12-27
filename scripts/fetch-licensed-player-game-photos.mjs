@@ -149,11 +149,19 @@ for (const candidate of register.sources) {
     console.error(`Failed ${candidate.player} / ${candidate.team}: ${error?.message || error}`);
   }
 }
+const presentPlayers = [...report.downloaded, ...report.alreadyPresent].map(x => x.player);
+let pendingVisualReview = 0;
+for (const candidate of register.sources) {
+  const sidecar = await readJsonIfExists(path.join(OUT_DIR, `${slug(candidate.player)}-${candidate.team}.json`));
+  if (sidecar?.reviewStatus === "needs_visual_review") pendingVisualReview += 1;
+}
+report.unresolved = register.unresolvedRequests || [];
 report.summary = {
   downloaded:report.downloaded.length, alreadyPresent:report.alreadyPresent.length,
   skipped:report.skipped.length, errors:report.errors.length,
-  pendingVisualReview:report.downloaded.length,
-  starsWithAtLeastOneNewCandidate:new Set(report.downloaded.map(x=>x.player)).size
+  pendingVisualReview,
+  starsWithAtLeastOneCandidate:new Set(presentPlayers).size,
+  unresolved:report.unresolved.length
 };
 await fs.writeFile(path.join(OUT_DIR,"download-report.json"),JSON.stringify(report,null,2)+"\n");
 console.log(JSON.stringify(report.summary,null,2));
