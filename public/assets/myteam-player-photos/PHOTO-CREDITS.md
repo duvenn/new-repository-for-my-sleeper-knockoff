@@ -1,6 +1,6 @@
 # PlayCourtside MyTeam photo credits
 
-These images are unmodified JPEGs from Wikimedia Commons. Every source page was checked for its stated license. Photos discovered in the second pass remain pending human visual review before app integration.
+These images are unmodified JPEGs from Wikimedia Commons. Every source page was checked for its stated license. Photos discovered in the search remain pending human visual review before app integration.
 
 ## James Harden — Rockets
 - Local file: `001-james-harden-rockets.jpg`
@@ -182,9 +182,81 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
+## Damian Lillard — Bucks
+- Local file: `020-damian-lillard-bucks.jpg`
+- Source file: Milwaukee Bucks at LA Clippers (January 25, 2025).jpg
+- Author: Hamilton O’Toole
+- Source: https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg
+- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Shaquille O'Neal — Heat
+- Local file: `028-shaquille-o-neal-heat.jpg`
+- Source file: Shaqmiami.jpg
+- Author: Keith Allison
+- Source: https://commons.wikimedia.org/wiki/File:Shaqmiami.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Steve Nash — Suns
+- Local file: `031-steve-nash-suns.jpg`
+- Source file: Steve Nash at Suns at Warriors 3-15-09 1.JPG
+- Author: BrokenSphere
+- Source: https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG
+- License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Tracy McGrady — Rockets
+- Local file: `037-tracy-mcgrady-rockets.jpg`
+- Source file: Tracy McGrady 1.jpg
+- Author: Keith Allison from Baltimore, USA
+- Source: https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Vince Carter — Nets
+- Local file: `039-vince-carter-nets.jpg`
+- Source file: Vinsanity.jpg
+- Author: TheTruthAbout
+- Source: https://commons.wikimedia.org/wiki/File:Vinsanity.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Paul Pierce — Celtics
+- Local file: `040-paul-pierce-celtics.jpg`
+- Source file: Paul Pierce 2008-01-13.jpg
+- Author: Keith Allison from Baltimore, USA
+- Source: https://commons.wikimedia.org/wiki/File:Paul_Pierce_2008-01-13.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Kareem Abdul-Jabbar — Lakers
+- Local file: `051-kareem-abdul-jabbar-lakers.jpg`
+- Source file: James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg
+- Author: Joe Kennedy, Los Angeles Times
+- Source: https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg
+- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Victor Wembanyama — Spurs
+- Local file: `060-victor-wembanyama-spurs.jpg`
+- Source file: San Antonio at Toronto - Wembanyama 2024.jpg
+- Author: H4stings
+- Source: https://commons.wikimedia.org/wiki/File:San_Antonio_at_Toronto_-_Wembanyama_2024.jpg
+- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
 ## Attribution notes
 
-- CC BY 2.0 requires attribution, a link to the license, and an indication of changes.
-- CC BY-SA 2.0 adds ShareAlike requirements for adaptations. Keep source images unchanged; check compatibility before distributing any adaptation.
+- CC BY licenses require attribution, a link to the license, and an indication of changes.
+- CC BY-SA licenses add ShareAlike requirements for adaptations. Keep source images unchanged; check compatibility before distributing any adaptation.
 - CSS display cropping does not alter the saved source file.
 - These credits record the source page's stated license; they do not clear other third-party rights such as trademarks or publicity rights.

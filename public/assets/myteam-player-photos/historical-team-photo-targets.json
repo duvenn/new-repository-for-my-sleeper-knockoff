@@ -252,11 +252,14 @@
       "tier": "priority",
       "player": "Damian Lillard",
       "team": "Bucks",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
+      "photographer": "Hamilton O’Toole",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg"
     },
     {
       "id": "021-donovan-mitchell-jazz",
@@ -352,11 +355,14 @@
       "tier": "priority",
       "player": "Shaquille O'Neal",
       "team": "Heat",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Shaqmiami.jpg",
+      "photographer": "Keith Allison",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/028-shaquille-o-neal-heat.jpg"
     },
     {
       "id": "029-allen-iverson-76ers",
@@ -388,14 +394,14 @@
       "tier": "priority",
       "player": "Steve Nash",
       "team": "Suns",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "Rejected previous file candidate: Source is a crowd of Suns fans; Nash is not shown as the subject.",
-      "license": null,
-      "licenseUrl": null,
-      "candidateAssetPath": null
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG",
+      "photographer": "BrokenSphere",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg"
     },
     {
       "id": "032-dwight-howard-magic",
@@ -472,14 +478,14 @@
       "tier": "priority",
       "player": "Tracy McGrady",
       "team": "Rockets",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "Rejected previous file candidate: Image is a posed/portrait-style photo rather than in-game action; it does show a Rockets jersey but fails the game-photo requirement.",
-      "license": null,
-      "licenseUrl": null,
-      "candidateAssetPath": null
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "photographer": "Keith Allison from Baltimore, USA",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
     },
     {
       "id": "038-vince-carter-raptors",
@@ -497,22 +503,28 @@
       "tier": "priority",
       "player": "Vince Carter",
       "team": "Nets",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Vinsanity.jpg",
+      "photographer": "TheTruthAbout",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/039-vince-carter-nets.jpg"
     },
     {
       "id": "040-paul-pierce-celtics",
       "tier": "priority",
       "player": "Paul Pierce",
       "team": "Celtics",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Pierce_2008-01-13.jpg",
+      "photographer": "Keith Allison from Baltimore, USA",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/040-paul-pierce-celtics.jpg"
     },
     {
       "id": "041-jason-kidd-nets",
@@ -635,11 +647,14 @@
       "tier": "priority",
       "player": "Kareem Abdul-Jabbar",
       "team": "Lakers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg",
+      "photographer": "Joe Kennedy, Los Angeles Times",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg"
     },
     {
       "id": "052-gary-payton-supersonics",
@@ -737,11 +752,14 @@
       "tier": "nice-to-have",
       "player": "Victor Wembanyama",
       "team": "Spurs",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:San_Antonio_at_Toronto_-_Wembanyama_2024.jpg",
+      "photographer": "H4stings",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/060-victor-wembanyama-spurs.jpg"
     },
     {
       "id": "061-anthony-edwards-timberwolves",

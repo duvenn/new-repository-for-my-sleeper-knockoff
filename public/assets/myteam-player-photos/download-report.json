@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T22:07:06.642Z",
+  "generatedAt": "2026-12-27T22:15:08.755Z",
   "total": 69,
-  "downloaded": 20,
+  "downloaded": 28,
   "failed": 0,
   "results": [
     {
@@ -164,7 +164,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison",
-      "bytes": 595919
+      "bytes": null
     },
     {
       "targetId": "024-kevin-garnett-timberwolves",
@@ -173,7 +173,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY 2.0",
       "author": "Bradley P. Johnson",
-      "bytes": 3256128
+      "bytes": null
     },
     {
       "targetId": "025-kevin-garnett-celtics",
@@ -182,7 +182,79 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison from Baltimore, USA",
-      "bytes": 6940238
+      "bytes": null
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "file": "public/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 4.0",
+      "author": "Hamilton O’Toole",
+      "bytes": 532529
+    },
+    {
+      "targetId": "028-shaquille-o-neal-heat",
+      "file": "public/assets/myteam-player-photos/028-shaquille-o-neal-heat.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Shaqmiami.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison",
+      "bytes": 9495776
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 3.0",
+      "author": "BrokenSphere",
+      "bytes": 1165480
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Baltimore, USA",
+      "bytes": 1536506
+    },
+    {
+      "targetId": "039-vince-carter-nets",
+      "file": "public/assets/myteam-player-photos/039-vince-carter-nets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Vinsanity.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "TheTruthAbout",
+      "bytes": 254324
+    },
+    {
+      "targetId": "040-paul-pierce-celtics",
+      "file": "public/assets/myteam-player-photos/040-paul-pierce-celtics.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Paul_Pierce_2008-01-13.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Baltimore, USA",
+      "bytes": 6682157
+    },
+    {
+      "targetId": "051-kareem-abdul-jabbar-lakers",
+      "file": "public/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY 4.0",
+      "author": "Joe Kennedy, Los Angeles Times",
+      "bytes": 4491437
+    },
+    {
+      "targetId": "060-victor-wembanyama-spurs",
+      "file": "public/assets/myteam-player-photos/060-victor-wembanyama-spurs.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:San_Antonio_at_Toronto_-_Wembanyama_2024.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 4.0",
+      "author": "H4stings",
+      "bytes": 3970361
     }
   ],
   "unresolved": [
@@ -271,12 +343,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "020-damian-lillard-bucks",
-      "player": "Damian Lillard",
-      "team": "Bucks",
-      "tier": "priority"
-    },
-    {
       "targetId": "021-donovan-mitchell-jazz",
       "player": "Donovan Mitchell",
       "team": "Jazz",
@@ -295,21 +361,9 @@
       "tier": "priority"
     },
     {
-      "targetId": "028-shaquille-o-neal-heat",
-      "player": "Shaquille O'Neal",
-      "team": "Heat",
-      "tier": "priority"
-    },
-    {
       "targetId": "030-allen-iverson-nuggets",
       "player": "Allen Iverson",
       "team": "Nuggets",
-      "tier": "priority"
-    },
-    {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
       "tier": "priority"
     },
     {
@@ -325,27 +379,9 @@
       "tier": "priority"
     },
     {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "tier": "priority"
-    },
-    {
       "targetId": "038-vince-carter-raptors",
       "player": "Vince Carter",
       "team": "Raptors",
-      "tier": "priority"
-    },
-    {
-      "targetId": "039-vince-carter-nets",
-      "player": "Vince Carter",
-      "team": "Nets",
-      "tier": "priority"
-    },
-    {
-      "targetId": "040-paul-pierce-celtics",
-      "player": "Paul Pierce",
-      "team": "Celtics",
       "tier": "priority"
     },
     {
@@ -397,12 +433,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "051-kareem-abdul-jabbar-lakers",
-      "player": "Kareem Abdul-Jabbar",
-      "team": "Lakers",
-      "tier": "priority"
-    },
-    {
       "targetId": "052-gary-payton-supersonics",
       "player": "Gary Payton",
       "team": "SuperSonics",
@@ -445,12 +475,6 @@
       "tier": "nice-to-have"
     },
     {
-      "targetId": "060-victor-wembanyama-spurs",
-      "player": "Victor Wembanyama",
-      "team": "Spurs",
-      "tier": "nice-to-have"
-    },
-    {
       "targetId": "063-jalen-brunson-knicks",
       "player": "Jalen Brunson",
       "team": "Knicks",
@@ -483,12 +507,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 20,
-    "remainingTargetsWithoutQualifiedPhoto": 49,
-    "newlyDownloaded": 3,
-    "previouslyDownloaded": 17,
-    "noQualifiedCandidate": 49,
+    "downloadedFiles": 28,
+    "remainingTargetsWithoutQualifiedPhoto": 41,
+    "newlyDownloaded": 8,
+    "previouslyDownloaded": 20,
+    "noQualifiedCandidate": 41,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 20
+    "pendingVisualReview": 28
   }
 }
