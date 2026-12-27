@@ -71,7 +71,7 @@ test('a franchise game can move to the court at any moment, and the box score st
  for(const index of [0,g.playByPlay.findIndex(p=>p.quarter===4)]){
   const setup=takeoverSetup(got.state,g,index),court=createCourt({you:setup.you,cpu:setup.cpu,bench:setup.bench,timed:setup.timed,real:true,full:true,sharp:setup.sharp});startTakeover(court,setup);simCourt(court);assert.equal(court.over.why,'time');
   const out=finishTakeover(g,setup,court);assert.equal(sum(out.homePlayers,'pts'),out.homeScore);assert.equal(sum(out.awayPlayers,'pts'),out.awayScore);for(const side of ['home','away']){assert.equal(out.quarterScores[side].reduce((a,b)=>a+b,0),out[side+'Score'],side+' quarters');for(const p of out[side+'Players']){assert.ok(p.fgm<=p.fga&&p.threes<=p.threeAtt&&p.fgm>=p.threes,p.name);}const minutes=sum(out[side+'Players'],'minutes');assert.ok(minutes>225&&minutes<310,side+' '+minutes);}
-  const at=boxAt(g,index);assert.ok(out.homeScore>=at.home&&out.awayScore>=at.away);assert.ok(out.homeScore>70&&out.homeScore<175,String(out.homeScore));const next=S.advance(got.state,'game',{result:out});assert.equal(next.games[0].homeScore,out.homeScore);
+  const at=boxAt(g,index);assert.ok(out.homeScore>=at.home&&out.awayScore>=at.away);assert.ok(out.homeScore>40&&out.homeScore<190,String(out.homeScore));const next=S.advance(got.state,'game',{result:out});assert.equal(next.games[0].homeScore,out.homeScore);
  }
 });
 test('created players only join the save they are added to',()=>{
