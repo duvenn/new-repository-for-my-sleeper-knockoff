@@ -19,6 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROSTER_FILE = path.join(ROOT, 'public/assets/myteam-player-photos/roster-map.json');
 const OUTPUT_DIR = path.join(ROOT, 'public/assets/myteam-player-photos');
 const MANIFEST_FILE = path.join(OUTPUT_DIR, 'photo-source-manifest.json');
+const CURATED_FILE = path.join(OUTPUT_DIR, 'verified-action-photo-candidates.json');
 const USER_AGENT = 'PlayCourtsidePhotoAssetResearch/1.0 (development asset curation)';
 const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED_LICENSES = /^(CC BY (2\.0|3\.0|4\.0)|CC0|Public domain|Public Domain|PD-self|PD-USGov)$/i;
@@ -95,7 +96,42 @@ function makeCandidate(player, page) {
   };
 }
 
-async function findCandidate(player) {
+async function findCandidate(player, curatedCandidates = []) {
+  const curated = curatedCandidates.find(item => normalize(item.playerName) === normalize(player.name));
+  if (curated) {
+    const url = new URL('https://commons.wikimedia.org/w/api.php');
+    url.search = new URLSearchParams({
+      action: 'query',
+      titles: 'File:' + curated.commonsTitle,
+      prop: 'imageinfo',
+      iiprop: 'url|size|mime|extmetadata',
+      iiurlwidth: '1200',
+      format: 'json',
+      formatversion: '2',
+    }).toString();
+    const data = await getJson(url);
+    const page = (data.query?.pages ?? []).find(item => item.imageinfo?.length);
+    const info = page?.imageinfo?.[0];
+    const license = info ? licenseFor(info) : null;
+    if (!info || !license || license.short.toLowerCase() !== curated.license.toLowerCase()) {
+      throw new Error('Curated source license did not match reviewed candidate');
+    }
+    return {
+      title: plain(page.title || curated.commonsTitle).replace(/^File:/i, ''),
+      description: plain(info.extmetadata?.ImageDescription?.value || curated.description || ''),
+      pageUrl: info.descriptionurl || curated.sourcePage,
+      downloadUrl: info.thumburl || info.url || '',
+      mime: info.mime,
+      width: info.thumbwidth || info.width || null,
+      height: info.thumbheight || info.height || null,
+      score: 100,
+      license,
+      curatedFilename: curated.filename,
+      teamAtPhotoCapture: curated.teamAtPhotoCapture || null,
+      curatorNotes: curated.notes || '',
+    };
+  }
+
   const url = new URL('https://commons.wikimedia.org/w/api.php');
   url.search = new URLSearchParams({
     action: 'query',
@@ -129,7 +165,7 @@ async function downloadCandidate(candidate, player) {
   }
 
   const ext = candidate.mime === 'image/png' ? 'png' : candidate.mime === 'image/webp' ? 'webp' : 'jpg';
-  const filename = `${slug(player.name)}-${slug(player.team)}.${ext}`;
+  const filename = candidate.curatedFilename || `${slug(player.name)}-${slug(player.team)}.${ext}`;
   const fullPath = path.join(OUTPUT_DIR, filename);
   await fs.writeFile(fullPath, buffer);
   return { filename, bytes: buffer.length };
@@ -137,6 +173,8 @@ async function downloadCandidate(candidate, player) {
 
 async function main() {
   const roster = JSON.parse(await fs.readFile(ROSTER_FILE, 'utf8'));
+  const curatedManifest = JSON.parse(await fs.readFile(CURATED_FILE, 'utf8'));
+  const curatedCandidates = curatedManifest.allowedForDownload ?? [];
   const players = roster.players.slice(0, limit);
   const manifest = {
     generatedAt: new Date().toISOString(),
@@ -155,7 +193,7 @@ async function main() {
     const group = players.slice(index, index + 3);
     const results = await Promise.all(group.map(async player => {
       try {
-        const candidate = await findCandidate(player);
+        const candidate = await findCandidate(player, curatedCandidates);
         await sleep(180);
         if (!candidate) {
           return { playerId: player.id, name: player.name, databaseTeam: player.team, status: 'no-qualified-photo-found' };
@@ -172,6 +210,8 @@ async function main() {
           license: candidate.license.short,
           licenseUrl: candidate.license.url,
           description: candidate.description,
+          teamAtPhotoCapture: candidate.teamAtPhotoCapture || null,
+          curatorNotes: candidate.curatorNotes || '',
           imageSize: { width: candidate.width, height: candidate.height },
         };
         if (!searchOnly) {
