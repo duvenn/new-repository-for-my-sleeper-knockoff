@@ -24,12 +24,13 @@
     "explosive attack"
   ],
   "playerStyleNote": "powerful downhill drive or focused command; broad upper-body framing",
-  "reviewStatus": "needs_visual_review",
+  "reviewStatus": "visually_reviewed_candidate",
   "reviewChecklist": {
-    "correctPlayer": null,
-    "faceClearlyVisible": null,
-    "jerseyAndTeamClearlyVisible": null,
-    "playerProminentInFrame": null
+    "correctPlayer": true,
+    "faceClearlyVisible": true,
+    "jerseyAndTeamClearlyVisible": true,
+    "playerProminentInFrame": true
   },
-  "note": "License and attribution were rechecked automatically from Commons metadata; framing still requires visual approval before app use."
+  "note": "A close Lakers upper-body game crop. LeBron's face and Lakers jersey lettering are both clear, with the player dominant in the frame. Source page and CC BY 2.0 attribution remain recorded above; this has not been merged into the live app.",
+  "visualMood": "Calm focus with controlled intensity"
 }
