@@ -5,9 +5,7 @@ on:
     branches:
       - assets/myteam-commons-licensed-photos
     paths:
-      - .github/workflows/download-myteam-licensed-photos.yml
       - scripts/download-myteam-licensed-photos.mjs
-      - public/assets/myteam-player-photos/licensed-photo-manifest.json
 
 permissions:
   contents: write
