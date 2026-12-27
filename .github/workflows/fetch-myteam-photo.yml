@@ -1,0 +1,64 @@
+name: Fetch MyTeam player photo assets
+
+on:
+  push:
+    branches:
+      - assets/myteam-photo-sources
+    paths:
+      - .github/workflows/fetch-myteam-photo.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-player-photo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the asset branch
+        uses: actions/checkout@v4
+        with:
+          ref: assets/myteam-photo-sources
+          persist-credentials: true
+
+      - name: Download and validate Damian Lillard action photo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets/myteam-player-photos
+          curl --fail --location --silent --show-error \
+            --user-agent "PlayCourtside MyTeam asset fetcher" \
+            "https://upload.wikimedia.org/wikipedia/commons/f/f7/Warriors_vs_Blazers.jpg" \
+            --output public/assets/myteam-player-photos/damian-lillard-por.jpg
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("public/assets/myteam-player-photos/damian-lillard-por.jpg")
+          b = p.read_bytes()
+          assert len(b) > 100_000, f"Unexpectedly small image: {len(b)} bytes"
+          assert b[:2] == b"\\xff\\xd8" and b[-2:] == b"\\xff\\xd9", "Downloaded file is not a complete JPEG"
+          print(f"Validated JPEG: {len(b)} bytes")
+          PY
+          cat > public/assets/myteam-player-photos/damian-lillard-por.json <<'JSON'
+          {
+            "player": "Damian Lillard",
+            "databaseTeam": "POR",
+            "photoTeam": "POR",
+            "file": "damian-lillard-por.jpg",
+            "sourcePage": "https://commons.wikimedia.org/wiki/File:Warriors_vs_Blazers.jpg",
+            "originalFile": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Warriors_vs_Blazers.jpg",
+            "photographer": "nikk_la",
+            "license": "CC BY 2.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+            "captured": "2013-01-11",
+            "changes": "No changes; original image retained."
+          }
+          JSON
+
+      - name: Commit the verified photo
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/myteam-player-photos/damian-lillard-por.jpg public/assets/myteam-player-photos/damian-lillard-por.json
+          git commit -m "Add verified Damian Lillard in-game card photo"
+          git push origin HEAD:assets/myteam-photo-sources
