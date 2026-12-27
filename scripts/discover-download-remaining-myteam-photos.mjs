@@ -146,14 +146,16 @@ async function getJson(url) {
 async function commonsSearch(target) {
   const aliases = TEAM_ALIASES[target.team] || [target.team];
   const teamQuery = aliases[0];
-  const query = '"' + target.player + '" "' + teamQuery + '" basketball';
+  // Search broadly for the named player first. Team evidence is checked below
+  // against the page caption/title and its team categories.
+  const query = '"' + target.player + '" basketball';
   const url = new URL("https://commons.wikimedia.org/w/api.php");
   url.search = new URLSearchParams({
     action: "query",
     generator: "search",
     gsrsearch: query,
     gsrnamespace: "6",
-    gsrlimit: "30",
+    gsrlimit: "50",
     prop: "imageinfo|categories",
     cllimit: "max",
     iiprop: "url|size|mime|extmetadata",
@@ -171,16 +173,19 @@ async function commonsSearch(target) {
     const categories = (page.categories || []).map(c => String(c.title || "").replace(/^Category:/i, ""));
     const title = plain(page.title || "").replace(/^File:/i, "");
     const meta = licenseMetadata(info);
-    const searchableText = [title, meta.description, ...categories].join(" ");
-    if (!playerMatches(target, searchableText)) continue;
+    const subjectText = [title, meta.description].join(" ");
+    const searchableText = [subjectText, ...categories].join(" ");
+    // Player identity must appear in the filename/title or source-page caption.
+    // Categories alone are too broad and caused unrelated arena/crowd matches.
+    if (!playerMatches(target, subjectText)) continue;
     if (!teamMatches(target, searchableText)) continue;
     if (!allowedLicense(meta.license, meta.licenseUrl)) continue;
     if (String(info.mime || "").toLowerCase() !== "image/jpeg") continue;
     const width = Number(info.width || 0), height = Number(info.height || 0);
     if (width < MIN_WIDTH || height < MIN_HEIGHT) continue;
     if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.url || "")) continue;
-    if (/\b(portrait|headshot|statue|wax figure|trading card|logo|signature)\b/i.test(title + " " + meta.description)) continue;
-    if (!/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship)\b/i.test(title + " " + meta.description + " " + categories.join(" "))) continue;
+    if (/\b(portrait|headshot|posed|warm[- ]?up|practice|fans?|crowd|arena|stadium|venue|statue|wax figure|trading card|logo|signature|hidden player)\b/i.test(subjectText)) continue;
+    if (!/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship)\b/i.test(subjectText)) continue;
 
     const text = normalize(searchableText);
     let score = 0;
@@ -290,7 +295,7 @@ async function main() {
           licenseUrl: candidate.meta.licenseUrl,
           sourcePage: pageUrl,
           date: candidate.meta.date || null,
-          visualReview: "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+          visualReview: "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
           source: "Wikimedia Commons",
           downloadUrl: candidate.info.url,
           localPath: "public/assets/myteam-player-photos/" + filename,
@@ -309,7 +314,7 @@ async function main() {
         target.license = candidate.meta.license;
         target.licenseUrl = candidate.meta.licenseUrl;
         target.candidateAssetPath = photo.publicPath;
-        target.notes = "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.";
+        target.notes = "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.";
         report.discoveredAndDownloaded.push({ targetId: target.id, player: target.player, team: target.team, file: photo.localPath, bytes, license: photo.license, author: photo.author, sourcePage: photo.sourcePage, sourceDimensions: photo.sourceDimensions });
         console.log("Downloaded " + target.player + " — " + target.team + " (" + bytes + " bytes, " + photo.license + ")");
       }
