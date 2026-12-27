@@ -34,10 +34,10 @@ async function fetchWithRetry(url, headers) {
     if (response.ok) return response;
     const retryable = response.status === 429 || response.status >= 500;
     const retryAfter = Number(response.headers.get("retry-after") || 0) * 1000;
-    lastError = new Error(\`HTTP \${response.status} for \${url}\`);
+    lastError = new Error(`HTTP ${response.status} for ${url}`);
     if (!retryable || attempt === 5) throw lastError;
     const backoff = Math.max(retryAfter, Math.min(45000, 5000 * (2 ** attempt)));
-    console.warn(\`Rate limited (HTTP \${response.status}); retrying in \${backoff}ms\`);
+    console.warn(`Rate limited (HTTP ${response.status}); retrying in ${backoff}ms`);
     await new Promise(resolve => setTimeout(resolve, backoff));
   }
   throw lastError || new Error("Request failed after retries");
@@ -49,7 +49,7 @@ async function requestJson(url) {
 async function downloadJpeg(url, destination) {
   const response = await fetchWithRetry(url, {"User-Agent":USER_AGENT,"Accept":"image/jpeg,*/*"});
   const type = (response.headers.get("content-type") || "").toLowerCase();
-  if (!type.includes("image/jpeg")) throw new Error(\`Expected JPEG, received \${type || "unknown content type"}\`);
+  if (!type.includes("image/jpeg")) throw new Error(`Expected JPEG, received ${type || "unknown content type"}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length < 20000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error("Payload is not a valid JPEG");
   await fs.writeFile(destination, bytes);
@@ -68,16 +68,16 @@ const report = {
 };
 
 for (const candidate of register.sources) {
-  const base = \`\${slug(candidate.player)}-\${candidate.team}\`;
-  const imagePath = path.join(OUT_DIR,\`\${base}.jpg\`);
-  const sidecarPath = path.join(OUT_DIR,\`\${base}.json\`);
+  const base = `${slug(candidate.player)}-${candidate.team}`;
+  const imagePath = path.join(OUT_DIR,`${base}.jpg`);
+  const sidecarPath = path.join(OUT_DIR,`${base}.json`);
 
   try {
     const existing = await readJsonIfExists(sidecarPath);
     if (existing?.sourceLink === candidate.pageUrl) {
       const stat = await fs.stat(imagePath).catch(() => null);
       if (stat?.size > 20000) {
-        report.alreadyPresent.push({player:candidate.player,team:candidate.team,file:\`\${base}.jpg\`});
+        report.alreadyPresent.push({player:candidate.player,team:candidate.team,file:`${base}.jpg`});
         continue;
       }
     }
@@ -85,7 +85,7 @@ for (const candidate of register.sources) {
     let imageUrl, license, licenseUrl, photographer, description="", width=null, height=null;
     if (candidate.sourceType === "flickr") {
       if (!candidate.imageUrl || !candidate.licenseVerification) throw new Error("Flickr source is missing direct image URL or license-verification note");
-      if (!isAllowedLicense(candidate.license,candidate.licenseUrl)) throw new Error(\`Flickr license not allowed: \${candidate.license || "unknown"}\`);
+      if (!isAllowedLicense(candidate.license,candidate.licenseUrl)) throw new Error(`Flickr license not allowed: ${candidate.license || "unknown"}`);
       imageUrl = candidate.imageUrl;
       license = candidate.license;
       licenseUrl = candidate.licenseUrl;
@@ -94,7 +94,7 @@ for (const candidate of register.sources) {
     } else {
       const api = new URL("https://commons.wikimedia.org/w/api.php");
       api.searchParams.set("action","query");
-      api.searchParams.set("titles",\`File:\${candidate.fileTitle}\`);
+      api.searchParams.set("titles",`File:${candidate.fileTitle}`);
       api.searchParams.set("prop","imageinfo");
       api.searchParams.set("iiprop","url|size|mime|extmetadata");
       api.searchParams.set("format","json");
@@ -109,15 +109,15 @@ for (const candidate of register.sources) {
       description = metaValue(ext,"ImageDescription");
       width = Number(info.width || 0); height = Number(info.height || 0);
       if (!isAllowedLicense(license,licenseUrl)) {
-        report.skipped.push({player:candidate.player,team:candidate.team,fileTitle:candidate.fileTitle,reason:\`License not allowed: \${license || "unknown"}\`});
+        report.skipped.push({player:candidate.player,team:candidate.team,fileTitle:candidate.fileTitle,reason:`License not allowed: ${license || "unknown"}`});
         continue;
       }
       if (width < MIN_WIDTH || height < MIN_HEIGHT) {
-        report.skipped.push({player:candidate.player,team:candidate.team,fileTitle:candidate.fileTitle,reason:\`Image too small: \${width}x\${height}\`});
+        report.skipped.push({player:candidate.player,team:candidate.team,fileTitle:candidate.fileTitle,reason:`Image too small: ${width}x${height}`});
         continue;
       }
       if (String(info.mime || "").toLowerCase() !== "image/jpeg") {
-        report.skipped.push({player:candidate.player,team:candidate.team,fileTitle:candidate.fileTitle,reason:\`Not a JPEG: \${info.mime || "unknown"}\`});
+        report.skipped.push({player:candidate.player,team:candidate.team,fileTitle:candidate.fileTitle,reason:`Not a JPEG: ${info.mime || "unknown"}`});
         continue;
       }
       imageUrl = info.url;
@@ -126,7 +126,7 @@ for (const candidate of register.sources) {
     const bytes = await downloadJpeg(imageUrl,imagePath);
     const sidecar = {
       player:candidate.player, jerseyTeam:candidate.teamName, teamCode:candidate.team,
-      filename:\`\${base}.jpg\`, photographer, license, licenseUrl,
+      filename:`${base}.jpg`, photographer, license, licenseUrl,
       sourceLink:candidate.pageUrl, originalImageUrl:imageUrl,
       sourceFileTitle:candidate.fileTitle, sourceDescription:description,
       sourceEvidence:candidate.evidence, sourceDimensions:width && height ? {width,height} : null,
@@ -141,12 +141,12 @@ for (const candidate of register.sources) {
         : "License and attribution were rechecked automatically from Commons metadata; framing still requires visual approval before app use."
     };
     await fs.writeFile(sidecarPath,JSON.stringify(sidecar,null,2)+"\n");
-    report.downloaded.push({player:candidate.player,team:candidate.team,file:\`\${base}.jpg\`,bytes,license,photographer,sourceLink:candidate.pageUrl});
-    console.log(\`Downloaded \${base}.jpg (\${license})\`);
+    report.downloaded.push({player:candidate.player,team:candidate.team,file:`${base}.jpg`,bytes,license,photographer,sourceLink:candidate.pageUrl});
+    console.log(`Downloaded ${base}.jpg (${license})`);
     await new Promise(resolve => setTimeout(resolve,2500));
   } catch(error) {
     report.errors.push({player:candidate.player,team:candidate.team,fileTitle:candidate.fileTitle,error:String(error?.message || error)});
-    console.error(\`Failed \${candidate.player} / \${candidate.team}: \${error?.message || error}\`);
+    console.error(`Failed ${candidate.player} / ${candidate.team}: ${error?.message || error}`);
   }
 }
 report.summary = {
