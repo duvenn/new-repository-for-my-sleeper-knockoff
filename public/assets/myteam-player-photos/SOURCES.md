@@ -59,3 +59,21 @@ Suggested future filenames:
 ## Integration boundary
 
 This is a research handoff only. Do not import these sources into MyTeam, change card rendering, add runtime image URLs, alter player data, or deploy as part of this handoff. Claude can review this file and add approved transparent PNGs in a later, separate asset-only change.
+
+
+---
+
+## Complete roster inventory and bulk photo search
+
+The branch now also includes `roster-map.json`, a snapshot of all 1,073 rows in the app's Supabase `public.players` table as of 2026-12-26. It retains each player's database team code and position. The roster spans 51 database team labels, including international and legacy teams. 530 rows already have a headshot URL; those are portrait fallbacks, not action shots.
+
+Claude can search/download candidate in-game photography for the full inventory with:
+
+```bash
+node scripts/fetch-wikimedia-player-photos.mjs --limit 25
+node scripts/fetch-wikimedia-player-photos.mjs
+```
+
+The script searches Wikimedia Commons, accepts only exact named-player matches with in-game/action context and a CC BY 2.0/3.0/4.0, CC0, or public-domain license, then saves the 1200px image and its source/license metadata. Every result is marked for visual review; it is not automatically approved for card use. Use `--search-only` to create a manifest without downloading.
+
+**Important:** The roster map, handoff, and fetch script are committed. No photo binaries were downloaded in this environment because external image-file retrieval was unavailable here. The script is ready for a network-enabled Claude environment to run. A photograph's copyright license also does not, by itself, settle player-likeness/publicity rights or league/team mark permissions.
