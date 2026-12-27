@@ -22,7 +22,7 @@ const MANIFEST_FILE = path.join(OUTPUT_DIR, 'photo-source-manifest.json');
 const USER_AGENT = 'PlayCourtsidePhotoAssetResearch/1.0 (development asset curation)';
 const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED_LICENSES = /^(CC BY (2\.0|3\.0|4\.0)|CC0|Public domain|Public Domain|PD-self|PD-USGov)$/i;
-const ACTION_CONTEXT = /\b(game|playing|played|shoot|shooting|dunk|dunking|court|match|nba|layup|rebound|dribble|action|defend|defense|three[- ]point|free throw|basketball)\b/i;
+const ACTION_CONTEXT = /\b(game|playing|played|shoot|shooting|dunk|dunking|match|layup|rebound|dribble|action|defend|defense|three[- ]point|free throw|attempts? a jumper|attempts? a jump shot|goes up for|scores)\b/i;
 const BLOCKED_CONTEXT = /\b(portrait|headshot|trading card|logo|signature|statue|wax figure|video game|2k[0-9]{2})\b/i;
 
 const args = process.argv.slice(2);
