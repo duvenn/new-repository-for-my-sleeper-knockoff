@@ -3,7 +3,7 @@
   "jerseyTeam": "Cleveland Cavaliers",
   "teamCode": "CLE",
   "filename": "lebron-james-CLE.jpg",
-  "photographer": "LeBron James (37107780864).jpg : Erik Drost derivative work: Ryanhenrich26",
+  "photographer": "Erik Drost",
   "license": "CC BY 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
   "sourceLink": "https://commons.wikimedia.org/wiki/File:LeBron_James_going_for_slamdunk.jpg",
@@ -31,5 +31,8 @@
     "jerseyAndTeamClearlyVisible": null,
     "playerProminentInFrame": null
   },
-  "note": "License and attribution were rechecked automatically from Commons metadata; framing still requires visual approval before app use."
+  "note": "The Commons file is itself a cropped derivative of Erik Drost's original photograph by Ryanhenrich26. This project has not further modified the downloaded file. License and attribution were rechecked from Commons metadata; visual review still required before app use.",
+  "derivativeCredit": "Ryanhenrich26 (cropped derivative)",
+  "attributionText": "Original photograph by Erik Drost; cropped derivative by Ryanhenrich26. Licensed under CC BY 2.0.",
+  "sourceWorkTitle": "LeBron James (37107780864).jpg"
 }
