@@ -1,0 +1,82 @@
+{
+  "snapshotDate": "2026-12-26",
+  "source": "Manual Wikimedia Commons page review",
+  "warning": "These are source candidates, not downloaded assets. databaseTeam is the stored public.players.nba_team value; teamAtPhotoCapture records what the image shows. Do not change database team values based on older photos.",
+  "allowedForDownload": [
+    {
+      "playerName": "Giannis Antetokounmpo",
+      "databaseTeam": "MIA",
+      "teamAtPhotoCapture": "MIL",
+      "filename": "giannis-antetokounmpo-milwaukee-bucks-2016-game.jpg",
+      "commonsTitle": "Giannis Antetokoummpo (31669417562).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Giannis_Antetokoummpo_(31669417562).jpg",
+      "photographer": "Erik Drost",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "description": "Giannis Antetokounmpo in a game against the Cleveland Cavaliers, December 21, 2016.",
+      "originalDimensions": "2187x3813",
+      "notes": "Strong vertical in-game frame. The file title misspells his surname; use the source page caption to verify."
+    },
+    {
+      "playerName": "Damian Lillard",
+      "databaseTeam": "POR",
+      "teamAtPhotoCapture": "POR",
+      "filename": "damian-lillard-portland-trail-blazers-game.jpg",
+      "commonsTitle": "Warriors vs Blazers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Warriors_vs_Blazers.jpg",
+      "photographer": "nikk_la",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "description": "Damian Lillard of Portland attempts a jump shot over Draymond Green.",
+      "originalDimensions": "1000x667",
+      "notes": "Landscape frame; assess crop and player visibility before using."
+    },
+    {
+      "playerName": "Luka Doncic",
+      "databaseTeam": "LAL",
+      "teamAtPhotoCapture": "DAL",
+      "filename": "luka-doncic-dallas-mavericks-game-2021.jpg",
+      "commonsTitle": "Luka Doncic 2021 (cropped).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_2021_(cropped).jpg",
+      "photographer": "Erik Drost (original); derivative crop uploaded by Shakeydeal33",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "description": "Luka Doncic playing for Dallas during a game in May 2021.",
+      "originalDimensions": "1072x1199",
+      "notes": "Historical Mavericks image, while current app database team label is LAL."
+    }
+  ],
+  "doNotUse": [
+    {
+      "playerName": "Stephen Curry",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Stephen_Curry_shooting.jpg",
+      "license": "CC BY-SA 2.0",
+      "reason": "In-game shot exists, but share-alike obligations differ from the bulk downloader's accepted license set. Excluded pending explicit license review."
+    },
+    {
+      "playerName": "Devin Booker",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Devin_Booker_(30362063153)_(cropped).jpg",
+      "license": "CC BY-SA 2.0",
+      "reason": "In-game photo has share-alike obligations and is excluded. A separate CC0 Kentucky scrimmage photo exists, but only at 313x400, too small for the main card asset."
+    },
+    {
+      "playerName": "Joel Embiid",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Joel_Embiid,_Ben_Simmons.jpg",
+      "license": "CC BY-SA 2.0",
+      "reason": "In-game photo includes multiple players and share-alike obligations."
+    },
+    {
+      "playerName": "Trae Young",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Trae_Young.jpg",
+      "license": "CC BY-SA 2.0",
+      "reason": "Commons photo uses share-alike; another candidate is a 2022 All-Star event photo, not a clearly verified game-action frame."
+    },
+    {
+      "playerName": "Donovan Mitchell",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_(53368718915).jpg",
+      "license": "CC BY 2.0",
+      "reason": "Page title and description identify Donovan Mitchell, but a cropped derivative of the same source is identified as Max Christie; exclude until visually resolved."
+    }
+  ],
+  "policy": "Do not integrate a candidate based only on filename. Check the image visually, confirm identity and action framing, retain attribution and license URL, and separately review player likeness/team mark rights for public/commercial release."
+}
