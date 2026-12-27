@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "PlayCourtside",
-  "generatedAt": "2026-12-27T22:15:08.753Z",
+  "generatedAt": "2026-12-27T22:16:35.838Z",
   "branch": "assets/myteam-commons-licensed-photos",
   "sourcePolicy": "Only files whose individual Wikimedia Commons page explicitly states CC BY 2.0 or CC BY-SA 2.0. The downloader rechecks the license link before saving each original.",
   "downloadDirectory": "public/assets/myteam-player-photos",
@@ -554,39 +554,6 @@
       ]
     },
     {
-      "targetId": "020-damian-lillard-bucks",
-      "player": "Damian Lillard",
-      "team": "Bucks",
-      "fileName": "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
-      "localFile": "020-damian-lillard-bucks.jpg",
-      "title": "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
-      "author": "Hamilton O’Toole",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "date": "2025-01-25",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Milwaukee_Bucks_at_LA_Clippers_%28January_25%2C_2025%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
-      "publicPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 1179,
-        "height": 2096
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2024–25 Los Angeles Clippers season",
-        "2024–25 Milwaukee Bucks season",
-        "CC-BY-SA-4.0",
-        "Damian Lillard in 2025",
-        "Gary Trent Jr.",
-        "Norman Powell (basketball)",
-        "United States photographs taken on 2025-01-25"
-      ]
-    },
-    {
       "targetId": "028-shaquille-o-neal-heat",
       "player": "Shaquille O'Neal",
       "team": "Heat",
@@ -655,37 +622,6 @@
         "Self-published work",
         "Steve Nash",
         "Taken with Nikon Coolpix 4800"
-      ]
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "fileName": "Tracy McGrady 1.jpg",
-      "localFile": "037-tracy-mcgrady-rockets.jpg",
-      "title": "Tracy McGrady 1.jpg",
-      "author": "Keith Allison from Baltimore, USA",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "date": "2006-12-10 00:00",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Tracy_McGrady_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 1154,
-        "height": 1696
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2006–07 Houston Rockets season",
-        "CC-BY-SA-2.0",
-        "Flickr images reviewed by File Upload Bot (Magnus Manske)",
-        "NBA photos taken by Keith Allison",
-        "Tracy McGrady"
       ]
     },
     {
@@ -830,9 +766,9 @@
     }
   ],
   "totalTargets": 69,
-  "downloaded": 17,
-  "pendingVisualReview": 17,
-  "remainingTargetsWithoutQualifiedPhoto": 52,
+  "downloaded": 26,
+  "pendingVisualReview": 26,
+  "remainingTargetsWithoutQualifiedPhoto": 43,
   "excludedCandidates": [
     {
       "targetId": "016-jimmy-butler-bulls",
@@ -881,6 +817,22 @@
       "file": "064-jaylen-brown-celtics.jpg",
       "reason": "Source description explicitly identifies Jaylen Brown as the hidden player; his face and jersey cannot be reviewed.",
       "source": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg"
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "file": "020-damian-lillard-bucks.jpg",
+      "reason": "The photo shows Lillard from behind; his face is not visible, so it fails the player-card face-visibility requirement.",
+      "source": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "file": "037-tracy-mcgrady-rockets.jpg",
+      "reason": "The file is a posed/portrait-style standing photo, not game action. It fails the action-photo requirement.",
+      "source": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg"
     }
   ]
 }
