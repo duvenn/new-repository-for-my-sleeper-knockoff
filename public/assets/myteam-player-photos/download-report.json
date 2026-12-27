@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-12-27T21:39:49.363Z",
+  "total": 10,
+  "downloaded": 10,
+  "failed": 0,
+  "results": [
+    {
+      "targetId": "001-james-harden-rockets",
+      "file": "public/assets/myteam-player-photos/001-james-harden-rockets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:James_Harden_(30852408515).jpg",
+      "status": "downloaded",
+      "bytes": 831472,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ce/James_Harden_%2830852408515%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison"
+    },
+    {
+      "targetId": "005-russell-westbrook-thunder",
+      "file": "public/assets/myteam-player-photos/005-russell-westbrook-thunder.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Russell_Westbrook_dribbling_vs_Cavs_(cropped).jpg",
+      "status": "downloaded",
+      "bytes": 1913990,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/90/Russell_Westbrook_dribbling_vs_Cavs_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.0",
+      "author": "Erik Drost"
+    },
+    {
+      "targetId": "022-ja-morant-grizzlies",
+      "file": "public/assets/myteam-player-photos/022-ja-morant-grizzlies.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ja_Morant_2021.jpg",
+      "status": "downloaded",
+      "bytes": 371976,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Ja_Morant_2021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "All-Pro Reels"
+    },
+    {
+      "targetId": "023-dwyane-wade-heat",
+      "file": "public/assets/myteam-player-photos/023-dwyane-wade-heat.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Dwyane_Wade_Wizards_vs_Heat_2010.jpg",
+      "status": "downloaded",
+      "bytes": 1835836,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/47/Dwyane_Wade_Wizards_vs_Heat_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison"
+    },
+    {
+      "targetId": "032-dwight-howard-magic",
+      "file": "public/assets/myteam-player-photos/032-dwight-howard-magic.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Dwight_Howard.jpg",
+      "status": "downloaded",
+      "bytes": 513376,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/Dwight_Howard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison"
+    },
+    {
+      "targetId": "033-derrick-rose-bulls",
+      "file": "public/assets/myteam-player-photos/033-derrick-rose-bulls.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Derrick_Rose_2.jpg",
+      "status": "downloaded",
+      "bytes": 2332941,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Derrick_Rose_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison"
+    },
+    {
+      "targetId": "034-carmelo-anthony-nuggets",
+      "file": "public/assets/myteam-player-photos/034-carmelo-anthony-nuggets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MeloNuggets.jpg",
+      "status": "downloaded",
+      "bytes": 3361756,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/MeloNuggets.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison"
+    },
+    {
+      "targetId": "043-blake-griffin-clippers",
+      "file": "public/assets/myteam-player-photos/043-blake-griffin-clippers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Blake_Griffin_2.jpg",
+      "status": "downloaded",
+      "bytes": 4086435,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Blake_Griffin_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison"
+    },
+    {
+      "targetId": "017-jimmy-butler-heat",
+      "file": "public/assets/myteam-player-photos/017-jimmy-butler-heat.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jimmy_Butler_(cropped).jpg",
+      "status": "downloaded",
+      "bytes": 679020,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/49/Jimmy_Butler_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Joe Glorioso"
+    },
+    {
+      "targetId": "055-stephen-curry-warriors",
+      "file": "public/assets/myteam-player-photos/055-stephen-curry-warriors.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Stephen_Curry_(24511268640)_(cropped)_(b).jpg",
+      "status": "downloaded",
+      "bytes": 907885,
+      "finalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/47/Stephen_Curry_%2824511268640%29_%28cropped%29_%28b%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison"
+    }
+  ]
+}
