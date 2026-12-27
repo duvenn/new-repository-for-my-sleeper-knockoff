@@ -3,6 +3,9 @@
 // The photographer has to be credited wherever a photo is used, so every entry needs all four parts.
 const BY='https://creativecommons.org/licenses/by/2.0/',COMMONS='https://commons.wikimedia.org/wiki/File:';
 export const TEAM_PHOTOS={
+ 'kyrieirving-BKN':{by:'Erik Drost',license:'CC BY 2.0',licenseUrl:BY,source:COMMONS+'Kyrie_Irving_-_51831772061_01_(cropped).jpg'},
+ 'lebronjames-CLE':{by:'Erik Drost, crop by Ryanhenrich26',license:'CC BY 2.0',licenseUrl:BY,source:COMMONS+'LeBron_James_going_for_slamdunk.jpg'},
+ 'lebronjames-LAL':{by:'Erik Drost',license:'CC BY 2.0',licenseUrl:BY,source:COMMONS+'LeBron_James_-_51959723161_(cropped).jpg'},
  'anthonydavis-LAL':{by:"Erik Drost",license:'CC BY 2.0',licenseUrl:BY,source:"https://commons.wikimedia.org/wiki/File:Anthony_Davis_-_53368614509.jpg"},
  'damianlillard-POR':{by:"Erik Drost",license:'CC BY 2.0',licenseUrl:BY,source:"https://commons.wikimedia.org/wiki/File:Damian_Lillard_(51658705299).jpg"},
  'donovanmitchell-CLE':{by:"Erik Drost",license:'CC BY 2.0',licenseUrl:BY,source:"https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_(53368718915).jpg"},
