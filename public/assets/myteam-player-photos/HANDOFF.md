@@ -33,3 +33,14 @@ Keep the source/photographer/license attribution when cards use the image. A cop
 ## Current status from this assistant run
 
 The full roster map is committed. The current execution environment could read public pages and verify candidate source pages, but could not retrieve external image binaries into the repository. No photo binaries are falsely marked as downloaded. Run the script from Claude's network-enabled environment to populate and review the asset folder.
+
+
+## Manually checked starter candidates
+
+`verified-action-photo-candidates.json` records 3 good candidates that the fetch script will prioritize:
+
+- **Giannis Antetokounmpo** — in-game Bucks dunk/action photo, CC BY 2.0. The database currently labels his team `MIA`, while this historical image shows `MIL`.
+- **Damian Lillard** — in-game Portland jump shot, CC BY 2.0. Database label and photo jersey both say `POR`; horizontal crop needs review.
+- **Luka Doncic** — in-game Dallas action photo, CC BY 2.0. Database currently labels him `LAL`, while the photo is Mavericks-era.
+
+The same JSON lists several tempting sources that must not be used automatically: they are CC BY-SA or have identity/framing ambiguity. The downloader reads the curated allow-list, verifies the live Commons API license against the reviewed license, and uses those exact sources before falling back to per-player Commons search.
