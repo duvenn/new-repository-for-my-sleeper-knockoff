@@ -1,655 +1,154 @@
 {
   "updatedAt": "2026-12-27",
-  "targetInventory": "historical-team-photo-targets.json",
-  "targetsTotal": 69,
-  "leadsFound": 76,
-  "selectionRule": "Candidate leads are not final selections until visually checked at card size. Face and team jersey must both be clear; waist-up or closer; no obstruction.",
-  "rightsFiltering": "Not used to exclude visually suitable leads per user instruction.",
-  "leads": [
+  "project": "PlayCourtside",
+  "branch": "assets/myteam-commons-licensed-photos",
+  "summary": {
+    "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
+    "licensedCandidates": 10,
+    "totalTargets": 69,
+    "targetsStillNeedingLicensedPhoto": 59,
+    "actualFilesDownloaded": false
+  },
+  "candidates": [
     {
+      "targetId": "001-james-harden-rockets",
       "player": "James Harden",
       "team": "Rockets",
-      "source": "Wikimedia Commons",
-      "url": "https://commons.wikimedia.org/wiki/File:James_Harden_(30852408515).jpg",
-      "note": "Attempting a jump shot in a 2016 Rockets game. Face and Rockets uniform visible in source preview.",
-      "stage": "candidate"
+      "title": "James Harden (30852408515).jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:James_Harden_(30852408515).jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/James_Harden_(30852408515).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/001-james-harden-rockets.jpg",
+      "visualReview": "Game action; Rockets chest lettering and number 13 visible; face unobstructed. An opponent's arm enters lower-left but does not cover Harden's face or jersey.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Kevin Durant",
-      "team": "Warriors",
-      "source": "NBA Photo Store / Getty",
-      "url": "https://photostore.nba.com/featured/17-kevin-durant-noah-graham.html",
-      "note": "Describes Durant shooting for Golden State vs Minnesota, November 2, 2018. Need check crop/face visibility.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kevin Durant",
-      "team": "Warriors",
-      "source": "NBA Photo Store / Getty",
-      "url": "https://photostore.nba.com/featured/3-kevin-durant-andrew-d-bernstein.html",
-      "note": "2017 Finals dunk in Warriors jersey; second candidate.",
-      "stage": "alternate"
-    },
-    {
-      "player": "Kevin Durant",
-      "team": "Nets",
-      "source": "Alpha Coders",
-      "url": "https://alphacoders.com/kevin-durant-pfp",
-      "imageUrl": "https://avatarfiles.alphacoders.com/375/thumb-1920-375932.jpeg",
-      "note": "Close-up in black Brooklyn Nets uniform. Strong face/jersey visibility; check if crop is from game action, not posed.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kevin Durant",
-      "team": "Suns",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/kevin-durant-of-the-phoenix-suns-dribbles-the-ball-during-news-photo/2191033873",
-      "note": "2024 Suns vs Warriors dribbling action, credit Noah Graham. Check preview crop to ensure face clear.",
-      "stage": "candidate"
-    },
-    {
+      "targetId": "005-russell-westbrook-thunder",
       "player": "Russell Westbrook",
       "team": "Thunder",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced waist-up 2018 Thunder white jersey No. 0 during game vs Denver; retrieve exact image page before selection.",
-      "stage": "lead-needs-exact-page"
+      "title": "Russell Westbrook dribbling vs Cavs (cropped).jpg",
+      "author": "Erik Drost",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Russell_Westbrook_dribbling_vs_Cavs_(cropped).jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Russell_Westbrook_dribbling_vs_Cavs_(cropped).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "publicPath": "/assets/myteam-player-photos/005-russell-westbrook-thunder.jpg",
+      "visualReview": "Game photo; face and OKC uniform visible. Original frame is wider/full-body, so use an upper-body card crop.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Anthony Davis",
-      "team": "Pelicans",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced close-up reaction in red Pelicans No. 23 jersey; exact photo page still needs resolving.",
-      "stage": "lead-needs-exact-page"
-    },
-    {
-      "player": "Kawhi Leonard",
-      "team": "Raptors",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced December 16, 2018 Raptors vs Nuggets close-up; black Raptors No. 2 jersey and face visible.",
-      "stage": "lead-needs-exact-page"
-    },
-    {
-      "player": "Kawhi Leonard",
-      "team": "Clippers",
-      "source": "Sports Illustrated",
-      "url": "https://www.si.com/nba/kawhi-leonard-powerful-message-not-taking-playoff-moments-granted",
-      "imageUrl": "https://images2.minutemediacdn.com/image/upload/c_fill%2Cw_1200%2Car_1%3A1%2Cf_auto%2Cq_auto%2Cg_auto/images/ImagnImages/mmsport/si/01jt8fk8jfay6sb0abpt.jpg",
-      "note": "Close-up in white Clippers jersey; face clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kyrie Irving",
-      "team": "Celtics",
-      "source": "ESPN",
-      "url": "https://www.espn.com/nba/story/_/id/26702069/kyrie-irving-failed-leadership-tells-story-celtics-failed",
-      "imageUrl": "https://a3.espncdn.com/combiner/i?img=%2Fphoto%2F2019%2F0508%2Fr539955_1296x729_16-9.jpg",
-      "note": "Tight close-up in white/green Boston jersey No. 11; face clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kyrie Irving",
-      "team": "Mavericks",
-      "source": "Bleacher Report",
-      "url": "https://bleacherreport.com/articles/10095557-report-mavs-kyrie-irving-avoided-major-foot-injury-described-as-just-a-bruise",
-      "imageUrl": "https://legacymedia.sportsplatform.io/image/upload/v1698765819/ewj85cqdimtfleq3fmre.jpg",
-      "note": "Close-up in navy Dallas uniform; face and team lettering clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Chris Paul",
-      "team": "Hornets",
-      "source": "NBC Sports",
-      "url": "https://www.nbcsports.com/nba/news/hornets-preparing-for-the-worst-or-subtly-appealing-to-chris-pauls-pride",
-      "imageUrl": "https://nbcsports.brightspotcdn.com/dims4/default/c6acb3e/2147483647/strip/false/crop/594x334%2B0%2B31/resize/1200x675%21/quality/90/?url=https%3A%2F%2Fnbc-sports-production-nbc-sports.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F2b%2Fc4693af92bd1664225aa62b06169%2F105670318.jpg",
-      "note": "Tight close-up in teal New Orleans Hornets jersey, face unobstructed.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Chris Paul",
-      "team": "Suns",
-      "source": "Basketball Network",
-      "url": "https://www.basketballnetwork.net/latest-news/is-phoenix-suns-the-best-version-of-cp3",
-      "imageUrl": "https://www.basketballnetwork.net/.image/c_fill%2Cw_1200%2Ch_1200%2Cg_faces%3Acenter/MTg3MTYxMDAyNTM4MTgyNTQx/cp3-copy.jpg",
-      "note": "Close-up in white Phoenix Suns jersey, face visible.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Jimmy Butler",
-      "team": "Heat",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/jimmy-butler-of-the-miami-heat-goes-to-the-basket-during-news-photo/1258195186",
-      "note": "2023 playoff drive to basket in Heat uniform; candidate, inspect image face visibility.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Karl-Anthony Towns",
-      "team": "Timberwolves",
-      "source": "Dunking With Wolves",
-      "url": "https://dunkingwithwolves.com/2020/06/08/minnesota-timberwolves-5-dream-trades-star-players/",
-      "imageUrl": "https://minutemedia-ressh.cloudinary.com/image/upload/v1694456807/shape/cover/sport/e53f793080f5a7f89dae47db48d02a99ad2ae83b4e8f85cbc5f2512b05799d59.jpg",
-      "note": "Close-up celebration/shout in blue Minnesota No. 32 jersey.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Trae Young",
-      "team": "Hawks",
-      "source": "Sports Illustrated",
-      "url": "https://www.si.com/nba/four-trae-young-destinations-hawks",
-      "imageUrl": "https://images2.minutemediacdn.com/image/upload/c_fill%2Cw_1200%2Car_1%3A1%2Cf_auto%2Cq_auto%2Cg_auto/images/ImagnImages/mmsport/si/01kdpcwbc7r4agqc09tz.jpg",
-      "note": "Close-up in red Atlanta jersey; face and jersey readable.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Damian Lillard",
-      "team": "Bucks",
-      "source": "Sports Illustrated",
-      "url": "https://www.si.com/nba/bucks/onsi/news/bucks-damian-lillard-shoots-down-poor-defense-narrative-surrounding-him-01jekrn72mkk",
-      "imageUrl": "https://images2.minutemediacdn.com/image/upload/c_fill%2Cw_1200%2Car_1%3A1%2Cf_auto%2Cq_auto%2Cg_auto/images/voltaxMediaLibrary/mmsport/bucks_zone/01jcxweezr0hjthe1efx.jpg",
-      "note": "Tight game close-up in white Milwaukee Bucks jersey, face clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kevin Garnett",
-      "team": "Timberwolves",
-      "source": "Dunking With Wolves",
-      "url": "https://dunkingwithwolves.com/2017/07/27/tom-thibodeau-should-hire-kevin-garnett-as-an-assistant-coach/",
-      "imageUrl": null,
-      "note": "Image-search result showed Kevin Garnett in a blue Minnesota No. 21 jersey leaning forward, face visible. Direct image URL could not be confidently retained; use the article source as a visual lead.",
-      "stage": "lead-needs-image-url"
-    },
-    {
-      "player": "Kevin Garnett",
-      "team": "Celtics",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/closeup-of-boston-celtics-kevin-garnett-during-game-vs-news-photo/99994824",
-      "note": "Exact caption says close-up of Celtics Kevin Garnett during game vs Denver, 2010; face and green jersey.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Shaquille O'Neal",
-      "team": "Lakers",
-      "source": "Purepeople",
-      "url": "https://www.purepeople.com/media/shaquille-o-neal-avec-le-maillot-des_m629272",
-      "imageUrl": "https://static1.purepeople.com/articles/7/80/99/7/%40/629272-shaquille-o-neal-avec-le-maillot-des-1200x0-2.jpg",
-      "note": "Close-up in yellow Lakers No. 24 jersey from 2001 game; face visible.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Shaquille O'Neal",
-      "team": "Magic",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced close-up of Shaq on bench during 1992-93 Magic game; exact original Getty asset page still needs resolving.",
-      "stage": "lead-needs-exact-page"
-    },
-    {
-      "player": "Shaquille O'Neal",
-      "team": "Heat",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced close-up by Brian Bahr during 2005 Eastern Conference Finals; exact page still needs resolving.",
-      "stage": "lead-needs-exact-page"
-    },
-    {
-      "player": "Dwyane Wade",
-      "team": "Heat",
-      "source": "Search pending",
-      "url": null,
-      "note": "Need source candidate.",
-      "stage": "not-yet-sourced"
-    },
-    {
-      "player": "Derrick Rose",
-      "team": "Bulls",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/derrick-rose-of-the-chicago-bulls-wipes-his-face-during-the-news-photo/83747612",
-      "note": "Waist-up game image from 2008 Lakers game; Bulls jersey clear. Alternative Wikimedia image shows 2011 game.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Carmelo Anthony",
-      "team": "Nuggets",
-      "source": "Wikimedia Commons",
-      "url": "https://commons.wikimedia.org/wiki/File:MeloNuggets.jpg",
-      "note": "Nuggets game photo by Keith Allison; preview is vertical enough but check face/jersey visibility at size.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Tracy McGrady",
-      "team": "Magic",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.com.au/detail/news-photo/tracy-mcgrady-of-the-orlando-magic-rests-on-the-court-news-photo/629791",
-      "note": "2001 Orlando Magic game image; caption verifies player/team, but inspect if face and jersey unobstructed.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Jason Kidd",
-      "team": "Nets",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.dk/detail/news-photo/this-is-a-close-up-of-point-guard-jason-kidd-of-the-new-news-photo/1500482",
-      "note": "Caption explicitly identifies a close-up of New Jersey Nets Jason Kidd during game vs Spurs, Jan 14, 2002.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kevin Love",
-      "team": "Timberwolves",
-      "source": "ISNation",
-      "url": "https://www.isnation.com/articles/kevin-loves-mental-health-journey-and-the-mission-of-the-kevin-love-fund",
-      "imageUrl": "https://media.isnation.com/790/1-1.png",
-      "note": "Close-up in blue Minnesota No. 42 uniform; verify actual in-game setting and face/jersey crop.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Blake Griffin",
-      "team": "Clippers",
-      "source": "Wikimedia Commons",
-      "url": "https://commons.wikimedia.org/wiki/File:Blake_Griffin_2.jpg",
-      "note": "2011 Clippers game photo by Keith Allison; source preview vertical, close crop. Check face/jersey clarity.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Michael Jordan",
-      "team": "Bulls",
-      "source": "Basketball Network",
-      "url": "https://www.basketballnetwork.net/off-the-court/michael-jordan-admits-he-still-wonders-if-he-was-too-harsh-with-his-teammates",
-      "imageUrl": "https://www.basketballnetwork.net/.image/c_fill%2Cw_1200%2Ch_1200%2Cg_faces%3Acenter/MjAyMDg4OTk0ODY1OTQ3ODcw/michael-jordan.jpg",
-      "note": "Close-up in iconic red Bulls jersey; face visible and mid-game expression.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Scottie Pippen",
-      "team": "Bulls",
-      "source": "NBA Photo Store",
-      "url": "https://photostore.nba.com/featured/scottie-pippen-nathaniel-s-butler.html",
-      "imageUrl": "https://images.imagerenderer.com/images/artworkimages/mediumlarge/3/scottie-pippen-nathaniel-s-butler.jpg",
-      "note": "Tight close-up in white Bulls uniform; face unobstructed.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Karl Malone",
-      "team": "Jazz",
-      "source": "Basketball Network",
-      "url": "https://www.basketballnetwork.net/old-school/karl-malones-summertime-workout-regime-was-brutal-and-it-didnt-even-involve-basketball-i-dont-touch-the-basketball-in-the-summer",
-      "imageUrl": "https://www.basketballnetwork.net/.image/c_fill%2Cw_1200%2Ch_1200%2Cg_faces%3Acenter/MTkwOTE3MTQ3NjYzODY5NTI1/karl-malone-workout-regime.jpg",
-      "note": "Close-up in white Utah Jazz jersey with ball; appears free-throw/practice pose, confirm it is game photo before accepting.",
-      "stage": "candidate-needs-game-check"
-    },
-    {
-      "player": "Charles Barkley",
-      "team": "Suns",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/charles-barkley-of-the-phoenix-suns-smiles-during-a-game-news-photo/74061680",
-      "note": "1993 Suns game image by Jon SooHoo; smiling/focused moment, face and Suns jersey identified in caption.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kareem Abdul-Jabbar",
-      "team": "Bucks",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/kareem-abdul-jabbar-of-the-milwaukee-bucks-looks-on-during-news-photo/1133269491",
-      "note": "1974 Milwaukee Bucks game photo by Vernon Biever; caption explicitly verifies player/team.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kareem Abdul-Jabbar",
-      "team": "Bucks",
-      "source": "NBA Photo Store",
-      "url": "https://photostore.nba.com/featured/kareem-abdul-jabbar-nba-photos.html",
-      "note": "1970 Bucks hook-shot game action, photographer Robert Lewis/NBAE; alternate candidate.",
-      "stage": "alternate"
-    },
-    {
-      "player": "Kareem Abdul-Jabbar",
-      "team": "Lakers",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.ae/detail/news-photo/kareem-abdul-jabbar-of-the-los-angeles-lakers-looks-on-news-photo/809325910",
-      "note": "1988 Lakers game image by Brian Drake; face and jersey identified.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Gary Payton",
-      "team": "SuperSonics",
-      "source": "Search pending",
-      "url": null,
-      "note": "Need source candidate.",
-      "stage": "not-yet-sourced"
-    },
-    {
-      "player": "Clyde Drexler",
-      "team": "Trail Blazers",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced close-up at free throw during 1991 Blazers-Nuggets; exact photo page needs resolving.",
-      "stage": "lead-needs-exact-page"
-    },
-    {
-      "player": "Patrick Ewing",
-      "team": "Knicks",
-      "source": "eBay image listing",
-      "url": "https://www.ebay.com/itm/144302431193",
-      "imageUrl": "https://i.ebayimg.com/images/g/EHoAAOSw3uljBOxu/s-l1200.jpg",
-      "note": "Close-up in blue/orange Knicks No. 33 jersey; source looks like an original photo print, exact game metadata needs further check.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Stephen Curry",
-      "team": "Warriors",
-      "source": "NBA Store Philippines",
-      "url": "https://nbastore.com.ph/collections/stephen-curry",
-      "imageUrl": "https://cdn.shopify.com/s/files/1/0414/8917/0599/collections/NBA_Store_Player_Headshot_Guide_-_Stephen_Curry.png?v=1764556295",
-      "note": "Waist-up Warriors game/free-throw image, face and jersey clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Anthony Edwards",
-      "team": "Timberwolves",
-      "source": "Minnesota Timberwolves official gallery",
-      "url": "https://www.nba.com/timberwolves/photos/wolves-pics-anthony-edwards-23-24-season-photos",
-      "imageUrl": "https://cdn.nba.com/teams/uploads/sites/1610612750/2024/06/GettyImages-2001188098.jpg?imheight=5184&imwidth=3456",
-      "note": "Official team gallery, tight free-throw shot with face and Minnesota jersey clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Jalen Brunson",
-      "team": "Knicks",
-      "source": "Athlon Sports",
-      "url": "https://athlonsports.com/fantasy/jalen-brunson-knicks-streak-elite-fantasy-guard-rankings-2026",
-      "imageUrl": "https://athlonsports.com/.image/c_fill%2Cw_1200%2Ch_1200%2Cg_faces%3Acenter/MjY6MDAwMDAwMDAwODQ3Mzgz/usatsi_24732205.jpg",
-      "note": "Close-up in blue Knicks No. 11 jersey; face and chest lettering visible.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Joel Embiid",
-      "team": "76ers",
-      "source": "L'Équipe",
-      "url": "https://www.lequipe.fr/Basket/Article/joel-embiid-et-les-blessures-une-carriere-en-pointille/1543433",
-      "imageUrl": "https://www.lequipe.fr/_medias/img-photo-jpg/joel-embiid-ici-en-avril-2024-contre-les-knicks-au-madison-square-garden-b-penner-presse-sports/1500000002154814/241%3A0%2C1574%3A1333-828-828-75/ca5f4",
-      "note": "Very tight close-up in white 76ers jersey; face unobstructed.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Jimmy Butler",
-      "team": "Bulls",
-      "source": "Sky Sports",
-      "url": "https://www.skysports.com/more-sports/basketball/news/12375/10924457/jimmy-butler-traded-from-chicago-bulls-to-minnesota-timberwolves",
-      "imageUrl": "https://e1.365dm.com/14/11/1600x900/Jimmy-Butler-Chicago-Bulls-2014_3225358.jpg",
-      "note": "Close-up in white Chicago Bulls jersey; face unobstructed.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Donovan Mitchell",
-      "team": "Jazz",
-      "source": "Wikimedia Commons",
-      "url": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_Utah.jpg",
-      "note": "2018 Utah Jazz vs Portland photo; high-res original 4608×3456. Preview shows face and Jazz jersey.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Russell Westbrook",
-      "team": "Thunder",
-      "source": "The Sporting News",
-      "url": "https://www.sportingnews.com/jp/nba/news/2016-17-saason-mvp-prediction-by-fran-blinebury-3/mez4y67tq9ov1wx9jmpxpm0qkmig",
-      "imageUrl": "https://images.performgroup.com/di/library/nba_japan/a8/9f/russell-westbrook_w23wx8mqon3x19ck7viyslgmb.jpg?t=127168143",
-      "note": "Blue OKC No. 0 jersey, dribbling, face visible; game-action crop.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Dwight Howard",
-      "team": "Magic",
-      "source": "Wikimedia Commons",
-      "url": "https://commons.wikimedia.org/wiki/File:Dwight_Howard.jpg",
-      "note": "2008 Orlando Magic game vs Washington; high-res image with Magic uniform and identifiable face.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "source": "FOX Sports",
-      "url": "https://www.foxsports.com/stories/nba/throwback-t-mac-watch-tracy-mcgrady-score-13-points-in-33-seconds",
-      "imageUrl": "https://a57.foxsports.com/statics.foxsports.com/www.foxsports.com/content/uploads/2020/02/1280/1280/18a925ae-082715-NBA-Houston-Tracy-McGrady-MM-PI.jpg?tl=1&ve=1",
-      "note": "Close-up leaning forward in red Houston Rockets jersey; face and chest visible.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Vince Carter",
-      "team": "Raptors",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.com.br/detail/foto-jornal%C3%ADstica/close-up-of-vince-carter-of-the-toronto-raptors-as-foto-jornal%C3%ADstica/497634",
-      "note": "Dec 7, 1999, close-up of Vince Carter in Raptors uniform during Cavaliers game.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Vince Carter",
-      "team": "Nets",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/vince-carter-of-the-new-jersey-nets-shoots-against-the-news-photo/56492891",
-      "note": "Dec 27, 2005 Nets game photo with a shooting action; verify close face crop.",
-      "stage": "candidate"
-    },
-    {
+      "targetId": "022-ja-morant-grizzlies",
       "player": "Ja Morant",
       "team": "Grizzlies",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/ja-morant-of-the-memphis-grizzlies-looks-on-during-the-game-news-photo/2190097798",
-      "note": "Dec 19, 2024 Grizzlies game. Close-up candidate by Joe Murphy; inspect exact preview crop.",
-      "stage": "candidate"
+      "title": "Ja Morant 2021.jpg",
+      "author": "All-Pro Reels",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ja_Morant_2021.jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Ja_Morant_2021.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/022-ja-morant-grizzlies.jpg",
+      "visualReview": "Tight game photo; face and Memphis jersey clearly visible, no obstruction.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Hakeem Olajuwon",
-      "team": "Rockets",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/hakeem-olajuwon-of-the-houston-rockets-shoots-a-jumpshot-news-photo/52684854",
-      "note": "1994 Finals game photo against Patrick Ewing; Hakeem in Rockets #34, jumpshot.",
-      "stage": "candidate"
+      "targetId": "023-dwyane-wade-heat",
+      "player": "Dwyane Wade",
+      "team": "Heat",
+      "title": "Dwyane Wade Wizards vs Heat 2010.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Dwyane_Wade_Wizards_vs_Heat_2010.jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Dwyane_Wade_Wizards_vs_Heat_2010.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/023-dwyane-wade-heat.jpg",
+      "visualReview": "Real game action; face and Miami Heat jersey are clear. Original is full-body; render in a tighter top-focused card crop.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Paul George",
-      "team": "Thunder",
-      "source": "Business Insider",
-      "url": "https://www.businessinsider.com/paul-george-thunder-trade-victor-oladipo-pacers-in-nba-playoffs-2018-4",
-      "imageUrl": "https://i.insider.com/5ad4daae146e7126008b46fa?format=jpeg&width=1200",
-      "note": "Close-up reaction in blue OKC jersey #13, face clear, jersey lettering visible.",
-      "stage": "candidate"
+      "targetId": "032-dwight-howard-magic",
+      "player": "Dwight Howard",
+      "team": "Magic",
+      "title": "Dwight Howard.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Dwight_Howard.jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Dwight_Howard.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/032-dwight-howard-magic.jpg",
+      "visualReview": "Close game-action portrait; face, Magic jersey and ball visible, unobstructed.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Kobe Bryant",
-      "team": "Lakers",
-      "source": "Ultimate Hoops",
-      "url": "https://www.uhlife.com/stories/2019/12/20/top-10-basketball-players-of-the-decade",
-      "imageUrl": "https://images.squarespace-cdn.com/content/v1/53a07e4fe4b0097de32de948/1576883482934-9VQERHVMWZP82A6KU1B6/Kobe_B_Bryant.jpg",
-      "note": "Close-up in gold Lakers uniform; face visible, game context apparent.",
-      "stage": "candidate"
+      "targetId": "033-derrick-rose-bulls",
+      "player": "Derrick Rose",
+      "team": "Bulls",
+      "title": "Derrick Rose 2.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Derrick_Rose_2.jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Derrick_Rose_2.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/033-derrick-rose-bulls.jpg",
+      "visualReview": "Waist-up game photo; face and Chicago Bulls jersey clearly visible.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Tim Duncan",
-      "team": "Spurs",
-      "source": "Pinterest pin",
-      "url": "https://www.pinterest.com/pin/434386326529647134/",
-      "imageUrl": "https://i.pinimg.com/originals/fa/30/ee/fa30eeb5fab0e9ffc7f772b3941cd8ab.png",
-      "note": "Close-up in black Spurs #21 jersey, face clear. Pin is a source lead; inspect the underlying original image.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Nikola Jokić",
-      "team": "Nuggets",
-      "source": "UOL",
-      "url": "https://www.uol.com.br/esporte/basquete/2024/12/09/jokic-faz-mais-48-e-encerra-final-de-semana-com-104-pontos-em-dois-jogos.htm",
-      "imageUrl": "https://conteudo.imguol.com.br/c/esporte/6e/2024/10/29/nikola-jokic-com-a-camisa-do-denver-nuggets-durante-partida-da-nba-1730175809125_v2_3x4.png",
-      "note": "Tight photo in navy Denver jersey; face and chest visible.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Shai Gilgeous-Alexander",
-      "team": "Thunder",
-      "source": "X / Stat Defender",
-      "url": "https://x.com/statdefender/status/2060481214541353039",
-      "imageUrl": "https://pbs.twimg.com/media/HJhMvcIaoAAO_6t.jpg",
-      "note": "Close-up in blue OKC jersey with face visible; confirm source image and game context.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Luka Dončić",
-      "team": "Lakers",
-      "source": "Washington Post",
-      "url": "https://www.washingtonpost.com/sports/nba/2026/03/10/luka-doncic-lakers-child-support-separation/f17406c4-1cd8-11f1-a29c-fd43da9a479a_story.html",
-      "imageUrl": "https://www.washingtonpost.com/wp-apps/imrs.php?h=1800&src=https%3A%2F%2Farc-anglerfish-washpost-prod-washpost.s3.amazonaws.com%2Fpublic%2FSLQOYHQ5WII7DIU47VB5VGSHTI_size-normalized.jpg&w=1800",
-      "note": "Close-up in Lakers gold #77, face visible; game photo from current-era Lakers season.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Victor Wembanyama",
-      "team": "Spurs",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced tight close-up in black Spurs #1 jersey in game vs Denver; exact asset page needs resolving.",
-      "stage": "lead-needs-exact-page"
-    },
-    {
-      "player": "Devin Booker",
-      "team": "Suns",
-      "source": "Valley of the Suns",
-      "url": "https://valleyofthesuns.com/fans-wont-love-the-obvious-answer-to-devin-bookers-rare-shooting-slump",
-      "imageUrl": "https://images2.minutemediacdn.com/image/upload/c_fill%2Cw_1200%2Car_1%3A1%2Cf_auto%2Cq_auto%2Cg_auto/images/GettyImages/mmsport/69/01kbddp4ktgn8jchhrct.jpg",
-      "note": "Close-up with white Phoenix jersey and face clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Kevin Durant",
-      "team": "Nets",
-      "source": "Code Sports",
-      "url": "https://www.codesports.com.au/basketball/nba/kevin-durant-can-turn-any-nets-anger-into-a-legacydefining-title/news-story/6092174163cb08180762ff2dc5246856",
-      "imageUrl": "https://content.api.news/v3/images/bin/46cb1aaa16a1d464225f52a8ce33bd0e",
-      "note": "Close action frame driving in black BKLYN jersey, face visible; alternate to Alpha Coders lead.",
-      "stage": "alternate"
-    },
-    {
-      "player": "Larry Bird",
-      "team": "Celtics",
-      "source": "Pinterest pin",
-      "url": "https://www.pinterest.com/pin/on-this-day-in-1992-larry-bird-retired-at-35-as-one-of-the-greatest-and-most-influential-to-ever-play-sw--442408363396959636/",
-      "imageUrl": "https://i.pinimg.com/originals/1e/fc/d0/1efcd01475eddf6af55498fa2872564e.jpg",
-      "note": "Close-up in green Celtics jersey; face clear. Pin/source needs visual check.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Paul Pierce",
-      "team": "Celtics",
-      "source": "Pixels / Noren Trotman",
-      "url": "https://pixels.com/featured/paul-pierce-noren-trotman.html",
-      "note": "Description identifies Feb 27, 2004 close-up action bringing ball upcourt in Celtics jersey.",
-      "stage": "candidate"
-    },
-    {
+      "targetId": "034-carmelo-anthony-nuggets",
       "player": "Carmelo Anthony",
-      "team": "Knicks",
-      "source": "Getty Images search result",
-      "url": "https://www.gettyimages.com/",
-      "note": "Image search surfaced Nov 16, 2014 close-up at Madison Square Garden in white Knicks #7 jersey; exact page still needs resolution.",
-      "stage": "lead-needs-exact-page"
-    },
-    {
-      "player": "Paul George",
-      "team": "Clippers",
-      "source": "Inquirer Sports",
-      "url": "https://sports.inquirer.net/456570/nba-paul-george-clippers-rally-from-25-down-to-top-jazz",
-      "imageUrl": "https://sports.inquirer.net/files/2022/03/2022-03-30T053709Z_1_LYNXNPEI2T074_RTROPTP_4_BASKETBALL-NBA-LAC-UTA-scaled.jpg",
-      "note": "Close-up in blue Clippers No. 13 jersey, face visible, leaning forward after 34-point comeback vs Jazz.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Paul George",
-      "team": "Clippers",
-      "source": "Getty Images / NBAE",
-      "url": "https://www.gettyimages.com.au/detail/news-photo/paul-george-of-the-la-clippers-looks-on-during-the-game-news-photo/1232975363",
-      "note": "March 27, 2021 Clippers vs 76ers in-game vertical image; exact caption and team verified.",
-      "stage": "alternate"
-    },
-    {
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "source": "Wikimedia Commons / Flickr",
-      "url": "https://commons.wikimedia.org/wiki/File:Chris_Paul_floater_20131118_Clippers_v_Grizzles.jpg",
-      "note": "2013 Clippers game floater; source preview from Flickr by versecg, full-resolution original 9600×14400. Inspect face/jersey visibility and crop.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "source": "Wikimedia Commons / Flickr",
-      "url": "https://commons.wikimedia.org/wiki/File:ChrisPaul.jpg",
-      "note": "Clippers at Wizards, Dec 14, 2013; source photo by Keith Allison, close original 2208×1884. Alternate image.",
-      "stage": "alternate"
-    },
-    {
-      "player": "Allen Iverson",
-      "team": "76ers",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.com.au/detail/news-photo/this-is-a-close-up-of-guard-allen-iverson-of-the-news-photo/72284762",
-      "note": "Jan 22, 2002 in-game close-up of Iverson in Philadelphia 76ers No. 3 jersey; caption explicitly says close-up.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Allen Iverson",
       "team": "Nuggets",
-      "source": "Denver Public Library Digital Collections",
-      "url": "https://digital.denverlibrary.org/nodes/view/1008913",
-      "note": "Dec 30, 2007 first-half action. Iverson in Nuggets uniform going to basket past Warriors defenders; check whether face remains unobstructed in original.",
-      "stage": "candidate-needs-face-check"
+      "title": "MeloNuggets.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MeloNuggets.jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/MeloNuggets.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/034-carmelo-anthony-nuggets.jpg",
+      "visualReview": "Close game portrait; face and Denver Nuggets jersey clearly visible.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Steve Nash",
-      "team": "Suns",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/steve-nash-of-the-phoenix-suns-stands-on-the-court-against-news-photo/100359259",
-      "note": "May 23, 2010 Suns vs Lakers, Steve Nash No. 13; game close-up lead.",
-      "stage": "candidate"
+      "targetId": "043-blake-griffin-clippers",
+      "player": "Blake Griffin",
+      "team": "Clippers",
+      "title": "Blake Griffin 2.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Blake_Griffin_2.jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Blake_Griffin_2.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/043-blake-griffin-clippers.jpg",
+      "visualReview": "Close in-game photo; Clippers jersey and face are visible. Use the source-page thumbnail for crop verification when downloaded.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Charles Barkley",
-      "team": "76ers",
-      "source": "NBA.com Philadelphia 76ers",
-      "url": "https://www.nba.com/sixers/history/76ers-retired-numbers",
-      "imageUrl": "https://cdn.nba.com/teams/uploads/sites/1610612755/2023/01/barkley1.png",
-      "note": "Barkley in red Philadelphia 76ers No. 34, close-up enough for a mid-shot crop, layup attempt, face visible.",
-      "stage": "candidate"
+      "targetId": "017-jimmy-butler-heat",
+      "player": "Jimmy Butler",
+      "team": "Heat",
+      "title": "Jimmy Butler (cropped).jpg",
+      "author": "Joe Glorioso",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jimmy_Butler_(cropped).jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Jimmy_Butler_(cropped).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/017-jimmy-butler-heat.jpg",
+      "visualReview": "Game photo; Butler's face is visible in profile and the black Heat jersey name/number are clear. Subject is turned away, so use as alternate if a front-facing Heat photo is found.",
+      "status": "license-verified-download-pending"
     },
     {
-      "player": "Jaylen Brown",
-      "team": "Celtics",
-      "source": "The Cold Wire",
-      "url": "https://www.thecoldwire.com/jaylen-brown-has-honest-admission-about-guarding-nikola-jokic/",
-      "imageUrl": "https://cdn.thecoldwire.com/2024/03/Jaylen-Brown-scaled.jpg",
-      "note": "Tight close-up in green Boston Celtics uniform; face and team chest patch clear.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Dirk Nowitzki",
-      "team": "Mavericks",
-      "source": "Basketball Network",
-      "url": "https://www.basketballnetwork.net/old-school/dirk-nowitzki-was-glad-the-mavericks-lost-in-the-2006-finals",
-      "imageUrl": "https://www.basketballnetwork.net/.image/c_fill%2Cw_1200%2Ch_1200%2Cg_faces%3Acenter/MjAwMTg4ODM5MDU3MTcxNTY0/dirk-nowitzki.jpg",
-      "note": "Tight game close-up in Dallas Mavericks navy jersey, face visible.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Magic Johnson",
-      "team": "Lakers",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/earvin-magic-johnson-of-the-los-angeles-lakers-looks-on-news-photo/1559016818",
-      "note": "1987 Lakers-Celtics Finals-era in-game close-up; Lakers #32 and face visible.",
-      "stage": "candidate"
-    },
-    {
-      "player": "Magic Johnson",
-      "team": "Lakers",
-      "source": "Getty Images",
-      "url": "https://www.gettyimages.co.uk/detail/news-photo/magic-johnson-of-the-los-angeles-lakers-shoots-during-a-news-photo/880433314",
-      "note": "Feb 2, 1996 Lakers game image with Magic shooting; check player-face crop.",
-      "stage": "alternate"
+      "targetId": "055-stephen-curry-warriors",
+      "player": "Stephen Curry",
+      "team": "Warriors",
+      "title": "Stephen Curry (24511268640) (cropped) (b).jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Stephen_Curry_(24511268640)_(cropped)_(b).jpg",
+      "downloadUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Stephen_Curry_(24511268640)_(cropped)_(b).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/055-stephen-curry-warriors.jpg",
+      "visualReview": "Close game photo; face and blue/gold Warriors jersey clearly visible. 1,498×1,960 original.",
+      "status": "license-verified-download-pending"
     }
-  ],
-  "status": "Candidate leads found for all player/team target pairings; final per-image review and download/export still remain."
+  ]
 }
