@@ -13,104 +13,33 @@ permissions:
 jobs:
   fetch-player-photos:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
-      - name: Check out the asset branch
+      - name: Check out the isolated asset branch
         uses: actions/checkout@v4
         with:
           ref: assets/myteam-photo-sources
           persist-credentials: true
 
-      - name: Download and validate verified in-game photos
+      - name: Search the full roster and download licensed photo candidates
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p public/assets/myteam-player-photos
+          node --version
+          node scripts/fetch-wikimedia-player-photos.mjs
+          echo "Roster photo search summary:"
+          node -e "const m=require('./public/assets/myteam-player-photos/photo-source-manifest.json'); console.log(JSON.stringify({totalPlayersChecked:m.totalPlayersChecked, downloadedCount:m.downloadedCount, needsReviewCount:m.needsReviewCount, notFoundCount:m.notFoundCount, errorCount:m.errors.length},null,2))"
 
-          curl --fail --location --silent --show-error \
-            --user-agent "PlayCourtside MyTeam asset fetcher" \
-            "https://upload.wikimedia.org/wikipedia/commons/f/f7/Warriors_vs_Blazers.jpg" \
-            --output public/assets/myteam-player-photos/damian-lillard-por.jpg
-          curl --fail --location --silent --show-error \
-            --user-agent "PlayCourtside MyTeam asset fetcher" \
-            "https://upload.wikimedia.org/wikipedia/commons/7/7f/Giannis_Antetokoummpo_%2831669417562%29.jpg" \
-            --output public/assets/myteam-player-photos/giannis-antetokounmpo-mia.jpg
-          curl --fail --location --silent --show-error \
-            --user-agent "PlayCourtside MyTeam asset fetcher" \
-            "https://upload.wikimedia.org/wikipedia/commons/6/6c/Luka_Doncic_2021_%28cropped%29.jpg" \
-            --output public/assets/myteam-player-photos/luka-doncic-lal.jpg
-
-          python3 - <<'PY'
-          from pathlib import Path
-          files = [
-              "damian-lillard-por.jpg",
-              "giannis-antetokounmpo-mia.jpg",
-              "luka-doncic-lal.jpg",
-          ]
-          root = Path("public/assets/myteam-player-photos")
-          for name in files:
-              p = root / name
-              data = p.read_bytes()
-              assert len(data) > 100_000, f"{name}: unexpectedly small ({len(data)} bytes)"
-              assert data[:2] == b"\xff\xd8" and data[-2:] == b"\xff\xd9", f"{name}: invalid or incomplete JPEG"
-              print(f"Validated {name}: {len(data)} bytes")
-          PY
-
-          cat > public/assets/myteam-player-photos/damian-lillard-por.json <<'JSON'
-          {
-            "player": "Damian Lillard",
-            "databaseTeam": "POR",
-            "photoTeam": "POR",
-            "file": "damian-lillard-por.jpg",
-            "sourcePage": "https://commons.wikimedia.org/wiki/File:Warriors_vs_Blazers.jpg",
-            "originalFile": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Warriors_vs_Blazers.jpg",
-            "photographer": "nikk_la",
-            "license": "CC BY 2.0",
-            "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-            "captured": "2013-01-11",
-            "changes": "No changes; original image retained."
-          }
-          JSON
-
-          cat > public/assets/myteam-player-photos/giannis-antetokounmpo-mia.json <<'JSON'
-          {
-            "player": "Giannis Antetokounmpo",
-            "databaseTeam": "MIA",
-            "photoTeam": "MIL",
-            "file": "giannis-antetokounmpo-mia.jpg",
-            "sourcePage": "https://commons.wikimedia.org/wiki/File:Giannis_Antetokoummpo_(31669417562).jpg",
-            "originalFile": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Giannis_Antetokoummpo_(31669417562).jpg",
-            "photographer": "Erik Drost",
-            "license": "CC BY 2.0",
-            "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-            "captured": "2016-12-21",
-            "changes": "No changes; original image retained."
-          }
-          JSON
-
-          cat > public/assets/myteam-player-photos/luka-doncic-lal.json <<'JSON'
-          {
-            "player": "Luka Doncic",
-            "databaseTeam": "LAL",
-            "photoTeam": "DAL",
-            "file": "luka-doncic-lal.jpg",
-            "sourcePage": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_2021_(cropped).jpg",
-            "originalFile": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Luka_Doncic_2021_(cropped).jpg",
-            "photographer": "Erik Drost; cropped derivative by Shakeydeal33",
-            "license": "CC BY 2.0",
-            "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-            "captured": "2021-05-09",
-            "changes": "Cropped derivative; otherwise unchanged."
-          }
-          JSON
-
-      - name: Commit the verified photos
+      - name: Commit downloaded image files and source manifest
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/myteam-player-photos/damian-lillard-por.jpg public/assets/myteam-player-photos/damian-lillard-por.json
-          git add public/assets/myteam-player-photos/giannis-antetokounmpo-mia.jpg public/assets/myteam-player-photos/giannis-antetokounmpo-mia.json
-          git add public/assets/myteam-player-photos/luka-doncic-lal.jpg public/assets/myteam-player-photos/luka-doncic-lal.json
-          git commit -m "Add verified in-game photos for MyTeam player cards"
+          git add public/assets/myteam-player-photos/
+          if git diff --cached --quiet; then
+            echo "No new photo files or manifest changes to commit."
+            exit 0
+          fi
+          git commit -m "Add licensed MyTeam player photo candidates and source manifest"
           git push origin HEAD:assets/myteam-photo-sources
