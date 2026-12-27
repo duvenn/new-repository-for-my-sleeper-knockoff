@@ -1,0 +1,396 @@
+{
+  "project": "PlayCourtside",
+  "created": "2026-12-27",
+  "scope": "Initial 25-star NBA game-photo collection; each image is assigned by the jersey/team represented in the source game, not by the player's current roster label.",
+  "licensePolicy": {
+    "allowed": [
+      "CC BY (any version without SA/NC/ND)",
+      "CC0",
+      "Public Domain"
+    ],
+    "excluded": [
+      "CC BY-SA",
+      "CC BY-NC",
+      "CC BY-ND",
+      "all unverified or unclear licenses"
+    ],
+    "minimumPixels": {
+      "width": 1000,
+      "height": 900
+    },
+    "visualReviewRequired": true
+  },
+  "stars": [
+    {
+      "name": "LeBron James",
+      "rosterTeam": "PHI",
+      "teamsToCover": [
+        "CLE",
+        "MIA",
+        "LAL",
+        "PHI"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Stephen Curry",
+      "rosterTeam": "GSW",
+      "teamsToCover": [
+        "GSW"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Kevin Durant",
+      "rosterTeam": "HOU",
+      "teamsToCover": [
+        "OKC",
+        "GSW",
+        "BKN",
+        "PHX",
+        "HOU"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Giannis Antetokounmpo",
+      "rosterTeam": "MIA",
+      "teamsToCover": [
+        "MIL",
+        "MIA"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Nikola Jokic",
+      "rosterTeam": "DEN",
+      "teamsToCover": [
+        "DEN"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Luka Doncic",
+      "rosterTeam": "LAL",
+      "teamsToCover": [
+        "DAL",
+        "LAL"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Kyrie Irving",
+      "rosterTeam": "DAL",
+      "teamsToCover": [
+        "CLE",
+        "BOS",
+        "BKN",
+        "DAL"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "James Harden",
+      "rosterTeam": "CLE",
+      "teamsToCover": [
+        "OKC",
+        "HOU",
+        "BKN",
+        "PHI",
+        "LAC",
+        "CLE"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Damian Lillard",
+      "rosterTeam": "POR",
+      "teamsToCover": [
+        "POR",
+        "MIL"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Kawhi Leonard",
+      "rosterTeam": "TOR",
+      "teamsToCover": [
+        "SAS",
+        "TOR",
+        "LAC"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Paul George",
+      "rosterTeam": "BOS",
+      "teamsToCover": [
+        "IND",
+        "OKC",
+        "LAC",
+        "PHI",
+        "BOS"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Jimmy Butler",
+      "rosterTeam": "GSW",
+      "teamsToCover": [
+        "CHI",
+        "MIN",
+        "PHI",
+        "MIA",
+        "GSW"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Anthony Davis",
+      "rosterTeam": "WAS",
+      "teamsToCover": [
+        "NOP",
+        "LAL",
+        "DAL",
+        "WAS"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "DeMar DeRozan",
+      "rosterTeam": "DEN",
+      "teamsToCover": [
+        "TOR",
+        "SAS",
+        "CHI",
+        "SAC",
+        "DEN"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Jayson Tatum",
+      "rosterTeam": "BOS",
+      "teamsToCover": [
+        "BOS"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Jaylen Brown",
+      "rosterTeam": "PHI",
+      "teamsToCover": [
+        "BOS",
+        "PHI"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Trae Young",
+      "rosterTeam": "WAS",
+      "teamsToCover": [
+        "ATL",
+        "WAS"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Donovan Mitchell",
+      "rosterTeam": "CLE",
+      "teamsToCover": [
+        "UTA",
+        "CLE"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Joel Embiid",
+      "rosterTeam": "PHI",
+      "teamsToCover": [
+        "PHI"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Shai Gilgeous-Alexander",
+      "rosterTeam": "OKC",
+      "teamsToCover": [
+        "LAC",
+        "OKC"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Ja Morant",
+      "rosterTeam": "POR",
+      "teamsToCover": [
+        "MEM",
+        "POR"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Devin Booker",
+      "rosterTeam": "PHX",
+      "teamsToCover": [
+        "PHX"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Karl-Anthony Towns",
+      "rosterTeam": "NYK",
+      "teamsToCover": [
+        "MIN",
+        "NYK"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Anthony Edwards",
+      "rosterTeam": "MIN",
+      "teamsToCover": [
+        "MIN"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    },
+    {
+      "name": "Victor Wembanyama",
+      "rosterTeam": "SAS",
+      "teamsToCover": [
+        "SAS"
+      ],
+      "teamHistoryStatus": "initial list; verify each career stop"
+    }
+  ],
+  "sources": [
+    {
+      "player": "LeBron James",
+      "team": "CLE",
+      "teamName": "Cleveland Cavaliers",
+      "fileTitle": "Justise Winslow, LeBron James 20151030.jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Justise_Winslow,_LeBron_James_20151030.jpg",
+      "evidence": "Cavaliers vs Heat, 2015; LeBron in Cleveland uniform; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "LeBron James",
+      "team": "MIA",
+      "teamName": "Miami Heat",
+      "fileTitle": "Lebron James (8293628280).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Lebron_James_(8293628280).jpg",
+      "evidence": "Dallas Mavericks vs Miami Heat, 2012; Scott Mecum; CC BY 2.0"
+    },
+    {
+      "player": "LeBron James",
+      "team": "LAL",
+      "teamName": "Los Angeles Lakers",
+      "fileTitle": "LeBron James, 25 November 2023 01 (cropped).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:LeBron_James,_25_November_2023_01_(cropped).jpg",
+      "evidence": "LeBron in Lakers-era game photo, 2023; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Kevin Durant",
+      "team": "OKC",
+      "teamName": "Oklahoma City Thunder",
+      "fileTitle": "Kevin Durant confronts LeBron James (2015).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Kevin_Durant_confronts_LeBron_James_(2015).jpg",
+      "evidence": "Thunder vs Cavaliers, 2015; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Giannis Antetokounmpo",
+      "team": "MIL",
+      "teamName": "Milwaukee Bucks",
+      "fileTitle": "Giannis Antetokoummpo (31669417562).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Giannis_Antetokoummpo_(31669417562).jpg",
+      "evidence": "Bucks game, 2016; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Luka Doncic",
+      "team": "DAL",
+      "teamName": "Dallas Mavericks",
+      "fileTitle": "Luka Dončić 2021.jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Luka_Don%C4%8Di%C4%87_2021.jpg",
+      "evidence": "Mavericks game, 2021; CC BY 2.0"
+    },
+    {
+      "player": "Kyrie Irving",
+      "team": "CLE",
+      "teamName": "Cleveland Cavaliers",
+      "fileTitle": "KyrieIrving.jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
+      "evidence": "Cavaliers vs Mavericks, 2012; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Kyrie Irving",
+      "team": "BKN",
+      "teamName": "Brooklyn Nets",
+      "fileTitle": "Kyrie Irving (51832460480).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_(51832460480).jpg",
+      "evidence": "Nets at Cavaliers, 2022; Kyrie in Nets uniform; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "James Harden",
+      "team": "BKN",
+      "teamName": "Brooklyn Nets",
+      "fileTitle": "James Harden - 51831879443 (cropped).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:James_Harden_-_51831879443_(cropped).jpg",
+      "evidence": "Nets at Cavaliers, 2022; Harden in Nets uniform; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Damian Lillard",
+      "team": "POR",
+      "teamName": "Portland Trail Blazers",
+      "fileTitle": "Damian Lillard (51658705299).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Damian_Lillard_(51658705299).jpg",
+      "evidence": "Trail Blazers at Cavaliers, 2021; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Kawhi Leonard",
+      "team": "SAS",
+      "teamName": "San Antonio Spurs",
+      "fileTitle": "Kawhi Leonard Dunk (33179280005).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Kawhi_Leonard_Dunk_(33179280005).jpg",
+      "evidence": "Spurs vs Orlando game, 2017; CC BY 2.0"
+    },
+    {
+      "player": "Paul George",
+      "team": "IND",
+      "teamName": "Indiana Pacers",
+      "fileTitle": "Paul George (32582318330).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Paul_George_(32582318330).jpg",
+      "evidence": "Pacers vs Cavaliers, 2017; Erik Drost; CC BY 2.0; George identified as left player"
+    },
+    {
+      "player": "Ja Morant",
+      "team": "MEM",
+      "teamName": "Memphis Grizzlies",
+      "fileTitle": "Ja Morant (51814444505).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Ja_Morant_(51814444505).jpg",
+      "evidence": "Grizzlies vs Cavaliers, 2022; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Anthony Davis",
+      "team": "LAL",
+      "teamName": "Los Angeles Lakers",
+      "fileTitle": "Anthony Davis - 53368614509.jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Anthony_Davis_-_53368614509.jpg",
+      "evidence": "Lakers game, 2023; Erik Drost; CC BY 2.0"
+    },
+    {
+      "player": "Jayson Tatum",
+      "team": "BOS",
+      "teamName": "Boston Celtics",
+      "fileTitle": "Jayson Tatum (cropped).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Jayson_Tatum_(cropped).jpg",
+      "evidence": "Tatum in Celtics uniform, 2018; derived crop by Shakeydeal33 from Erik Drost photo; CC BY 2.0"
+    },
+    {
+      "player": "Donovan Mitchell",
+      "team": "CLE",
+      "teamName": "Cleveland Cavaliers",
+      "fileTitle": "Donovan Mitchell (53368718915).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_(53368718915).jpg",
+      "evidence": "Cavaliers vs Lakers, 2023; Erik Drost; CC BY 2.0"
+    }
+  ]
+}
