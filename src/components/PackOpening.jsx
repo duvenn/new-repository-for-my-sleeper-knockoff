@@ -17,7 +17,7 @@ const light=hex=>{const n=parseInt(String(hex).slice(1,7),16)||0;return ((n>>16)
 const clues=card=>{const [main='#3b2a55',second='#ffffff']=TEAM_COLORS[card.player.team]||[];return {ovr:cardRating(card),team:card.player.team,nick:teamName(card.player.team)||'',position:card.player.position||'',main,trim:light(main)===light(second)?light(main)?'#16161d':'#ffffff':second,tier:TIER[tierRank(card)]};};
 // sealed -> one card at a time, best card last -> summary. Bronze and Silver deal fast; from Gold up each rarity has its own scene first.
 export default function PackOpening({session,photoFor,sellable,onSellDuplicates,onOpenAnother,canOpenAnother=true,onClose}){
- const all=useMemo(()=>[...session.cards].sort((a,b)=>tierRank(a)-tierRank(b)||cardRating(a)-cardRating(b)),[session]),cards=useMemo(()=>all.length>8?all.slice(-6):all,[all]); // several packs at once: the six best get their moment, the rest wait in the list
+ const all=useMemo(()=>[...session.cards].sort((a,b)=>tierRank(a)-tierRank(b)||cardRating(a)-cardRating(b)),[session]),cards=useMemo(()=>session.count>1?all.slice(-6):all,[all]); // several packs at once: the six best get their moment, the rest wait in the list
  const [step,setStep]=useState(-1),[flipped,setFlipped]=useState(false),[go,setGo]=useState(false),[tossed,setTossed]=useState(null),shown=useRef(-1);
  const scenes=useMemo(()=>scenesFor(cards,tierRank),[cards]),done=step>=cards.length,card=cards[step],scene=card&&!isCalm()?scenes[step]:null;
  useEffect(()=>{setStep(-1);setFlipped(false);setGo(false);setTossed(null);},[session.id]);
