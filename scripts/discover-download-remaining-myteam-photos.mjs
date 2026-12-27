@@ -1,0 +1,445 @@
+#!/usr/bin/env node
+/**
+ * Discover and download licensed, team-specific historical MyTeam game photos.
+ *
+ * Searches Wikimedia Commons separately for every unfilled player/team target.
+ * Only downloads JPEGs whose file metadata itself names both the player and the
+ * requested team, and whose file page explicitly declares CC BY 2.0 or
+ * CC BY-SA 2.0. Every downloaded file remains flagged for human visual review.
+ */
+import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
+import path from "node:path";
+
+const ROOT = process.cwd();
+const OUT = path.join(ROOT, "public/assets/myteam-player-photos");
+const TARGETS_FILE = path.join(OUT, "historical-team-photo-targets.json");
+const MANIFEST_FILE = path.join(OUT, "licensed-photo-manifest.json");
+const FINDINGS_FILE = path.join(OUT, "photo-search-findings.json");
+const REPORT_FILE = path.join(OUT, "download-report.json");
+const PROGRESS_FILE = path.join(OUT, "remaining-target-discovery-report.json");
+const USER_AGENT = "PlayCourtsideHistoricalPhotoResearch/1.0 (Wikimedia Commons API; project asset curation)";
+const MAX_BYTES = 25 * 1024 * 1024;
+const MIN_WIDTH = 700;
+const MIN_HEIGHT = 600;
+
+const TEAM_ALIASES = {
+  "Warriors": ["Golden State Warriors", "Warriors"],
+  "Nets": ["Brooklyn Nets", "New Jersey Nets", "Nets"],
+  "Suns": ["Phoenix Suns", "Suns"],
+  "Pelicans": ["New Orleans Pelicans", "New Orleans Hornets", "Pelicans"],
+  "Thunder": ["Oklahoma City Thunder", "OKC Thunder", "Thunder"],
+  "Clippers": ["Los Angeles Clippers", "LA Clippers", "Clippers"],
+  "Raptors": ["Toronto Raptors", "Raptors"],
+  "Celtics": ["Boston Celtics", "Celtics"],
+  "Mavericks": ["Dallas Mavericks", "Mavericks"],
+  "Hornets": ["New Orleans Hornets"],
+  "Heat": ["Miami Heat", "Heat"],
+  "Timberwolves": ["Minnesota Timberwolves", "Timberwolves"],
+  "Hawks": ["Atlanta Hawks", "Hawks"],
+  "Bucks": ["Milwaukee Bucks", "Bucks"],
+  "Jazz": ["Utah Jazz", "Jazz"],
+  "Magic": ["Orlando Magic"],
+  "76ers": ["Philadelphia 76ers", "76ers", "Sixers"],
+  "Nuggets": ["Denver Nuggets", "Nuggets"],
+  "Knicks": ["New York Knicks", "Knicks"],
+  "Magic": ["Orlando Magic", "Orlando"],
+  "Rockets": ["Houston Rockets", "Rockets"],
+  "Bulls": ["Chicago Bulls", "Bulls"],
+  "Supersonics": ["Seattle SuperSonics", "Seattle Supersonics", "SuperSonics", "Sonics"],
+  "Trail Blazers": ["Portland Trail Blazers", "Trail Blazers", "Blazers"],
+  "Spurs": ["San Antonio Spurs", "Spurs"],
+  "Lakers": ["Los Angeles Lakers", "LA Lakers", "Lakers"]
+};
+
+const PLAYER_ALIASES = {
+  "Shaquille O'Neal": ["Shaquille O'Neal", "Shaq"],
+  "Kareem Abdul-Jabbar": ["Kareem Abdul-Jabbar", "Kareem Abdul Jabbar"],
+  "Magic Johnson": ["Magic Johnson", "Earvin Johnson"],
+  "Jokić": ["Nikola Jokic", "Nikola Jokić"]
+};
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const normalize = value => String(value ?? "")
+  .normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/['’]/g, "")
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, " ")
+  .trim()
+  .replace(/\s+/g, " ");
+const plain = value => String(value ?? "")
+  .replace(/<br\s*\/?>/gi, " ")
+  .replace(/<[^>]*>/g, " ")
+  .replace(/&nbsp;/gi, " ")
+  .replace(/&amp;/gi, "&")
+  .replace(/&quot;/gi, '"')
+  .replace(/&#39;/g, "'")
+  .replace(/&lt;/gi, "<")
+  .replace(/&gt;/gi, ">")
+  .replace(/\s+/g, " ")
+  .trim();
+
+function extValue(ext, key) {
+  return plain(ext?.[key]?.value || "");
+}
+function phraseIn(text, phrase) {
+  const haystack = " " + normalize(text) + " ";
+  const needle = " " + normalize(phrase) + " ";
+  return haystack.includes(needle);
+}
+function playerMatches(target, haystack) {
+  const aliases = PLAYER_ALIASES[target.player] || [target.player];
+  return aliases.some(alias => phraseIn(haystack, alias));
+}
+function teamMatches(target, haystack) {
+  const aliases = TEAM_ALIASES[target.team] || [target.team];
+  return aliases.some(alias => phraseIn(haystack, alias));
+}
+function allowedLicense(shortName, licenseUrl) {
+  const name = String(shortName || "").trim();
+  const url = String(licenseUrl || "").toLowerCase();
+  return (
+    (/^CC BY 2\.0$/i.test(name) && url.includes("creativecommons.org/licenses/by/2.0")) ||
+    (/^CC BY-SA 2\.0$/i.test(name) && url.includes("creativecommons.org/licenses/by-sa/2.0"))
+  );
+}
+function licenseMetadata(info) {
+  const ext = info.extmetadata || {};
+  return {
+    license: extValue(ext, "LicenseShortName"),
+    licenseUrl: extValue(ext, "LicenseUrl"),
+    author: extValue(ext, "Artist") || extValue(ext, "Credit") || "Not stated on Commons file page",
+    description: extValue(ext, "ImageDescription"),
+    date: extValue(ext, "DateTimeOriginal") || extValue(ext, "DateTime"),
+  };
+}
+function retryDelay(response, attempt) {
+  const retryAfter = response.headers.get("retry-after");
+  if (retryAfter) {
+    const secs = Number(retryAfter);
+    if (Number.isFinite(secs) && secs >= 0) return Math.min(600000, secs * 1000);
+    const date = Date.parse(retryAfter);
+    if (Number.isFinite(date)) return Math.min(600000, Math.max(1000, date - Date.now()));
+  }
+  return Math.min(60000, 5000 * (2 ** attempt));
+}
+async function fetchRetry(url, headers = {}, label = "Request") {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const response = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, "Accept": "*/*", ...headers }
+    });
+    if (response.ok) return response;
+    if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 5) {
+      throw new Error(label + " returned HTTP " + response.status);
+    }
+    const waitMs = retryDelay(response, attempt);
+    console.warn(label + " rate-limited (HTTP " + response.status + "); retrying in " + Math.ceil(waitMs / 1000) + "s");
+    if (response.body) await response.body.cancel().catch(() => {});
+    await sleep(waitMs);
+  }
+  throw new Error(label + " failed after retries");
+}
+async function getJson(url) {
+  const response = await fetchRetry(url, { "Accept": "application/json" }, "Commons API");
+  return response.json();
+}
+async function commonsSearch(target) {
+  const aliases = TEAM_ALIASES[target.team] || [target.team];
+  const teamQuery = aliases[0];
+  const query = '"' + target.player + '" "' + teamQuery + '" basketball';
+  const url = new URL("https://commons.wikimedia.org/w/api.php");
+  url.search = new URLSearchParams({
+    action: "query",
+    generator: "search",
+    gsrsearch: query,
+    gsrnamespace: "6",
+    gsrlimit: "30",
+    prop: "imageinfo|categories",
+    cllimit: "max",
+    iiprop: "url|size|mime|extmetadata",
+    format: "json",
+    formatversion: "2"
+  }).toString();
+
+  const data = await getJson(url);
+  const pages = data.query?.pages || [];
+  const candidates = [];
+  for (const page of pages) {
+    const info = page.imageinfo?.[0];
+    if (!info) continue;
+
+    const categories = (page.categories || []).map(c => String(c.title || "").replace(/^Category:/i, ""));
+    const title = plain(page.title || "").replace(/^File:/i, "");
+    const meta = licenseMetadata(info);
+    const searchableText = [title, meta.description, ...categories].join(" ");
+    if (!playerMatches(target, searchableText)) continue;
+    if (!teamMatches(target, searchableText)) continue;
+    if (!allowedLicense(meta.license, meta.licenseUrl)) continue;
+    if (String(info.mime || "").toLowerCase() !== "image/jpeg") continue;
+    const width = Number(info.width || 0), height = Number(info.height || 0);
+    if (width < MIN_WIDTH || height < MIN_HEIGHT) continue;
+    if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.url || "")) continue;
+    if (/\b(portrait|headshot|statue|wax figure|trading card|logo|signature)\b/i.test(title + " " + meta.description)) continue;
+    if (!/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship)\b/i.test(title + " " + meta.description + " " + categories.join(" "))) continue;
+
+    const text = normalize(searchableText);
+    let score = 0;
+    const normalizedPlayer = normalize(target.player);
+    if (normalize(title).includes(normalizedPlayer)) score += 20;
+    if (normalize(meta.description).includes(normalizedPlayer)) score += 15;
+    if (normalize(title).includes(normalize(teamQuery))) score += 12;
+    if (normalize(meta.description).includes(normalize(teamQuery))) score += 10;
+    if (/\b(in action|game action|during the game|during a game|dunking|shooting|playing for)\b/i.test(title + " " + meta.description)) score += 5;
+    score += Math.min(5, Math.floor((width * height) / 2000000));
+    candidates.push({ page, info, title, categories, meta, width, height, score, searchableText: text });
+  }
+  candidates.sort((a, b) => b.score - a.score || (b.width * b.height) - (a.width * a.height));
+  return candidates[0] || null;
+}
+async function downloadOriginal(candidate, destination) {
+  const response = await fetchRetry(candidate.info.url, { "Accept": "image/jpeg,*/*" }, "Image download");
+  const type = (response.headers.get("content-type") || "").toLowerCase();
+  if (!type.includes("image/jpeg")) throw new Error("Expected JPEG, received " + (type || "unknown content type"));
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length < 15000 || bytes.length > MAX_BYTES) throw new Error("Image size outside accepted range: " + bytes.length + " bytes");
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new Error("Original upload is not a valid JPEG");
+  await writeFile(destination, bytes);
+  return bytes.length;
+}
+async function exists(file) {
+  try { return (await stat(file)).size > 15000; } catch { return false; }
+}
+async function saveJson(file, data) {
+  await writeFile(file, JSON.stringify(data, null, 2) + "\n", "utf8");
+}
+async function buildCredits(photos) {
+  const sections = ["# PlayCourtside MyTeam photo credits", "", "These images are unmodified JPEGs from Wikimedia Commons. Every source page was checked for its stated license. Photos discovered in the second pass remain pending human visual review before app integration.", ""];
+  for (const photo of photos) {
+    sections.push("## " + photo.player + " — " + photo.team);
+    sections.push("- Local file: \`" + path.basename(photo.localPath) + "\`");
+    sections.push("- Source file: " + (photo.title || photo.fileName));
+    sections.push("- Author: " + (photo.author || "Not stated on Commons file page"));
+    sections.push("- Source: " + photo.sourcePage);
+    sections.push("- License: [" + photo.license + "](" + photo.licenseUrl + ")");
+    sections.push("- Modification: none (original file)");
+    sections.push("- Review: " + (photo.visualReview || "Downloaded from the matching Commons file page; manual composition review still required."));
+    sections.push("");
+  }
+  sections.push("## Attribution notes", "");
+  sections.push("- CC BY 2.0 requires attribution, a link to the license, and an indication of changes.");
+  sections.push("- CC BY-SA 2.0 adds ShareAlike requirements for adaptations. Keep source images unchanged; check compatibility before distributing any adaptation.");
+  sections.push("- CSS display cropping does not alter the saved source file.");
+  sections.push("- These credits record the source page's stated license; they do not clear other third-party rights such as trademarks or publicity rights.");
+  return sections.join("\n") + "\n";
+}
+
+async function main() {
+  await mkdir(OUT, { recursive: true });
+  const targetsData = JSON.parse(await readFile(TARGETS_FILE, "utf8"));
+  const manifest = JSON.parse(await readFile(MANIFEST_FILE, "utf8"));
+  const photoById = new Map((manifest.photos || []).map(photo => [photo.targetId, photo]));
+  const report = {
+    generatedAt: new Date().toISOString(),
+    totalTargets: targetsData.targets.length,
+    alreadyDownloaded: [],
+    discoveredAndDownloaded: [],
+    noQualifiedCandidate: [],
+    failed: [],
+    unresolved: []
+  };
+
+  // First reconcile the ten already-committed files and mark them accurately.
+  for (const target of targetsData.targets) {
+    const prior = photoById.get(target.id);
+    if (prior && await exists(path.join(ROOT, prior.localPath))) {
+      target.status = "downloaded-needs-visual-review";
+      target.candidateAssetPath = prior.publicPath || ("/assets/myteam-player-photos/" + path.basename(prior.localPath));
+      target.originalSourceUrl = prior.sourcePage;
+      target.photographer = prior.author;
+      target.license = prior.license;
+      target.licenseUrl = prior.licenseUrl;
+      report.alreadyDownloaded.push({ targetId: target.id, file: prior.localPath });
+    }
+  }
+
+  const missing = targetsData.targets.filter(target => !photoById.has(target.id));
+  console.log("Searching " + missing.length + " remaining player/team targets.");
+
+  for (let index = 0; index < missing.length; index += 1) {
+    const target = missing[index];
+    try {
+      console.log("Searching " + (index + 1) + "/" + missing.length + ": " + target.player + " — " + target.team);
+      const candidate = await commonsSearch(target);
+      if (!candidate) {
+        target.status = "needs-licensed-photo";
+        report.noQualifiedCandidate.push({ targetId: target.id, player: target.player, team: target.team, reason: "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks." });
+      } else {
+        const filename = target.id + ".jpg";
+        const localPath = path.join(OUT, filename);
+        const bytes = await downloadOriginal(candidate, localPath);
+        const pageUrl = candidate.info.descriptionurl || ("https://commons.wikimedia.org/wiki/" + encodeURIComponent(candidate.page.title));
+        const photo = {
+          targetId: target.id,
+          player: target.player,
+          team: target.team,
+          fileName: candidate.title,
+          localFile: filename,
+          title: candidate.title,
+          author: candidate.meta.author,
+          license: candidate.meta.license,
+          licenseUrl: candidate.meta.licenseUrl,
+          sourcePage: pageUrl,
+          date: candidate.meta.date || null,
+          visualReview: "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+          source: "Wikimedia Commons",
+          downloadUrl: candidate.info.url,
+          localPath: "public/assets/myteam-player-photos/" + filename,
+          publicPath: "/assets/myteam-player-photos/" + filename,
+          modified: false,
+          sourceDimensions: { width: candidate.width, height: candidate.height },
+          reviewStatus: "needs-visual-review",
+          sourceCategories: candidate.categories
+        };
+        manifest.photos.push(photo);
+        photoById.set(target.id, photo);
+        target.status = "downloaded-needs-visual-review";
+        target.selectedImage = null;
+        target.originalSourceUrl = pageUrl;
+        target.photographer = candidate.meta.author;
+        target.license = candidate.meta.license;
+        target.licenseUrl = candidate.meta.licenseUrl;
+        target.candidateAssetPath = photo.publicPath;
+        target.notes = "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.";
+        report.discoveredAndDownloaded.push({ targetId: target.id, player: target.player, team: target.team, file: photo.localPath, bytes, license: photo.license, author: photo.author, sourcePage: photo.sourcePage, sourceDimensions: photo.sourceDimensions });
+        console.log("Downloaded " + target.player + " — " + target.team + " (" + bytes + " bytes, " + photo.license + ")");
+      }
+    } catch (error) {
+      target.status = "needs-licensed-photo";
+      report.failed.push({ targetId: target.id, player: target.player, team: target.team, error: String(error?.message || error) });
+      console.error("Failed " + target.player + " — " + target.team + ": " + (error?.message || error));
+    }
+
+    targetsData.targets[index < 0 ? 0 : targetsData.targets.findIndex(item => item.id === target.id)] = target;
+    manifest.generatedAt = new Date().toISOString();
+    targetsData.updatedAt = new Date().toISOString().slice(0, 10);
+    targetsData.status = "Candidate discovery complete; downloaded photos remain pending visual approval.";
+    await saveJson(TARGETS_FILE, targetsData);
+    await saveJson(MANIFEST_FILE, manifest);
+    await saveJson(PROGRESS_FILE, {
+      generatedAt: new Date().toISOString(),
+      totalTargets: targetsData.targets.length,
+      alreadyDownloaded: report.alreadyDownloaded.length,
+      discoveredAndDownloaded: report.discoveredAndDownloaded,
+      noQualifiedCandidate: report.noQualifiedCandidate,
+      failed: report.failed,
+      remainingToSearch: missing.length - index - 1
+    });
+    if (index < missing.length - 1) await sleep(2500);
+  }
+
+  const downloaded = manifest.photos.length;
+  const uniqueDownloadedIds = new Set(manifest.photos.map(photo => photo.targetId));
+  const unresolved = targetsData.targets.filter(target => !uniqueDownloadedIds.has(target.id));
+  report.unresolved = unresolved.map(target => ({ targetId: target.id, player: target.player, team: target.team, tier: target.tier }));
+  report.summary = {
+    totalTargets: targetsData.targets.length,
+    downloadedFiles: downloaded,
+    remainingTargetsWithoutQualifiedPhoto: unresolved.length,
+    newlyDownloaded: report.discoveredAndDownloaded.length,
+    previouslyDownloaded: report.alreadyDownloaded.length,
+    noQualifiedCandidate: report.noQualifiedCandidate.length,
+    downloadOrSearchErrors: report.failed.length,
+    pendingVisualReview: downloaded
+  };
+
+  manifest.totalTargets = targetsData.targets.length;
+  manifest.downloaded = downloaded;
+  manifest.pendingVisualReview = downloaded;
+  manifest.remainingTargetsWithoutQualifiedPhoto = unresolved.length;
+  manifest.branch = "assets/myteam-commons-licensed-photos";
+  targetsData.downloadedCount = downloaded;
+  targetsData.remainingCount = unresolved.length;
+  targetsData.pendingVisualReviewCount = downloaded;
+
+  const findings = JSON.parse(await readFile(FINDINGS_FILE, "utf8"));
+  findings.updatedAt = new Date().toISOString().slice(0, 10);
+  findings.summary = {
+    oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates: true,
+    licensedCandidates: downloaded,
+    totalTargets: targetsData.targets.length,
+    targetsStillNeedingLicensedPhoto: unresolved.length,
+    actualFilesDownloaded: downloaded,
+    candidatesPendingVisualReview: downloaded
+  };
+  findings.candidates = manifest.photos.map(photo => ({
+    targetId: photo.targetId,
+    player: photo.player,
+    team: photo.team,
+    title: photo.title || photo.fileName,
+    author: photo.author,
+    sourcePage: photo.sourcePage,
+    downloadUrl: photo.downloadUrl,
+    license: photo.license,
+    licenseUrl: photo.licenseUrl,
+    publicPath: photo.publicPath,
+    visualReview: photo.visualReview,
+    status: "downloaded-needs-visual-review"
+  }));
+
+  await saveJson(REPORT_FILE, {
+    generatedAt: new Date().toISOString(),
+    total: targetsData.targets.length,
+    downloaded,
+    failed: report.failed.length,
+    results: manifest.photos.map(photo => ({
+      targetId: photo.targetId,
+      file: photo.localPath,
+      sourcePage: photo.sourcePage,
+      status: "downloaded-needs-visual-review",
+      license: photo.license,
+      author: photo.author,
+      bytes: (report.discoveredAndDownloaded.find(item => item.targetId === photo.targetId) || {}).bytes || null
+    })),
+    unresolved: report.unresolved,
+    summary: report.summary
+  });
+  await saveJson(FINDINGS_FILE, findings);
+  await saveJson(PROGRESS_FILE, report);
+  await writeFile(path.join(OUT, "PHOTO-CREDITS.md"), await buildCredits(manifest.photos), "utf8");
+  await writeFile(path.join(OUT, "HISTORICAL-TEAM-PHOTO-TARGETS.md"),
+    "# Historical team photo targets\n\n" +
+    "All " + targetsData.targets.length + " player/team variants are tracked (" + targetsData.priorityCount + " priority, " + targetsData.niceToHaveCount + " nice-to-have).\n\n" +
+    "## Current status\n" +
+    "- Downloaded, licensed candidates: " + downloaded + "\n" +
+    "- Targets still without a qualified licensed candidate: " + unresolved.length + "\n" +
+    "- Downloaded candidates pending visual review: " + downloaded + "\n\n" +
+    "## Acceptance criteria\n" +
+    "- Exactly one selected game photo per player/team pairing.\n" +
+    "- Correct player, face clearly visible, and requested team's jersey clearly identifiable.\n" +
+    "- Waist-up or closer, without obstruction of face or jersey.\n" +
+    "- Actual basketball game photo; no portraits, graphics, game renders, fan edits, or generic practice shots.\n" +
+    "- Preserve aspect ratio; display crops must be natural and must not stretch the source.\n" +
+    "- Historical team versions remain separate. Do not mark selectedImage final until the downloaded image is visually reviewed.\n\n" +
+    "See \`licensed-photo-manifest.json\`, \`PHOTO-CREDITS.md\`, and \`download-report.json\` for per-file evidence and results.\n", "utf8");
+  await writeFile(path.join(OUT, "PHOTO-SEARCH-FINDINGS.md"),
+    "# Licensed photo search findings\n\n" +
+    "Branch: \`assets/myteam-commons-licensed-photos\`.\n\n" +
+    "- Exact-source license candidates downloaded: " + downloaded + "\n" +
+    "- Targets still without a qualified candidate: " + unresolved.length + "\n" +
+    "- Every downloaded file has a Commons source page, author, and CC BY 2.0 or CC BY-SA 2.0 license recorded.\n" +
+    "- Newly discovered assets are candidate files pending human visual review; only approve them in-app after checking face visibility, team jersey, and obstruction.\n\n" +
+    "See \`licensed-photo-manifest.json\` and \`remaining-target-discovery-report.json\` for exact results.\n", "utf8");
+  await writeFile(path.join(OUT, "LICENSED-PHOTO-HANDOFF.md"),
+    "# Licensed MyTeam photo handoff\n\n" +
+    "Branch: \`assets/myteam-commons-licensed-photos\`.\n\n" +
+    "The asset search covers all " + targetsData.targets.length + " historical player/team targets. Current downloaded candidates: " + downloaded + ". Targets without a qualified file: " + unresolved.length + ".\n\n" +
+    "All local JPEGs are unmodified Commons originals with their source, creator, and license stored in \`licensed-photo-manifest.json\` and \`PHOTO-CREDITS.md\`. Download success does not automatically approve image composition: keep \`selectedImage\` null until a human checks the face, requested uniform, and obstruction requirements.\n\n" +
+    "No files from this branch are deployed or merged by this workflow.\n", "utf8");
+
+  console.log(JSON.stringify(report.summary, null, 2));
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
