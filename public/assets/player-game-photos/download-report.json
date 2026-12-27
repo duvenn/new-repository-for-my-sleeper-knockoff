@@ -96,8 +96,29 @@
     "alreadyPresent": 15,
     "skipped": 0,
     "errors": 0,
-    "pendingVisualReview": 15,
+    "pendingVisualReview": 12,
     "starsWithAtLeastOneCandidate": 12,
-    "unresolved": 1
-  }
+    "unresolved": 1,
+    "visuallyReviewedCandidates": 3
+  },
+  "visuallyReviewedCandidates": [
+    {
+      "player": "LeBron James",
+      "team": "CLE",
+      "file": "lebron-james-CLE.jpg",
+      "visualMood": "Explosive attack and power finish"
+    },
+    {
+      "player": "LeBron James",
+      "team": "LAL",
+      "file": "lebron-james-LAL.jpg",
+      "visualMood": "Calm focus with controlled intensity"
+    },
+    {
+      "player": "Kyrie Irving",
+      "team": "BKN",
+      "file": "kyrie-irving-BKN.jpg",
+      "visualMood": "Poised, controlled shot-creator focus"
+    }
+  ]
 }
