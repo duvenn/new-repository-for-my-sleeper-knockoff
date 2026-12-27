@@ -268,9 +268,9 @@
       "player": "LeBron James",
       "team": "CLE",
       "teamName": "Cleveland Cavaliers",
-      "fileTitle": "Justise Winslow, LeBron James 20151030.jpg",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File:Justise_Winslow,_LeBron_James_20151030.jpg",
-      "evidence": "Cavaliers vs Heat, 2015; LeBron in Cleveland uniform; Erik Drost; CC BY 2.0"
+      "fileTitle": "LeBron James going for slamdunk.jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:LeBron_James_going_for_slamdunk.jpg",
+      "evidence": "Cavaliers in-game attack photo; white Cleveland #23 uniform; face and jersey are clearly visible; author Erik Drost; CC BY 2.0; visual review pending."
     },
     {
       "player": "LeBron James",
@@ -284,9 +284,9 @@
       "player": "LeBron James",
       "team": "LAL",
       "teamName": "Los Angeles Lakers",
-      "fileTitle": "LeBron James, 25 November 2023 01 (cropped).jpg",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File:LeBron_James,_25_November_2023_01_(cropped).jpg",
-      "evidence": "LeBron in Lakers-era game photo, 2023; Erik Drost; CC BY 2.0"
+      "fileTitle": "LeBron James - 51959723161 (cropped).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:LeBron_James_-_51959723161_(cropped).jpg",
+      "evidence": "Lakers in-game close-up against Cleveland, March 21 2022; clear face, upper chest and Lakers jersey lettering; photographer Erik Drost; CC BY 2.0; visual review pending."
     },
     {
       "player": "Kevin Durant",
@@ -324,9 +324,9 @@
       "player": "Kyrie Irving",
       "team": "BKN",
       "teamName": "Brooklyn Nets",
-      "fileTitle": "Kyrie Irving (51832460480).jpg",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_(51832460480).jpg",
-      "evidence": "Nets at Cavaliers, 2022; Kyrie in Nets uniform; Erik Drost; CC BY 2.0"
+      "fileTitle": "Kyrie Irving - 51831772061 01 (cropped).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_-_51831772061_01_(cropped).jpg",
+      "evidence": "Nets in-game close-up against Cleveland, January 17 2022; face and Brooklyn upper jersey clearly visible, no defender blocking subject; photographer Erik Drost; CC BY 2.0; visual review pending."
     },
     {
       "player": "James Harden",
@@ -364,9 +364,15 @@
       "player": "Ja Morant",
       "team": "MEM",
       "teamName": "Memphis Grizzlies",
-      "fileTitle": "Ja Morant (51814444505).jpg",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File:Ja_Morant_(51814444505).jpg",
-      "evidence": "Grizzlies vs Cavaliers, 2022; Erik Drost; CC BY 2.0"
+      "sourceType": "flickr",
+      "fileTitle": "Ja Morant",
+      "pageUrl": "https://www.flickr.com/photos/edrost88/51813836098/",
+      "imageUrl": "https://live.staticflickr.com/65535/51813836098_f19041dfd8.jpg",
+      "photographer": "Erik Drost",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "licenseVerification": "Flickr page displays Some rights reserved and links to the CC BY 2.0 deed; original Flickr page and author/date checked. Image composition still requires visual review.",
+      "evidence": "Flickr game-photo candidate by Erik Drost, Memphis Grizzlies game, 2022; CC BY 2.0; alternative to the rejected face-obscured Commons frame; must pass visual review before acceptance."
     },
     {
       "player": "Anthony Davis",
@@ -392,5 +398,44 @@
       "pageUrl": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_(53368718915).jpg",
       "evidence": "Cavaliers vs Lakers, 2023; Erik Drost; CC BY 2.0"
     }
-  ]
+  ],
+  "rejectedSources": [
+    {
+      "player": "LeBron James",
+      "team": "CLE",
+      "file": "lebron-james-CLE.jpg",
+      "reason": "Back turned; replaced with a face-visible Cavaliers action shot."
+    },
+    {
+      "player": "LeBron James",
+      "team": "LAL",
+      "file": "lebron-james-LAL.jpg",
+      "reason": "Only the jersey was visible; replaced with a face-and-upper-body Lakers close-up."
+    },
+    {
+      "player": "Ja Morant",
+      "team": "MEM",
+      "file": "ja-morant-MEM.jpg",
+      "reason": "Face not visible; new Flickr candidate is pending visual review."
+    },
+    {
+      "player": "Kyrie Irving",
+      "team": "BKN",
+      "file": "kyrie-irving-BKN.jpg",
+      "reason": "Player too small and partly blocked by a defender; replaced with a tight Nets close-up."
+    }
+  ],
+  "visualDirection": {
+    "general": "Prioritize close-up or medium close-up in-game moments. The player should dominate the frame, with eyes/face and team jersey/number legible. Do not accept obstructed faces, back views, distant full-court frames, or jersey-only shots.",
+    "moods": [
+      "calm/focused",
+      "intense/screaming",
+      "explosive attack"
+    ],
+    "styleByPlayer": {
+      "LeBron James": "powerful downhill drive or focused command; broad upper-body framing",
+      "Kyrie Irving": "controlled handle, poised focus, technical footwork; close face and Nets jersey",
+      "Ja Morant": "explosive first step or airborne attack; expressive face and Grizzlies jersey"
+    }
+  }
 }
