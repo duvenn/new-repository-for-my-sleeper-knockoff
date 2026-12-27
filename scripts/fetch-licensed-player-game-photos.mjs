@@ -41,15 +41,29 @@ function slug(value) {
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+async function fetchWithRetry(url, headers) {
+  let lastError;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const response = await fetch(url, { headers });
+    if (response.ok) return response;
+    const retryable = response.status === 429 || response.status >= 500;
+    const retryAfter = Number(response.headers.get("retry-after") || 0) * 1000;
+    lastError = new Error(`HTTP ${response.status} for ${url}`);
+    if (!retryable || attempt === 5) throw lastError;
+    const backoff = Math.max(retryAfter, Math.min(45_000, 5_000 * (2 ** attempt)));
+    console.warn(`Request throttled (HTTP ${response.status}); retrying in ${backoff}ms`);
+    await new Promise(resolve => setTimeout(resolve, backoff));
+  }
+  throw lastError || new Error("Request failed after retries");
+}
+
 async function requestJson(url) {
-  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept": "application/json" } });
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  const response = await fetchWithRetry(url, { "User-Agent": USER_AGENT, "Accept": "application/json" });
   return response.json();
 }
 
 async function download(url, destination) {
-  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
-  if (!response.ok) throw new Error(`Image download returned HTTP ${response.status}`);
+  const response = await fetchWithRetry(url, { "User-Agent": USER_AGENT });
   const contentType = (response.headers.get("content-type") || "").toLowerCase();
   if (!contentType.includes("image/jpeg")) throw new Error(`Expected JPEG, got ${contentType || "unknown content type"}`);
   const bytes = Buffer.from(await response.arrayBuffer());
@@ -150,7 +164,7 @@ for (const candidate of register.sources) {
     await fs.writeFile(sidecarPath, JSON.stringify(sidecar, null, 2) + "\n");
     report.downloaded.push({ player: candidate.player, team: candidate.team, file: `${base}.jpg`, bytes, license, photographer, sourceLink: candidate.pageUrl });
     console.log(`Downloaded ${base}.jpg (${width}x${height}, ${license})`);
-    await new Promise(resolve => setTimeout(resolve, 350));
+    await new Promise(resolve => setTimeout(resolve, 2_500));
   } catch (error) {
     report.errors.push({ player: candidate.player, team: candidate.team, fileTitle: candidate.fileTitle, error: String(error?.message || error) });
     console.error(`Failed ${candidate.player} / ${candidate.team}: ${error?.message || error}`);
