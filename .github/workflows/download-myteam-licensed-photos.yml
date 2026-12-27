@@ -1,0 +1,45 @@
+name: Download licensed MyTeam photo assets
+
+on:
+  push:
+    branches:
+      - assets/myteam-commons-licensed-photos
+    paths:
+      - .github/workflows/download-myteam-licensed-photos.yml
+      - scripts/download-myteam-licensed-photos.mjs
+      - public/assets/myteam-player-photos/licensed-photo-manifest.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: myteam-licensed-photo-download
+  cancel-in-progress: false
+
+jobs:
+  download-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the isolated photo branch
+        uses: actions/checkout@v4
+        with:
+          ref: assets/myteam-commons-licensed-photos
+          persist-credentials: true
+
+      - name: Download and validate licensed originals
+        run: node scripts/download-myteam-licensed-photos.mjs
+
+      - name: Commit the 10 image files and download report
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/myteam-player-photos/*.jpg public/assets/myteam-player-photos/download-report.json
+          if git diff --cached --quiet; then
+            echo "No downloaded photo assets to commit."
+            exit 1
+          fi
+          git commit -m "assets: add licensed MyTeam photo images and download report"
+          git push origin HEAD:assets/myteam-commons-licensed-photos
