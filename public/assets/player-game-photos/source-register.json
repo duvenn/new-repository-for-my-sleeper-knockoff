@@ -361,20 +361,6 @@
       "evidence": "Pacers vs Cavaliers, 2017; Erik Drost; CC BY 2.0; George identified as left player"
     },
     {
-      "player": "Ja Morant",
-      "team": "MEM",
-      "teamName": "Memphis Grizzlies",
-      "sourceType": "flickr",
-      "fileTitle": "Ja Morant",
-      "pageUrl": "https://www.flickr.com/photos/edrost88/51813836098/",
-      "imageUrl": "https://live.staticflickr.com/65535/51813836098_f19041dfd8.jpg",
-      "photographer": "Erik Drost",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-      "licenseVerification": "Flickr page displays Some rights reserved and links to the CC BY 2.0 deed; original Flickr page and author/date checked. Image composition still requires visual review.",
-      "evidence": "Flickr game-photo candidate by Erik Drost, Memphis Grizzlies game, 2022; CC BY 2.0; alternative to the rejected face-obscured Commons frame; must pass visual review before acceptance."
-    },
-    {
       "player": "Anthony Davis",
       "team": "LAL",
       "teamName": "Los Angeles Lakers",
@@ -439,5 +425,14 @@
     }
   },
   "updatedAt": "2026-12-27",
-  "replacementBatch": "visual-replacements-2026-12-27-v1"
+  "replacementBatch": "visual-replacements-2026-12-27-v1",
+  "unresolvedRequests": [
+    {
+      "player": "Ja Morant",
+      "team": "MEM",
+      "status": "unresolved",
+      "requirement": "Close-up or medium-close-up in-game photo showing Ja's face and Memphis Grizzlies jersey clearly.",
+      "reason": "The downloaded CC BY Flickr candidate was a distant center-court view. Other face-visible close-ups found were rights-managed or CC BY-SA and do not meet the permitted license list."
+    }
+  ]
 }

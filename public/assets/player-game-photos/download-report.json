@@ -29,15 +29,6 @@
       "license": "CC BY 2.0",
       "photographer": "Erik Drost",
       "sourceLink": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_-_51831772061_01_(cropped).jpg"
-    },
-    {
-      "player": "Ja Morant",
-      "team": "MEM",
-      "file": "ja-morant-MEM.jpg",
-      "bytes": 79315,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://www.flickr.com/photos/edrost88/51813836098/"
     }
   ],
   "alreadyPresent": [
@@ -102,14 +93,22 @@
       "file": "donovan-mitchell-CLE.jpg"
     }
   ],
-  "skipped": [],
+  "skipped": [
+    {
+      "player": "Ja Morant",
+      "team": "MEM",
+      "fileTitle": "Flickr photo 51813836098",
+      "reason": "Rejected after visual inspection: player is too small in a center-court wide shot; not a close-up."
+    }
+  ],
   "errors": [],
   "summary": {
-    "downloaded": 4,
+    "downloaded": 3,
     "alreadyPresent": 12,
-    "skipped": 0,
+    "skipped": 1,
     "errors": 0,
-    "pendingVisualReview": 4,
-    "starsWithAtLeastOneNewCandidate": 3
+    "pendingVisualReview": 3,
+    "starsWithAtLeastOneNewCandidate": 2,
+    "unresolved": 1
   }
 }
