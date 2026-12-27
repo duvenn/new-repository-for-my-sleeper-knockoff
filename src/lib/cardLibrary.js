@@ -1,4 +1,4 @@
-// Every version of every player. One card is one season: who he was, who he played for and how good he was that year.
+// Every version of each player in the library. One card is one season: who he was, who he played for and how good he was that year.
 // The numbers live in data/cards.json, packed tight, and are unpacked here once.
 import {PAST_TEAMS} from '../data/pastTeams.js';
 import {teamInfo,NBA_TEAMS} from './mynba.js';
