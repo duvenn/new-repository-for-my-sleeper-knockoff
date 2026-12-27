@@ -1,0 +1,35 @@
+# MyTeam player-photo handoff
+
+Claude: this branch is the photo-asset workspace.
+
+## Full roster
+
+- `roster-map.json` contains all **1,073** rows from Supabase `public.players`.
+- Every row includes the saved player ID, full name, team code, position, ESPN ID, and any existing headshot URL.
+- The export contains 51 database team labels, including NBA and international/legacy teams.
+- `headshotUrl` is only a portrait fallback. It is not an in-game action image.
+
+## Photo search and download
+
+Run from the repository root in a network-enabled Node.js environment:
+
+```bash
+node scripts/fetch-wikimedia-player-photos.mjs
+```
+
+The script queries Wikimedia Commons for each player, keeps only named player matches with a basketball/game context and an allowed license (CC BY 2.0/3.0/4.0, CC0, or public domain), and downloads a 1200px version where available. It writes:
+
+- image files into `public/assets/myteam-player-photos/`
+- `photo-source-manifest.json` with each player's database team, Commons source page, photographer, license, dimensions, and local path
+
+Use `--limit 25` for a small test run and `--search-only` to create a candidate report without downloading.
+
+## Review before card use
+
+Every downloaded image is marked `downloaded-needs-visual-review`. Review that the image really depicts the named player, is an in-game shot (not a pre-game portrait or warm-up), has usable framing, and does not contradict the card's team badge. The database team label should remain separate from the photo's historical jersey; do not change player team data based on an older photo.
+
+Keep the source/photographer/license attribution when cards use the image. A copyright license for a photograph does not, by itself, settle player-likeness/publicity rights or NBA/team mark permissions for a public/commercial release.
+
+## Current status from this assistant run
+
+The full roster map is committed. The current execution environment could read public pages and verify candidate source pages, but could not retrieve external image binaries into the repository. No photo binaries are falsely marked as downloaded. Run the script from Claude's network-enabled environment to populate and review the asset folder.
