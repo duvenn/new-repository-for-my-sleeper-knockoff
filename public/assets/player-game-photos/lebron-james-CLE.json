@@ -1,0 +1,28 @@
+{
+  "player": "LeBron James",
+  "jerseyTeam": "Cleveland Cavaliers",
+  "teamCode": "CLE",
+  "filename": "lebron-james-CLE.jpg",
+  "photographer": "Erik Drost",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "sourceLink": "https://commons.wikimedia.org/wiki/File:Justise_Winslow,_LeBron_James_20151030.jpg",
+  "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Justise_Winslow%2C_LeBron_James_20151030.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "sourceFileTitle": "Justise Winslow, LeBron James 20151030.jpg",
+  "sourceDescription": "Justise Winslow of the Miami Heat defending LeBron James of the Cleveland Cavaliers",
+  "sourceEvidence": "Cavaliers vs Heat, 2015; LeBron in Cleveland uniform; Erik Drost; CC BY 2.0",
+  "sourceDimensions": {
+    "width": 3000,
+    "height": 4000
+  },
+  "downloadedBytes": 7722380,
+  "changesMade": false,
+  "reviewStatus": "needs_visual_review",
+  "reviewChecklist": {
+    "correctPlayer": null,
+    "faceClearlyVisible": null,
+    "jerseyAndTeamClearlyVisible": null,
+    "playerProminentInFrame": null
+  },
+  "note": "License and attribution were checked automatically from Commons metadata. Visual composition and jersey identity still require human review before app use."
+}

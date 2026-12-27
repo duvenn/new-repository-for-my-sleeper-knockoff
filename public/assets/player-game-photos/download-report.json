@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-12-27T19:21:07.303Z",
+  "totalStars": 25,
+  "candidates": 16,
+  "downloaded": [
+    {
+      "player": "LeBron James",
+      "team": "CLE",
+      "file": "lebron-james-CLE.jpg",
+      "bytes": 7722380,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Justise_Winslow,_LeBron_James_20151030.jpg"
+    },
+    {
+      "player": "LeBron James",
+      "team": "MIA",
+      "file": "lebron-james-MIA.jpg",
+      "bytes": 4159682,
+      "license": "CC BY 2.0",
+      "photographer": "scott mecum",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Lebron_James_(8293628280).jpg"
+    },
+    {
+      "player": "Luka Doncic",
+      "team": "DAL",
+      "file": "luka-doncic-DAL.jpg",
+      "bytes": 1311618,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Luka_Don%C4%8Di%C4%87_2021.jpg"
+    }
+  ],
+  "skipped": [],
+  "errors": [
+    {
+      "player": "LeBron James",
+      "team": "LAL",
+      "fileTitle": "LeBron James, 25 November 2023 01 (cropped).jpg",
+      "error": "Image download returned HTTP 429"
+    },
+    {
+      "player": "Kevin Durant",
+      "team": "OKC",
+      "fileTitle": "Kevin Durant confronts LeBron James (2015).jpg",
+      "error": "Image download returned HTTP 429"
+    },
+    {
+      "player": "Giannis Antetokounmpo",
+      "team": "MIL",
+      "fileTitle": "Giannis Antetokoummpo (31669417562).jpg",
+      "error": "Image download returned HTTP 429"
+    },
+    {
+      "player": "Kyrie Irving",
+      "team": "CLE",
+      "fileTitle": "KyrieIrving.jpg",
+      "error": "Image download returned HTTP 429"
+    },
+    {
+      "player": "Kyrie Irving",
+      "team": "BKN",
+      "fileTitle": "Kyrie Irving (51832460480).jpg",
+      "error": "Image download returned HTTP 429"
+    },
+    {
+      "player": "James Harden",
+      "team": "BKN",
+      "fileTitle": "James Harden - 51831879443 (cropped).jpg",
+      "error": "Image download returned HTTP 429"
+    },
+    {
+      "player": "Damian Lillard",
+      "team": "POR",
+      "fileTitle": "Damian Lillard (51658705299).jpg",
+      "error": "Image download returned HTTP 429"
+    },
+    {
+      "player": "Kawhi Leonard",
+      "team": "SAS",
+      "fileTitle": "Kawhi Leonard Dunk (33179280005).jpg",
+      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AKawhi+Leonard+Dunk+%2833179280005%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+    },
+    {
+      "player": "Paul George",
+      "team": "IND",
+      "fileTitle": "Paul George (32582318330).jpg",
+      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3APaul+George+%2832582318330%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+    },
+    {
+      "player": "Ja Morant",
+      "team": "MEM",
+      "fileTitle": "Ja Morant (51814444505).jpg",
+      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AJa+Morant+%2851814444505%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+    },
+    {
+      "player": "Anthony Davis",
+      "team": "LAL",
+      "fileTitle": "Anthony Davis - 53368614509.jpg",
+      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AAnthony+Davis+-+53368614509.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+    },
+    {
+      "player": "Jayson Tatum",
+      "team": "BOS",
+      "fileTitle": "Jayson Tatum (cropped).jpg",
+      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AJayson+Tatum+%28cropped%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+    },
+    {
+      "player": "Donovan Mitchell",
+      "team": "CLE",
+      "fileTitle": "Donovan Mitchell (53368718915).jpg",
+      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3ADonovan+Mitchell+%2853368718915%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+    }
+  ],
+  "summary": {
+    "downloaded": 3,
+    "skipped": 0,
+    "errors": 13,
+    "pendingVisualReview": 3,
+    "starsWithAtLeastOneCandidate": 2
+  }
+}

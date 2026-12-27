@@ -1,0 +1,28 @@
+{
+  "player": "LeBron James",
+  "jerseyTeam": "Miami Heat",
+  "teamCode": "MIA",
+  "filename": "lebron-james-MIA.jpg",
+  "photographer": "scott mecum",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "sourceLink": "https://commons.wikimedia.org/wiki/File:Lebron_James_(8293628280).jpg",
+  "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/51/Lebron_James_%288293628280%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "sourceFileTitle": "Lebron James (8293628280).jpg",
+  "sourceDescription": "12/20/2012, Dallas Mavericks vs Miami Heat",
+  "sourceEvidence": "Dallas Mavericks vs Miami Heat, 2012; Scott Mecum; CC BY 2.0",
+  "sourceDimensions": {
+    "width": 2592,
+    "height": 3872
+  },
+  "downloadedBytes": 4159682,
+  "changesMade": false,
+  "reviewStatus": "needs_visual_review",
+  "reviewChecklist": {
+    "correctPlayer": null,
+    "faceClearlyVisible": null,
+    "jerseyAndTeamClearlyVisible": null,
+    "playerProminentInFrame": null
+  },
+  "note": "License and attribution were checked automatically from Commons metadata. Visual composition and jersey identity still require human review before app use."
+}
