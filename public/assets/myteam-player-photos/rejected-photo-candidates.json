@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T22:02:19.550Z",
-  "totalRejected": 6,
+  "generatedAt": "2026-12-27T22:16:35.838Z",
+  "totalRejected": 8,
   "policy": "Rejected candidates are not app assets; source and reason retained for audit.",
   "rejected": [
     {
@@ -50,6 +50,22 @@
       "file": "064-jaylen-brown-celtics.jpg",
       "reason": "Source description explicitly identifies Jaylen Brown as the hidden player; his face and jersey cannot be reviewed.",
       "source": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg"
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "file": "020-damian-lillard-bucks.jpg",
+      "reason": "The photo shows Lillard from behind; his face is not visible, so it fails the player-card face-visibility requirement.",
+      "source": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "file": "037-tracy-mcgrady-rockets.jpg",
+      "reason": "The file is a posed/portrait-style standing photo, not game action. It fails the action-photo requirement.",
+      "source": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg"
     }
   ]
 }
