@@ -1,6 +1,7 @@
 import React,{memo,startTransition,useEffect,useRef,useState} from 'react';
 import {cardArt} from '../lib/cardArt.js';
 import {faceUrl} from '../lib/faces.js';
+import {isGamePhoto} from '../lib/cardPhotos.js';
 import {TEAM_COLORS} from '../lib/teamColors.js';
 import {PACK_TYPES,RARITIES,SERIES,cardRating,packStar} from '../lib/myteamRules.js';
 import {TYPES,seasonLabel,teamName} from '../lib/cardLibrary.js';
@@ -10,14 +11,14 @@ import {teamLogo} from '../lib/mynba.js';
 const initials=name=>String(name||'NBA').split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase();
 // Small first, the full-size original if the small one is missing, then initials.
 export function CardPhoto({url,name,width=200,onGone}){
- const small=faceUrl(url,width),[failed,setFailed]=useState([]),src=[small,url].find(item=>item&&!failed.includes(item));
+ const small=isGamePhoto(url)?url:faceUrl(url,width),[failed,setFailed]=useState([]),src=[small,url].find(item=>item&&!failed.includes(item));
  return <span className="tc-photo">{src?<img src={src} alt="" loading="lazy" decoding="async" onError={()=>{setFailed(list=>[...list,src]);if(src===url)onGone?.(url);}}/>:<i>{initials(name)}</i>}</span>;
 }
-export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false}){
+export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false,light=false,shot=false}){
  const p=card.player,art=cardArt(p.name),Tag=as,rarity=card.rarity,tier=RARITIES[rarity]?.name||rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=art||photo||p.headshotUrl,[main,trim]=TEAM_COLORS[p.team]||['#3a3a48','#fff'],last=rest.join(' ')||first,season=Number(p.season)||0,kind=TYPES[card.type]?.[0];
- return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+(season?', '+seasonLabel(season):'')+' '+teamName(p.team)+', '+ovr+' overall, '+tier+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main,'--trim':trim}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(series?' foil series-'+series.id:'')+(missing?' missing':'')+(art?' has-art':'')}>
+ return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+(season?', '+seasonLabel(season):'')+' '+teamName(p.team)+', '+ovr+' overall, '+tier+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main,'--trim':trim}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(series?' foil series-'+series.id:'')+(missing?' missing':'')+(art?' has-art':shot||isGamePhoto(face)?' has-shot':'')}>
   {!(missing&&compact)&&<span className="tc-fx" aria-hidden="true"/>}<span className="tc-back" aria-hidden="true">{ovr}</span>
-  <CardPhoto url={face} name={p.name} width={compact?260:480}/>
+  <CardPhoto url={face} name={p.name} width={light?260:480}/>
   <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span><span className="tc-team"><b>{p.team}</b>{season>0&&<small>{seasonLabel(season).slice(2)}</small>}</span>
   <span className="tc-plate"><small>{rest.length?first:'\u00a0'}</small><b style={{fontSize:Math.min(13.4,142/Math.max(1,last.length))+'cqw'}}>{last}</b></span>
   <span className="tc-edition"><b>{series?series.name:tier}</b><i>{series?tier:kind&&kind!=='SEASON'?kind:teamName(p.team)}</i></span>
@@ -26,7 +27,7 @@ export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,comp
 });
 // One block of the grid. Blocks already on the page are left alone when the next one is added.
 const CardBlock=memo(function CardBlock({cards,from,to,photoFor,onPick,isMissing}){
- return cards.slice(from,to).map(card=><PlayerCard key={card.id} card={card} photo={photoFor(card)} compact onPick={onPick} missing={isMissing?.(card)||false}/>);
+ return cards.slice(from,to).map(card=><PlayerCard key={card.id} card={card} photo={photoFor(card)} compact onPick={onPick} missing={isMissing?.(card)||false} light={from>=48||isMissing?.(card)||false}/>);
 });
 // Draws a page of cards, then a few more at a time as you get near the end, so a huge collection opens instantly and scrolls smoothly.
 export function CardGrid({cards,photoFor,onPick,isMissing,listKey=''}){

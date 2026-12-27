@@ -5,6 +5,7 @@ import CourtStage from './CourtStage.jsx';
 import ScoreBug,{QuarterLine,benchOf} from './ScoreBug.jsx';
 import {HowTo} from './Controls.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
+import {CourtTimeGains} from './VaultDesk.jsx';
 import {MODS,callTimeout,canTimeout,createCourt,simCourt} from '../lib/court.js';
 import {PACK_TYPES,cardRating} from '../lib/myteamRules.js';
 import {TARGET,buildOpponent,levelOf,settleMatch} from '../lib/myteamGame.js';
@@ -21,14 +22,15 @@ export default function VaultGame({lineup,library,level,record,photoFor,onFinish
  const game=useRef(null);game.current??=createCourt({...teams,target,timed,sharp:info.sharp,mods,full:true});if(timed)game.current.human={you:true};
  const bugs=useMemo(()=>[benchOf(teams.you,{name:'You',color:'#7a2fa8'}),benchOf(teams.cpu,{name:teams.cpu.label||'CPU',code:teams.cpu.code,color:'#8a2f1c'})],[]);
  const [stage,setStage]=useState('ready'),[paused,setPaused]=useState(false),[score,setScore]=useState({you:0,cpu:0}),[result,setResult]=useState(null),settled=useRef(false);
- const finish=court=>{if(settled.current)return;settled.current=true;const won=court.over.winner==='you',outcome=judge(won);setScore({...court.score});setResult({...outcome,won});setStage('over');sfx(won?'win':'lose');onFinish(outcome);};
+ const finish=court=>{if(settled.current)return;settled.current=true;const won=court.over.winner==='you',outcome=judge(won);const earned=onFinish(outcome,{won,lines:teams.you.map((card,i)=>({card,row:court.stats[i]}))});setScore({...court.score});setResult({...outcome,won,earned});setStage('over');sfx(won?'win':'lose');};
  const forfeit=()=>{if(!settled.current&&stage==='live'){settled.current=true;onFinish(judge(false));}onClose();};
  const leave=()=>stage==='live'?setPaused(on=>!on):onClose();
  return <Overlay className="cg ui-purple" onClose={leave} label={'HardwoodVault game, '+info.name}>
   {stage==='ready'&&<div className="cg-ready"><button type="button" className="ui-close" onClick={onClose} aria-label="Close"><X size={18}/></button><h2>{info.name}</h2><p>{timed?'Four '+timed.length/60+'-minute quarters':'First to '+target}</p><Five cards={teams.you} name="Your five" side="you"/><em>VS</em><Five cards={teams.cpu} name={teams.cpu.label||'CPU'} side="cpu"/>{mods.length>0&&<p className="cg-mods">{mods.map(id=>MODS[id]?.name).join(', ')} is on right now</p>}<button type="button" className="ui-btn" data-sfx="whistle" onClick={()=>setStage('live')}>Tip off</button><details><summary>How to play</summary><HowTo/></details></div>}
   {stage==='live'&&<><ScoreBug game={game.current} you={bugs[0]} cpu={bugs[1]} onMenu={()=>setPaused(true)}/><CourtStage game={game.current} paused={paused} mark="HARDWOOD" onEvent={event=>{if(event.kind==='make')setScore({...game.current.score});}} onOver={finish}/>
    {paused&&<PauseMenu onResume={()=>setPaused(false)}>{timed&&<button type="button" className="ui-btn ghost" disabled={!canTimeout(game.current,'you')} onClick={()=>{callTimeout(game.current,'you');setPaused(false);}}><Timer size={18}/> Timeout, {game.current.time.outs.you} left</button>}<button type="button" className="ui-btn ghost" onClick={()=>{setPaused(false);finish(simCourt(game.current));}}><FastForward size={18}/> Sim to the end</button><button type="button" className="ui-btn ghost" onClick={forfeit}><Flag size={17}/> Leave, counts as a loss</button></PauseMenu>}</>}
-  {stage==='over'&&result&&<div className="mg-final"><div className={result.won?'won':'lost'}><Trophy size={34}/><h2>{result.won?'You win':'You lose'}</h2><strong>{score.you} – {score.cpu}</strong><p>+{result.credits.toLocaleString()} credits{result.record.streak>1?', '+result.record.streak+' wins in a row':''}{result.pack?', plus a free '+(PACK_TYPES[result.pack]?.name||'pack'):''}</p>{result.note&&<p>{result.note}</p>}</div>
+  {stage==='over'&&result&&<div className="mg-final"><div className={result.won?'won':'lost'}><Trophy size={34}/><h2>{result.won?'You win':'You lose'}</h2><strong>{score.you} – {score.cpu}</strong><p>+{result.credits.toLocaleString()} credits{result.record.streak>1?', '+result.record.streak+' wins in a row':''}{result.pack?', plus a free '+(PACK_TYPES[result.pack]?.name||'pack'):''}</p>{result.note&&<p>{result.note}</p>}{result.earned?.daily&&<p>First win of the day: a free {PACK_TYPES[result.earned.daily].name} pack.</p>}</div>
+   {result.earned?.gains?.length>0&&<CourtTimeGains gains={result.earned.gains}/>}
    <QuarterLine game={game.current} you={bugs[0]} cpu={bugs[1]}/><BoxScore rows={teams.you.map((card,i)=>({card,row:game.current.stats[i]}))}/><div className="mg-again"><button type="button" className="ui-btn" onClick={onRematch}>{result.again||again}</button><button type="button" className="ui-btn ghost" onClick={onClose}>Done</button></div></div>}
  </Overlay>;
 }
