@@ -18,7 +18,7 @@
     "Pinterest and reposts are discovery routes: preserve the original source URL when one can be traced."
   ],
   "selectionPolicy": "Asset candidates in this branch must come from individual source pages with an explicit reusable license. Current safe starter set uses Wikimedia Commons CC BY 2.0 or CC BY-SA 2.0 files only. All other targets remain unfilled until a suitable source is verified.",
-  "status": "Candidate discovery complete; downloaded photos remain pending visual approval.",
+  "status": "Six false-positive candidates were quarantined; remaining targets are being re-searched with stricter subject matching.",
   "targets": [
     {
       "id": "001-james-harden-rockets",
@@ -199,14 +199,14 @@
       "tier": "priority",
       "player": "Jimmy Butler",
       "team": "Bulls",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_players_warm_up_2012-02-22.jpg",
-      "photographer": "Mark Ordonez",
-      "notes": "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/016-jimmy-butler-bulls.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected previous file candidate: Source is a Bulls players warm-up/group image, not a live game-action image with Butler as the clear subject.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "017-jimmy-butler-heat",
@@ -379,14 +379,14 @@
       "tier": "priority",
       "player": "Steve Nash",
       "team": "Suns",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg",
-      "photographer": "Kevin Dooley",
-      "notes": "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected previous file candidate: Source is a crowd of Suns fans; Nash is not shown as the subject.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "032-dwight-howard-magic",
@@ -435,42 +435,42 @@
       "tier": "priority",
       "player": "Carmelo Anthony",
       "team": "Knicks",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Washington_Wizards,_New_York_Knicks_(22634501526).jpg",
-      "photographer": "Keith Allison from Hanover, MD, USA",
-      "notes": "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected previous file candidate: Source description identifies a Knicks-at-Wizards team scene but not Carmelo Anthony; visible extracted crop is identified as Cleanthony Early. Player identity is not reliably supported.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "036-tracy-mcgrady-magic",
       "tier": "priority",
       "player": "Tracy McGrady",
       "team": "Magic",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:TD-Waterhouse8.jpg",
-      "photographer": "The original uploader was Betp at French Wikipedia .",
-      "notes": "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/036-tracy-mcgrady-magic.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected previous file candidate: Source is the TD Waterhouse Centre arena, not a photo of Tracy McGrady.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "037-tracy-mcgrady-rockets",
       "tier": "priority",
       "player": "Tracy McGrady",
       "team": "Rockets",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "photographer": "Keith Allison from Baltimore, USA",
-      "notes": "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected previous file candidate: Image is a posed/portrait-style photo rather than in-game action; it does show a Rockets jersey but fails the game-photo requirement.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "038-vince-carter-raptors",
@@ -778,14 +778,14 @@
       "tier": "nice-to-have",
       "player": "Jaylen Brown",
       "team": "Celtics",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg",
-      "photographer": "Keith Allison from Hanover, MD, USA",
-      "notes": "Downloaded candidate. Commons title/description/categories match the player, requested team, and basketball action context; visual review is still required.",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/064-jaylen-brown-celtics.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected previous file candidate: Source description explicitly identifies Jaylen Brown as the hidden player; his face and jersey cannot be reviewed.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "065-kobe-bryant-lakers",
@@ -848,5 +848,9 @@
       "photographer": null,
       "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
     }
-  ]
+  ],
+  "downloadedCount": 17,
+  "remainingCount": 52,
+  "pendingVisualReviewCount": 17,
+  "rejectedCandidateCount": 6
 }
