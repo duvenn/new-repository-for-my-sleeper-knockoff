@@ -32,3 +32,8 @@ test('every pack has somebody on the front, and never the same face twice in a r
  const rows={};for(const pack of Object.values(PACK_TYPES)){const star=packStar(library,pack.id);assert.ok(star,pack.id);(rows[pack.group]??=[]).push(star.player.id);}for(const [group,faces] of Object.entries(rows))assert.equal(new Set(faces).size,faces.length,group);
 });
 test('photos come in a small size and a big one',()=>{const url='https://cdn.nba.com/headshots/nba/latest/1040x760/893.png';assert.match(faceUrl(url,260),/260x190\/893\.png$/);assert.equal(faceUrl(url,480),url);assert.match(faceUrl('https://a.espncdn.com/i/headshots/nba/players/full/1.png',260),/combiner.*w=260/);assert.equal(faceUrl(null),null);});
+test('a card from another team never shows the photo jersey, and one-team players keep theirs',()=>{
+ const flag=id=>Boolean(library.byId.get(id).player.otherJersey);
+ assert.ok(flag('lebronjames-2010'));assert.ok(flag('michaeljordan-1996'),'a retired player could be photographed in either');for(const id of ['kobebryant-2006','stephencurry-2016','larrybird-1986','timduncan-2003'])assert.ok(!flag(id),id);
+ const james=library.people.get('lebronjames');assert.ok(!james.at(-1).player.otherJersey);assert.ok(!library.people.get('kevindurant').at(-1).player.otherJersey);
+});

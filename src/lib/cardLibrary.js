@@ -20,6 +20,9 @@ export function unpackLibrary(raw){
    const card={id,v:id,ovr,rarity:rarityOf(ovr),type,prime:prime.has(at),player:{id:'p-'+key,name,position:POS[raw.pos[at]],team,season,type,headshotUrl,stats:{ppg:pts[at]/10,rpg:reb[at]/10,apg:ast[at]/10,spg:tenth(stl[at]),bpg:tenth(blk[at]),threePct:p3[at]<0?null:p3[at]/1000,threes:tenth(m3[at])}}};
    list.push(card);byId.set(id,card);mine.push(card);
   }
+  // There is one photo per player, so on a card from another team he'd be in the wrong jersey. Those cards cover it.
+  // Players still going are photographed with their latest team. For anyone retired it could be any of his teams.
+  const clubs=mine.map(card=>franchiseOf(card.player.team)),now=raw.s[at-1]>=raw.now-1;if(new Set(clubs).size>1)mine.forEach((card,i)=>{if(!now||clubs[i]!==clubs.at(-1))card.player.otherJersey=true;});
   people.set(key,mine);
  });
  return {now:raw.now,list,byId,people,active:new Set(list.filter(card=>card.player.season===raw.now).map(card=>card.player.id))};

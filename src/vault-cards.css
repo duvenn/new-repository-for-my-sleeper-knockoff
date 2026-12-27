@@ -160,3 +160,6 @@ li[class^=series-] b{color:var(--foil)}
 .lk-star{--a:#1d3fae;--b:#0a0f33;--c:#fff}.lk-star .pk-bg:before{left:-8%;width:116%;top:3%;aspect-ratio:1;background:#e23b4d;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .lk-orbit{--a:#0f8a8a;--b:#04191c;--c:#c9fff4}.lk-orbit .pk-bg:before{left:-5%;width:110%;top:8%;aspect-ratio:1;border-radius:50%;border:1.6cqw solid #c9fff4a0;transform:scaleY(.42) rotate(24deg)}.lk-orbit .pk-bg:after{left:-5%;width:110%;top:8%;aspect-ratio:1;border-radius:50%;border:1.6cqw solid #ffd35ca0;transform:rotate(-34deg) scaleY(.36)}
 .lk-burst{--a:#ff5a36;--b:#2b0a12;--c:#ffe6a8}.lk-burst .pk-bg:before{inset:-20%;background:#ffd35c;clip-path:polygon(50% 8%,57% 30%,76% 16%,69% 38%,94% 38%,72% 50%,90% 68%,66% 62%,64% 86%,50% 66%,35% 86%,35% 62%,10% 68%,28% 50%,6% 38%,31% 38%,24% 16%,43% 30%)}
+
+/* The photo shows him in another team's jersey: the card's own colors come up over it, and his face stays clear. */
+.tc.other-jersey .tc-photo:after{content:'';position:absolute;inset:56% 0 -2%;background:linear-gradient(transparent,color-mix(in srgb,var(--club) 78%,transparent) 34%,var(--club) 58%)}
