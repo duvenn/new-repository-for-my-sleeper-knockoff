@@ -24,15 +24,16 @@
     "explosive attack"
   ],
   "playerStyleNote": "powerful downhill drive or focused command; broad upper-body framing",
-  "reviewStatus": "needs_visual_review",
+  "reviewStatus": "visually_reviewed_candidate",
   "reviewChecklist": {
-    "correctPlayer": null,
-    "faceClearlyVisible": null,
-    "jerseyAndTeamClearlyVisible": null,
-    "playerProminentInFrame": null
+    "correctPlayer": true,
+    "faceClearlyVisible": true,
+    "jerseyAndTeamClearlyVisible": true,
+    "playerProminentInFrame": true
   },
-  "note": "The Commons file is itself a cropped derivative of Erik Drost's original photograph by Ryanhenrich26. This project has not further modified the downloaded file. License and attribution were rechecked from Commons metadata; visual review still required before app use.",
+  "note": "A face-visible Cavaliers #23 in-game attack frame. The face, jersey and subject scale passed the requested framing check. Source page and CC BY 2.0 attribution remain recorded above; this has not been merged into the live app.",
   "derivativeCredit": "Ryanhenrich26 (cropped derivative)",
   "attributionText": "Original photograph by Erik Drost; cropped derivative by Ryanhenrich26. Licensed under CC BY 2.0.",
-  "sourceWorkTitle": "LeBron James (37107780864).jpg"
+  "sourceWorkTitle": "LeBron James (37107780864).jpg",
+  "visualMood": "Explosive attack and power finish"
 }
