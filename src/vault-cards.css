@@ -163,3 +163,7 @@ li[class^=series-] b{color:var(--foil)}
 
 /* The photo shows him in another team's jersey: the card's own colors come up over it, and his face stays clear. */
 .tc.other-jersey .tc-photo:after{content:'';position:absolute;inset:56% 0 -2%;background:linear-gradient(transparent,color-mix(in srgb,var(--club) 78%,transparent) 34%,var(--club) 58%)}
+
+/* An in-game photo of him on the card's own team fills the card. */
+.tc.has-shot .tc-photo{left:0;right:0;top:0;bottom:0;aspect-ratio:auto}.tc.has-shot .tc-photo img{object-fit:cover;object-position:50% 0}.tc.has-shot .tc-fx{z-index:1;opacity:.24}.tc.has-shot .tc-back{display:none}.tc.has-shot .tc-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,#0009,transparent 38%)}
+.mt-credit{margin:8px 0;color:var(--soft);font-size:12.5px}.mt-credit a{color:inherit;text-decoration:underline}

@@ -1,6 +1,7 @@
 import React,{memo,startTransition,useEffect,useRef,useState} from 'react';
 import {cardArt} from '../lib/cardArt.js';
 import {faceUrl} from '../lib/faces.js';
+import {teamPhoto} from '../lib/teamPhotos.js';
 import {TEAM_COLORS} from '../lib/teamColors.js';
 import {PACK_TYPES,RARITIES,SERIES,cardRating,packStar} from '../lib/myteamRules.js';
 import {TYPES,seasonLabel,teamName} from '../lib/cardLibrary.js';
@@ -14,8 +15,8 @@ export function CardPhoto({url,name,width=200,onGone}){
  return <span className="tc-photo">{src?<img src={src} alt="" loading="lazy" decoding="async" onError={()=>{setFailed(list=>[...list,src]);if(src===url)onGone?.(url);}}/>:<i>{initials(name)}</i>}</span>;
 }
 export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false,light=false}){
- const p=card.player,art=cardArt(p.name),Tag=as,rarity=card.rarity,tier=RARITIES[rarity]?.name||rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=art||photo||p.headshotUrl,[main,trim]=TEAM_COLORS[p.team]||['#3a3a48','#fff'],last=rest.join(' ')||first,season=Number(p.season)||0,kind=TYPES[card.type]?.[0];
- return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+(season?', '+seasonLabel(season):'')+' '+teamName(p.team)+', '+ovr+' overall, '+tier+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main,'--trim':trim}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(series?' foil series-'+series.id:'')+(missing?' missing':'')+(art?' has-art':p.otherJersey?' other-jersey':'')}>
+ const p=card.player,art=cardArt(p.name),shot=art?null:teamPhoto(p),Tag=as,rarity=card.rarity,tier=RARITIES[rarity]?.name||rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=art||shot||photo||p.headshotUrl,[main,trim]=TEAM_COLORS[p.team]||['#3a3a48','#fff'],last=rest.join(' ')||first,season=Number(p.season)||0,kind=TYPES[card.type]?.[0];
+ return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+(season?', '+seasonLabel(season):'')+' '+teamName(p.team)+', '+ovr+' overall, '+tier+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main,'--trim':trim}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(series?' foil series-'+series.id:'')+(missing?' missing':'')+(art?' has-art':shot?' has-shot':p.otherJersey?' other-jersey':'')}>
   {!(missing&&compact)&&<span className="tc-fx" aria-hidden="true"/>}<span className="tc-back" aria-hidden="true">{ovr}</span>
   <CardPhoto url={face} name={p.name} width={light?260:480}/>
   <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span><span className="tc-team"><b>{p.team}</b>{season>0&&<small>{seasonLabel(season).slice(2)}</small>}</span>

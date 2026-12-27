@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {library} from './library.js';
 import {TYPES,franchiseOf,isRetired,seasonLabel,teamName,versionsOf} from '../src/lib/cardLibrary.js';
 import {RARITIES,RARITY_ORDER,rarityOf,sellCardValue} from '../src/lib/rarity.js';
-import {seasonTeams,CLASSICS,shuffleTeams} from '../src/lib/seasonTeams.js';import {PACK_TYPES,shelfOf,packStar} from '../src/lib/myteamRules.js';import {faceUrl} from '../src/lib/faces.js';
+import {seasonTeams,CLASSICS,shuffleTeams} from '../src/lib/seasonTeams.js';import {PACK_TYPES,shelfOf,packStar} from '../src/lib/myteamRules.js';import {faceUrl} from '../src/lib/faces.js';import {TEAM_PHOTOS} from '../src/data/teamPhotos.js';import {teamPhoto} from '../src/lib/teamPhotos.js';import {existsSync,readdirSync} from 'node:fs';
 const who=key=>library.people.get(key),best=key=>Math.max(...who(key).map(c=>c.ovr));
 test('ten rarities cover every rating once, and better ones sell for more',()=>{
  assert.equal(RARITY_ORDER.length,10);let next=55;for(const name of RARITY_ORDER){assert.equal(RARITIES[name].min,next,name);next=RARITIES[name].max+1;}assert.equal(next,100);
@@ -36,4 +36,10 @@ test('a card from another team never shows the photo jersey, and one-team player
  const flag=id=>Boolean(library.byId.get(id).player.otherJersey);
  assert.ok(flag('lebronjames-2010'));assert.ok(flag('michaeljordan-1996'),'a retired player could be photographed in either');for(const id of ['kobebryant-2006','stephencurry-2016','larrybird-1986','timduncan-2003'])assert.ok(!flag(id),id);
  const james=library.people.get('lebronjames');assert.ok(!james.at(-1).player.otherJersey);assert.ok(!library.people.get('kevindurant').at(-1).player.otherJersey);
+});
+test('team photos only go on that team, exist, and carry a full credit',()=>{
+ const used=new Set(library.list.map(card=>teamPhoto(card.player)).filter(Boolean));assert.equal(used.size,Object.keys(TEAM_PHOTOS).length,'each one belongs to a real card');
+ for(const url of used)assert.ok(existsSync('public'+url),url);assert.equal(readdirSync('public/assets/card-photos').length,used.size);
+ for(const credit of Object.values(TEAM_PHOTOS))assert.ok(credit.by&&credit.license&&/^https:/.test(credit.licenseUrl)&&/^https:/.test(credit.source));
+ for(const card of library.people.get('lukadoncic'))assert.equal(Boolean(teamPhoto(card.player)),card.player.team==='DAL',card.v);
 });
