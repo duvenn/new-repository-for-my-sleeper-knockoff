@@ -1,7 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Clapperboard,Dices,Eye,FlaskConical,Gamepad2,Gauge,PackageOpen,PartyPopper,Send,Volume2} from 'lucide-react';
 import Intro from './Intro.jsx';
-import PhotoLab from './PhotoLab.jsx';
 import ScreenFx,{FX} from './ScreenFx.jsx';
 import VaultGame from './VaultGame.jsx';
 import CourtGame from './CourtGame.jsx';
@@ -107,7 +106,7 @@ function CardLab({supabase,userId,library}){
 }
 export default function DevPlayground({supabase,live,userId}){
  const {library,failed}=useLibrary(),[show,setShow]=useState(null),[fps,setFps]=useState(fpsOn()),art=useMemo(()=>library?library.list.filter(card=>card.type==='CURRENT').sort((a,b)=>b.ovr-a.ovr).slice(0,15).map(card=>card.player.headshotUrl):[],[library]);
- return <div className="dp-all"><Party supabase={supabase} live={live}/>{library?<><SimLab library={library}/><OddsLab library={library}/><CardLab supabase={supabase} userId={userId} library={library}/>{supabase&&<PhotoLab supabase={supabase} library={library}/>}<Sandbox library={library}/></>:<section className="ui-panel dp"><p role="status">{failed?'The card library didn’t load. Reload to try again.':'Loading the card library…'}</p></section>}
+ return <div className="dp-all"><Party supabase={supabase} live={live}/>{library?<><SimLab library={library}/><OddsLab library={library}/><CardLab supabase={supabase} userId={userId} library={library}/><Sandbox library={library}/></>:<section className="ui-panel dp"><p role="status">{failed?'The card library didn’t load. Reload to try again.':'Loading the card library…'}</p></section>}
   <section className="ui-panel dp"><header className="ui-head"><h2><Clapperboard size={20}/> Intro theater</h2></header><div className="dp-chips">{THEATER.map(([id,name])=><button type="button" key={id} data-sfx="none" onClick={()=>setShow(id)}>{name}</button>)}</div>
    <header className="ui-head"><h2><Gauge size={20}/> Frame counter</h2></header><p>Shows real frames per second on top of every screen until you turn it off or reload.</p><button type="button" className="ui-btn ghost" aria-pressed={fps} onClick={()=>setFps(toggleFps())}>{fps?'Turn it off':'Turn it on'}</button></section>
   <section className="ui-panel dp"><header className="ui-head"><h2><Volume2 size={20}/> Soundboard</h2></header><div className="dp-chips sounds">{SOUND_NAMES.map(name=><button type="button" key={name} data-sfx={name}>{name}</button>)}</div></section>

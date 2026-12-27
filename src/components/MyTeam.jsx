@@ -24,7 +24,6 @@ import {timeLeft} from '../lib/liveEvents.js';
 import {CourtTimePanel,MatesPanel,PickOne,SetsBoard,TradeDesk} from './VaultDesk.jsx';
 import {fameOf,pickKnown} from '../lib/fame.js';
 import {DEAL_OFF,MAX_LEVEL,MAX_REWARD,dayOf,dealOfDay,levelFor,matesIn,readyLineup,setReady,setsFor,tradeChoices,xpFor} from '../lib/vaultSystems.js';
-import {gamePhoto,useGamePhotos} from '../lib/cardPhotos.js';
 import {CardGrid,CardPhoto,PackArt,PlayerCard} from './MyTeamCards.jsx';
 
 const uid=()=>globalThis.crypto?.randomUUID?.()||'mt-'+Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -145,7 +144,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  // Search by name, team, year or kind of card, in any order: "bulls 1996", "rookie lebron".
  const matches=useCallback(card=>(tier==='ALL'||card.rarity===tier)&&(position==='ALL'||card.player.position===position)&&(kind==='ALL'||card.type===kind||kind==='FOIL'&&card.series||kind==='PRIME'&&card.prime)&&(club==='ALL'||franchiseOf(card.player.team)===club)&&(!deferred.length||(text=>deferred.every(word=>text.includes(word)))(searchText(card))),[tier,position,kind,club,deferred]);
  const filtered=useMemo(()=>save.collection.filter(matches).sort((sort==='new'?(a,b)=>String(b.acquiredAt).localeCompare(String(a.acquiredAt)):sort==='name'?(a,b)=>a.player.name.localeCompare(b.player.name)||cardRating(b)-cardRating(a):sort==='time'?(a,b)=>(save.xp[b.v]||0)-(save.xp[a.v]||0)||cardRating(b)-cardRating(a):()=>0)).sort(sort==='rating'?(a,b)=>cardRating(b)-cardRating(a):()=>0),[save.collection,matches,sort,save.xp]);
- const shots=useGamePhotos(supabase),photoFor=useCallback(card=>card?gamePhoto(card)||card.player.headshotUrl||null:null,[shots]);
+ const photoFor=useCallback(card=>card?.player.headshotUrl||null,[]);
  const gallery=useMemo(()=>view==='all'&&library?[...library.list].sort((a,b)=>b.ovr-a.ovr||b.player.season-a.player.season):[],[view,library]);
  const ownedKeys=useMemo(()=>new Set(save.collection.map(card=>card.v)),[save.collection]);
  const isMissing=useCallback(card=>!ownedKeys.has(card.v),[ownedKeys]);

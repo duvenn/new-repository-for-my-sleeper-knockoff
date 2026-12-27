@@ -13,7 +13,5 @@ insert into public.release_notes (version,released_on,position,category,area,tit
 ('0.18.1','2026-12-26',12,'qol','HardwoodVault','Three saved lineups','Keep three different fives and switch between them on the Lineup tab.','tester'),
 ('0.18.1','2026-12-26',13,'qol','HardwoodVault','Deal of the day','One pack is 25% off each day, and your first win of the day gives you a free Starting Five pack.','tester'),
 ('0.18.1','2026-12-26',14,'qol','HardwoodVault','Sort your cards','Sort by best, newest, most Court Time or name.','tester'),
-('0.18.1','2026-12-26',15,'feature','Developer','Photo lab','Upload an in-game picture for a player, crop it, and it goes on his cards for everyone. One picture can cover all of his cards or a single season. Pictures are shrunk before they upload.','developer'),
-('0.18.1','2026-12-26',16,'backend','HardwoodVault','How known a player is','src/lib/fame.js scores each player from his own seasons: peak, honors, how he’s playing now and how recent he is. Packs, starter cards, CPU teams, deals and Trade-Up all use it.','developer'),
-('0.18.1','2026-12-26',17,'backend','Developer','Card picture storage','Card pictures live in the card-photos storage bucket. Anyone can view them and only developers can add, replace or remove them.','developer')
+('0.18.1','2026-12-26',15,'backend','HardwoodVault','How known a player is','src/lib/fame.js scores each player from his own seasons: peak, honors, how he’s playing now and how recent he is. Packs, starter cards, CPU teams, deals and Trade-Up all use it.','developer')
 on conflict (version,title) do update set released_on=excluded.released_on, position=excluded.position, category=excluded.category, area=excluded.area, body=excluded.body, audience=excluded.audience;
