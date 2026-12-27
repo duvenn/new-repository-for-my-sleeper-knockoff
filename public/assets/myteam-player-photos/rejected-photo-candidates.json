@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-27T22:02:19.550Z",
+  "totalRejected": 6,
+  "policy": "Rejected candidates are not app assets; source and reason retained for audit.",
+  "rejected": [
+    {
+      "targetId": "016-jimmy-butler-bulls",
+      "player": "Jimmy Butler",
+      "team": "Bulls",
+      "file": "016-jimmy-butler-bulls.jpg",
+      "reason": "Source is a Bulls players warm-up/group image, not a live game-action image with Butler as the clear subject.",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_players_warm_up_2012-02-22.jpg"
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
+      "file": "031-steve-nash-suns.jpg",
+      "reason": "Source is a crowd of Suns fans; Nash is not shown as the subject.",
+      "source": "https://commons.wikimedia.org/wiki/File:Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg"
+    },
+    {
+      "targetId": "035-carmelo-anthony-knicks",
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "file": "035-carmelo-anthony-knicks.jpg",
+      "reason": "Source description identifies a Knicks-at-Wizards team scene but not Carmelo Anthony; visible extracted crop is identified as Cleanthony Early. Player identity is not reliably supported.",
+      "source": "https://commons.wikimedia.org/wiki/File:Washington_Wizards,_New_York_Knicks_(22634501526).jpg"
+    },
+    {
+      "targetId": "036-tracy-mcgrady-magic",
+      "player": "Tracy McGrady",
+      "team": "Magic",
+      "file": "036-tracy-mcgrady-magic.jpg",
+      "reason": "Source is the TD Waterhouse Centre arena, not a photo of Tracy McGrady.",
+      "source": "https://commons.wikimedia.org/wiki/File:TD-Waterhouse8.jpg"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "file": "037-tracy-mcgrady-rockets.jpg",
+      "reason": "Image is a posed/portrait-style photo rather than in-game action; it does show a Rockets jersey but fails the game-photo requirement.",
+      "source": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg"
+    },
+    {
+      "targetId": "064-jaylen-brown-celtics",
+      "player": "Jaylen Brown",
+      "team": "Celtics",
+      "file": "064-jaylen-brown-celtics.jpg",
+      "reason": "Source description explicitly identifies Jaylen Brown as the hidden player; his face and jersey cannot be reviewed.",
+      "source": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg"
+    }
+  ]
+}
