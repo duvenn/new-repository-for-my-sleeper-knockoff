@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T20:23:12.835Z",
+  "generatedAt": "2026-12-27T20:24:36.978Z",
   "totalStars": 25,
   "candidates": 15,
   "downloaded": [],
@@ -82,12 +82,22 @@
   ],
   "skipped": [],
   "errors": [],
+  "unresolved": [
+    {
+      "player": "Ja Morant",
+      "team": "MEM",
+      "status": "unresolved",
+      "requirement": "Close-up or medium-close-up in-game photo showing Ja's face and Memphis Grizzlies jersey clearly.",
+      "reason": "The downloaded CC BY Flickr candidate was a distant center-court view. Other face-visible close-ups found were rights-managed or CC BY-SA and do not meet the permitted license list."
+    }
+  ],
   "summary": {
     "downloaded": 0,
     "alreadyPresent": 15,
     "skipped": 0,
     "errors": 0,
-    "pendingVisualReview": 0,
-    "starsWithAtLeastOneNewCandidate": 0
+    "pendingVisualReview": 15,
+    "starsWithAtLeastOneCandidate": 12,
+    "unresolved": 1
   }
 }
