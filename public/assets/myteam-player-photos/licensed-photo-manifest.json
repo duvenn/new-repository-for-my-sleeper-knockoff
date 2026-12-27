@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "PlayCourtside",
-  "generatedAt": "2026-12-27T21:58:12.887Z",
+  "generatedAt": "2026-12-27T22:02:11.249Z",
   "branch": "assets/myteam-commons-licensed-photos",
   "sourcePolicy": "Only files whose individual Wikimedia Commons page explicitly states CC BY 2.0 or CC BY-SA 2.0. The downloader rechecks the license link before saving each original.",
   "downloadDirectory": "public/assets/myteam-player-photos",
@@ -227,48 +227,6 @@
       ]
     },
     {
-      "targetId": "016-jimmy-butler-bulls",
-      "player": "Jimmy Butler",
-      "team": "Bulls",
-      "fileName": "Chicago Bulls players warm up 2012-02-22.jpg",
-      "localFile": "016-jimmy-butler-bulls.jpg",
-      "title": "Chicago Bulls players warm up 2012-02-22.jpg",
-      "author": "Mark Ordonez",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_players_warm_up_2012-02-22.jpg",
-      "date": "2012-02-22 21:28:18",
-      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/Chicago_Bulls_players_warm_up_2012-02-22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/016-jimmy-butler-bulls.jpg",
-      "publicPath": "/assets/myteam-player-photos/016-jimmy-butler-bulls.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 4752,
-        "height": 3168
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2011–12 Chicago Bulls season",
-        "2012 in Chicago",
-        "Basketball games at the United Center",
-        "Brian Scalabrine",
-        "CC-BY-SA-2.0",
-        "Derrick Rose",
-        "Files with derivative versions",
-        "Flickr images reviewed by FlickreviewR",
-        "Jimmy Butler (basketball)",
-        "Joakim Noah",
-        "Kyle Korver",
-        "Mike James (basketball born 1975)",
-        "Sports warm-ups",
-        "Taj Gibson",
-        "Taken with Canon EOS 500D",
-        "Ömer Aşık"
-      ]
-    },
-    {
       "targetId": "029-allen-iverson-76ers",
       "player": "Allen Iverson",
       "team": "76ers",
@@ -302,152 +260,6 @@
         "Number 30 on basketball jerseys",
         "Stephen Curry in 2009",
         "Taken with Nikon D90"
-      ]
-    },
-    {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
-      "fileName": "Phoenix Suns fans 2010 NBA Playoffs Conference Semifinal vs San Antonio Spurs Game 2 Planet Orange.jpg",
-      "localFile": "031-steve-nash-suns.jpg",
-      "title": "Phoenix Suns fans 2010 NBA Playoffs Conference Semifinal vs San Antonio Spurs Game 2 Planet Orange.jpg",
-      "author": "Kevin Dooley",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg",
-      "date": "2010-05-03 22:23:48",
-      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "publicPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 2560,
-        "height": 1920
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2009–10 Phoenix Suns season",
-        "2010 NBA Playoffs",
-        "Basketball supporters from the United States",
-        "CC-BY-2.0",
-        "Flickr images uploaded by Flickr upload bot",
-        "Orange coordination",
-        "People wearing orange clothing",
-        "Photographs by Kevin Dooley",
-        "Taken with Motorola Zine ZN5"
-      ]
-    },
-    {
-      "targetId": "035-carmelo-anthony-knicks",
-      "player": "Carmelo Anthony",
-      "team": "Knicks",
-      "fileName": "Washington Wizards, New York Knicks (22634501526).jpg",
-      "localFile": "035-carmelo-anthony-knicks.jpg",
-      "title": "Washington Wizards, New York Knicks (22634501526).jpg",
-      "author": "Keith Allison from Hanover, MD, USA",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Washington_Wizards,_New_York_Knicks_(22634501526).jpg",
-      "date": "2015-10-31 21:42",
-      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/32/Washington_Wizards%2C_New_York_Knicks_%2822634501526%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
-      "publicPath": "/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 3298,
-        "height": 2938
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2015–16 New York Knicks season",
-        "2015–16 Washington Wizards season",
-        "Basketball games at Capital One Arena",
-        "CC-BY-SA-2.0",
-        "Carmelo Anthony",
-        "Cleanthony Early",
-        "Flickr images missing SDC published in",
-        "Flickr images reviewed by FlickreviewR 2",
-        "Images with extracted images",
-        "Interior of Capital One Arena",
-        "John Wall in 2015",
-        "NBA photos taken by Keith Allison",
-        "October 2015 in Washington, D.C."
-      ]
-    },
-    {
-      "targetId": "036-tracy-mcgrady-magic",
-      "player": "Tracy McGrady",
-      "team": "Magic",
-      "fileName": "TD-Waterhouse8.jpg",
-      "localFile": "036-tracy-mcgrady-magic.jpg",
-      "title": "TD-Waterhouse8.jpg",
-      "author": "The original uploader was Betp at French Wikipedia .",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:TD-Waterhouse8.jpg",
-      "date": "2004-02-27",
-      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e7/TD-Waterhouse8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/036-tracy-mcgrady-magic.jpg",
-      "publicPath": "/assets/myteam-player-photos/036-tracy-mcgrady-magic.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 1600,
-        "height": 1200
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2003–04 NBA season",
-        "Amway Arena",
-        "Basketball players from the United States in 2004",
-        "CC-BY-2.0",
-        "Drew Gooden",
-        "February 2004 in Florida",
-        "Files with derivative versions",
-        "Flickr images reviewed by FlickreviewR",
-        "Jason Kapono",
-        "LeBron James in 2004",
-        "LeBron James in Florida",
-        "Orlando Magic",
-        "Taken with Canon PowerShot S200",
-        "Tracy McGrady",
-        "Zydrunas Ilgauskas"
-      ]
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "fileName": "Tracy McGrady 1.jpg",
-      "localFile": "037-tracy-mcgrady-rockets.jpg",
-      "title": "Tracy McGrady 1.jpg",
-      "author": "Keith Allison from Baltimore, USA",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "date": "2006-12-10 00:00",
-      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Tracy_McGrady_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 1154,
-        "height": 1696
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2006–07 Houston Rockets season",
-        "CC-BY-SA-2.0",
-        "Flickr images reviewed by File Upload Bot (Magnus Manske)",
-        "NBA photos taken by Keith Allison",
-        "Tracy McGrady"
       ]
     },
     {
@@ -553,40 +365,6 @@
       ]
     },
     {
-      "targetId": "064-jaylen-brown-celtics",
-      "player": "Jaylen Brown",
-      "team": "Celtics",
-      "fileName": "Isaiah Thomas (34481793836).jpg",
-      "localFile": "064-jaylen-brown-celtics.jpg",
-      "title": "Isaiah Thomas (34481793836).jpg",
-      "author": "Keith Allison from Hanover, MD, USA",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg",
-      "date": "2017-05-07 20:38",
-      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/15/Isaiah_Thomas_%2834481793836%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/064-jaylen-brown-celtics.jpg",
-      "publicPath": "/assets/myteam-player-photos/064-jaylen-brown-celtics.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 4599,
-        "height": 2372
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2017 NBA Playoffs Boston Celtics vs Washington Wizards, 7 May 2017",
-        "Al Horford",
-        "CC-BY-SA-2.0",
-        "Flickr images missing SDC published in",
-        "Flickr images reviewed by FlickreviewR",
-        "Isaiah Thomas (basketball)",
-        "John Wall in 2017",
-        "NBA photos taken by Keith Allison"
-      ]
-    },
-    {
       "targetId": "066-tim-duncan-spurs",
       "player": "Tim Duncan",
       "team": "Spurs",
@@ -657,6 +435,60 @@
         "Jump shot",
         "Taken with Nikon D200"
       ]
+    }
+  ],
+  "totalTargets": 69,
+  "downloaded": 17,
+  "pendingVisualReview": 17,
+  "remainingTargetsWithoutQualifiedPhoto": 52,
+  "excludedCandidates": [
+    {
+      "targetId": "016-jimmy-butler-bulls",
+      "player": "Jimmy Butler",
+      "team": "Bulls",
+      "file": "016-jimmy-butler-bulls.jpg",
+      "reason": "Source is a Bulls players warm-up/group image, not a live game-action image with Butler as the clear subject.",
+      "source": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_players_warm_up_2012-02-22.jpg"
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
+      "file": "031-steve-nash-suns.jpg",
+      "reason": "Source is a crowd of Suns fans; Nash is not shown as the subject.",
+      "source": "https://commons.wikimedia.org/wiki/File:Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg"
+    },
+    {
+      "targetId": "035-carmelo-anthony-knicks",
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "file": "035-carmelo-anthony-knicks.jpg",
+      "reason": "Source description identifies a Knicks-at-Wizards team scene but not Carmelo Anthony; visible extracted crop is identified as Cleanthony Early. Player identity is not reliably supported.",
+      "source": "https://commons.wikimedia.org/wiki/File:Washington_Wizards,_New_York_Knicks_(22634501526).jpg"
+    },
+    {
+      "targetId": "036-tracy-mcgrady-magic",
+      "player": "Tracy McGrady",
+      "team": "Magic",
+      "file": "036-tracy-mcgrady-magic.jpg",
+      "reason": "Source is the TD Waterhouse Centre arena, not a photo of Tracy McGrady.",
+      "source": "https://commons.wikimedia.org/wiki/File:TD-Waterhouse8.jpg"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "file": "037-tracy-mcgrady-rockets.jpg",
+      "reason": "Image is a posed/portrait-style photo rather than in-game action; it does show a Rockets jersey but fails the game-photo requirement.",
+      "source": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg"
+    },
+    {
+      "targetId": "064-jaylen-brown-celtics",
+      "player": "Jaylen Brown",
+      "team": "Celtics",
+      "file": "064-jaylen-brown-celtics.jpg",
+      "reason": "Source description explicitly identifies Jaylen Brown as the hidden player; his face and jersey cannot be reviewed.",
+      "source": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg"
     }
   ]
 }
