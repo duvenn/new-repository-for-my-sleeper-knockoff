@@ -1,27 +1,37 @@
-// Music lives on this device. Songs you add are kept in this browser's own storage and are
-// never uploaded or shared.
-const DB='courtside-music',STORE='tracks';
-const open=()=>new Promise((resolve,reject)=>{const request=indexedDB.open(DB,1);request.onupgradeneeded=()=>request.result.createObjectStore(STORE,{keyPath:'id'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});
-async function run(mode,work){const db=await open();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),request=work(tx.objectStore(STORE));tx.oncomplete=()=>resolve(request?.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
-export const listTracks=async()=>(await run('readonly',store=>store.getAll())||[]).map(({file,...info})=>({...info,size:file?.size||info.size||0})).sort((a,b)=>a.addedAt-b.addedAt);
-export const trackFile=async id=>(await run('readonly',store=>store.get(id)))?.file||null;
-export const removeTrack=id=>run('readwrite',store=>store.delete(id));
-export const isAudio=file=>/^audio\//.test(file.type||'')||/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(file.name||'');
+// The Courtside soundtrack. Developers add MP3s in the dev menu, and everyone hears the same list.
+export const SONG_BUCKET='soundtrack',MAX_SONG=20*1024*1024;
+export const SONGS_CHANGED='courtside:songs-changed';
 // "Artist - Title.mp3" gives both. Anything else keeps the file name as the title and no artist.
 export function parseName(name){
  const base=String(name).replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ').trim(),clean=base.replace(/^\d{1,3}\s*[.-]\s+/,'');
  const cut=clean.match(/^(.+?)\s+[-–—]\s+(.+)$/);
  return cut&&/[\p{L}\p{N}]/u.test(cut[1].replace(/\u3164/g,''))?{artist:cut[1].trim(),title:cut[2].trim()}:cut?{artist:'',title:cut[2].trim()}:{artist:'',title:clean||base||'Untitled'};
 }
-export async function addFiles(files,known=[]){
- const have=new Set(known.map(track=>track.fileName+':'+track.size));let added=0,skipped=0;
- for(const file of files){
-  if(!isAudio(file)||have.has(file.name+':'+file.size)){skipped++;continue;}
-  await run('readwrite',store=>store.put({id:'song-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),...parseName(file.name),fileName:file.name,size:file.size,addedAt:Date.now()+added,file}));
-  have.add(file.name+':'+file.size);added++;
- }
- if(added)navigator.storage?.persist?.().catch(()=>{});
- return {added,skipped};
+// Looks at the file itself, so a renamed video or M4A is caught before it is sent.
+export function isMp3(bytes){return bytes.length>3&&(bytes[0]===0x49&&bytes[1]===0x44&&bytes[2]===0x33||bytes[0]===0xff&&(bytes[1]&0xe0)===0xe0&&(bytes[1]&0x06)===0x02);}
+export async function checkSong(file){
+ if(!file.size)return 'is empty';if(file.size>MAX_SONG)return 'is over 20 MB';
+ return isMp3(new Uint8Array(await file.slice(0,4).arrayBuffer()))?'':'isn’t an MP3';
 }
-export const SORTS={added:['Newest',(a,b)=>(b.addedAt||0)-(a.addedAt||0)],title:['Title',(a,b)=>a.title.localeCompare(b.title)],artist:['Artist',(a,b)=>(a.artist||'\uffff').localeCompare(b.artist||'\uffff')||a.title.localeCompare(b.title)]};
+export async function listSongs(supabase){
+ if(!supabase?.storage)return [];
+ const {data,error}=await supabase.from('soundtrack_songs').select('id,title,artist,path,size,created_at').order('created_at',{ascending:true}).limit(1000);if(error)throw error;
+ return (data||[]).map(row=>({...row,url:supabase.storage.from(SONG_BUCKET).getPublicUrl(row.path).data.publicUrl}));
+}
+export async function addSong(supabase,file){
+ const problem=await checkSong(file);if(problem)throw new Error(file.name+' '+problem+'.');
+ const id=crypto.randomUUID(),path=id+'.mp3',store=supabase.storage.from(SONG_BUCKET),{title,artist}=parseName(file.name);
+ const sent=await store.upload(path,file,{contentType:'audio/mpeg',cacheControl:'31536000'});if(sent.error)throw sent.error;
+ const {error}=await supabase.from('soundtrack_songs').insert({id,title:title.slice(0,140),artist:artist.slice(0,140),path,size:file.size});
+ if(error){await store.remove([path]);throw error;}
+}
+export async function renameSong(supabase,id,{title,artist}){const {error}=await supabase.from('soundtrack_songs').update({title:title.trim().slice(0,140),artist:artist.trim().slice(0,140)}).eq('id',id);if(error)throw error;}
+// The list entry goes first, so nobody is ever offered a song that's already gone.
+export async function removeSong(supabase,song){const {error}=await supabase.from('soundtrack_songs').delete().eq('id',song.id);if(error)throw error;const gone=await supabase.storage.from(SONG_BUCKET).remove([song.path]);if(gone.error)throw gone.error;}
+// The next song, going one way or the other. Shuffle never plays the same one twice in a row.
+export function nextSong(list,current,way,{shuffle=false,random=Math.random}={}){
+ if(!list.length)return null;const at=list.findIndex(song=>song.id===current?.id);
+ if(shuffle&&way>0&&list.length>1){const others=list.filter(song=>song.id!==current?.id);return others[Math.min(others.length-1,Math.floor(random()*others.length))];}
+ return list[at<0?0:(at+way+list.length)%list.length];
+}
 export const clock=seconds=>Number.isFinite(seconds)?Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0'):'0:00';
