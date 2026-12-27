@@ -6,6 +6,7 @@ on:
       - assets/myteam-commons-licensed-photos
     paths:
       - .github/workflows/discover-download-remaining-myteam-photos.yml
+      - scripts/discover-download-remaining-myteam-photos.mjs
 
 permissions:
   contents: write
