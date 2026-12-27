@@ -2,7 +2,7 @@
   "updatedAt": "2026-12-27",
   "targetInventory": "historical-team-photo-targets.json",
   "targetsTotal": 69,
-  "leadsFound": 43,
+  "leadsFound": 64,
   "selectionRule": "Candidate leads are not final selections until visually checked at card size. Face and team jersey must both be clear; waist-up or closer; no obstruction.",
   "rightsFiltering": "Not used to exclude visually suitable leads per user instruction.",
   "leads": [
@@ -156,9 +156,9 @@
       "team": "Timberwolves",
       "source": "Dunking With Wolves",
       "url": "https://dunkingwithwolves.com/2017/07/27/tom-thibodeau-should-hire-kevin-garnett-as-an-assistant-coach/",
-      "imageUrl": "https://images2.minutemediacdn.com/image/upload/c_fill%2Cw_1200%2Ch_1200%2Cg_faces%3Acenter/MTg3MTYxMDAyNTM4MTgyNTQx/cp3-copy.jpg",
-      "note": "Image search surfaced a close-up crouch in blue Minnesota No. 21 jersey; need verify exact image URL because result image URL may have resolved to an unrelated image. Source page needs visual check.",
-      "stage": "lead-needs-verification"
+      "imageUrl": null,
+      "note": "Image-search result showed Kevin Garnett in a blue Minnesota No. 21 jersey leaning forward, face visible. Direct image URL could not be confidently retained; use the article source as a visual lead.",
+      "stage": "lead-needs-image-url"
     },
     {
       "player": "Kevin Garnett",
@@ -369,6 +369,187 @@
       "imageUrl": "https://www.lequipe.fr/_medias/img-photo-jpg/joel-embiid-ici-en-avril-2024-contre-les-knicks-au-madison-square-garden-b-penner-presse-sports/1500000002154814/241%3A0%2C1574%3A1333-828-828-75/ca5f4",
       "note": "Very tight close-up in white 76ers jersey; face unobstructed.",
       "stage": "candidate"
+    },
+    {
+      "player": "Jimmy Butler",
+      "team": "Bulls",
+      "source": "Sky Sports",
+      "url": "https://www.skysports.com/more-sports/basketball/news/12375/10924457/jimmy-butler-traded-from-chicago-bulls-to-minnesota-timberwolves",
+      "imageUrl": "https://e1.365dm.com/14/11/1600x900/Jimmy-Butler-Chicago-Bulls-2014_3225358.jpg",
+      "note": "Close-up in white Chicago Bulls jersey; face unobstructed.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Donovan Mitchell",
+      "team": "Jazz",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_Utah.jpg",
+      "note": "2018 Utah Jazz vs Portland photo; high-res original 4608×3456. Preview shows face and Jazz jersey.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Russell Westbrook",
+      "team": "Thunder",
+      "source": "The Sporting News",
+      "url": "https://www.sportingnews.com/jp/nba/news/2016-17-saason-mvp-prediction-by-fran-blinebury-3/mez4y67tq9ov1wx9jmpxpm0qkmig",
+      "imageUrl": "https://images.performgroup.com/di/library/nba_japan/a8/9f/russell-westbrook_w23wx8mqon3x19ck7viyslgmb.jpg?t=127168143",
+      "note": "Blue OKC No. 0 jersey, dribbling, face visible; game-action crop.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Dwight Howard",
+      "team": "Magic",
+      "source": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Dwight_Howard.jpg",
+      "note": "2008 Orlando Magic game vs Washington; high-res image with Magic uniform and identifiable face.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "source": "FOX Sports",
+      "url": "https://www.foxsports.com/stories/nba/throwback-t-mac-watch-tracy-mcgrady-score-13-points-in-33-seconds",
+      "imageUrl": "https://a57.foxsports.com/statics.foxsports.com/www.foxsports.com/content/uploads/2020/02/1280/1280/18a925ae-082715-NBA-Houston-Tracy-McGrady-MM-PI.jpg?tl=1&ve=1",
+      "note": "Close-up leaning forward in red Houston Rockets jersey; face and chest visible.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Vince Carter",
+      "team": "Raptors",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.com.br/detail/foto-jornal%C3%ADstica/close-up-of-vince-carter-of-the-toronto-raptors-as-foto-jornal%C3%ADstica/497634",
+      "note": "Dec 7, 1999, close-up of Vince Carter in Raptors uniform during Cavaliers game.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Vince Carter",
+      "team": "Nets",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.co.uk/detail/news-photo/vince-carter-of-the-new-jersey-nets-shoots-against-the-news-photo/56492891",
+      "note": "Dec 27, 2005 Nets game photo with a shooting action; verify close face crop.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Ja Morant",
+      "team": "Grizzlies",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.co.uk/detail/news-photo/ja-morant-of-the-memphis-grizzlies-looks-on-during-the-game-news-photo/2190097798",
+      "note": "Dec 19, 2024 Grizzlies game. Close-up candidate by Joe Murphy; inspect exact preview crop.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Hakeem Olajuwon",
+      "team": "Rockets",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.co.uk/detail/news-photo/hakeem-olajuwon-of-the-houston-rockets-shoots-a-jumpshot-news-photo/52684854",
+      "note": "1994 Finals game photo against Patrick Ewing; Hakeem in Rockets #34, jumpshot.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Paul George",
+      "team": "Thunder",
+      "source": "Business Insider",
+      "url": "https://www.businessinsider.com/paul-george-thunder-trade-victor-oladipo-pacers-in-nba-playoffs-2018-4",
+      "imageUrl": "https://i.insider.com/5ad4daae146e7126008b46fa?format=jpeg&width=1200",
+      "note": "Close-up reaction in blue OKC jersey #13, face clear, jersey lettering visible.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Kobe Bryant",
+      "team": "Lakers",
+      "source": "Ultimate Hoops",
+      "url": "https://www.uhlife.com/stories/2019/12/20/top-10-basketball-players-of-the-decade",
+      "imageUrl": "https://images.squarespace-cdn.com/content/v1/53a07e4fe4b0097de32de948/1576883482934-9VQERHVMWZP82A6KU1B6/Kobe_B_Bryant.jpg",
+      "note": "Close-up in gold Lakers uniform; face visible, game context apparent.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Tim Duncan",
+      "team": "Spurs",
+      "source": "Pinterest pin",
+      "url": "https://www.pinterest.com/pin/434386326529647134/",
+      "imageUrl": "https://i.pinimg.com/originals/fa/30/ee/fa30eeb5fab0e9ffc7f772b3941cd8ab.png",
+      "note": "Close-up in black Spurs #21 jersey, face clear. Pin is a source lead; inspect the underlying original image.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Nikola Jokić",
+      "team": "Nuggets",
+      "source": "UOL",
+      "url": "https://www.uol.com.br/esporte/basquete/2024/12/09/jokic-faz-mais-48-e-encerra-final-de-semana-com-104-pontos-em-dois-jogos.htm",
+      "imageUrl": "https://conteudo.imguol.com.br/c/esporte/6e/2024/10/29/nikola-jokic-com-a-camisa-do-denver-nuggets-durante-partida-da-nba-1730175809125_v2_3x4.png",
+      "note": "Tight photo in navy Denver jersey; face and chest visible.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Shai Gilgeous-Alexander",
+      "team": "Thunder",
+      "source": "X / Stat Defender",
+      "url": "https://x.com/statdefender/status/2060481214541353039",
+      "imageUrl": "https://pbs.twimg.com/media/HJhMvcIaoAAO_6t.jpg",
+      "note": "Close-up in blue OKC jersey with face visible; confirm source image and game context.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Luka Dončić",
+      "team": "Lakers",
+      "source": "Washington Post",
+      "url": "https://www.washingtonpost.com/sports/nba/2026/03/10/luka-doncic-lakers-child-support-separation/f17406c4-1cd8-11f1-a29c-fd43da9a479a_story.html",
+      "imageUrl": "https://www.washingtonpost.com/wp-apps/imrs.php?h=1800&src=https%3A%2F%2Farc-anglerfish-washpost-prod-washpost.s3.amazonaws.com%2Fpublic%2FSLQOYHQ5WII7DIU47VB5VGSHTI_size-normalized.jpg&w=1800",
+      "note": "Close-up in Lakers gold #77, face visible; game photo from current-era Lakers season.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Victor Wembanyama",
+      "team": "Spurs",
+      "source": "Getty Images search result",
+      "url": "https://www.gettyimages.com/",
+      "note": "Image search surfaced tight close-up in black Spurs #1 jersey in game vs Denver; exact asset page needs resolving.",
+      "stage": "lead-needs-exact-page"
+    },
+    {
+      "player": "Devin Booker",
+      "team": "Suns",
+      "source": "Valley of the Suns",
+      "url": "https://valleyofthesuns.com/fans-wont-love-the-obvious-answer-to-devin-bookers-rare-shooting-slump",
+      "imageUrl": "https://images2.minutemediacdn.com/image/upload/c_fill%2Cw_1200%2Car_1%3A1%2Cf_auto%2Cq_auto%2Cg_auto/images/GettyImages/mmsport/69/01kbddp4ktgn8jchhrct.jpg",
+      "note": "Close-up with white Phoenix jersey and face clear.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Kevin Durant",
+      "team": "Nets",
+      "source": "Code Sports",
+      "url": "https://www.codesports.com.au/basketball/nba/kevin-durant-can-turn-any-nets-anger-into-a-legacydefining-title/news-story/6092174163cb08180762ff2dc5246856",
+      "imageUrl": "https://content.api.news/v3/images/bin/46cb1aaa16a1d464225f52a8ce33bd0e",
+      "note": "Close action frame driving in black BKLYN jersey, face visible; alternate to Alpha Coders lead.",
+      "stage": "alternate"
+    },
+    {
+      "player": "Larry Bird",
+      "team": "Celtics",
+      "source": "Pinterest pin",
+      "url": "https://www.pinterest.com/pin/on-this-day-in-1992-larry-bird-retired-at-35-as-one-of-the-greatest-and-most-influential-to-ever-play-sw--442408363396959636/",
+      "imageUrl": "https://i.pinimg.com/originals/1e/fc/d0/1efcd01475eddf6af55498fa2872564e.jpg",
+      "note": "Close-up in green Celtics jersey; face clear. Pin/source needs visual check.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Paul Pierce",
+      "team": "Celtics",
+      "source": "Pixels / Noren Trotman",
+      "url": "https://pixels.com/featured/paul-pierce-noren-trotman.html",
+      "note": "Description identifies Feb 27, 2004 close-up action bringing ball upcourt in Celtics jersey.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "source": "Getty Images search result",
+      "url": "https://www.gettyimages.com/",
+      "note": "Image search surfaced Nov 16, 2014 close-up at Madison Square Garden in white Knicks #7 jersey; exact page still needs resolution.",
+      "stage": "lead-needs-exact-page"
     }
-  ]
+  ],
+  "status": "Expanded search leads recorded; selection requires final visual checks against every stated rule."
 }
