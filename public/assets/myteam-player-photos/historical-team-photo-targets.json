@@ -18,7 +18,7 @@
     "Pinterest and reposts are discovery routes: preserve the original source URL when one can be traced."
   ],
   "selectionPolicy": "Asset candidates in this branch must come from individual source pages with an explicit reusable license. Current safe starter set uses Wikimedia Commons CC BY 2.0 or CC BY-SA 2.0 files only. All other targets remain unfilled until a suitable source is verified.",
-  "status": "Six false-positive candidates were quarantined; remaining targets are being re-searched with stricter subject matching.",
+  "status": "Candidate discovery complete; downloaded photos remain pending visual approval.",
   "targets": [
     {
       "id": "001-james-harden-rockets",
@@ -177,11 +177,14 @@
       "tier": "priority",
       "player": "Chris Paul",
       "team": "Clippers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
+      "photographer": "Keith Allison",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg"
     },
     {
       "id": "015-chris-paul-suns",
@@ -299,22 +302,28 @@
       "tier": "priority",
       "player": "Kevin Garnett",
       "team": "Timberwolves",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_free_throw_on_February_21,_2007.jpg",
+      "photographer": "Bradley P. Johnson",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/024-kevin-garnett-timberwolves.jpg"
     },
     {
       "id": "025-kevin-garnett-celtics",
       "tier": "priority",
       "player": "Kevin Garnett",
       "team": "Celtics",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg",
+      "photographer": "Keith Allison from Baltimore, USA",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/025-kevin-garnett-celtics.jpg"
     },
     {
       "id": "026-shaquille-o-neal-lakers",

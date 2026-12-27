@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T21:58:12.889Z",
+  "generatedAt": "2026-12-27T22:07:06.642Z",
   "total": 69,
-  "downloaded": 17,
+  "downloaded": 20,
   "failed": 0,
   "results": [
     {
@@ -101,7 +101,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "GabboT",
-      "bytes": 3802340
+      "bytes": null
     },
     {
       "targetId": "029-allen-iverson-76ers",
@@ -110,7 +110,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Kevin Burkett",
-      "bytes": 1174505
+      "bytes": null
     },
     {
       "targetId": "042-kevin-love-timberwolves",
@@ -119,7 +119,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY 2.0",
       "author": "Joe Bielawa",
-      "bytes": 2837861
+      "bytes": null
     },
     {
       "targetId": "061-anthony-edwards-timberwolves",
@@ -128,7 +128,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "All-Pro Reels",
-      "bytes": 2280237
+      "bytes": null
     },
     {
       "targetId": "062-devin-booker-suns",
@@ -137,7 +137,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison from Hanover, MD, USA",
-      "bytes": 2622841
+      "bytes": null
     },
     {
       "targetId": "066-tim-duncan-spurs",
@@ -146,7 +146,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison",
-      "bytes": 393319
+      "bytes": null
     },
     {
       "targetId": "067-dirk-nowitzki-mavericks",
@@ -155,7 +155,34 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY 2.0",
       "author": "scott mecum",
-      "bytes": 4892140
+      "bytes": null
+    },
+    {
+      "targetId": "014-chris-paul-clippers",
+      "file": "public/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison",
+      "bytes": 595919
+    },
+    {
+      "targetId": "024-kevin-garnett-timberwolves",
+      "file": "public/assets/myteam-player-photos/024-kevin-garnett-timberwolves.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_free_throw_on_February_21,_2007.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY 2.0",
+      "author": "Bradley P. Johnson",
+      "bytes": 3256128
+    },
+    {
+      "targetId": "025-kevin-garnett-celtics",
+      "file": "public/assets/myteam-player-photos/025-kevin-garnett-celtics.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Baltimore, USA",
+      "bytes": 6940238
     }
   ],
   "unresolved": [
@@ -220,12 +247,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "014-chris-paul-clippers",
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "tier": "priority"
-    },
-    {
       "targetId": "015-chris-paul-suns",
       "player": "Chris Paul",
       "team": "Suns",
@@ -259,18 +280,6 @@
       "targetId": "021-donovan-mitchell-jazz",
       "player": "Donovan Mitchell",
       "team": "Jazz",
-      "tier": "priority"
-    },
-    {
-      "targetId": "024-kevin-garnett-timberwolves",
-      "player": "Kevin Garnett",
-      "team": "Timberwolves",
-      "tier": "priority"
-    },
-    {
-      "targetId": "025-kevin-garnett-celtics",
-      "player": "Kevin Garnett",
-      "team": "Celtics",
       "tier": "priority"
     },
     {
@@ -474,9 +483,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 17,
-    "remainingTargetsWithoutQualifiedPhoto": 52,
-    "quarantinedFalsePositives": 6,
-    "pendingVisualReview": 17
+    "downloadedFiles": 20,
+    "remainingTargetsWithoutQualifiedPhoto": 49,
+    "newlyDownloaded": 3,
+    "previouslyDownloaded": 17,
+    "noQualifiedCandidate": 49,
+    "downloadOrSearchErrors": 0,
+    "pendingVisualReview": 20
   }
 }

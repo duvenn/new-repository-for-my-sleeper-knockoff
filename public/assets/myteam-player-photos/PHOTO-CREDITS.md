@@ -101,56 +101,11 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
-## Jimmy Butler — Bulls
-- Local file: `016-jimmy-butler-bulls.jpg`
-- Source file: Chicago Bulls players warm up 2012-02-22.jpg
-- Author: Mark Ordonez
-- Source: https://commons.wikimedia.org/wiki/File:Chicago_Bulls_players_warm_up_2012-02-22.jpg
-- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
-- Modification: none (original file)
-- Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
 ## Allen Iverson — 76ers
 - Local file: `029-allen-iverson-76ers.jpg`
 - Source file: Stephen Curry defends Allen Iverson.jpg
 - Author: Kevin Burkett
 - Source: https://commons.wikimedia.org/wiki/File:Stephen_Curry_defends_Allen_Iverson.jpg
-- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
-- Modification: none (original file)
-- Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Steve Nash — Suns
-- Local file: `031-steve-nash-suns.jpg`
-- Source file: Phoenix Suns fans 2010 NBA Playoffs Conference Semifinal vs San Antonio Spurs Game 2 Planet Orange.jpg
-- Author: Kevin Dooley
-- Source: https://commons.wikimedia.org/wiki/File:Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg
-- License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
-- Modification: none (original file)
-- Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Carmelo Anthony — Knicks
-- Local file: `035-carmelo-anthony-knicks.jpg`
-- Source file: Washington Wizards, New York Knicks (22634501526).jpg
-- Author: Keith Allison from Hanover, MD, USA
-- Source: https://commons.wikimedia.org/wiki/File:Washington_Wizards,_New_York_Knicks_(22634501526).jpg
-- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
-- Modification: none (original file)
-- Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Tracy McGrady — Magic
-- Local file: `036-tracy-mcgrady-magic.jpg`
-- Source file: TD-Waterhouse8.jpg
-- Author: The original uploader was Betp at French Wikipedia .
-- Source: https://commons.wikimedia.org/wiki/File:TD-Waterhouse8.jpg
-- License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
-- Modification: none (original file)
-- Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Tracy McGrady — Rockets
-- Local file: `037-tracy-mcgrady-rockets.jpg`
-- Source file: Tracy McGrady 1.jpg
-- Author: Keith Allison from Baltimore, USA
-- Source: https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg
 - License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
 - Modification: none (original file)
 - Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
@@ -182,15 +137,6 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
-## Jaylen Brown — Celtics
-- Local file: `064-jaylen-brown-celtics.jpg`
-- Source file: Isaiah Thomas (34481793836).jpg
-- Author: Keith Allison from Hanover, MD, USA
-- Source: https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg
-- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
-- Modification: none (original file)
-- Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
 ## Tim Duncan — Spurs
 - Local file: `066-tim-duncan-spurs.jpg`
 - Source file: Tim Duncan, Andray Blatche, and Bruce Bowen 2009-02-21.jpg
@@ -208,6 +154,33 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
 - Modification: none (original file)
 - Review: Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Chris Paul — Clippers
+- Local file: `014-chris-paul-clippers.jpg`
+- Source file: LA Clippers bench Dec 14, 2013.jpg
+- Author: Keith Allison
+- Source: https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Kevin Garnett — Timberwolves
+- Local file: `024-kevin-garnett-timberwolves.jpg`
+- Source file: Kevin Garnett free throw on February 21, 2007.jpg
+- Author: Bradley P. Johnson
+- Source: https://commons.wikimedia.org/wiki/File:Kevin_Garnett_free_throw_on_February_21,_2007.jpg
+- License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Kevin Garnett — Celtics
+- Local file: `025-kevin-garnett-celtics.jpg`
+- Source file: Kevin Garnett 2008-01-13.jpg
+- Author: Keith Allison from Baltimore, USA
+- Source: https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
 ## Attribution notes
 

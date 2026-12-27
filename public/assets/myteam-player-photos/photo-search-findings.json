@@ -4,12 +4,11 @@
   "branch": "assets/myteam-commons-licensed-photos",
   "summary": {
     "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
-    "licensedCandidates": 17,
+    "licensedCandidates": 20,
     "totalTargets": 69,
-    "targetsStillNeedingLicensedPhoto": 52,
-    "actualFilesDownloaded": 17,
-    "candidatesPendingVisualReview": 17,
-    "rejectedFalsePositives": 6
+    "targetsStillNeedingLicensedPhoto": 49,
+    "actualFilesDownloaded": 20,
+    "candidatesPendingVisualReview": 20
   },
   "candidates": [
     {
@@ -248,6 +247,48 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
       "publicPath": "/assets/myteam-player-photos/067-dirk-nowitzki-mavericks.jpg",
       "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "title": "LA Clippers bench Dec 14, 2013.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/LA_Clippers_bench_Dec_14%2C_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "024-kevin-garnett-timberwolves",
+      "player": "Kevin Garnett",
+      "team": "Timberwolves",
+      "title": "Kevin Garnett free throw on February 21, 2007.jpg",
+      "author": "Bradley P. Johnson",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_free_throw_on_February_21,_2007.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/8/85/Kevin_Garnett_free_throw_on_February_21%2C_2007.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "publicPath": "/assets/myteam-player-photos/024-kevin-garnett-timberwolves.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "025-kevin-garnett-celtics",
+      "player": "Kevin Garnett",
+      "team": "Celtics",
+      "title": "Kevin Garnett 2008-01-13.jpg",
+      "author": "Keith Allison from Baltimore, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/6/60/Kevin_Garnett_2008-01-13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/025-kevin-garnett-celtics.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     }
   ],
