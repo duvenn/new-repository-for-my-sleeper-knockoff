@@ -24,7 +24,7 @@ import {forgetPlace,rememberPlace,skipIntro,startedAt} from './lib/resume.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool,preloadMyNBAPortraits} from './lib/mynbaPlayerPool.js';
 
 // Each mode downloads the first time it is opened, so the app itself starts smaller.
-const MyNBA=lazyMode(()=>import('./components/MyNBA.jsx')),MyTeam=lazyMode(()=>import('./components/MyTeam.jsx')),RoadToRing=lazyMode(()=>import('./components/RoadToRing.jsx')),WagerMode=lazyMode(()=>import('./components/WagerMode.jsx')),EventsHub=lazyMode(()=>import('./components/EventsHub.jsx')),DevConsole=lazyMode(()=>import('./components/DevConsole.jsx'));
+const MyNBA=lazyMode(()=>import('./components/MyNBA.jsx')),MyTeam=lazyMode(()=>import('./components/MyTeam.jsx')),RoadToRing=lazyMode(()=>import('./components/RoadToRing.jsx')),WagerMode=lazyMode(()=>import('./components/WagerMode.jsx')),FantasyCourt=lazyMode(()=>import('./components/FantasyCourt.jsx')),EventsHub=lazyMode(()=>import('./components/EventsHub.jsx')),DevConsole=lazyMode(()=>import('./components/DevConsole.jsx'));
 
 const NAV=[['menu','Main menu',Home],['events','Events',CalendarDays],['home','Overview',Activity],['matchups','Matchups',CalendarDays],['roster','Roster',Users],['players','Players',Search],['league','League',Trophy]];
 const FANTASY_NAV=[['home','Overview',Activity],['matchups','Matchups',CalendarDays],['roster','Team',Users],['players','Players',Search],['league','League',Trophy]];
@@ -43,7 +43,8 @@ function fresh(name='Kev',playerPool=seedPlayers){
  members.forEach((m,i)=>{for(let j=0;j<(i===0?9:5)&&index<players.length;j++,index++){const p=players[index];roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:j<5?p.position:'BN'});}});
  return {league:{id:'demo',name:'Courtside Dynasty',mode:'real',format:'Dynasty',scoringMode:'points',season:1,week:1,commissionerId:'demo-0',inviteCode:'COURT26',settings:{playoffTeams:4,draftType:'snake',draftTimer:60,draftRounds:13,faabBudget:100,tradeVeto:true,injuriesEnabled:true,scoring:SCORE}},members,players,roster,futurePicks:members.flatMap((m,i)=>Array.from({length:39},(_,n)=>({id:uid(),season:Math.floor(n/13)+1,round:n%13+1,pickNumber:i+1,originalOwnerId:m.userId,currentOwnerId:m.userId}))),weekResult:null,weekHistory:[],matchups:[],gamePicks:{},lockedGames:{},messages:[{id:uid(),userId:'demo-1',displayName:'Marcus',body:'Welcome to the league chat 🏀',createdAt:new Date().toISOString()}],trades:[],tradeBlock:[],waiverClaims:[],activity:[{id:uid(),text:'Courtside Dynasty is ready for a new season.',createdAt:new Date().toISOString()}],draft:{started:false,status:'not_started',type:'snake',rounds:13,timer:60,currentPick:0,picks:[],deadline:null}};
 }
-function loadDemo(){try{const x=JSON.parse(localStorage.getItem('courtside-react-v2'));return x?.league&&x?.members&&x?.players?x:fresh();}catch{return fresh();}}
+// Fantasy started over with 0.18.0, so leagues saved on this device under the old name are left behind.
+function loadDemo(){try{localStorage.removeItem('courtside-react-v'+2);const x=JSON.parse(localStorage.getItem('courtside-react-v3'));return x?.league&&x?.members&&x?.players?x:fresh();}catch{return fresh();}}
 function Badge({children,tone=''}){return <span className={'badge '+tone}>{children}</span>;}
 function Field({label,children}){return <label className="field"><span>{label}</span>{children}</label>;}
 function Modal({title,subtitle,onClose,children}){return <div className="modal-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><div className="modal-card"><div className="modal-heading"><div><h2>{title}</h2><p>{subtitle}</p></div><button className="icon-button" onClick={onClose}><X/></button></div>{children}</div></div>;}
@@ -132,7 +133,7 @@ function App(){
  const notify=s=>setToast(s);
  // One timer for every toast, including the ones set directly, so none can get stuck on screen.
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),2800);return()=>window.clearTimeout(timer);},[toast]);
- const persist=s=>{setState(s);if(demo&&!testMode)localStorage.setItem('courtside-react-v2',JSON.stringify(s));};
+ const persist=s=>{setState(s);if(demo&&!testMode)localStorage.setItem('courtside-react-v3',JSON.stringify(s));};
  const change=fn=>{const s=JSON.parse(JSON.stringify(state));fn(s);persist(s);};
  const activity=(s,text)=>s.activity.unshift({id:uid(),text,createdAt:new Date().toISOString()});
  const activeLeagueRef=useRef(activeLeague),meIdRef=useRef(meId),playerSyncAttempted=useRef(new Set());
@@ -153,7 +154,7 @@ function App(){
  });return()=>{active=false;subscription.unsubscribe();};},[]);
 
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true,false);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage(now=>FANTASY_PAGES.includes(now)?'menu':now);}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
- useEffect(()=>{if(demo&&!testMode)localStorage.setItem('courtside-react-v2',JSON.stringify(state));},[state,demo,testMode]);
+ useEffect(()=>{if(demo&&!testMode)localStorage.setItem('courtside-react-v3',JSON.stringify(state));},[state,demo,testMode]);
  useEffect(()=>{if(testMode&&page==='menu')setPage('home');},[testMode,page]);
  useEffect(()=>{if(!authReady||!hasEarlyAccess)return;const key='courtside-release-seen:'+viewer;try{if(localStorage.getItem(key)===APP_VERSION)return;localStorage.setItem(key,APP_VERSION);}catch{return;}setModal({type:'updateLog'});},[authReady,viewer,hasEarlyAccess]);
  useEffect(()=>testMode?onBeforeRefresh(()=>Promise.reject(new Error('A test league is open.'))):undefined,[testMode]);
@@ -626,7 +627,7 @@ function Notifications({state}){
  </>;
 }
 function Matchups({state,meId,roster,commissioner,onSimulate,onFinalize,onLock,onGamePick,busy}){
- const result=state.weekResult,mode=state.league.scoringMode;
+ const result=state.weekResult,mode=state.league.scoringMode,[court,setCourt]=useState(null);
  const currentPair=scheduleMatchups(state.members.map(member=>member.userId),state.league.week).find(pair=>pair.home===meId||pair.away===meId);
  const myIsHome=currentPair?.home===meId;
  const opponentId=currentPair?(myIsHome?currentPair.away:currentPair.home):null;
@@ -650,6 +651,8 @@ function Matchups({state,meId,roster,commissioner,onSimulate,onFinalize,onLock,o
  const opponentRows=allRoster.filter(entry=>entry.ownerId===opponentId);
  const simulationPlayers=new Map((state.players||[]).map(player=>[player.id,player]));
  const oddsEntries=ownerId=>allRoster.filter(entry=>entry.ownerId===ownerId).map(entry=>({...entry,player:entry.player||simulationPlayers.get(entry.playerId)})).filter(entry=>entry.player).map(entry=>({ownerId,position:entry.slot,playerId:entry.playerId,customPlayerId:entry.customPlayerId||null,player:entry.player}));
+ // Everybody on a team who can play, starters or not.
+ const floor=ownerId=>(state.roster||[]).filter(entry=>entry.ownerId===ownerId&&entry.slot!=='IR').map(entry=>({...entry,player:entry.player||simulationPlayers.get(entry.playerId)})).filter(entry=>entry.player);
  const odds=useMemo(()=>{
   if(!opponentId)return null;
   const a=oddsEntries(meId),b=oddsEntries(opponentId);
@@ -676,6 +679,8 @@ function Matchups({state,meId,roster,commissioner,onSimulate,onFinalize,onLock,o
    <div className="sleeper-matchup-actions">{commissioner&&result&&<button className="primary-button small" disabled={mode==='lock_in'&&missingLocks.length>0} onClick={onFinalize}>Finalize week</button>}</div>
    {odds?<div className="matchup-win-odds"><div className="matchup-odds-heading"><div><span className="eyebrow">COURTSIDE PROJECTION</span><b>Win probability</b></div><small>1,000 simulated weeks</small></div><div className="matchup-odds-values"><div><b>{odds.teamAWinProbability.toFixed(1)}%</b><span>{me?.teamName||'Your team'}</span></div><div className="matchup-odds-draw"><b>{odds.tieProbability.toFixed(1)}%</b><span>TIE</span></div><div><b>{odds.teamBWinProbability.toFixed(1)}%</b><span>{opponent?.teamName||'Opponent'}</span></div></div><div className="matchup-odds-track"><i style={{width:odds.teamAWinProbability+'%'}}/><i style={{width:odds.tieProbability+'%'}}/><i style={{width:odds.teamBWinProbability+'%'}}/></div><div className="matchup-odds-footer"><span>Projected score <b>{fmt(odds.averageTeamA)} – {fmt(odds.averageTeamB)}</b></span><span>Expected margin <b>{odds.averageMargin>0?'+':''}{fmt(odds.averageMargin)}</b></span></div></div>:<div className="matchup-odds-empty">Set active starters for both teams to calculate matchup odds.</div>}
   </section>
+  {opponent&&floor(meId).length>=5&&floor(opponentId).length>=5&&<section className="panel fc-panel"><div><h3>Play it on the court</h3><p>Your roster against theirs, five on five. It’s just for fun and doesn’t change the fantasy score.</p></div><div><button className="primary-button" onClick={()=>setCourt('play')}><Play/> Play</button><button className="outline-button" onClick={()=>setCourt('watch')}>Watch the CPU play it</button></div></section>}
+  {court&&<Suspense fallback={null}><FantasyCourt me={me} opponent={opponent} mine={floor(meId)} theirs={floor(opponentId)} watching={court==='watch'} onClose={()=>setCourt(null)}/></Suspense>}
   {!result&&<div className="simulation-notice"><Clock size={15}/><span>Odds are simulated behind the scenes from both teams’ active rosters, player stat profiles, and league scoring settings. Weekly scores are simulated, not live NBA fantasy scores.</span></div>}
   {result&&<section className="panel"><div className="panel-heading"><div><h3>Starting lineups</h3><small>{scoreLabel} by player</small></div><Badge>{mode.replace('_',' ').toUpperCase()}</Badge></div><div className="matchup-lineups-grid">{lineup(myRows,meId)}{opponent&&lineup(opponentRows,opponentId)}</div>{mode==='lock_in'&&<p className="footnote">Lock one completed game for each starter before the player's next game begins. Once locked, that score stays for the matchup week.</p>}{mode==='game_pick'&&<p className="footnote">Game Pick is retained for existing leagues. Select the counted game before the weekly simulation begins.</p>}</section>}
   {result&&<section className="panel"><div className="panel-heading"><div><h3>Player game log</h3><small>{mode==='lock_in'?'Choose the result you want to lock in.':mode==='game_pick'?'Review the game selected for each player.':'All simulated games count in Classic Points.'}</small></div><Badge>{result.logs?.length||0} GAME LINES</Badge></div>

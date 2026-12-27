@@ -8,9 +8,9 @@ import {cardRating} from '../lib/myteamRules.js';
 
 const SPOTS=[[9,20],[21,57],[50,60],[79,57],[91,20]];
 // Twenty-five shots. The marker never stops, so rhythm matters more than waiting.
-export default function VaultContest({card,pool,photoFor,onFinish,onClose,credit=1}){
+export default function VaultContest({card,library,photoFor,onFinish,onClose,credit=1}){
  const [shots,setShots]=useState([]),[last,setLast]=useState(null),[result,setResult]=useState(null);
- const bar=useRef(null),value=useRef(0),lock=useRef(0),list=useRef([]),paid=useRef(false),rivals=useMemo(()=>contestRivals(pool),[pool]);
+ const bar=useRef(null),value=useRef(0),lock=useRef(0),list=useRef([]),paid=useRef(false),rivals=useMemo(()=>contestRivals(library),[library]);
  const total=RACKS*BALLS,ball=shots.length,rack=Math.min(RACKS-1,Math.floor(ball/BALLS)),score=shots.reduce((sum,hit,i)=>sum+(hit?ballValue(i):0),0),over=ball>=total,speed=Math.max(420,680-rack*50);
  const speedRef=useRef(speed);speedRef.current=speed;
  useEffect(()=>{if(over)return;let frame,at=performance.now(),t=0;const move=now=>{t=(t+(now-at)/speedRef.current)%2;at=now;value.current=t<1?t:2-t;if(bar.current)bar.current.style.transform='translateX('+value.current*100+'%)';frame=requestAnimationFrame(move);};frame=requestAnimationFrame(move);return()=>cancelAnimationFrame(frame);},[over]);

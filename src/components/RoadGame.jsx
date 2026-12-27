@@ -2,7 +2,8 @@ import React,{useMemo,useRef,useState} from 'react';
 import {FastForward,Trophy} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import CourtStage from './CourtStage.jsx';
-import {CourtTop,PauseMenu} from './VaultGame.jsx';
+import ScoreBug,{benchOf} from './ScoreBug.jsx';
+import {PauseMenu} from './VaultGame.jsx';
 import {HowTo} from './Controls.jsx';
 import {createCourt} from '../lib/court.js';
 import {fivesFor,momentOutcome,playCourtMoment,simRest} from '../lib/road.js';
@@ -16,7 +17,7 @@ export default function RoadGame({save,game,pool,mods=[],onChange,onDone,onLeave
  const over=game.over;
  return <Overlay className="cg ui-lime rr-game" onClose={over?onDone:ready?()=>setPaused(on=>!on):onLeave} label={game.label}>
   {!over&&!ready&&<div className="cg-ready"><h2>{game.label}</h2><p>{game.at?'It’s '+game.you+'–'+game.them+'. ':''}{game.moments.length-game.at} {game.moments.length-game.at===1?'possession is':'possessions are'} yours. Your teammates play the rest.</p><button type="button" className="ui-btn" data-sfx="whistle" onClick={()=>setReady(true)}>{game.at?'Keep playing':'Tip off'}</button><HowTo half/></div>}
-  {!over&&ready&&<><CourtTop you={save.team||'You'} cpu={game.opponent||'Opp'} score={{you:game.you,cpu:game.them}} middle={'Q'+moment.quarter+' · '+(game.at+1)+'/'+game.moments.length} onMenu={()=>setPaused(true)}/>
+  {!over&&ready&&<><ScoreBug game={court} you={benchOf(fives.you,{name:save.team||'You',code:save.team,color:'#5f8a1c'})} cpu={benchOf(fives.cpu,{name:game.opponent||'Opp',code:game.opponent,color:'#8a2f1c'})} score={{you:game.you,cpu:game.them}} middle={['Q'+moment.quarter,(game.at+1)+' of '+game.moments.length]} onMenu={()=>setPaused(true)}/>
    <CourtStage key={game.at} game={court} tone="lime" mark={save.team||'SHOWCASE'} paused={paused} onOver={next}/>
    <p className="rr-line">{note?<b className={note.good?'good':'bad'}>{note.text}</b>:<><span><b>{game.line.pts}</b> pts</span><span><b>{game.line.reb}</b> reb</span><span><b>{game.line.ast}</b> ast</span><span><b>{game.line.stl+game.line.blk}</b> stops</span><span>{game.role.name}</span></>}</p>
    {paused&&<PauseMenu onResume={()=>setPaused(false)}><button type="button" className="ui-btn ghost" onClick={()=>{setPaused(false);onChange(simRest(save,game));}}><FastForward size={18}/> Sim the rest</button><button type="button" className="ui-btn ghost" onClick={onLeave}>Leave and finish later</button></PauseMenu>}</>}

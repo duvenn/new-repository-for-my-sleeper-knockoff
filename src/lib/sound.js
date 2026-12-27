@@ -1,6 +1,29 @@
-// Every Courtside sound effect, made on the spot with Web Audio. No files, no downloads.
-const KEY='courtside-sound',BASE={on:true,volume:.6,intro:true};
+// Every sound effect in the app. They are real recordings, cut from free libraries (see public/sounds/CREDITS.md), kept
+// small and loaded after the first tap. If a file has not arrived yet, a simple stand-in is made on the spot, so nothing
+// ever waits on a download.
+const KEY='courtside-sound',BASE={on:true,volume:.6,intro:true},HOME='/sounds/',VERSION='1';
 let prefs=null,ctx=null,out=null,hiss=null,crowd=null;
+// name: [files, loudness, how much the pitch may wander]
+const FILES={
+ tap:['tap',.34],tab:['tab',.32],go:['go',.5],back:['back',.34],on:['on',.4],off:['off',.4],no:['no',.55],coin:['coin',.4],
+ bounce:[['bounce1','bounce2','bounce3'],.5,.05],squeak:[['squeak1','squeak2','squeak3'],.13,.12],pass:['pass',.24,.08],catch:['catch',.36,.08],swish:['swish',.8,.05],rim:['rim',.62,.07],dunk:['dunk',1],block:['block',.8,.05],steal:['steal',.6,.05],
+ perfect:['perfect',.42],cheer:['cheer',.62,.05],groan:['groan',.6,.05],buzzer:['buzzer',.5],whistle:['whistle',.4],win:['win',.9],lose:['lose',.8],
+ rip:['rip',.6],flip:['flip',.5,.06],rare:['rare',.6],galaxy:['galaxy',1],whoosh:['whoosh',.6,.06],boom:['boom',1],match:['match',.8],
+ kick:['kick',.9],tom:['tom',.8],snare:['snare',.55],crash:['crash',.5],roll:['roll',.55],crowd:['crowd',1],
+};
+const EARLY=['tap','tab','go','back','on','off','no','coin','boom','kick','snare','tom','crash','roll','cheer','whoosh'],loaded=new Map(),asked=new Map();
+const filesOf=name=>[].concat(FILES[name]?.[0]||[]);
+function fetchSound(file){
+ if(asked.has(file))return asked.get(file);
+ const job=fetch(HOME+file+'.mp3?v='+VERSION).then(answer=>{if(!answer.ok)throw new Error(String(answer.status));return answer.arrayBuffer();}).then(data=>new Promise((done,fail)=>{const p=ctx.decodeAudioData(data,done,fail);p?.catch?.(()=>{});})).then(buffer=>{loaded.set(file,buffer);return buffer;}).catch(()=>{window.setTimeout(()=>asked.delete(file),20000);return null;});
+ asked.set(file,job);return job;
+}
+export const loadSounds=(names=Object.keys(FILES))=>ctx?Promise.all(names.flatMap(filesOf).map(fetchSound)):Promise.resolve([]);
+// Plays a recording. Returns false when it is not here yet.
+function play(name,at,gain=1,rate=1,where=out){
+ const entry=FILES[name];if(!entry)return false;const ready=filesOf(name).filter(file=>loaded.has(file));if(!ready.length){filesOf(name).forEach(fetchSound);return false;}
+ const b=ctx.createBufferSource(),g=ctx.createGain(),wander=entry[2]||0;b.buffer=loaded.get(ready[Math.floor(Math.random()*ready.length)]);b.playbackRate.value=rate*(1+(Math.random()*2-1)*wander);g.gain.value=entry[1]*gain;b.connect(g).connect(where);b.start(at);return true;
+}
 export function soundPrefs(){if(prefs)return prefs;try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');prefs={on:saved.on!==false,volume:Number.isFinite(saved.volume)?Math.max(0,Math.min(1,saved.volume)):BASE.volume,intro:saved.intro!==false};}catch{prefs={...BASE};}return prefs;}
 export function setSoundPrefs(change){prefs={...soundPrefs(),...change};prefs.volume=Math.max(0,Math.min(1,Number(prefs.volume)||0));try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}if(out)out.gain.setTargetAtTime(prefs.on?prefs.volume:0,ctx.currentTime,.02);return prefs;}
 function audio(){
@@ -10,7 +33,8 @@ function audio(){
  return ctx;
 }
 // Browsers stay silent until the first tap. This wakes the sound up from inside one.
-export function unlockSound(){const c=audio();if(c&&c.state!=='running')c.resume?.().catch(()=>{});return c;}
+let warmed=false;
+export function unlockSound(){const c=audio();if(c&&c.state!=='running')c.resume?.().catch(()=>{});if(c&&!warmed&&soundPrefs().on){warmed=true;loadSounds(EARLY).then(()=>loadSounds());}return c;}
 export const soundReady=()=>Boolean(audio()&&ctx.state==='running');
 export const waitingForTap=()=>soundPrefs().on&&Boolean(audio())&&ctx.state!=='running'&&!globalThis.navigator?.userActivation?.hasBeenActive;
 
@@ -22,6 +46,7 @@ const boom=(t,v=1)=>{tone(t,120,30,.9,.8*v,'sine',.002);noise(t,.5,.4*v,'lowpass
 const cheer=(t,length=1.6,v=1)=>{noise(t,length,.2*v,'bandpass',900,1500,.7,length*.22);noise(t+.05,length*.9,.1*v,'bandpass',2100,2700,1.1,length*.3);};
 const horn=(t,notes,length,v=1)=>notes.forEach(f=>{tone(t,f,f*.995,length,.085*v,'sawtooth',.02);tone(t,f*1.005,f,length,.06*v,'square',.03);});
 const clap=(t,v=1)=>{noise(t,.05,.3*v,'bandpass',1700,1500,1.6);noise(t+.018,.13,.26*v,'bandpass',1900,1300,1.2);};
+// The stand-ins, only heard before the recordings have loaded.
 const PLAY={
  tap:t=>{tone(t,560,390,.045,.16,'triangle');noise(t,.014,.1,'highpass',3200);},
  tab:t=>{tone(t,470,690,.06,.15,'triangle');noise(t,.012,.06,'highpass',4000);},
@@ -49,13 +74,16 @@ const PLAY={
  match:t=>{horn(t,[440],.12);horn(t+.16,[440],.12);horn(t+.32,[587,740],.6,1.2);},
 };
 export const SOUND_NAMES=Object.keys(PLAY);
-export function sfx(name,delay=0){if(!soundPrefs().on||!PLAY[name]||!unlockSound()||ctx.state==='suspended'&&!globalThis.navigator?.userActivation?.isActive)return;try{PLAY[name](ctx.currentTime+.005+delay);}catch{}}
-// A quiet arena behind a game. Returns a function that fades it out.
+export function sfx(name,delay=0){if(!soundPrefs().on||!PLAY[name]||!unlockSound()||ctx.state==='suspended'&&!globalThis.navigator?.userActivation?.isActive)return;try{const at=ctx.currentTime+.005+delay;if(!play(name,at))PLAY[name](at);}catch{}}
+// The arena behind a game: a real crowd that never stops. Returns a function that fades it out, and `lift` makes the
+// building louder for a moment.
 export function crowdBed(){
- if(!soundPrefs().on||!unlockSound())return()=>{};stopCrowd();
- const b=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),sway=ctx.createOscillator(),depth=ctx.createGain();b.buffer=hiss;b.loop=true;f.type='bandpass';f.frequency.value=640;f.Q.value=.6;g.gain.value=0;g.gain.linearRampToValueAtTime(.034,ctx.currentTime+1.2);sway.frequency.value=.13;depth.gain.value=.011;sway.connect(depth).connect(g.gain);b.connect(f).connect(g).connect(out);b.start();sway.start();
- crowd={stop(){g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setTargetAtTime(0,ctx.currentTime,.25);b.stop(ctx.currentTime+1.5);sway.stop(ctx.currentTime+1.5);}};return stopCrowd;
+ if(!soundPrefs().on||!unlockSound())return()=>{};stopCrowd();const g=ctx.createGain();let b=null,gone=false;g.gain.value=0;g.connect(out);loadSounds(['bounce','squeak','swish','rim','pass','catch','dunk','block','steal','cheer','groan','buzzer','whistle','perfect']);
+ fetchSound('crowd').then(buffer=>{if(!buffer||gone)return;b=ctx.createBufferSource();b.buffer=buffer;b.loop=true;b.loopStart=.3;b.loopEnd=6.3;b.connect(g);b.start(0,.3);g.gain.linearRampToValueAtTime(.12,ctx.currentTime+1.4);});
+ const mine=crowd={lift(level=1){if(!b)return;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(.12+.2*level,now,.12);g.gain.setTargetAtTime(.12,now+1.1,.9);},stop(){gone=true;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.25);try{b?.stop(now+1.6);}catch{}}};
+ return()=>{if(crowd===mine)stopCrowd();else mine.stop();};
 }
+export const crowdLift=level=>{try{crowd?.lift(level);}catch{}};
 function stopCrowd(){try{crowd?.stop();}catch{}crowd=null;}
 
 // The openings. SLAM is when the title lands, the same moment as in Intro.jsx.
@@ -63,17 +91,17 @@ export function introSound(theme,slam,{music=false}={}){
  if(!soundPrefs().on||!unlockSound())return()=>{};
  const bus=ctx.createGain(),main=out;bus.gain.value=1;bus.connect(main);out=bus;
  try{
-  const t=ctx.currentTime+.03,hit=t+slam;
-  if(theme==='boot'){[.55,1.1,1.5].forEach((at,i)=>{thump(t+at,1.4-i*.3);tone(t+at,92,60,.3,.3);});}
-  else if(theme==='dev'){for(let i=0;i<13;i++)tone(t+i*.13,900+i*70,900+i*70,.03,.06,'square');noise(t,1.7,.08,'bandpass',500,3800,2,1.4);}
-  else if(theme==='mynba')for(let i=0;i<10;i++)noise(t+i*.17,.24,.1+i*.012,'bandpass',500+i*110,1700+i*180,1.4,.12);
-  else if(theme==='myteam')for(let i=0;i<11;i++){noise(t+.12+i*.17,.12,.15,'bandpass',900,3600,1.1);tone(t+.12+i*.17,440*Math.pow(1.0595,i*1.4),440*Math.pow(1.0595,i*1.4),.12,.05,'triangle');}
-  else if(theme==='mycareer'){for(let i=0;i<5;i++){thump(t+i*.42,.8);thump(t+i*.42+.14,.5);}cheer(t+.5,2.2,.7);}
-  else for(let i=0;i<9;i++){noise(t+i*.18,.06,.3,'bandpass',500,260,1);thump(t+i*.18,.7);}
-  noise(t+slam-1.25,1.25,.24,'bandpass',260,4200,.8,1.15);tone(t+slam-1.1,90,420,1.1,.09,'sawtooth',.9);
-  boom(hit,1.15);horn(hit,[196,294,392],1.5,1.15);cheer(hit+.1,2.6,1.1);
+  const t=ctx.currentTime+.03,hit=t+slam,real=(name,at,gain,rate,stand)=>{if(!play(name,at,gain,rate,bus))stand?.(at);};
+  if(theme==='boot'){[.55,1.1,1.5].forEach((at,i)=>real('tom',t+at,1.1-i*.2,1-i*.08,x=>thump(x,1.4-i*.3)));}
+  else if(theme==='dev'){for(let i=0;i<13;i++)real('tap',t+i*.13,.9,1+i*.05,x=>tone(x,900+i*70,900+i*70,.03,.06,'square'));}
+  else if(theme==='mynba')for(let i=0;i<10;i++)real('pass',t+i*.17,.9+i*.08,.8+i*.06,x=>noise(x,.24,.1,'bandpass',500+i*110,1700+i*180,1.4,.12));
+  else if(theme==='myteam')for(let i=0;i<11;i++)real('flip',t+.12+i*.17,1,.9+i*.04,x=>noise(x,.12,.15,'bandpass',900,3600,1.1));
+  else if(theme==='mycareer')for(let i=0;i<5;i++){real('bounce',t+i*.42,1.4,1,x=>thump(x,.8));real('bounce',t+i*.42+.2,.8,1,x=>thump(x,.5));}
+  else for(let i=0;i<9;i++)real('kick',t+i*.18,.5+i*.05,1,x=>thump(x,.7));
+  real('roll',hit-1.28,.9,1,x=>noise(x,1.25,.24,'bandpass',260,4200,.8,1.15));real('whoosh',hit-.5,.8,.9);
+  real('boom',hit,1,1,x=>boom(x,1.15));real('crash',hit,.9,1);real('cheer',hit+.1,1,1,x=>cheer(x,2.6,1.1));
   // A short drumline carries the title when none of the listener's own songs are playing.
-  if(!music){const beat=.4;for(let i=0;i<6;i++){const at=hit+.4+i*beat;(i%2?clap:thump)(at,.95);if(i%2===0)thump(at+beat*.62,.6);noise(at+beat*.5,.03,.07,'highpass',7000);}horn(hit+.4+beat*2,[220,330,440],.5,.8);horn(hit+.4+beat*4,[262,392,523],.9,.95);}
+  if(!music){const beat=.4;for(let i=0;i<6;i++){const at=hit+.5+i*beat;real(i%2?'snare':'kick',at,1,1,x=>(i%2?clap:thump)(x,.95));if(i%2===0)real('tom',at+beat*.62,.6,1.1,x=>thump(x,.6));}real('tom',hit+.5+beat*5.5,.8,.9);real('crash',hit+.5+beat*6,.7,1.05);real('kick',hit+.5+beat*6,1,1);}
  }catch{}finally{out=main;}
  return()=>{try{bus.gain.setTargetAtTime(0,ctx.currentTime,.12);window.setTimeout(()=>bus.disconnect(),900);}catch{}};
 }

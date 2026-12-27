@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {ArrowRight,FastForward,Gamepad2,ListOrdered,Pause,Play,BarChart3,Trophy,X} from 'lucide-react';
+import {ArrowRight,FastForward,Gamepad2,Tv,ListOrdered,Pause,Play,BarChart3,Trophy,X} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
@@ -45,7 +45,7 @@ function BoxScore({abbr,players,photoFor}){
  </table></div>;
 }
 
-export default function LiveGame({game,index,playing,speed,records={},photoFor=()=>null,onTogglePlay,onSpeed,onSkip,onClose,onTakeOver,when}){
+export default function LiveGame({game,index,playing,speed,records={},photoFor=()=>null,onTogglePlay,onSpeed,onSkip,onClose,onTakeOver,onCourt,when}){
  const plays=game.playByPlay||[],total=plays.length,final=index>=total;
  const [view,setView]=useState('box'),[boxTeam,setBoxTeam]=useState('home');
  const shown=useMemo(()=>plays.slice(0,index),[plays,index]);
@@ -102,6 +102,7 @@ export default function LiveGame({game,index,playing,speed,records={},photoFor=(
      </li>)}{!shown.length&&<li className="lg-feed-empty">Plays show up here as they happen.</li>}</ol>}
    </aside>
   </main>
+  {onCourt&&!final&&<div className="lg-court-row"><button type="button" className="lg-watch" onClick={onCourt}><Tv size={22}/><span><b>Watch it on the court</b><small>The players play the rest for real, and it counts</small></span></button></div>}
   {onTakeOver&&!final&&period>=4&&<button type="button" className="lg-take" data-sfx="whistle" onClick={onTakeOver}><Gamepad2 size={24}/><span><b>Take over</b><small>Finish this game yourself on the court</small></span></button>}
   <footer className="lg-controls">
    {total>0&&<div className="lg-progress" aria-hidden="true"><i style={{width:Math.min(100,index/total*100)+'%'}}/></div>}

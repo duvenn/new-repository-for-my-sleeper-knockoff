@@ -4,7 +4,7 @@ import {isCalm,runCanvas} from '../lib/motion.js';
 import {createScene,SCENES} from '../lib/packScenes.js';
 import {sfx} from '../lib/sound.js';
 
-const HEAT=['#ffffff','#cf9468','#c5cedb','#f2c75c','#62dfe8','#d18bff','#fff1a8'];
+const HEAT=['#ffffff','#cf9468','#c5cedb','#f2c75c','#3fdc8d','#5a97ff','#ff4d6a','#b48cff','#62dfe8','#ff77d6','#fff0b0'];
 const TEETH=26,zig=(from,to,base,size)=>Array.from({length:TEETH+1},(_,i)=>`${(from+(to-from)*i/TEETH).toFixed(2)}% ${(base+(i%2?size:-size)).toFixed(2)}%`);
 const LOWER=`polygon(${zig(0,100,13,.55).join(',')},100% 100%,0 100%)`;
 // You open it: drag across the top and it tears where your finger is. The pack, the tear and the light coming out of it
@@ -20,7 +20,7 @@ export function SealedPack({type,best,onOpen,go}){
    if(auto.current&&!state.current)torn.current=Math.min(1,torn.current+dt*(calm?9:1.7));
    const k=torn.current,idle=calm||grip.current?0:1;l.x+=((l.tx+Math.sin(now/900)*3.2*idle)-l.x)*Math.min(1,dt*9);l.y+=((l.ty+Math.sin(now/1250)*6*idle)-l.y)*Math.min(1,dt*9);
    el.style.setProperty('--rx',l.x.toFixed(2)+'deg');el.style.setProperty('--ry',l.y.toFixed(2)+'deg');el.style.setProperty('--sheen',(50+l.y*3.2).toFixed(1)+'%');el.style.setProperty('--tear',k.toFixed(4));
-   el.style.setProperty('--heat',HEAT[Math.min(best+1,Math.floor(k*7.4))]);
+   el.style.setProperty('--heat',HEAT[Math.min(best+1,Math.floor(k*11.4))]);
    const at=k*100;lid.style.clipPath=`polygon(0 0,${at}% 0,${zig(0,at,13,.55).reverse().join(',')})`;lid.style.transformOrigin=`${at}% 13%`;rest.style.clipPath=`polygon(${at}% 0,100% 0,${zig(at,100,13,.55).reverse().join(',')})`;
    if(k-ripped>.14){if(!ripped)sfx('rip');ripped=k;}
    if(k>=1)finish();

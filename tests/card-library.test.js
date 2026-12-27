@@ -1,0 +1,34 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {library} from './library.js';
+import {TYPES,franchiseOf,isRetired,seasonLabel,teamName,versionsOf} from '../src/lib/cardLibrary.js';
+import {RARITIES,RARITY_ORDER,rarityOf,sellCardValue} from '../src/lib/rarity.js';
+import {seasonTeams,CLASSICS,shuffleTeams} from '../src/lib/seasonTeams.js';import {PACK_TYPES,shelfOf,packStar} from '../src/lib/myteamRules.js';import {faceUrl} from '../src/lib/faces.js';
+const who=key=>library.people.get(key),best=key=>Math.max(...who(key).map(c=>c.ovr));
+test('ten rarities cover every rating once, and better ones sell for more',()=>{
+ assert.equal(RARITY_ORDER.length,10);let next=55;for(const name of RARITY_ORDER){assert.equal(RARITIES[name].min,next,name);next=RARITIES[name].max+1;}assert.equal(next,100);
+ for(let r=55;r<=99;r++)assert.ok(r>=RARITIES[rarityOf(r)].min&&r<=RARITIES[rarityOf(r)].max);assert.ok(RARITY_ORDER.every((name,i)=>!i||RARITIES[name].sell>RARITIES[RARITY_ORDER[i-1]].sell));assert.ok(sellCardValue(99)>sellCardValue(60));
+});
+test('every season of every player is its own card, with a team, a photo and a rarity that matches',()=>{
+ assert.ok(library.list.length>15000);assert.equal(library.byId.size,library.list.length,'no two cards share an id');
+ for(const card of library.list){assert.ok(card.ovr>=55&&card.ovr<=99);assert.equal(card.rarity,rarityOf(card.ovr));assert.ok(TYPES[card.type],card.type);assert.match(card.player.headshotUrl,/^https:\/\/(a\.espncdn\.com|cdn\.nba\.com)\//);assert.ok(['PG','SG','SF','PF','C'].includes(card.player.position));}
+});
+test('a player’s best season is his best card, and he only has one of them',()=>{
+ for(const cards of library.people.values()){const primes=cards.filter(c=>c.prime);assert.equal(primes.length,1,cards[0].player.name);assert.ok(cards.every(c=>c===primes[0]||c.ovr<primes[0].ovr),cards[0].player.name);}
+});
+test('active stars keep a card for right now that is lower than their prime',()=>{
+ const lebron=who('lebronjames'),now=lebron.find(c=>c.type==='CURRENT');assert.ok(now);assert.equal(best('lebronjames'),99);assert.ok(now.ovr<=93);assert.ok(lebron.length>=20);assert.ok(new Set(lebron.map(c=>c.player.team)).size>=3,'Cleveland, Miami and Los Angeles');
+ assert.equal(isRetired(library,now),false);assert.equal(isRetired(library,who('michaeljordan')[0]),true);
+});
+test('career role players never get above 89',()=>{for(const key of ['dannygreen','kylekorver','robertohorry','derekfisher','shanebattier','brucebowen','roberthorry'])if(who(key))assert.ok(best(key)<=89,key+' '+best(key));for(const key of ['michaeljordan','kobebryant','shaquilleoneal','stephencurry','timduncan'])assert.ok(best(key)>=97,key+' '+best(key));});
+test('old teams keep their names and still count for today’s franchise',()=>{
+ assert.equal(teamName('SEA'),'SuperSonics');assert.equal(franchiseOf('SEA'),'OKC');assert.equal(teamName('POR'),'Trail Blazers');assert.equal(seasonLabel(1996),'1995–96');assert.equal(seasonLabel(2000),'1999–00');
+ assert.ok(shelfOf(library,'teamokc').GALAXY.some(c=>c.player.team==='SEA'),'a Thunder pack has Sonics in it');assert.equal(versionsOf(library,who('kevingarnett')[0]).length,who('kevingarnett').length);
+});
+test('real teams from any season can take the floor',()=>{
+ const teams=seasonTeams(library);assert.ok(teams.size>800);for(const team of teams.values()){assert.equal(team.cards.length,5,team.key);assert.equal(new Set([...team.cards,...team.bench].map(c=>c.id)).size,5+team.bench.length,team.key);}
+ assert.ok(CLASSICS.filter(([a,b])=>teams.has(a)&&teams.has(b)).length>=8);assert.ok(teams.get('CHI-1996').cards.some(c=>c.player.name==='Michael Jordan'));const [a,b]=shuffleTeams(library);assert.notEqual(a.code,b.code);
+});
+test('every pack has somebody on the front, and never the same face twice in a row of the store',()=>{
+ const rows={};for(const pack of Object.values(PACK_TYPES)){const star=packStar(library,pack.id);assert.ok(star,pack.id);(rows[pack.group]??=[]).push(star.player.id);}for(const [group,faces] of Object.entries(rows))assert.equal(new Set(faces).size,faces.length,group);
+});
+test('photos come in a small size and a big one',()=>{const url='https://cdn.nba.com/headshots/nba/latest/1040x760/893.png';assert.match(faceUrl(url,260),/260x190\/893\.png$/);assert.equal(faceUrl(url,480),url);assert.match(faceUrl('https://a.espncdn.com/i/headshots/nba/players/full/1.png',260),/combiner.*w=260/);assert.equal(faceUrl(null),null);});

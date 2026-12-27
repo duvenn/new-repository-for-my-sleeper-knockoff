@@ -4,32 +4,31 @@ import Overlay from './Overlay.jsx';
 import RevealFX from './RevealFX.jsx';
 import {PlayerCard} from './MyTeamCards.jsx';
 import {PullScene,SealedPack} from './PackPull.jsx';
-import {sceneFor} from '../lib/packScenes.js';
-import {RARITY_ORDER,cardRating,sellCardValue} from '../lib/myteamRules.js';
+import {scenesFor} from '../lib/packScenes.js';
+import {RARITIES,RARITY_ORDER,cardRating,sellCardValue} from '../lib/myteamRules.js';
 import {TEAM_COLORS} from '../lib/teamColors.js';
-import {CODES,nick} from '../lib/gm/league.js';
+import {seasonLabel,teamName} from '../lib/cardLibrary.js';
 import {isCalm} from '../lib/motion.js';
 import {sfx} from '../lib/sound.js';
 
 const tierRank=card=>RARITY_ORDER.indexOf(card.rarity);
-const levelOf=card=>cardRating(card)>=99?5:tierRank(card);
-const TIER=['#cf9468','#c5cedb','#f2c75c','#62dfe8','#d18bff','#fff1a8'];
+const TIER=['#cf9468','#c5cedb','#f2c75c','#3fdc8d','#5a97ff','#ff4d6a','#b48cff','#62dfe8','#ff77d6','#fff0b0'],TOP=9;
 const light=hex=>{const n=parseInt(String(hex).slice(1,7),16)||0;return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>120;};
-const clues=card=>{const [main='#3b2a55',second='#ffffff']=TEAM_COLORS[card.player.team]||[];return {ovr:cardRating(card),team:card.player.team,nick:CODES.includes(card.player.team)?nick(card.player.team):card.player.team||'',position:card.player.position||'',main,trim:light(main)===light(second)?light(main)?'#16161d':'#ffffff':second,tier:TIER[levelOf(card)],legend:card.series==='legend'};};
-// sealed -> one card at a time, best card last -> summary. Bronze and Silver deal fast; from Gold up there is a scene first.
+const clues=card=>{const [main='#3b2a55',second='#ffffff']=TEAM_COLORS[card.player.team]||[];return {ovr:cardRating(card),team:card.player.team,nick:teamName(card.player.team)||'',position:card.player.position||'',main,trim:light(main)===light(second)?light(main)?'#16161d':'#ffffff':second,tier:TIER[tierRank(card)]};};
+// sealed -> one card at a time, best card last -> summary. Bronze and Silver deal fast; from Gold up each rarity has its own scene first.
 export default function PackOpening({session,photoFor,sellable,onSellDuplicates,onOpenAnother,onClose}){
  const cards=useMemo(()=>[...session.cards].sort((a,b)=>tierRank(a)-tierRank(b)||cardRating(a)-cardRating(b)),[session]);
  const [step,setStep]=useState(-1),[flipped,setFlipped]=useState(false),[go,setGo]=useState(false),[tossed,setTossed]=useState(null),shown=useRef(-1);
- const done=step>=cards.length,card=cards[step],scene=card&&!isCalm()?sceneFor(card,cardRating(card),tierRank(card)):null;
+ const scenes=useMemo(()=>scenesFor(cards,tierRank),[cards]),done=step>=cards.length,card=cards[step],scene=card&&!isCalm()?scenes[step]:null;
  useEffect(()=>{setStep(-1);setFlipped(false);setGo(false);setTossed(null);},[session.id]);
- useEffect(()=>{if(step<0||done)return;setFlipped(false);if(scene)return;const timer=window.setTimeout(()=>setFlipped(true),isCalm()?60:levelOf(cards[step])?430:300);return()=>window.clearTimeout(timer);},[step,done,cards]);
- useEffect(()=>{if(!flipped||!card||shown.current===session.id+step)return;shown.current=session.id+step;const level=levelOf(card);sfx(level>=4||scene==='film'?'galaxy':level===3?'rare':'flip');},[flipped]);
+ useEffect(()=>{if(step<0||done)return;setFlipped(false);if(scene)return;const timer=window.setTimeout(()=>setFlipped(true),isCalm()?60:tierRank(cards[step])>1?460:340);return()=>window.clearTimeout(timer);},[step,done,cards]);
+ useEffect(()=>{if(!flipped||!card||shown.current===session.id+step)return;shown.current=session.id+step;const level=tierRank(card);sfx(level>=8?'galaxy':level>=5?'rare':'flip');if(level===TOP)sfx('cheer',.25);},[flipped]);
  const rip=()=>setGo(true);
  const advance=()=>{if(step>=0&&!done&&!flipped){setFlipped(true);return;}if(card&&!isCalm()){setTossed({card,way:step%2?1:-1,key:step});window.setTimeout(()=>setTossed(old=>old?.key===step?null:old),420);}sfx('pass');setFlipped(false);setStep(value=>Math.min(cards.length,value+1));};
- const best=cards[cards.length-1],level=card?levelOf(card):0,topLevel=levelOf(best);
+ const best=cards[cards.length-1],level=card?tierRank(card):0,topLevel=tierRank(best);
  const duplicates=cards.filter(item=>item.isDuplicate&&sellable.has(item.id));
  const duplicateValue=duplicates.reduce((sum,item)=>sum+sellCardValue(cardRating(item)),0);
- return <Overlay className={'po-screen'+(card?' tier-'+card.rarity.toLowerCase():'')+(flipped?' flipped':'')+' level-'+(card?level:topLevel)+(scene?' sc-'+scene:'')} onClose={onClose} label={session.name+' opening'}>
+ return <Overlay className={'po-screen'+(card?' tier-'+card.rarity.toLowerCase():'')+(flipped?' flipped':'')+(scene?' sc-'+scene:'')} onClose={onClose} label={session.name+' opening'}>
   <header className="po-bar"><b>{session.name}</b><span>{done?cards.length+(cards.length===1?' card':' cards')+' added':step<0?cards.length+(cards.length===1?' card':' cards'):step+1+' of '+cards.length}</span><button type="button" onClick={onClose} aria-label="Close pack"><X size={18}/></button></header>
   {step<0&&<SealedPack key={session.id} type={session.packType} best={topLevel} go={go} onOpen={()=>{setFlipped(false);setStep(0);}}/>}
   {card&&<div className="po-reveal" onClick={advance}>
@@ -41,14 +40,13 @@ export default function PackOpening({session,photoFor,sellable,onSellDuplicates,
     <div className="po-face po-front" aria-hidden={!flipped}><PlayerCard card={card} photo={photoFor(card)} as="div"/></div>
    </div>
    {tossed&&<div className={'po-tossed'+(tossed.way>0?' right':'')} key={'toss-'+tossed.key} aria-hidden="true"><PlayerCard card={tossed.card} photo={photoFor(tossed.card)} as="div"/></div>}
-   {flipped&&level===5&&<div className="po-ninety" aria-hidden="true"><b>99</b></div>}
+   {flipped&&level===TOP&&<div className="po-ninety" aria-hidden="true"><b>{cardRating(card)}</b></div>}
    <p className="po-note" role="status">{flipped?(card.isDuplicate?'Duplicate, sells for '+sellCardValue(cardRating(card)).toLocaleString()+' credits':'New to your collection'):'\u00a0'}</p>
    <ol className="po-pips" aria-hidden="true">{cards.map((item,i)=><li key={item.id} className={i<step||(i===step&&flipped)?'tier-'+item.rarity.toLowerCase():''}/>)}</ol>
   </div>}
   {done&&<div className="po-summary">
-   <div className={'po-best tier-'+best.rarity.toLowerCase()}><small>Best pull</small><h2>{best.player.name}</h2><span>{cardRating(best)} OVR · {best.rarity}</span></div>
+   <div className={'po-best tier-'+best.rarity.toLowerCase()}><small>Best pull</small><h2>{best.player.name}</h2><span>{cardRating(best)} {RARITIES[best.rarity].name}, {seasonLabel(best.player.season)} {teamName(best.player.team)}</span></div>
    <div className="po-grid">{[...cards].reverse().map((item,i)=><div key={item.id} style={{'--i':i}}><PlayerCard card={item} photo={photoFor(item)} as="div" compact/>{item.isDuplicate&&<small>{sellable.has(item.id)?'Duplicate':'Sold'}</small>}</div>)}</div>
-   {session.missingGuarantee&&<p className="po-note">No player in the current pool reached the guaranteed tier, so you got the best one available.</p>}
   </div>}
   <footer className="po-actions">
    {step<0&&<button type="button" className="ui-btn" onClick={rip} disabled={go}><PackageOpen size={18}/> Open pack</button>}

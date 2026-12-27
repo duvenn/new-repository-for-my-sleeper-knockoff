@@ -38,7 +38,7 @@ export function unpack(s,a,next=null,u=0,since=0){
 // by the same delay the other player has (never more than a sixth of a second).
 const blank=()=>({x:0,y:0,shoot:false,sprint:false,fill:-1,remote:true});
 export function hostGame({sim,game,send,lead=3}){
- const seats={you:{in:blank(),queue:[]},cpu:{in:blank(),queue:[]}},id=Math.random().toString(36).slice(2,8),wire=[],sentAt=new Map();
+ const seats={you:{in:blank(),queue:[],ack:0},cpu:{in:blank(),queue:[],ack:0}},id=Math.random().toString(36).slice(2,8),wire=[],sentAt=new Map();
  let clock=0,heard=-99,sent=-9,started=false,wait=lead,done=0,lag=.05,n=0;
  const near=joinGame({game,seat:'you',send:m=>{if(m.k==='i')wire.push({at:clock+lag,m});}});
  const here=()=>clock-heard<QUIET,rest=()=>{for(const seat of Object.values(seats)){seat.queue.length=0;Object.assign(seat.in,blank());}};
@@ -57,9 +57,9 @@ export function hostGame({sim,game,send,lead=3}){
    if(sim.phase!=='over'){
     if(!here()){if(started){started=false;wait=2;}rest();}
     else if(!started){rest();wait-=dt;if(wait<=0)started=true;}
-    else{for(const seat of Object.values(seats)){if(seat.queue.length)take(seat.in,seat.queue.shift());while(seat.queue.length>5)take(seat.in,seat.queue.shift());}stepCourt(sim,dt,seats.you.in,seats.cpu.in);}
+    else{for(const seat of Object.values(seats)){const next=()=>{const m=seat.queue.shift();take(seat.in,m);seat.ack=[m.s,round(sim.t)];};if(seat.queue.length)next();while(seat.queue.length>5)next();}stepCourt(sim,dt,seats.you.in,seats.cpu.in);}
    }else done+=dt;
-   if(done<6&&clock-sent>=(started?SEND_EVERY:.25)){sent=clock;sentAt.set(++n,clock);sentAt.delete(n-60);const m={...pack(sim,{g:id,n,w:started?0:here()?round(max(.01,wait)):-1,...(n%24===0?{st:statRows(sim)}:{})}),f0:'host'};send(m);wire.push({at:clock+lag,m});}
+   if(done<6&&clock-sent>=(started?SEND_EVERY:.25)){sent=clock;sentAt.set(++n,clock);sentAt.delete(n-60);const m={...pack(sim,{g:id,n,ak:[seats.you.ack,seats.cpu.ack],w:started?0:here()?round(max(.01,wait)):-1,...(n%24===0?{st:statRows(sim)}:{})}),f0:'host'};send(m);wire.push({at:clock+lag,m});}
    for(let i=0;i<wire.length;)if(wire[i].at<=clock){const {m}=wire.splice(i,1)[0];if(m.f0==='host')near.receive(m);else seats.you.queue.push(m);}else i++;
    near.step(dt,input);
   },
@@ -68,9 +68,9 @@ export function hostGame({sim,game,send,lead=3}){
 
 // ---- the other player, and anyone watching ----
 export function joinGame({game:s,send,seat='cpu',watch=false}){
- const buffer=[],waiting=[],lead={x:0,y:0},ctrl=seat==='you'?'ctrl':'ctrl2';
- let clock=0,play=null,from=null,next=0,last=-99,said=-9,hello=-9,newest=null,offering=false,offers=0,was={x:0,y:0,h:0,r:0},taps=[],meter=null,held=false,me=null,w=-1;
- const speak=(input,fill)=>{const m={k:'i',f0:'guest',x:round(input.x||0),y:round(input.y||0),h:held?1:0,r:input.sprint?1:0,n:newest?.n,q:round(clock-last)};if(fill!==undefined)m.f=round(fill);if(taps.length)m.a=taps;taps=[];was=m;said=clock;send(m);};
+ const buffer=[],waiting=[],lead={x:0,y:0,old:null},path=[],spoke=new Map(),ctrl=seat==='you'?'ctrl':'ctrl2';
+ let clock=0,play=null,from=null,next=0,last=-99,said=-9,hello=-9,newest=null,offering=false,offers=0,was={x:0,y:0,h:0,r:0},taps=[],meter=null,held=false,me=null,w=-1,seq=0,acked=0,answer=null,late=.24,trust=1,pv={x:0,y:0};
+ const speak=(input,fill)=>{const m={k:'i',f0:'guest',s:++seq,x:round(input.x||0),y:round(input.y||0),h:held?1:0,r:input.sprint?1:0,n:newest?.n,q:round(clock-last)};if(fill!==undefined)m.f=round(fill);if(taps.length)m.a=taps;taps=[];was=m;said=clock;spoke.set(seq,clock);spoke.delete(seq-40);send(m);};
  return {
   host:false,lead:watch?null:lead,
   get status(){return s.phase==='over'?{kind:'over'}:clock-last>1.6?{kind:'wait',seconds:clock-max(0,last)}:w>0?{kind:'count',n:Math.ceil(w)}:w<0?{kind:'hold'}:{kind:'live'};},
@@ -81,6 +81,7 @@ export function joinGame({game:s,send,seat='cpu',watch=false}){
    last=clock;w=m.w;if(m.g!==from){from=m.g;buffer.length=0;waiting.length=0;next=newest?0:m.ei+m.e.length;play=null;}
    if(buffer.length&&m.t<buffer.at(-1).t)return;newest=m;if(buffer.at(-1)?.t===m.t)buffer[buffer.length-1]=m;else buffer.push(m);if(buffer.length>30)buffer.shift();
    m.e.forEach((event,i)=>{if(m.ei+i>=next){waiting.push(event);next=m.ei+i+1;}});
+   const ack=m.ak?.[seat==='you'?0:1];if(!watch&&Array.isArray(ack)&&ack[0]>acked&&!answer){acked=ack[0];answer={sent:spoke.get(acked),t:ack[1]};}
    if(m.st)s.lateStats=m.st;if(Array.isArray(m.m))s.mods=new Set(m.m);
   },
   step(dt,input){
@@ -94,7 +95,8 @@ export function joinGame({game:s,send,seat='cpu',watch=false}){
     if(s.phase==='over')putStats(s,s.lateStats);
    }
    if(watch||s.phase==='over'){for(const key of TAPS)input[key]=false;return;}
-   const p=s.P[s[ctrl]];if(p!==me){me=p;lead.x=lead.y=0;}
+   const p=s.P[s[ctrl]];if(p!==me){if(me)lead.old={id:me.id,x:lead.x,y:lead.y};me=p;lead.x=lead.y=0;path.length=0;pv.x=p.vx*facing(s,seat);pv.y=p.vy*facing(s,seat);trust=1;}
+   if(lead.old){const f=exp(-dt*9);lead.old.x*=f;lead.old.y*=f;if(hypot(lead.old.x,lead.old.y)<.05)lead.old=null;}
    for(const key of TAPS)if(input[key]){taps.push([key,input[key]]);input[key]=false;}
    // Shooting: the meter you see is the one that counts.
    const pressed=Boolean(input.shoot);let fill;
@@ -106,10 +108,15 @@ export function joinGame({game:s,send,seat='cpu',watch=false}){
    if(meter)meter.p.shot={kind:'jump',t:meter.t,dur:meter.dur,by:seat};
    else if(p.shot?.kind==='jump'&&p.shot.by===seat)p.shot=null;
    if(clock-said>.4||taps.length||((Math.abs(was.x-(input.x||0))+Math.abs(was.y-(input.y||0))>.08||was.r!==(input.sprint?1:0))&&clock-said>.065))speak(input);
-   // Your own player moves the moment you push the stick, and settles onto the real spot as the answer comes back.
-   const stick=hypot(input.x||0,input.y||0),free=w===0&&(s.phase==='live'||s.phase==='inbound')&&!p.shot&&p.stun<=0,k=facing(s,seat),top=topOf(s,p)*(input.sprint&&p.en>14?1.17:1)/max(1,stick),fade=exp(-dt*(free?3.4:9));
-   if(free&&stick>.12){lead.x+=((input.x||0)*top-p.vx*k)*dt;lead.y+=((input.y||0)*top-p.vy*k)*dt;}else if(free){lead.x-=p.vx*k*dt*.5;lead.y-=p.vy*k*dt*.5;}
-   lead.x*=fade;lead.y*=fade;const far=hypot(lead.x,lead.y);if(far>2.6){lead.x*=2.6/far;lead.y*=2.6/far;}
+   // Your own player moves the moment you push the stick and stops the moment you let go. The picture shows what you did
+   // `late` seconds ago (measured, not guessed), so the only thing to add is what you have done since. When a defender
+   // is holding you up the picture moves less than you asked for, and `trust` takes that much off.
+   if(answer&&play>=answer.t){if(answer.sent!==undefined)late=lerp(late,clamp(clock-(play-answer.t)-answer.sent,.02,.6),.2);answer=null;}
+   const stick=hypot(input.x||0,input.y||0),free=w===0&&['live','inbound','dead'].includes(s.phase)&&!p.shot&&p.stun<=0,k=facing(s,seat),top=topOf(s,p)*(input.sprint&&p.en>14?1.17:1)/max(1,stick),go=free&&stick>.12?top:0;
+   const ax=(input.x||0)*go-pv.x,ay=(input.y||0)*go-pv.y,a=hypot(ax,ay),lim=(go?46:58)*dt;pv.x+=a>lim?ax/a*lim:ax;pv.y+=a>lim?ay/a*lim:ay;path.push({at:clock,x:pv.x*dt,y:pv.y*dt,vx:pv.x,vy:pv.y});while(path.length&&path[0].at<clock-.7)path.shift();
+   let sx=0,sy=0,then=null;for(const q of path){if(q.at<=clock-late)then=q;else{sx+=q.x;sy+=q.y;}}const speed=then?hypot(then.vx,then.vy):0;
+   trust=speed>5?lerp(trust,clamp((p.vx*k*then.vx+p.vy*k*then.vy)/(speed*speed),0,1),min(1,dt*9)):lerp(trust,1,min(1,dt*3));
+   const far=hypot(sx,sy)*trust,cut=far>4?4/far:1,near=min(1,dt*22);lead.x+=(sx*trust*cut-lead.x)*near;lead.y+=(sy*trust*cut-lead.y)*near;
   },
  };
 }

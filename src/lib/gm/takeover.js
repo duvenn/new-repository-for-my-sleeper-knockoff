@@ -1,19 +1,27 @@
-// Hands the end of a simulated game to the live court, then folds what happened back into the box score.
+// Moves a franchise game onto the live court, from any moment of it, then turns what happened there back into the box
+// score. The real clock, the real five on the floor, the real bench and the minutes the coach planned all come along.
 import {boxAt,pickStarters} from './game.js';
-import {SKILLS,healthy} from './people.js';
+import {SKILLS,healthy,rate} from './people.js';
+import {everyLine} from '../court.js';
 const SHARP={rookie:.22,pro:.48,allstar:.7,hof:.9};
-const card=p=>({id:p.id,ovr:p.overall,photo:p.headshotUrl,skills:Object.fromEntries(SKILLS.map((key,i)=>[key,p.skills[i]])),player:{id:p.id,name:p.name,position:p.position,team:p.team,number:p.number}});
+export const FRANCHISE_RATE=1.75;
+const card=(p,share,mins)=>({id:p.id,ovr:p.overall,photo:p.headshotUrl,share,mins,use:rate(p,'use')*100,skills:Object.fromEntries(SKILLS.map((key,i)=>[key,p.skills[i]])),player:{id:p.id,name:p.name,position:p.position,team:p.team,number:p.number}});
 export function takeoverSetup(state,game,index){
- const me=state.franchise,home=game.home===me,box=boxAt(game,index),play=box.play,secs=play?Number(play.clock.slice(0,2))*60+Number(play.clock.slice(3)):720,five=side=>{const ids=play?.five?.[side==='home'?1:0]||[],code=side==='home'?game.home:game.away,list=ids.map(id=>state.people[id]).filter(p=>p&&healthy(p));return list.length===5?pickStarters(list):pickStarters(Object.values(state.people).filter(p=>p.team===code&&healthy(p)));};
- const mine=five(home?'home':'away'),theirs=five(home?'away':'home'),score={you:home?box.home:box.away,cpu:home?box.away:box.home};
- return {me,foe:home?game.away:game.home,home:game.home,mineIsHome:home,index,score,target:Math.max(score.you,score.cpu)+Math.max(5,Math.min(13,Math.round(secs/60)+4)),you:mine.map(card),cpu:theirs.map(card),energy:[...mine,...theirs].map(p=>Math.max(55,100-p.fatigue*.45)),sharp:SHARP[state.rules?.difficulty]??.48,left:play?(4-Math.min(4,play.quarter))*12+secs/60:12};
+ const me=state.franchise,home=game.home===me||game.away!==me,box=boxAt(game,index),play=box.play,secs=play?Number(play.clock.slice(0,2))*60+Number(play.clock.slice(3)):720,q=play?.quarter||1,played=q>4?48*60+(q-5)*300+300-secs:(q-1)*720+720-secs,part=Math.min(1,played/(48*60));
+ const side=key=>{const lines=(key==='home'?game.homePlayers:game.awayPlayers).filter(l=>l.minutes>0),plan=new Map(lines.map(l=>[l.id,l.minutes])),people=lines.map(l=>state.people[l.id]).filter(p=>p&&healthy(p)),ids=play?.five?.[key==='home'?1:0]||[],on=ids.map(id=>state.people[id]).filter(p=>p&&healthy(p)),five=on.length===5?[...on].sort((a,b)=>['PG','SG','SF','PF','C'].indexOf(a.position)-['PG','SG','SF','PF','C'].indexOf(b.position)):pickStarters(people),make=p=>card(p,Math.min(.88,(plan.get(p.id)||6)/48),(plan.get(p.id)||0)*part*60);return {five:five.map(make),bench:people.filter(p=>!five.includes(p)).map(make),tired:five.map(p=>Math.max(55,100-p.fatigue*.45))};};
+ const mine=side(home?'home':'away'),theirs=side(home?'away':'home'),before=key=>{const out=Array(Math.max(4,q)).fill(0);for(const p of (game.playByPlay||[]).slice(0,index))if(p.team===key)out[p.quarter-1]+=p.points;return out;};
+ return {me:home?game.home:game.away,foe:home?game.away:game.home,home:game.home,mineIsHome:home,index,score:{you:home?box.home:box.away,cpu:home?box.away:box.home},you:mine.five,cpu:theirs.five,bench:{you:mine.bench,cpu:theirs.bench},energy:[...mine.tired,...theirs.tired],sharp:SHARP[state.rules?.difficulty]??.48,
+  timed:{quarters:4,length:720,ot:300,rate:FRANCHISE_RATE,q,left:Math.max(1,secs),outs:q>=4?3:6},lines:{you:before(home?'home':'away'),cpu:before(home?'away':'home')}};
 }
+// Puts the game where the sim left it.
+export function startTakeover(court,setup){court.score={...setup.score};court.time.lines={you:[...setup.lines.you],cpu:[...setup.lines.cpu]};court.P.forEach((p,i)=>{p.en=setup.energy[i];});}
 export function finishTakeover(game,setup,court){
- const {rows}=boxAt(game,setup.index),made=[...setup.you,...setup.cpu],extra=new Map(made.map((c,i)=>[c.id,court.stats[i]])),tries=new Map();for(const e of court.events)if(e.kind==='shot'&&e.zone==='three')tries.set(made[e.p].id,(tries.get(made[e.p].id)||0)+1);
- const share=Math.max(0,1-setup.left/48),known=new Set([...game.homePlayers,...game.awayPlayers].map(p=>p.id));
- const line=l=>{const b=rows.get(l.id),x=extra.get(l.id),out={...l,...b,minutes:Math.max(x?1:0,Math.round(l.minutes*share+(x?setup.left:0)))};if(x){out.pts+=x.pts;out.fgm+=x.made;out.fga+=x.shots;out.threes+=x.threes;out.threeAtt+=Math.max(x.threes,tries.get(l.id)||0);out.reb+=x.reb;out.ast+=x.ast;out.stl+=x.stl;out.blk+=x.blk;out.tov+=x.tov;}return out;};
- const late=made.filter(c=>!known.has(c.id)).map(c=>({home:(c.player.team===game.home),line:{id:c.id,name:c.player.name,position:c.player.position,overall:c.ovr,minutes:Math.max(1,Math.round(setup.left)),pts:extra.get(c.id).pts,fgm:extra.get(c.id).made,fga:extra.get(c.id).shots,threes:extra.get(c.id).threes,threeAtt:tries.get(c.id)||extra.get(c.id).threes,ftm:0,fta:0,reb:extra.get(c.id).reb,ast:extra.get(c.id).ast,stl:extra.get(c.id).stl,blk:extra.get(c.id).blk,tov:extra.get(c.id).tov,pm:0}}));
- const homePlayers=[...game.homePlayers.map(line),...late.filter(x=>x.home).map(x=>x.line)],awayPlayers=[...game.awayPlayers.map(line),...late.filter(x=>!x.home).map(x=>x.line)],homeScore=setup.mineIsHome?court.score.you:court.score.cpu,awayScore=setup.mineIsHome?court.score.cpu:court.score.you;
- const quarters=side=>{const q=[0,0,0,0];for(const p of game.playByPlay.slice(0,setup.index))if(p.team===side)q[Math.min(3,p.quarter-1)]+=p.points;const total=side==='home'?homeScore:awayScore;q[3]=total-q[0]-q[1]-q[2];return q;};
- return {...game,homeScore,awayScore,homePlayers,awayPlayers,quarterScores:{home:quarters('home'),away:quarters('away')},playByPlay:game.playByPlay.slice(0,setup.index),takeover:true};
+ const {rows}=boxAt(game,setup.index),all=everyLine(court),extra=new Map(all.map(l=>[l.card.id,l])),tries=new Map(),names=new Map(all.map(l=>[l.card.player.name,l.card.id]));
+ // Who was on the floor changes, so threes that missed are counted from each player's own misses.
+ for(const e of court.events)if(e.kind==='shot'&&e.zone==='three'&&e.who)tries.set(names.get(e.who),(tries.get(names.get(e.who))||0)+1);
+ const add=(out,x,id)=>{out.pts+=x.pts;out.fgm+=x.made;out.fga+=x.shots;out.threes+=x.threes;out.threeAtt+=Math.max(x.threes,tries.get(id)||0);out.reb+=x.reb;out.ast+=x.ast;out.stl+=x.stl;out.blk+=x.blk;out.tov+=x.tov;return out;},known=new Set([...game.homePlayers,...game.awayPlayers].map(p=>p.id));
+ const line=l=>{const x=extra.get(l.id),out={...l,...rows.get(l.id)};if(x){add(out,x.row,l.id);out.minutes=Math.max(x.row.shots||x.mins>30?1:0,Math.round(x.mins/60));}return out;};
+ const zero={fgm:0,fga:0,threes:0,threeAtt:0,ftm:0,fta:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,pm:0},late=all.filter(l=>!known.has(l.card.id)&&l.mins>0).map(l=>({home:l.card.player.team===game.home,line:add({id:l.card.id,name:l.card.player.name,position:l.card.player.position,overall:l.card.ovr,minutes:Math.max(1,Math.round(l.mins/60)),...zero},l.row,l.card.id)}));
+ const mine=setup.mineIsHome?'home':'away',home=mine==='home'?'you':'cpu',away=home==='you'?'cpu':'you';
+ return {...game,homeScore:court.score[home],awayScore:court.score[away],homePlayers:[...game.homePlayers.map(line),...late.filter(x=>x.home).map(x=>x.line)],awayPlayers:[...game.awayPlayers.map(line),...late.filter(x=>!x.home).map(x=>x.line)],quarterScores:{home:[...court.time.lines[home]],away:[...court.time.lines[away]]},playByPlay:game.playByPlay.slice(0,setup.index),takeover:true};
 }
