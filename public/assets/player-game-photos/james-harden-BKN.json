@@ -1,0 +1,28 @@
+{
+  "player": "James Harden",
+  "jerseyTeam": "Brooklyn Nets",
+  "teamCode": "BKN",
+  "filename": "james-harden-BKN.jpg",
+  "photographer": "Erik Drost",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "sourceLink": "https://commons.wikimedia.org/wiki/File:James_Harden_-_51831879443_(cropped).jpg",
+  "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ab/James_Harden_-_51831879443_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "sourceFileTitle": "James Harden - 51831879443 (cropped).jpg",
+  "sourceDescription": "James Harden, Nets @ Cavs, 17 January 2022",
+  "sourceEvidence": "Nets at Cavaliers, 2022; Harden in Nets uniform; Erik Drost; CC BY 2.0",
+  "sourceDimensions": {
+    "width": 2539,
+    "height": 3757
+  },
+  "downloadedBytes": 6623664,
+  "changesMade": false,
+  "reviewStatus": "needs_visual_review",
+  "reviewChecklist": {
+    "correctPlayer": null,
+    "faceClearlyVisible": null,
+    "jerseyAndTeamClearlyVisible": null,
+    "playerProminentInFrame": null
+  },
+  "note": "License and attribution were checked automatically from Commons metadata. Visual composition and jersey identity still require human review before app use."
+}

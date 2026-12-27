@@ -1,0 +1,28 @@
+{
+  "player": "Anthony Davis",
+  "jerseyTeam": "Los Angeles Lakers",
+  "teamCode": "LAL",
+  "filename": "anthony-davis-LAL.jpg",
+  "photographer": "Erik Drost",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "sourceLink": "https://commons.wikimedia.org/wiki/File:Anthony_Davis_-_53368614509.jpg",
+  "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Anthony_Davis_-_53368614509.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "sourceFileTitle": "Anthony Davis - 53368614509.jpg",
+  "sourceDescription": "davis with lakers",
+  "sourceEvidence": "Lakers game, 2023; Erik Drost; CC BY 2.0",
+  "sourceDimensions": {
+    "width": 8256,
+    "height": 5504
+  },
+  "downloadedBytes": 31784518,
+  "changesMade": false,
+  "reviewStatus": "needs_visual_review",
+  "reviewChecklist": {
+    "correctPlayer": null,
+    "faceClearlyVisible": null,
+    "jerseyAndTeamClearlyVisible": null,
+    "playerProminentInFrame": null
+  },
+  "note": "License and attribution were checked automatically from Commons metadata. Visual composition and jersey identity still require human review before app use."
+}

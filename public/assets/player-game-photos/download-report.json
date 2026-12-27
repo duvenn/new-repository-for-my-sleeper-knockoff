@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T19:21:07.303Z",
+  "generatedAt": "2026-12-27T19:21:51.837Z",
   "totalStars": 25,
   "candidates": 16,
   "downloaded": [
@@ -22,6 +22,33 @@
       "sourceLink": "https://commons.wikimedia.org/wiki/File:Lebron_James_(8293628280).jpg"
     },
     {
+      "player": "LeBron James",
+      "team": "LAL",
+      "file": "lebron-james-LAL.jpg",
+      "bytes": 3986268,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:LeBron_James,_25_November_2023_01_(cropped).jpg"
+    },
+    {
+      "player": "Kevin Durant",
+      "team": "OKC",
+      "file": "kevin-durant-OKC.jpg",
+      "bytes": 2854304,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Kevin_Durant_confronts_LeBron_James_(2015).jpg"
+    },
+    {
+      "player": "Giannis Antetokounmpo",
+      "team": "MIL",
+      "file": "giannis-antetokounmpo-MIL.jpg",
+      "bytes": 705731,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Giannis_Antetokoummpo_(31669417562).jpg"
+    },
+    {
       "player": "Luka Doncic",
       "team": "DAL",
       "file": "luka-doncic-DAL.jpg",
@@ -29,94 +56,105 @@
       "license": "CC BY 2.0",
       "photographer": "Erik Drost",
       "sourceLink": "https://commons.wikimedia.org/wiki/File:Luka_Don%C4%8Di%C4%87_2021.jpg"
-    }
-  ],
-  "skipped": [],
-  "errors": [
-    {
-      "player": "LeBron James",
-      "team": "LAL",
-      "fileTitle": "LeBron James, 25 November 2023 01 (cropped).jpg",
-      "error": "Image download returned HTTP 429"
-    },
-    {
-      "player": "Kevin Durant",
-      "team": "OKC",
-      "fileTitle": "Kevin Durant confronts LeBron James (2015).jpg",
-      "error": "Image download returned HTTP 429"
-    },
-    {
-      "player": "Giannis Antetokounmpo",
-      "team": "MIL",
-      "fileTitle": "Giannis Antetokoummpo (31669417562).jpg",
-      "error": "Image download returned HTTP 429"
     },
     {
       "player": "Kyrie Irving",
       "team": "CLE",
-      "fileTitle": "KyrieIrving.jpg",
-      "error": "Image download returned HTTP 429"
+      "file": "kyrie-irving-CLE.jpg",
+      "bytes": 1600191,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost from United States",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg"
     },
     {
       "player": "Kyrie Irving",
       "team": "BKN",
-      "fileTitle": "Kyrie Irving (51832460480).jpg",
-      "error": "Image download returned HTTP 429"
+      "file": "kyrie-irving-BKN.jpg",
+      "bytes": 23862401,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_(51832460480).jpg"
     },
     {
       "player": "James Harden",
       "team": "BKN",
-      "fileTitle": "James Harden - 51831879443 (cropped).jpg",
-      "error": "Image download returned HTTP 429"
+      "file": "james-harden-BKN.jpg",
+      "bytes": 6623664,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:James_Harden_-_51831879443_(cropped).jpg"
     },
     {
       "player": "Damian Lillard",
       "team": "POR",
-      "fileTitle": "Damian Lillard (51658705299).jpg",
-      "error": "Image download returned HTTP 429"
+      "file": "damian-lillard-POR.jpg",
+      "bytes": 9853916,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Damian_Lillard_(51658705299).jpg"
     },
     {
       "player": "Kawhi Leonard",
       "team": "SAS",
-      "fileTitle": "Kawhi Leonard Dunk (33179280005).jpg",
-      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AKawhi+Leonard+Dunk+%2833179280005%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+      "file": "kawhi-leonard-SAS.jpg",
+      "bytes": 6705863,
+      "license": "CC BY 2.0",
+      "photographer": "Jose Garcia from Orlando FL, USA",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Kawhi_Leonard_Dunk_(33179280005).jpg"
     },
     {
       "player": "Paul George",
       "team": "IND",
-      "fileTitle": "Paul George (32582318330).jpg",
-      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3APaul+George+%2832582318330%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+      "file": "paul-george-IND.jpg",
+      "bytes": 1604333,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Paul_George_(32582318330).jpg"
     },
     {
       "player": "Ja Morant",
       "team": "MEM",
-      "fileTitle": "Ja Morant (51814444505).jpg",
-      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AJa+Morant+%2851814444505%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+      "file": "ja-morant-MEM.jpg",
+      "bytes": 25757790,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Ja_Morant_(51814444505).jpg"
     },
     {
       "player": "Anthony Davis",
       "team": "LAL",
-      "fileTitle": "Anthony Davis - 53368614509.jpg",
-      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AAnthony+Davis+-+53368614509.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+      "file": "anthony-davis-LAL.jpg",
+      "bytes": 31784518,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Anthony_Davis_-_53368614509.jpg"
     },
     {
       "player": "Jayson Tatum",
       "team": "BOS",
-      "fileTitle": "Jayson Tatum (cropped).jpg",
-      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3AJayson+Tatum+%28cropped%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+      "file": "jayson-tatum-BOS.jpg",
+      "bytes": 1281187,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Jayson_Tatum_(cropped).jpg"
     },
     {
       "player": "Donovan Mitchell",
       "team": "CLE",
-      "fileTitle": "Donovan Mitchell (53368718915).jpg",
-      "error": "HTTP 429 for https://commons.wikimedia.org/w/api.php?action=query&titles=File%3ADonovan+Mitchell+%2853368718915%29.jpg&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&format=json&formatversion=2"
+      "file": "donovan-mitchell-CLE.jpg",
+      "bytes": 21570174,
+      "license": "CC BY 2.0",
+      "photographer": "Erik Drost",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_(53368718915).jpg"
     }
   ],
+  "skipped": [],
+  "errors": [],
   "summary": {
-    "downloaded": 3,
+    "downloaded": 16,
     "skipped": 0,
-    "errors": 13,
-    "pendingVisualReview": 3,
-    "starsWithAtLeastOneCandidate": 2
+    "errors": 0,
+    "pendingVisualReview": 16,
+    "starsWithAtLeastOneCandidate": 13
   }
 }

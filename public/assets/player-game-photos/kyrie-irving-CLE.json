@@ -1,0 +1,28 @@
+{
+  "player": "Kyrie Irving",
+  "jerseyTeam": "Cleveland Cavaliers",
+  "teamCode": "CLE",
+  "filename": "kyrie-irving-CLE.jpg",
+  "photographer": "Erik Drost from United States",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "sourceLink": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
+  "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fa/KyrieIrving.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "sourceFileTitle": "KyrieIrving.jpg",
+  "sourceDescription": "Kyrie Irving vs Dallas Mavericks",
+  "sourceEvidence": "Cavaliers vs Mavericks, 2012; Erik Drost; CC BY 2.0",
+  "sourceDimensions": {
+    "width": 1597,
+    "height": 1669
+  },
+  "downloadedBytes": 1600191,
+  "changesMade": false,
+  "reviewStatus": "needs_visual_review",
+  "reviewChecklist": {
+    "correctPlayer": null,
+    "faceClearlyVisible": null,
+    "jerseyAndTeamClearlyVisible": null,
+    "playerProminentInFrame": null
+  },
+  "note": "License and attribution were checked automatically from Commons metadata. Visual composition and jersey identity still require human review before app use."
+}
