@@ -2,7 +2,7 @@
   "updatedAt": "2026-12-27",
   "targetInventory": "historical-team-photo-targets.json",
   "targetsTotal": 69,
-  "leadsFound": 64,
+  "leadsFound": 76,
   "selectionRule": "Candidate leads are not final selections until visually checked at card size. Face and team jersey must both be clear; waist-up or closer; no obstruction.",
   "rightsFiltering": "Not used to exclude visually suitable leads per user instruction.",
   "leads": [
@@ -549,7 +549,107 @@
       "url": "https://www.gettyimages.com/",
       "note": "Image search surfaced Nov 16, 2014 close-up at Madison Square Garden in white Knicks #7 jersey; exact page still needs resolution.",
       "stage": "lead-needs-exact-page"
+    },
+    {
+      "player": "Paul George",
+      "team": "Clippers",
+      "source": "Inquirer Sports",
+      "url": "https://sports.inquirer.net/456570/nba-paul-george-clippers-rally-from-25-down-to-top-jazz",
+      "imageUrl": "https://sports.inquirer.net/files/2022/03/2022-03-30T053709Z_1_LYNXNPEI2T074_RTROPTP_4_BASKETBALL-NBA-LAC-UTA-scaled.jpg",
+      "note": "Close-up in blue Clippers No. 13 jersey, face visible, leaning forward after 34-point comeback vs Jazz.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Paul George",
+      "team": "Clippers",
+      "source": "Getty Images / NBAE",
+      "url": "https://www.gettyimages.com.au/detail/news-photo/paul-george-of-the-la-clippers-looks-on-during-the-game-news-photo/1232975363",
+      "note": "March 27, 2021 Clippers vs 76ers in-game vertical image; exact caption and team verified.",
+      "stage": "alternate"
+    },
+    {
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "source": "Wikimedia Commons / Flickr",
+      "url": "https://commons.wikimedia.org/wiki/File:Chris_Paul_floater_20131118_Clippers_v_Grizzles.jpg",
+      "note": "2013 Clippers game floater; source preview from Flickr by versecg, full-resolution original 9600×14400. Inspect face/jersey visibility and crop.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "source": "Wikimedia Commons / Flickr",
+      "url": "https://commons.wikimedia.org/wiki/File:ChrisPaul.jpg",
+      "note": "Clippers at Wizards, Dec 14, 2013; source photo by Keith Allison, close original 2208×1884. Alternate image.",
+      "stage": "alternate"
+    },
+    {
+      "player": "Allen Iverson",
+      "team": "76ers",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.com.au/detail/news-photo/this-is-a-close-up-of-guard-allen-iverson-of-the-news-photo/72284762",
+      "note": "Jan 22, 2002 in-game close-up of Iverson in Philadelphia 76ers No. 3 jersey; caption explicitly says close-up.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Allen Iverson",
+      "team": "Nuggets",
+      "source": "Denver Public Library Digital Collections",
+      "url": "https://digital.denverlibrary.org/nodes/view/1008913",
+      "note": "Dec 30, 2007 first-half action. Iverson in Nuggets uniform going to basket past Warriors defenders; check whether face remains unobstructed in original.",
+      "stage": "candidate-needs-face-check"
+    },
+    {
+      "player": "Steve Nash",
+      "team": "Suns",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.co.uk/detail/news-photo/steve-nash-of-the-phoenix-suns-stands-on-the-court-against-news-photo/100359259",
+      "note": "May 23, 2010 Suns vs Lakers, Steve Nash No. 13; game close-up lead.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Charles Barkley",
+      "team": "76ers",
+      "source": "NBA.com Philadelphia 76ers",
+      "url": "https://www.nba.com/sixers/history/76ers-retired-numbers",
+      "imageUrl": "https://cdn.nba.com/teams/uploads/sites/1610612755/2023/01/barkley1.png",
+      "note": "Barkley in red Philadelphia 76ers No. 34, close-up enough for a mid-shot crop, layup attempt, face visible.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Jaylen Brown",
+      "team": "Celtics",
+      "source": "The Cold Wire",
+      "url": "https://www.thecoldwire.com/jaylen-brown-has-honest-admission-about-guarding-nikola-jokic/",
+      "imageUrl": "https://cdn.thecoldwire.com/2024/03/Jaylen-Brown-scaled.jpg",
+      "note": "Tight close-up in green Boston Celtics uniform; face and team chest patch clear.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Dirk Nowitzki",
+      "team": "Mavericks",
+      "source": "Basketball Network",
+      "url": "https://www.basketballnetwork.net/old-school/dirk-nowitzki-was-glad-the-mavericks-lost-in-the-2006-finals",
+      "imageUrl": "https://www.basketballnetwork.net/.image/c_fill%2Cw_1200%2Ch_1200%2Cg_faces%3Acenter/MjAwMTg4ODM5MDU3MTcxNTY0/dirk-nowitzki.jpg",
+      "note": "Tight game close-up in Dallas Mavericks navy jersey, face visible.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Magic Johnson",
+      "team": "Lakers",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.co.uk/detail/news-photo/earvin-magic-johnson-of-the-los-angeles-lakers-looks-on-news-photo/1559016818",
+      "note": "1987 Lakers-Celtics Finals-era in-game close-up; Lakers #32 and face visible.",
+      "stage": "candidate"
+    },
+    {
+      "player": "Magic Johnson",
+      "team": "Lakers",
+      "source": "Getty Images",
+      "url": "https://www.gettyimages.co.uk/detail/news-photo/magic-johnson-of-the-los-angeles-lakers-shoots-during-a-news-photo/880433314",
+      "note": "Feb 2, 1996 Lakers game image with Magic shooting; check player-face crop.",
+      "stage": "alternate"
     }
   ],
-  "status": "Expanded search leads recorded; selection requires final visual checks against every stated rule."
+  "status": "Candidate leads found for all player/team target pairings; final per-image review and download/export still remain."
 }
