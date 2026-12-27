@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: myteam-photo-roster-scan
+  cancel-in-progress: true
+
 jobs:
   fetch-player-photos:
     runs-on: ubuntu-latest
@@ -36,6 +40,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git stash push --include-untracked -m "pending MyTeam photo assets" || true
+          git fetch origin assets/myteam-photo-sources
+          git rebase origin/assets/myteam-photo-sources
+          git stash pop || true
           git add public/assets/myteam-player-photos/
           if git diff --cached --quiet; then
             echo "No new photo files or manifest changes to commit."
