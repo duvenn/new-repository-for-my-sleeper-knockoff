@@ -34,7 +34,7 @@ jobs:
           p = Path("public/assets/myteam-player-photos/damian-lillard-por.jpg")
           b = p.read_bytes()
           assert len(b) > 100_000, f"Unexpectedly small image: {len(b)} bytes"
-          assert b[:2] == b"\\xff\\xd8" and b[-2:] == b"\\xff\\xd9", "Downloaded file is not a complete JPEG"
+          assert b[:2] == b"\xff\xd8" and b[-2:] == b"\xff\xd9", "Downloaded file is not a complete JPEG"
           print(f"Validated JPEG: {len(b)} bytes")
           PY
           cat > public/assets/myteam-player-photos/damian-lillard-por.json <<'JSON'
