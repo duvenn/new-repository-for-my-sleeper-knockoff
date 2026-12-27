@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-27T22:15:08.755Z",
   "total": 69,
-  "downloaded": 28,
+  "downloaded": 26,
   "failed": 0,
   "results": [
     {
@@ -185,15 +185,6 @@
       "bytes": null
     },
     {
-      "targetId": "020-damian-lillard-bucks",
-      "file": "public/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 4.0",
-      "author": "Hamilton O’Toole",
-      "bytes": 532529
-    },
-    {
       "targetId": "028-shaquille-o-neal-heat",
       "file": "public/assets/myteam-player-photos/028-shaquille-o-neal-heat.jpg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Shaqmiami.jpg",
@@ -210,15 +201,6 @@
       "license": "CC BY-SA 3.0",
       "author": "BrokenSphere",
       "bytes": 1165480
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 2.0",
-      "author": "Keith Allison from Baltimore, USA",
-      "bytes": 1536506
     },
     {
       "targetId": "039-vince-carter-nets",
@@ -343,6 +325,12 @@
       "tier": "priority"
     },
     {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "tier": "priority"
+    },
+    {
       "targetId": "021-donovan-mitchell-jazz",
       "player": "Donovan Mitchell",
       "team": "Jazz",
@@ -376,6 +364,12 @@
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
+      "tier": "priority"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
       "tier": "priority"
     },
     {
@@ -507,12 +501,9 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 28,
-    "remainingTargetsWithoutQualifiedPhoto": 41,
-    "newlyDownloaded": 8,
-    "previouslyDownloaded": 20,
-    "noQualifiedCandidate": 41,
-    "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 28
+    "downloadedFiles": 26,
+    "remainingTargetsWithoutQualifiedPhoto": 43,
+    "quarantinedFalsePositives": 8,
+    "pendingVisualReview": 26
   }
 }
