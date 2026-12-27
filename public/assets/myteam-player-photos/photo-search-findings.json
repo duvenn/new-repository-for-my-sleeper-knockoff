@@ -4,11 +4,12 @@
   "branch": "assets/myteam-commons-licensed-photos",
   "summary": {
     "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
-    "licensedCandidates": 28,
+    "licensedCandidates": 26,
     "totalTargets": 69,
-    "targetsStillNeedingLicensedPhoto": 41,
-    "actualFilesDownloaded": 28,
-    "candidatesPendingVisualReview": 28
+    "targetsStillNeedingLicensedPhoto": 43,
+    "actualFilesDownloaded": 26,
+    "candidatesPendingVisualReview": 26,
+    "rejectedFalsePositives": 8
   },
   "candidates": [
     {
@@ -292,20 +293,6 @@
       "status": "downloaded-needs-visual-review"
     },
     {
-      "targetId": "020-damian-lillard-bucks",
-      "player": "Damian Lillard",
-      "team": "Bucks",
-      "title": "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
-      "author": "Hamilton O’Toole",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Milwaukee_Bucks_at_LA_Clippers_%28January_25%2C_2025%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "publicPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
       "targetId": "028-shaquille-o-neal-heat",
       "player": "Shaquille O'Neal",
       "team": "Heat",
@@ -330,20 +317,6 @@
       "license": "CC BY-SA 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
       "publicPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "title": "Tracy McGrady 1.jpg",
-      "author": "Keith Allison from Baltimore, USA",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Tracy_McGrady_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     },
