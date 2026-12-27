@@ -4,10 +4,11 @@
   "branch": "assets/myteam-commons-licensed-photos",
   "summary": {
     "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
-    "licensedCandidates": 10,
+    "licensedCandidates": 23,
     "totalTargets": 69,
-    "targetsStillNeedingLicensedPhoto": 59,
-    "actualFilesDownloaded": false
+    "targetsStillNeedingLicensedPhoto": 46,
+    "actualFilesDownloaded": 23,
+    "candidatesPendingVisualReview": 23
   },
   "candidates": [
     {
@@ -22,7 +23,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/001-james-harden-rockets.jpg",
       "visualReview": "Game action; Rockets chest lettering and number 13 visible; face unobstructed. An opponent's arm enters lower-left but does not cover Harden's face or jersey.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "005-russell-westbrook-thunder",
@@ -36,7 +37,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
       "publicPath": "/assets/myteam-player-photos/005-russell-westbrook-thunder.jpg",
       "visualReview": "Game photo; face and OKC uniform visible. Original frame is wider/full-body, so use an upper-body card crop.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "022-ja-morant-grizzlies",
@@ -50,7 +51,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/022-ja-morant-grizzlies.jpg",
       "visualReview": "Tight game photo; face and Memphis jersey clearly visible, no obstruction.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "023-dwyane-wade-heat",
@@ -64,7 +65,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/023-dwyane-wade-heat.jpg",
       "visualReview": "Real game action; face and Miami Heat jersey are clear. Original is full-body; render in a tighter top-focused card crop.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "032-dwight-howard-magic",
@@ -78,7 +79,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/032-dwight-howard-magic.jpg",
       "visualReview": "Close game-action portrait; face, Magic jersey and ball visible, unobstructed.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "033-derrick-rose-bulls",
@@ -92,7 +93,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/033-derrick-rose-bulls.jpg",
       "visualReview": "Waist-up game photo; face and Chicago Bulls jersey clearly visible.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "034-carmelo-anthony-nuggets",
@@ -106,7 +107,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/034-carmelo-anthony-nuggets.jpg",
       "visualReview": "Close game portrait; face and Denver Nuggets jersey clearly visible.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "043-blake-griffin-clippers",
@@ -120,7 +121,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/043-blake-griffin-clippers.jpg",
       "visualReview": "Close in-game photo; Clippers jersey and face are visible. Use the source-page thumbnail for crop verification when downloaded.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "017-jimmy-butler-heat",
@@ -134,7 +135,7 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/017-jimmy-butler-heat.jpg",
       "visualReview": "Game photo; Butler's face is visible in profile and the black Heat jersey name/number are clear. Subject is turned away, so use as alternate if a front-facing Heat photo is found.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
     },
     {
       "targetId": "055-stephen-curry-warriors",
@@ -148,7 +149,189 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/055-stephen-curry-warriors.jpg",
       "visualReview": "Close game photo; face and blue/gold Warriors jersey clearly visible. 1,498×1,960 original.",
-      "status": "license-verified-download-pending"
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "006-anthony-davis-pelicans",
+      "player": "Anthony Davis",
+      "team": "Pelicans",
+      "title": "Anthony Davis 20160221.jpg",
+      "author": "GabboT",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Anthony_Davis_20160221.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Anthony_Davis_20160221.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/006-anthony-davis-pelicans.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "016-jimmy-butler-bulls",
+      "player": "Jimmy Butler",
+      "team": "Bulls",
+      "title": "Chicago Bulls players warm up 2012-02-22.jpg",
+      "author": "Mark Ordonez",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_players_warm_up_2012-02-22.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/Chicago_Bulls_players_warm_up_2012-02-22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/016-jimmy-butler-bulls.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "029-allen-iverson-76ers",
+      "player": "Allen Iverson",
+      "team": "76ers",
+      "title": "Stephen Curry defends Allen Iverson.jpg",
+      "author": "Kevin Burkett",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Stephen_Curry_defends_Allen_Iverson.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Stephen_Curry_defends_Allen_Iverson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/029-allen-iverson-76ers.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
+      "title": "Phoenix Suns fans 2010 NBA Playoffs Conference Semifinal vs San Antonio Spurs Game 2 Planet Orange.jpg",
+      "author": "Kevin Dooley",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "publicPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "035-carmelo-anthony-knicks",
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "title": "Washington Wizards, New York Knicks (22634501526).jpg",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Washington_Wizards,_New_York_Knicks_(22634501526).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/32/Washington_Wizards%2C_New_York_Knicks_%2822634501526%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "036-tracy-mcgrady-magic",
+      "player": "Tracy McGrady",
+      "team": "Magic",
+      "title": "TD-Waterhouse8.jpg",
+      "author": "The original uploader was Betp at French Wikipedia .",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:TD-Waterhouse8.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e7/TD-Waterhouse8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "publicPath": "/assets/myteam-player-photos/036-tracy-mcgrady-magic.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "title": "Tracy McGrady 1.jpg",
+      "author": "Keith Allison from Baltimore, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Tracy_McGrady_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "042-kevin-love-timberwolves",
+      "player": "Kevin Love",
+      "team": "Timberwolves",
+      "title": "Ricky Rubio passes to Kevin Love.jpg",
+      "author": "Joe Bielawa",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ricky_Rubio_passes_to_Kevin_Love.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Ricky_Rubio_passes_to_Kevin_Love.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "publicPath": "/assets/myteam-player-photos/042-kevin-love-timberwolves.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "061-anthony-edwards-timberwolves",
+      "player": "Anthony Edwards",
+      "team": "Timberwolves",
+      "title": "Anthony Edwards Kentavious Caldwell-Pope (51734745028).jpg",
+      "author": "All-Pro Reels",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Anthony_Edwards_Kentavious_Caldwell-Pope_(51734745028).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/11/Anthony_Edwards_Kentavious_Caldwell-Pope_%2851734745028%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/061-anthony-edwards-timberwolves.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "062-devin-booker-suns",
+      "player": "Devin Booker",
+      "team": "Suns",
+      "title": "Devin Booker (30362063153).jpg",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Devin_Booker_(30362063153).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/Devin_Booker_%2830362063153%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/062-devin-booker-suns.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "064-jaylen-brown-celtics",
+      "player": "Jaylen Brown",
+      "team": "Celtics",
+      "title": "Isaiah Thomas (34481793836).jpg",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/15/Isaiah_Thomas_%2834481793836%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/064-jaylen-brown-celtics.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "066-tim-duncan-spurs",
+      "player": "Tim Duncan",
+      "team": "Spurs",
+      "title": "Tim Duncan, Andray Blatche, and Bruce Bowen 2009-02-21.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tim_Duncan,_Andray_Blatche,_and_Bruce_Bowen_2009-02-21.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Tim_Duncan%2C_Andray_Blatche%2C_and_Bruce_Bowen_2009-02-21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/066-tim-duncan-spurs.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "067-dirk-nowitzki-mavericks",
+      "player": "Dirk Nowitzki",
+      "team": "Mavericks",
+      "title": "Dirk Nowitzki shooting February 2013.jpg",
+      "author": "scott mecum",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Dirk_Nowitzki_shooting_February_2013.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Dirk_Nowitzki_shooting_February_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "publicPath": "/assets/myteam-player-photos/067-dirk-nowitzki-mavericks.jpg",
+      "visualReview": "Commons page metadata names the player and requested team and identifies basketball game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
     }
   ]
 }

@@ -1,0 +1,797 @@
+{
+  "generatedAt": "2026-12-27T21:43:14.337Z",
+  "totalTargets": 69,
+  "alreadyDownloaded": [
+    {
+      "targetId": "001-james-harden-rockets",
+      "file": "public/assets/myteam-player-photos/001-james-harden-rockets.jpg"
+    },
+    {
+      "targetId": "005-russell-westbrook-thunder",
+      "file": "public/assets/myteam-player-photos/005-russell-westbrook-thunder.jpg"
+    },
+    {
+      "targetId": "017-jimmy-butler-heat",
+      "file": "public/assets/myteam-player-photos/017-jimmy-butler-heat.jpg"
+    },
+    {
+      "targetId": "022-ja-morant-grizzlies",
+      "file": "public/assets/myteam-player-photos/022-ja-morant-grizzlies.jpg"
+    },
+    {
+      "targetId": "023-dwyane-wade-heat",
+      "file": "public/assets/myteam-player-photos/023-dwyane-wade-heat.jpg"
+    },
+    {
+      "targetId": "032-dwight-howard-magic",
+      "file": "public/assets/myteam-player-photos/032-dwight-howard-magic.jpg"
+    },
+    {
+      "targetId": "033-derrick-rose-bulls",
+      "file": "public/assets/myteam-player-photos/033-derrick-rose-bulls.jpg"
+    },
+    {
+      "targetId": "034-carmelo-anthony-nuggets",
+      "file": "public/assets/myteam-player-photos/034-carmelo-anthony-nuggets.jpg"
+    },
+    {
+      "targetId": "043-blake-griffin-clippers",
+      "file": "public/assets/myteam-player-photos/043-blake-griffin-clippers.jpg"
+    },
+    {
+      "targetId": "055-stephen-curry-warriors",
+      "file": "public/assets/myteam-player-photos/055-stephen-curry-warriors.jpg"
+    }
+  ],
+  "discoveredAndDownloaded": [
+    {
+      "targetId": "006-anthony-davis-pelicans",
+      "player": "Anthony Davis",
+      "team": "Pelicans",
+      "file": "public/assets/myteam-player-photos/006-anthony-davis-pelicans.jpg",
+      "bytes": 3802340,
+      "license": "CC BY-SA 2.0",
+      "author": "GabboT",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Anthony_Davis_20160221.jpg",
+      "sourceDimensions": {
+        "width": 2683,
+        "height": 3758
+      }
+    },
+    {
+      "targetId": "016-jimmy-butler-bulls",
+      "player": "Jimmy Butler",
+      "team": "Bulls",
+      "file": "public/assets/myteam-player-photos/016-jimmy-butler-bulls.jpg",
+      "bytes": 6693363,
+      "license": "CC BY-SA 2.0",
+      "author": "Mark Ordonez",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_players_warm_up_2012-02-22.jpg",
+      "sourceDimensions": {
+        "width": 4752,
+        "height": 3168
+      }
+    },
+    {
+      "targetId": "029-allen-iverson-76ers",
+      "player": "Allen Iverson",
+      "team": "76ers",
+      "file": "public/assets/myteam-player-photos/029-allen-iverson-76ers.jpg",
+      "bytes": 1174505,
+      "license": "CC BY-SA 2.0",
+      "author": "Kevin Burkett",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Stephen_Curry_defends_Allen_Iverson.jpg",
+      "sourceDimensions": {
+        "width": 1912,
+        "height": 1229
+      }
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
+      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
+      "bytes": 2214026,
+      "license": "CC BY 2.0",
+      "author": "Kevin Dooley",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Phoenix_Suns_fans_2010_NBA_Playoffs_Conference_Semifinal_vs_San_Antonio_Spurs_Game_2_Planet_Orange.jpg",
+      "sourceDimensions": {
+        "width": 2560,
+        "height": 1920
+      }
+    },
+    {
+      "targetId": "035-carmelo-anthony-knicks",
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "file": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
+      "bytes": 1732163,
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Washington_Wizards,_New_York_Knicks_(22634501526).jpg",
+      "sourceDimensions": {
+        "width": 3298,
+        "height": 2938
+      }
+    },
+    {
+      "targetId": "036-tracy-mcgrady-magic",
+      "player": "Tracy McGrady",
+      "team": "Magic",
+      "file": "public/assets/myteam-player-photos/036-tracy-mcgrady-magic.jpg",
+      "bytes": 1042699,
+      "license": "CC BY 2.0",
+      "author": "The original uploader was Betp at French Wikipedia .",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:TD-Waterhouse8.jpg",
+      "sourceDimensions": {
+        "width": 1600,
+        "height": 1200
+      }
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "bytes": 1536506,
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Baltimore, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "sourceDimensions": {
+        "width": 1154,
+        "height": 1696
+      }
+    },
+    {
+      "targetId": "042-kevin-love-timberwolves",
+      "player": "Kevin Love",
+      "team": "Timberwolves",
+      "file": "public/assets/myteam-player-photos/042-kevin-love-timberwolves.jpg",
+      "bytes": 2837861,
+      "license": "CC BY 2.0",
+      "author": "Joe Bielawa",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ricky_Rubio_passes_to_Kevin_Love.jpg",
+      "sourceDimensions": {
+        "width": 4288,
+        "height": 2675
+      }
+    },
+    {
+      "targetId": "061-anthony-edwards-timberwolves",
+      "player": "Anthony Edwards",
+      "team": "Timberwolves",
+      "file": "public/assets/myteam-player-photos/061-anthony-edwards-timberwolves.jpg",
+      "bytes": 2280237,
+      "license": "CC BY-SA 2.0",
+      "author": "All-Pro Reels",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Anthony_Edwards_Kentavious_Caldwell-Pope_(51734745028).jpg",
+      "sourceDimensions": {
+        "width": 4000,
+        "height": 6000
+      }
+    },
+    {
+      "targetId": "062-devin-booker-suns",
+      "player": "Devin Booker",
+      "team": "Suns",
+      "file": "public/assets/myteam-player-photos/062-devin-booker-suns.jpg",
+      "bytes": 2622841,
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Devin_Booker_(30362063153).jpg",
+      "sourceDimensions": {
+        "width": 3165,
+        "height": 4580
+      }
+    },
+    {
+      "targetId": "064-jaylen-brown-celtics",
+      "player": "Jaylen Brown",
+      "team": "Celtics",
+      "file": "public/assets/myteam-player-photos/064-jaylen-brown-celtics.jpg",
+      "bytes": 1658631,
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Isaiah_Thomas_(34481793836).jpg",
+      "sourceDimensions": {
+        "width": 4599,
+        "height": 2372
+      }
+    },
+    {
+      "targetId": "066-tim-duncan-spurs",
+      "player": "Tim Duncan",
+      "team": "Spurs",
+      "file": "public/assets/myteam-player-photos/066-tim-duncan-spurs.jpg",
+      "bytes": 393319,
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tim_Duncan,_Andray_Blatche,_and_Bruce_Bowen_2009-02-21.jpg",
+      "sourceDimensions": {
+        "width": 2116,
+        "height": 1498
+      }
+    },
+    {
+      "targetId": "067-dirk-nowitzki-mavericks",
+      "player": "Dirk Nowitzki",
+      "team": "Mavericks",
+      "file": "public/assets/myteam-player-photos/067-dirk-nowitzki-mavericks.jpg",
+      "bytes": 4892140,
+      "license": "CC BY 2.0",
+      "author": "scott mecum",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Dirk_Nowitzki_shooting_February_2013.jpg",
+      "sourceDimensions": {
+        "width": 3872,
+        "height": 2592
+      }
+    }
+  ],
+  "noQualifiedCandidate": [
+    {
+      "targetId": "002-kevin-durant-warriors",
+      "player": "Kevin Durant",
+      "team": "Warriors",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "003-kevin-durant-nets",
+      "player": "Kevin Durant",
+      "team": "Nets",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "004-kevin-durant-suns",
+      "player": "Kevin Durant",
+      "team": "Suns",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "007-paul-george-thunder",
+      "player": "Paul George",
+      "team": "Thunder",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "008-paul-george-clippers",
+      "player": "Paul George",
+      "team": "Clippers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "009-kawhi-leonard-raptors",
+      "player": "Kawhi Leonard",
+      "team": "Raptors",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "010-kawhi-leonard-clippers",
+      "player": "Kawhi Leonard",
+      "team": "Clippers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "011-kyrie-irving-celtics",
+      "player": "Kyrie Irving",
+      "team": "Celtics",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "013-chris-paul-hornets",
+      "player": "Chris Paul",
+      "team": "Hornets",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "015-chris-paul-suns",
+      "player": "Chris Paul",
+      "team": "Suns",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "018-karl-anthony-towns-timberwolves",
+      "player": "Karl-Anthony Towns",
+      "team": "Timberwolves",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "019-trae-young-hawks",
+      "player": "Trae Young",
+      "team": "Hawks",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "021-donovan-mitchell-jazz",
+      "player": "Donovan Mitchell",
+      "team": "Jazz",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "024-kevin-garnett-timberwolves",
+      "player": "Kevin Garnett",
+      "team": "Timberwolves",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "025-kevin-garnett-celtics",
+      "player": "Kevin Garnett",
+      "team": "Celtics",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "026-shaquille-o-neal-lakers",
+      "player": "Shaquille O'Neal",
+      "team": "Lakers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "027-shaquille-o-neal-magic",
+      "player": "Shaquille O'Neal",
+      "team": "Magic",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "028-shaquille-o-neal-heat",
+      "player": "Shaquille O'Neal",
+      "team": "Heat",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "030-allen-iverson-nuggets",
+      "player": "Allen Iverson",
+      "team": "Nuggets",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "038-vince-carter-raptors",
+      "player": "Vince Carter",
+      "team": "Raptors",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "039-vince-carter-nets",
+      "player": "Vince Carter",
+      "team": "Nets",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "040-paul-pierce-celtics",
+      "player": "Paul Pierce",
+      "team": "Celtics",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "player": "Jason Kidd",
+      "team": "Nets",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "044-michael-jordan-bulls",
+      "player": "Michael Jordan",
+      "team": "Bulls",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "045-hakeem-olajuwon-rockets",
+      "player": "Hakeem Olajuwon",
+      "team": "Rockets",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "046-scottie-pippen-bulls",
+      "player": "Scottie Pippen",
+      "team": "Bulls",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "047-karl-malone-jazz",
+      "player": "Karl Malone",
+      "team": "Jazz",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "048-charles-barkley-76ers",
+      "player": "Charles Barkley",
+      "team": "76ers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "049-charles-barkley-suns",
+      "player": "Charles Barkley",
+      "team": "Suns",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "050-kareem-abdul-jabbar-bucks",
+      "player": "Kareem Abdul-Jabbar",
+      "team": "Bucks",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "051-kareem-abdul-jabbar-lakers",
+      "player": "Kareem Abdul-Jabbar",
+      "team": "Lakers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "052-gary-payton-supersonics",
+      "player": "Gary Payton",
+      "team": "SuperSonics",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "053-clyde-drexler-trail-blazers",
+      "player": "Clyde Drexler",
+      "team": "Trail Blazers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "054-patrick-ewing-knicks",
+      "player": "Patrick Ewing",
+      "team": "Knicks",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "056-nikola-jokic-nuggets",
+      "player": "Nikola Jokić",
+      "team": "Nuggets",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "057-shai-gilgeous-alexander-thunder",
+      "player": "Shai Gilgeous-Alexander",
+      "team": "Thunder",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "058-joel-embiid-76ers",
+      "player": "Joel Embiid",
+      "team": "76ers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "059-luka-doncic-lakers",
+      "player": "Luka Dončić",
+      "team": "Lakers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "060-victor-wembanyama-spurs",
+      "player": "Victor Wembanyama",
+      "team": "Spurs",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "063-jalen-brunson-knicks",
+      "player": "Jalen Brunson",
+      "team": "Knicks",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "065-kobe-bryant-lakers",
+      "player": "Kobe Bryant",
+      "team": "Lakers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "068-magic-johnson-lakers",
+      "player": "Magic Johnson",
+      "team": "Lakers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    },
+    {
+      "targetId": "069-larry-bird-celtics",
+      "player": "Larry Bird",
+      "team": "Celtics",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY 2.0/CC BY-SA 2.0 checks."
+    }
+  ],
+  "failed": [],
+  "unresolved": [
+    {
+      "targetId": "002-kevin-durant-warriors",
+      "player": "Kevin Durant",
+      "team": "Warriors",
+      "tier": "priority"
+    },
+    {
+      "targetId": "003-kevin-durant-nets",
+      "player": "Kevin Durant",
+      "team": "Nets",
+      "tier": "priority"
+    },
+    {
+      "targetId": "004-kevin-durant-suns",
+      "player": "Kevin Durant",
+      "team": "Suns",
+      "tier": "priority"
+    },
+    {
+      "targetId": "007-paul-george-thunder",
+      "player": "Paul George",
+      "team": "Thunder",
+      "tier": "priority"
+    },
+    {
+      "targetId": "008-paul-george-clippers",
+      "player": "Paul George",
+      "team": "Clippers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "009-kawhi-leonard-raptors",
+      "player": "Kawhi Leonard",
+      "team": "Raptors",
+      "tier": "priority"
+    },
+    {
+      "targetId": "010-kawhi-leonard-clippers",
+      "player": "Kawhi Leonard",
+      "team": "Clippers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "011-kyrie-irving-celtics",
+      "player": "Kyrie Irving",
+      "team": "Celtics",
+      "tier": "priority"
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
+      "tier": "priority"
+    },
+    {
+      "targetId": "013-chris-paul-hornets",
+      "player": "Chris Paul",
+      "team": "Hornets",
+      "tier": "priority"
+    },
+    {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "015-chris-paul-suns",
+      "player": "Chris Paul",
+      "team": "Suns",
+      "tier": "priority"
+    },
+    {
+      "targetId": "018-karl-anthony-towns-timberwolves",
+      "player": "Karl-Anthony Towns",
+      "team": "Timberwolves",
+      "tier": "priority"
+    },
+    {
+      "targetId": "019-trae-young-hawks",
+      "player": "Trae Young",
+      "team": "Hawks",
+      "tier": "priority"
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "tier": "priority"
+    },
+    {
+      "targetId": "021-donovan-mitchell-jazz",
+      "player": "Donovan Mitchell",
+      "team": "Jazz",
+      "tier": "priority"
+    },
+    {
+      "targetId": "024-kevin-garnett-timberwolves",
+      "player": "Kevin Garnett",
+      "team": "Timberwolves",
+      "tier": "priority"
+    },
+    {
+      "targetId": "025-kevin-garnett-celtics",
+      "player": "Kevin Garnett",
+      "team": "Celtics",
+      "tier": "priority"
+    },
+    {
+      "targetId": "026-shaquille-o-neal-lakers",
+      "player": "Shaquille O'Neal",
+      "team": "Lakers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "027-shaquille-o-neal-magic",
+      "player": "Shaquille O'Neal",
+      "team": "Magic",
+      "tier": "priority"
+    },
+    {
+      "targetId": "028-shaquille-o-neal-heat",
+      "player": "Shaquille O'Neal",
+      "team": "Heat",
+      "tier": "priority"
+    },
+    {
+      "targetId": "030-allen-iverson-nuggets",
+      "player": "Allen Iverson",
+      "team": "Nuggets",
+      "tier": "priority"
+    },
+    {
+      "targetId": "038-vince-carter-raptors",
+      "player": "Vince Carter",
+      "team": "Raptors",
+      "tier": "priority"
+    },
+    {
+      "targetId": "039-vince-carter-nets",
+      "player": "Vince Carter",
+      "team": "Nets",
+      "tier": "priority"
+    },
+    {
+      "targetId": "040-paul-pierce-celtics",
+      "player": "Paul Pierce",
+      "team": "Celtics",
+      "tier": "priority"
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "player": "Jason Kidd",
+      "team": "Nets",
+      "tier": "priority"
+    },
+    {
+      "targetId": "044-michael-jordan-bulls",
+      "player": "Michael Jordan",
+      "team": "Bulls",
+      "tier": "priority"
+    },
+    {
+      "targetId": "045-hakeem-olajuwon-rockets",
+      "player": "Hakeem Olajuwon",
+      "team": "Rockets",
+      "tier": "priority"
+    },
+    {
+      "targetId": "046-scottie-pippen-bulls",
+      "player": "Scottie Pippen",
+      "team": "Bulls",
+      "tier": "priority"
+    },
+    {
+      "targetId": "047-karl-malone-jazz",
+      "player": "Karl Malone",
+      "team": "Jazz",
+      "tier": "priority"
+    },
+    {
+      "targetId": "048-charles-barkley-76ers",
+      "player": "Charles Barkley",
+      "team": "76ers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "049-charles-barkley-suns",
+      "player": "Charles Barkley",
+      "team": "Suns",
+      "tier": "priority"
+    },
+    {
+      "targetId": "050-kareem-abdul-jabbar-bucks",
+      "player": "Kareem Abdul-Jabbar",
+      "team": "Bucks",
+      "tier": "priority"
+    },
+    {
+      "targetId": "051-kareem-abdul-jabbar-lakers",
+      "player": "Kareem Abdul-Jabbar",
+      "team": "Lakers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "052-gary-payton-supersonics",
+      "player": "Gary Payton",
+      "team": "SuperSonics",
+      "tier": "priority"
+    },
+    {
+      "targetId": "053-clyde-drexler-trail-blazers",
+      "player": "Clyde Drexler",
+      "team": "Trail Blazers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "054-patrick-ewing-knicks",
+      "player": "Patrick Ewing",
+      "team": "Knicks",
+      "tier": "priority"
+    },
+    {
+      "targetId": "056-nikola-jokic-nuggets",
+      "player": "Nikola Jokić",
+      "team": "Nuggets",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "057-shai-gilgeous-alexander-thunder",
+      "player": "Shai Gilgeous-Alexander",
+      "team": "Thunder",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "058-joel-embiid-76ers",
+      "player": "Joel Embiid",
+      "team": "76ers",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "059-luka-doncic-lakers",
+      "player": "Luka Dončić",
+      "team": "Lakers",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "060-victor-wembanyama-spurs",
+      "player": "Victor Wembanyama",
+      "team": "Spurs",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "063-jalen-brunson-knicks",
+      "player": "Jalen Brunson",
+      "team": "Knicks",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "065-kobe-bryant-lakers",
+      "player": "Kobe Bryant",
+      "team": "Lakers",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "068-magic-johnson-lakers",
+      "player": "Magic Johnson",
+      "team": "Lakers",
+      "tier": "nice-to-have"
+    },
+    {
+      "targetId": "069-larry-bird-celtics",
+      "player": "Larry Bird",
+      "team": "Celtics",
+      "tier": "nice-to-have"
+    }
+  ],
+  "summary": {
+    "totalTargets": 69,
+    "downloadedFiles": 23,
+    "remainingTargetsWithoutQualifiedPhoto": 46,
+    "newlyDownloaded": 13,
+    "previouslyDownloaded": 10,
+    "noQualifiedCandidate": 46,
+    "downloadOrSearchErrors": 0,
+    "pendingVisualReview": 23
+  }
+}
