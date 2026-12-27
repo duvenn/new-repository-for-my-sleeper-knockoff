@@ -15,7 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROSTER = path.join(ROOT, 'public/assets/myteam-player-photos/roster-map.json');
 const OUT = path.join(ROOT, 'public/assets/player-faceshots');
 const MANIFEST = path.join(OUT, 'faceshot-manifest.json');
-const UA = 'PlayCourtsideFaceShotBackfill/1.0';
+const UA = 'PlayCourtsideFaceShotBackfill/1.0'; // Trigger the faceshot backfill workflow.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s || '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
