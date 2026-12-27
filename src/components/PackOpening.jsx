@@ -16,8 +16,8 @@ const TIER=['#cf9468','#c5cedb','#f2c75c','#3fdc8d','#5a97ff','#ff4d6a','#b48cff
 const light=hex=>{const n=parseInt(String(hex).slice(1,7),16)||0;return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>120;};
 const clues=card=>{const [main='#3b2a55',second='#ffffff']=TEAM_COLORS[card.player.team]||[];return {ovr:cardRating(card),team:card.player.team,nick:teamName(card.player.team)||'',position:card.player.position||'',main,trim:light(main)===light(second)?light(main)?'#16161d':'#ffffff':second,tier:TIER[tierRank(card)]};};
 // sealed -> one card at a time, best card last -> summary. Bronze and Silver deal fast; from Gold up each rarity has its own scene first.
-export default function PackOpening({session,photoFor,sellable,onSellDuplicates,onOpenAnother,onClose}){
- const cards=useMemo(()=>[...session.cards].sort((a,b)=>tierRank(a)-tierRank(b)||cardRating(a)-cardRating(b)),[session]);
+export default function PackOpening({session,photoFor,sellable,onSellDuplicates,onOpenAnother,canOpenAnother=true,onClose}){
+ const all=useMemo(()=>[...session.cards].sort((a,b)=>tierRank(a)-tierRank(b)||cardRating(a)-cardRating(b)),[session]),cards=useMemo(()=>session.count>1?all.slice(-6):all,[all]); // several packs at once: the six best get their moment, the rest wait in the list
  const [step,setStep]=useState(-1),[flipped,setFlipped]=useState(false),[go,setGo]=useState(false),[tossed,setTossed]=useState(null),shown=useRef(-1);
  const scenes=useMemo(()=>scenesFor(cards,tierRank),[cards]),done=step>=cards.length,card=cards[step],scene=card&&!isCalm()?scenes[step]:null;
  useEffect(()=>{setStep(-1);setFlipped(false);setGo(false);setTossed(null);},[session.id]);
@@ -26,10 +26,10 @@ export default function PackOpening({session,photoFor,sellable,onSellDuplicates,
  const rip=()=>setGo(true);
  const advance=()=>{if(step>=0&&!done&&!flipped){setFlipped(true);return;}if(card&&!isCalm()){setTossed({card,way:step%2?1:-1,key:step});window.setTimeout(()=>setTossed(old=>old?.key===step?null:old),420);}sfx('pass');setFlipped(false);setStep(value=>Math.min(cards.length,value+1));};
  const best=cards[cards.length-1],level=card?tierRank(card):0,topLevel=tierRank(best);
- const duplicates=cards.filter(item=>item.isDuplicate&&sellable.has(item.id));
+ const duplicates=all.filter(item=>item.isDuplicate&&sellable.has(item.id));
  const duplicateValue=duplicates.reduce((sum,item)=>sum+sellCardValue(cardRating(item)),0);
  return <Overlay className={'po-screen'+(card?' tier-'+card.rarity.toLowerCase():'')+(flipped?' flipped':'')+(scene?' sc-'+scene:'')} onClose={onClose} label={session.name+' opening'}>
-  <header className="po-bar"><b>{session.name}</b><span>{done?cards.length+(cards.length===1?' card':' cards')+' added':step<0?cards.length+(cards.length===1?' card':' cards'):step+1+' of '+cards.length}</span><button type="button" onClick={onClose} aria-label="Close pack"><X size={18}/></button></header>
+  <header className="po-bar"><b>{session.name}</b><span>{done?all.length+(all.length===1?' card':' cards')+' added':step<0?all.length+(all.length===1?' card':' cards'):step+1+' of '+cards.length}</span><button type="button" onClick={onClose} aria-label="Close pack"><X size={18}/></button></header>
   {step<0&&<SealedPack key={session.id} type={session.packType} best={topLevel} go={go} onOpen={()=>{setFlipped(false);setStep(0);}}/>}
   {card&&<div className="po-reveal" onClick={advance}>
    {scene&&<PullScene key={'scene-'+card.id} id={scene} info={clues(card)} done={flipped} onEnd={()=>setFlipped(true)}/>}
@@ -46,12 +46,12 @@ export default function PackOpening({session,photoFor,sellable,onSellDuplicates,
   </div>}
   {done&&<div className="po-summary">
    <div className={'po-best tier-'+best.rarity.toLowerCase()}><small>Best pull</small><h2>{best.player.name}</h2><span>{cardRating(best)} {RARITIES[best.rarity].name}, {seasonLabel(best.player.season)} {teamName(best.player.team)}</span></div>
-   <div className="po-grid">{[...cards].reverse().map((item,i)=><div key={item.id} style={{'--i':i}}><PlayerCard card={item} photo={photoFor(item)} as="div" compact/>{item.isDuplicate&&<small>{sellable.has(item.id)?'Duplicate':'Sold'}</small>}</div>)}</div>
+   <div className="po-grid">{[...all].reverse().map((item,i)=><div key={item.id} style={{'--i':i}}><PlayerCard card={item} photo={photoFor(item)} as="div" compact/>{item.isDuplicate&&<small>{sellable.has(item.id)?'Duplicate':'Sold'}</small>}</div>)}</div>
   </div>}
   <footer className="po-actions">
    {step<0&&<button type="button" className="ui-btn" onClick={rip} disabled={go}><PackageOpen size={18}/> Open pack</button>}
    {card&&<><button type="button" className="ui-btn" onClick={advance}>{!flipped?'Reveal':step+1<cards.length?'Next card':'See all cards'} <ArrowRight size={18}/></button><button type="button" className="ui-btn ghost" onClick={()=>setStep(cards.length)}><FastForward size={18}/> Skip</button></>}
-   {done&&<><button type="button" className="ui-btn" onClick={onOpenAnother}><PackageOpen size={18}/> Open another</button>{duplicates.length>0&&<button type="button" className="ui-btn ghost" onClick={()=>onSellDuplicates(duplicates.map(item=>item.id))}><Trash2 size={18}/> Sell {duplicates.length} {duplicates.length===1?'duplicate':'duplicates'} · {duplicateValue.toLocaleString()}</button>}<button type="button" className="ui-btn ghost" onClick={onClose}><Layers size={18}/> Done</button></>}
+   {done&&<>{onOpenAnother&&<button type="button" className="ui-btn" disabled={!canOpenAnother} onClick={onOpenAnother}><PackageOpen size={18}/> {session.count>1?'Open more':'Open another'}</button>}{duplicates.length>0&&<button type="button" className="ui-btn ghost" onClick={()=>onSellDuplicates(duplicates.map(item=>item.id))}><Trash2 size={18}/> Sell {duplicates.length} {duplicates.length===1?'duplicate':'duplicates'} · {duplicateValue.toLocaleString()}</button>}<button type="button" className="ui-btn ghost" onClick={onClose}><Layers size={18}/> Done</button></>}
   </footer>
  </Overlay>;
 }

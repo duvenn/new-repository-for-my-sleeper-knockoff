@@ -16,7 +16,7 @@ test('every pack’s odds add up to 100, guarantee what they say, and only show 
 test('packs keep their promises: size, guarantee, theme, and no player twice',()=>{
  const random=seeded(11);for(const pack of Object.values(R.PACK_TYPES))for(let n=0;n<40;n++){
   const cards=R.openVaultPack(library,pack.id,{random});assert.equal(cards.length,pack.count,pack.id);assert.ok(rank(cards[0].rarity)>=rank(pack.guarantee.min),pack.id);assert.equal(new Set(cards.map(c=>c.player.id)).size,cards.length);
-  for(const card of cards){if(pack.only)assert.ok(pack.only(card),pack.id+' '+card.id);if(pack.positions)assert.ok(pack.positions.includes(card.player.position));if(card.series){assert.ok(rank(card.rarity)>=2);if(pack.series)assert.ok(pack.series.ids.includes(card.series));}}
+  for(const card of cards){if(pack.only)assert.ok(pack.only(card,library),pack.id+' '+card.id);if(pack.positions)assert.ok(pack.positions.includes(card.player.position));if(card.series){assert.ok(rank(card.rarity)>=2);if(pack.series)assert.ok(pack.series.ids.includes(card.series));}}
   if(pack.series?.first)assert.ok(cards[0].series,pack.id);if(pack.slots)assert.deepEqual(cards.map(c=>c.player.position),pack.slots);
  }
 });

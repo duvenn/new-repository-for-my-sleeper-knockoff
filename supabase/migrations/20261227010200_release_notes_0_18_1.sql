@@ -1,0 +1,17 @@
+insert into public.release_notes (version,released_on,position,category,area,title,body,audience) values
+('0.18.1','2026-12-26',1,'gameplay','HardwoodVault','Names you know','Packs, starter cards and CPU teams lean toward players people really know. About half of a Tip Off pack is the 200 biggest names now, up from one in ten. Deep bench guys are still in there, just rare.','tester'),
+('0.18.1','2026-12-26',2,'feature','HardwoodVault','Court Time','Cards level up by playing the CPU. Levels 2, 3 and 4 let you pick a boost, like Shooter or Slasher, and switch it any time. Level 5 gives you a free Headliners pack. A card keeps its level even if you sell it and pull it again. His rating never changes.','tester'),
+('0.18.1','2026-12-26',3,'feature','HardwoodVault','Running Mates','Start two players who were real teammates, in any season, and both get +2 shooting, drives, passing and defense, for up to two mates each. It counts against the CPU, not online.','tester'),
+('0.18.1','2026-12-26',4,'feature','HardwoodVault','Trade-Up','Put in five cards you don’t use, see three from the next rarity up, and keep one. Lineup, locked and foil cards are never used.','tester'),
+('0.18.1','2026-12-26',5,'feature','HardwoodVault','Weekly deals','Three famous cards every week, each for a mix of your cards. New ones every Monday.','tester'),
+('0.18.1','2026-12-26',6,'feature','HardwoodVault','Sets','36 sets to collect: the ten best players of each franchise, plus every rarity, every decade, MVPs, foils, rookies and one card from each team. Each set gives three free packs along the way.','tester'),
+('0.18.1','2026-12-26',7,'feature','HardwoodVault','Pick packs','Draft Night, Lottery Pick and Franchise Player lay every card face up and you keep the one you want.','tester'),
+('0.18.1','2026-12-26',8,'feature','HardwoodVault','Six more themed packs','Headliners, Real Teammates, Icons, All-Star Weekend, Do It All and Breakout Year.','tester'),
+('0.18.1','2026-12-26',9,'gameplay','HardwoodVault','Better odds','Most packs don’t have Bronze cards anymore, and Ruby and up come out more often. The odds on screen are the real ones.','tester'),
+('0.18.1','2026-12-26',10,'fix','HardwoodVault','Sharper faceshots','Your cards load the full-size photo now instead of stretching the small one.','tester'),
+('0.18.1','2026-12-26',11,'qol','HardwoodVault','Open five at once','Every regular pack can be opened five at a time. The six best cards get their reveal and the rest wait in the list.','tester'),
+('0.18.1','2026-12-26',12,'qol','HardwoodVault','Three saved lineups','Keep three different fives and switch between them on the Lineup tab.','tester'),
+('0.18.1','2026-12-26',13,'qol','HardwoodVault','Deal of the day','One pack is 25% off each day, and your first win of the day gives you a free Starting Five pack.','tester'),
+('0.18.1','2026-12-26',14,'qol','HardwoodVault','Sort your cards','Sort by best, newest, most Court Time or name.','tester'),
+('0.18.1','2026-12-26',15,'backend','HardwoodVault','How known a player is','src/lib/fame.js scores each player from his own seasons: peak, honors, how he’s playing now and how recent he is. Packs, starter cards, CPU teams, deals and Trade-Up all use it.','developer')
+on conflict (version,title) do update set released_on=excluded.released_on, position=excluded.position, category=excluded.category, area=excluded.area, body=excluded.body, audience=excluded.audience;

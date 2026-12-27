@@ -3,6 +3,7 @@
 import {NBA_TEAMS} from './mynba.js';
 import {RARITIES,RARITY_ORDER,rarityBounds,rarityOf,rarityRank,sellCardValue} from './rarity.js';
 import {franchiseOf} from './cardLibrary.js';
+import {fameOf,pickKnown} from './fame.js';
 export {RARITIES,RARITY_ORDER,rarityBounds,rarityOf,rarityRank,sellCardValue};
 export const POSITIONS=['PG','SG','SF','PF','C'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -24,24 +25,35 @@ export const SERIES_CHANCE=.12;
 // Odds are listed from Bronze up to Supernova and always add up to 100.
 const odds=(...list)=>Object.fromEntries(RARITY_ORDER.map((name,i)=>[name,list[i]||0]));
 const MIX={
- low:odds(34,26,18,10,6,3.5,1.5,.7,.25,.05),mid:odds(18,24,22,15,10,6,2.8,1.5,.6,.1),high:odds(0,10,22,24,18,13,7,4,1.7,.3),chase:odds(0,0,0,20,26,24,15,9,5,1),
+ low:odds(26,27,21,12,7,4,1.7,.9,.33,.07),mid:odds(0,26,28,20,12,7.5,3.7,2,.68,.12),high:odds(0,0,24,28,20,14.5,7.5,4,1.7,.3),chase:odds(0,0,0,20,26,24,15,9,5,1),
  GOLD:odds(0,0,52,25,12,7,2.5,1,.4,.1),SAPPHIRE:odds(0,0,0,0,50,30,11,6,2.5,.5),RUBY:odds(0,0,0,0,0,58,22,13,6,1),AMETHYST:odds(0,0,0,0,0,0,55,30,12,3),DIAMOND:odds(0,0,0,0,0,0,0,65,28,7),GALAXY:odds(0,0,0,0,0,0,0,0,80,20),SUPERNOVA:odds(0,0,0,0,0,0,0,0,0,100),
 };
 const S=key=>card=>Number(card.player.stats[key])||0,ppg=S('ppg'),rpg=S('rpg'),apg=S('apg'),threes=S('threes'),pct=S('threePct');
 const years=(from,to)=>card=>card.player.season>=from&&card.player.season<=to;
 const pack=(id,name,group,cost,count,mix,sure,description,extra={})=>[id,{id,name,group,cost,count,description,odds:MIX[mix],guarantee:{min:sure,odds:MIX[sure]},...extra}];
-export const PACK_GROUPS=[['season','Holiday'],['teams','Teams'],['eras','Eras'],['types','Themes'],['store','Everyday'],['chase','Chase']];
+const honored=new Set(['MVP','ALLNBA','ALLSTAR']);
+export const PACK_GROUPS=[['season','Holiday'],['pick','Pick one'],['teams','Teams'],['eras','Eras'],['types','Themes'],['store','Everyday'],['chase','Chase']];
 export const PACK_TYPES=Object.fromEntries([
  pack('frostbite','FROSTBITE','season',3200,5,'high','SAPPHIRE','Five cards. The best one is always a Frostbite foil.',{series:{ids:['frostbite'],chance:.4,first:true},look:'snow'}),
  pack('christmasday','CHRISTMAS DAY','season',4800,7,'high','RUBY','Seven cards from the players people unwrap on Christmas: 20 a night or better.',{only:card=>ppg(card)>=20||card.ovr<80,look:'gift'}),
  pack('newyearseve','NEW YEAR’S EVE','season',6500,6,'chase','AMETHYST','Six cards and no filler. Everything is Emerald or better.',{look:'fireworks'}),
  ...NBA_TEAMS.map(([code,full])=>{const name=code==='POR'?'TRAIL BLAZERS':full.split(' ').pop().toUpperCase();return pack('team'+code.toLowerCase(),name,'teams',1500,5,'mid','SAPPHIRE','Five cards from every season of '+full+' history, old cities included.',{franchise:code,look:'team',only:card=>franchiseOf(card.player.team)===code});}),
+ // Pick packs: every card is face up, and you keep the one you want.
+ pack('draftnight','DRAFT NIGHT','pick',1600,5,'high','SAPPHIRE','Five cards on the board. Look at all of them, keep one.',{pick:true,look:'board'}),
+ pack('lotterypick','LOTTERY PICK','pick',4600,4,'AMETHYST','AMETHYST','Four cards, all Amethyst or better. Keep one.',{pick:true,look:'lottery'}),
+ pack('franchiseplayer','FRANCHISE PLAYER','pick',9800,3,'DIAMOND','DIAMOND','Three cards, all Diamond or better. Keep the one you build around.',{pick:true,look:'throne'}),
  pack('era70s','BEFORE THE ARC','eras',1700,5,'mid','SAPPHIRE','Five cards from 1950 to 1979. No three-point line.',{only:years(1950,1979),look:'film'}),
  pack('era80s','SHOWTIME ERA','eras',1700,5,'mid','SAPPHIRE','Five cards from 1980 to 1989.',{only:years(1980,1989),look:'neon'}),
  pack('era90s','THE NINETIES','eras',1700,5,'mid','SAPPHIRE','Five cards from 1990 to 1999.',{only:years(1990,1999),look:'splash'}),
  pack('era00s','Y2K','eras',1700,5,'mid','SAPPHIRE','Five cards from 2000 to 2009.',{only:years(2000,2009),look:'chrome'}),
  pack('era10s','SPACE AND PACE','eras',1700,5,'mid','SAPPHIRE','Five cards from 2010 to 2019.',{only:years(2010,2019),look:'arc'}),
  pack('era20s','THE TWENTIES','eras',1700,5,'mid','SAPPHIRE','Five cards from 2020 to now.',{only:years(2020,2100),look:'grid'}),
+ pack('headliners','HEADLINERS','types',3800,4,'high','RUBY','Four cards and no strangers. Everybody in here is a name you know.',{only:(card,library)=>fameOf(library,card)>=.5,look:'marquee'}),
+ pack('realteammates','REAL TEAMMATES','types',3000,3,'high','RUBY','Three guys who shared a locker room that very season. They start with Running Mates boosts together.',{roster:true,look:'chalk'}),
+ pack('icons','ICONS','types',4200,3,'high','AMETHYST','Three cards of the biggest names who’ve hung it up.',{only:(card,library)=>!library.active.has(card.player.id)&&fameOf(library,card)>=.5,look:'statue'}),
+ pack('allstars','ALL-STAR WEEKEND','types',4400,4,'high','AMETHYST','Four cards from All-Star, All-NBA and MVP seasons.',{only:card=>honored.has(card.type),look:'star'}),
+ pack('dowork','DO IT ALL','types',2600,3,'high','RUBY','Three players who gave you 15, 6 and 6 a night.',{only:card=>ppg(card)>=15&&rpg(card)>=6&&apg(card)>=6,look:'orbit'}),
+ pack('breakouts','BREAKOUT YEAR','types',2200,4,'high','SAPPHIRE','Four cards from the season everything clicked.',{only:card=>card.type==='BREAKOUT',look:'burst'}),
  pack('today','RIGHT NOW','types',1500,5,'mid','SAPPHIRE','Five cards of this season’s players, rated on how they’re playing.',{only:card=>card.type==='CURRENT',look:'live'}),
  pack('rookies','ROOKIE YEAR','types',1400,5,'mid','GOLD','Five first-season cards. Somebody in here turned into something.',{only:card=>card.type==='ROOKIE',look:'draft'}),
  pack('primes','IN THEIR PRIME','types',3400,4,'high','RUBY','Four cards, each the best season that player ever had.',{only:card=>card.prime,look:'crown'}),
@@ -81,7 +93,7 @@ const shelves=new WeakMap();
 // The cards that can come out of a pack, sorted by rarity. Worked out once for each pack.
 export function shelfOf(library,id){
  let known=shelves.get(library);if(!known)shelves.set(library,known=new Map());
- if(!known.has(id)){const config=PACK_TYPES[id]||PACK_TYPES.tipoff,shelf=Object.fromEntries(RARITY_ORDER.map(name=>[name,[]]));for(const card of library.list)if((!config.positions||config.positions.includes(card.player.position))&&(!config.only||config.only(card)))shelf[card.rarity].push(card);known.set(id,shelf);}
+ if(!known.has(id)){const config=PACK_TYPES[id]||PACK_TYPES.tipoff,shelf=Object.fromEntries(RARITY_ORDER.map(name=>[name,[]]));for(const card of library.list)if((!config.positions||config.positions.includes(card.player.position))&&(!config.only||config.only(card,library)))shelf[card.rarity].push(card);known.set(id,shelf);}
  return known.get(id);
 }
 // Who is on the front of the pack: the best card in it, never the same face twice in one row of the store.
@@ -101,17 +113,26 @@ export function realOdds(library,id,which='odds',boost=1){
 }
 export function rollRarity(list,roll){let left=clamp(Number(roll)||0,0,.999999)*Object.values(list).reduce((a,b)=>a+b,0);for(const name of [...RARITY_ORDER].reverse()){left-=list[name]||0;if(left<0)return name;}return RARITY_ORDER.find(name=>list[name]>0)||'BRONZE';}
 export const cardKey=card=>(card.v||card.id)+(card.series?':'+card.series:'');
+// One star, then his real teammates from that same season, best known first in line.
+function openRoster(library,shelf,sure,config,random,pull){
+ const rarity=rollRarity(sure,random()),mates=star=>library.list.filter(card=>card.player.team===star.player.team&&card.player.season===star.player.season&&card.player.id!==star.player.id),pickFrom=list=>{const faces=new Map(list.map(card=>[card.player.id,card]));return faces.get(pickKnown(library,[...faces.keys()],faces,random()));};
+ let star,crew=[];for(let i=0;i<12&&crew.length<config.count-1;i++){const who=pickFrom(shelf[rarity]),mine=shelf[rarity].filter(card=>card.player.id===who.player.id);star=mine[Math.min(mine.length-1,Math.floor(random()*mine.length))];crew=mates(star);}
+ const out=[star];while(out.length<config.count&&crew.length){const next=pickFrom(crew);out.push(next);crew=crew.filter(card=>card!==next);}
+ return out.map(pull);
+}
 // Draws a pack. `owned` holds the cardKey of every card already collected.
 export function openVaultPack(library,id,{owned=new Set(),random=Math.random,boost=1}={}){
  const config=PACK_TYPES[id]||PACK_TYPES.tipoff,shelf=shelfOf(library,id),usual=realOdds(library,id,'odds',boost),sure=realOdds(library,id,'guarantee',boost),used=new Set(),seen=new Set(owned);
+ const foil=(rarity,certain)=>{if(rarityRank(rarity)<2)return null;const rule=config.series;if(!certain&&random()>=(rule?.chance??SERIES_CHANCE))return null;const ids=rule?.ids||['deeprange','rimrattler','clamps','general','glass','burner'];return ids[Math.min(ids.length-1,Math.floor(random()*ids.length))];};
+ const pull=(card,series)=>{const out={...card,...(series?{series}:{})},key=cardKey(out),isDuplicate=seen.has(key);seen.add(key);used.add(card.player.id);return {...out,isDuplicate};};
+ if(config.roster)return openRoster(library,shelf,sure,config,random,(card)=>pull(card,foil(card.rarity,false)));
  return Array.from({length:config.count},(_,index)=>{
   const rolled=rarityRank(rollRarity(index?usual:sure,random())),slot=config.slots?.[index],order=[...RARITY_ORDER.slice(rolled),...RARITY_ORDER.slice(0,rolled).reverse()];
   for(const rarity of order){
    const free=shelf[rarity].filter(card=>!used.has(card.player.id)&&(!slot||card.player.position===slot));if(!free.length)continue;
-   // Pick the player first, then the season, so somebody with twenty seasons isn't twenty times as likely.
-   const names=[...new Set(free.map(card=>card.player.id))],who=names[Math.min(names.length-1,Math.floor(random()*names.length))],mine=free.filter(card=>card.player.id===who),pick=mine[Math.min(mine.length-1,Math.floor(random()*mine.length))];
-   let series=null;if(rarityRank(rarity)>=2){const rule=config.series,certain=!index&&rule?.first;if(certain||random()<(rule?.chance??SERIES_CHANCE)){const ids=rule?.ids||['deeprange','rimrattler','clamps','general','glass','burner'];series=ids[Math.min(ids.length-1,Math.floor(random()*ids.length))];}}
-   used.add(who);const pull={...pick,...(series?{series}:{})},key=cardKey(pull),isDuplicate=seen.has(key);seen.add(key);return {...pull,isDuplicate};
+   // Pick the player first, then the season, so somebody with twenty seasons isn't twenty times as likely. Well-known players come up more.
+   const faces=new Map(free.map(card=>[card.player.id,card])),who=pickKnown(library,[...faces.keys()],faces,random()),mine=free.filter(card=>card.player.id===who),pick=mine[Math.min(mine.length-1,Math.floor(random()*mine.length))];
+   return pull(pick,foil(rarity,!index&&config.series?.first));
   }
   return null;
  }).filter(Boolean);

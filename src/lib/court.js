@@ -27,6 +27,8 @@ export function skillsOf(card){
  const boost=SERIES[card.series];
  if(stats.threes===null&&card.player?.season<1980)out.three-=6;
  if(boost){for(const [key,value] of Object.entries(boost.skill||{}))out[key]+=value;out.finish+=boost.boost.drive||0;out.mid+=boost.boost.mid||0;out.three+=boost.boost.three||0;out.defense+=boost.defense||0;}
+ // What the card has earned: Court Time perks and Running Mates.
+ if(card.boosts)for(const [key,value] of Object.entries(card.boosts)){const name=key==='drive'?'finish':key;if(name in out)out[name]+=value;}
  for(const key of KEYS)out[key]=clamp(out[key],35,108);
  return out;
 }
