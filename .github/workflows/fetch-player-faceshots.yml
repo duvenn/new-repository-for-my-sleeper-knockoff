@@ -1,0 +1,50 @@
+name: Backfill current and historical player faceshots
+
+on:
+  push:
+    branches:
+      - assets/myteam-photo-sources
+    paths:
+      - scripts/fetch-player-faceshots.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: myteam-faceshot-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill-faceshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the isolated asset branch
+        uses: actions/checkout@v4
+        with:
+          ref: assets/myteam-photo-sources
+          persist-credentials: true
+
+      - name: Search ESPN and download missing historical faceshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/fetch-player-faceshots.mjs
+          node -e "const m=require('./public/assets/player-faceshots/faceshot-manifest.json'); console.log(JSON.stringify({totalChecked:m.totalChecked,downloaded:m.downloaded,alreadyHadWorking:m.alreadyHadWorking,noExactMatch:m.noExactMatch,ambiguous:m.ambiguous,errors:m.errors},null,2))"
+
+      - name: Commit headshots and audit manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/player-faceshots/
+          if git diff --cached --quiet; then
+            echo "No new faceshots or audit changes."
+            exit 0
+          fi
+          git commit -m "Backfill missing and historical player faceshots"
+          git fetch origin assets/myteam-photo-sources
+          git rebase origin/assets/myteam-photo-sources
+          git push origin HEAD:assets/myteam-photo-sources
