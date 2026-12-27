@@ -24,12 +24,13 @@
     "explosive attack"
   ],
   "playerStyleNote": "controlled handle, poised focus, technical footwork; close face and Nets jersey",
-  "reviewStatus": "needs_visual_review",
+  "reviewStatus": "visually_reviewed_candidate",
   "reviewChecklist": {
-    "correctPlayer": null,
-    "faceClearlyVisible": null,
-    "jerseyAndTeamClearlyVisible": null,
-    "playerProminentInFrame": null
+    "correctPlayer": true,
+    "faceClearlyVisible": true,
+    "jerseyAndTeamClearlyVisible": true,
+    "playerProminentInFrame": true
   },
-  "note": "License and attribution were rechecked automatically from Commons metadata; framing still requires visual approval before app use."
+  "note": "A tight Nets game crop. Kyrie's face and Brooklyn jersey are visible, and there is no defender blocking the subject. Source page and CC BY 2.0 attribution remain recorded above; this has not been merged into the live app.",
+  "visualMood": "Poised, controlled shot-creator focus"
 }
