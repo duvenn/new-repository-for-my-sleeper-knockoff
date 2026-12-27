@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T19:21:51.837Z",
+  "generatedAt": "2026-12-27T20:20:57.434Z",
   "totalStars": 25,
   "candidates": 16,
   "downloaded": [
@@ -7,154 +7,109 @@
       "player": "LeBron James",
       "team": "CLE",
       "file": "lebron-james-CLE.jpg",
-      "bytes": 7722380,
+      "bytes": 4280307,
       "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Justise_Winslow,_LeBron_James_20151030.jpg"
-    },
-    {
-      "player": "LeBron James",
-      "team": "MIA",
-      "file": "lebron-james-MIA.jpg",
-      "bytes": 4159682,
-      "license": "CC BY 2.0",
-      "photographer": "scott mecum",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Lebron_James_(8293628280).jpg"
+      "photographer": "LeBron James (37107780864).jpg : Erik Drost derivative work: Ryanhenrich26",
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:LeBron_James_going_for_slamdunk.jpg"
     },
     {
       "player": "LeBron James",
       "team": "LAL",
       "file": "lebron-james-LAL.jpg",
-      "bytes": 3986268,
+      "bytes": 2361563,
       "license": "CC BY 2.0",
       "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:LeBron_James,_25_November_2023_01_(cropped).jpg"
-    },
-    {
-      "player": "Kevin Durant",
-      "team": "OKC",
-      "file": "kevin-durant-OKC.jpg",
-      "bytes": 2854304,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Kevin_Durant_confronts_LeBron_James_(2015).jpg"
-    },
-    {
-      "player": "Giannis Antetokounmpo",
-      "team": "MIL",
-      "file": "giannis-antetokounmpo-MIL.jpg",
-      "bytes": 705731,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Giannis_Antetokoummpo_(31669417562).jpg"
-    },
-    {
-      "player": "Luka Doncic",
-      "team": "DAL",
-      "file": "luka-doncic-DAL.jpg",
-      "bytes": 1311618,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Luka_Don%C4%8Di%C4%87_2021.jpg"
-    },
-    {
-      "player": "Kyrie Irving",
-      "team": "CLE",
-      "file": "kyrie-irving-CLE.jpg",
-      "bytes": 1600191,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost from United States",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg"
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:LeBron_James_-_51959723161_(cropped).jpg"
     },
     {
       "player": "Kyrie Irving",
       "team": "BKN",
       "file": "kyrie-irving-BKN.jpg",
-      "bytes": 23862401,
+      "bytes": 2024817,
       "license": "CC BY 2.0",
       "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_(51832460480).jpg"
-    },
-    {
-      "player": "James Harden",
-      "team": "BKN",
-      "file": "james-harden-BKN.jpg",
-      "bytes": 6623664,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:James_Harden_-_51831879443_(cropped).jpg"
-    },
-    {
-      "player": "Damian Lillard",
-      "team": "POR",
-      "file": "damian-lillard-POR.jpg",
-      "bytes": 9853916,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Damian_Lillard_(51658705299).jpg"
-    },
-    {
-      "player": "Kawhi Leonard",
-      "team": "SAS",
-      "file": "kawhi-leonard-SAS.jpg",
-      "bytes": 6705863,
-      "license": "CC BY 2.0",
-      "photographer": "Jose Garcia from Orlando FL, USA",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Kawhi_Leonard_Dunk_(33179280005).jpg"
-    },
-    {
-      "player": "Paul George",
-      "team": "IND",
-      "file": "paul-george-IND.jpg",
-      "bytes": 1604333,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Paul_George_(32582318330).jpg"
+      "sourceLink": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_-_51831772061_01_(cropped).jpg"
     },
     {
       "player": "Ja Morant",
       "team": "MEM",
       "file": "ja-morant-MEM.jpg",
-      "bytes": 25757790,
+      "bytes": 79315,
       "license": "CC BY 2.0",
       "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Ja_Morant_(51814444505).jpg"
+      "sourceLink": "https://www.flickr.com/photos/edrost88/51813836098/"
+    }
+  ],
+  "alreadyPresent": [
+    {
+      "player": "LeBron James",
+      "team": "MIA",
+      "file": "lebron-james-MIA.jpg"
+    },
+    {
+      "player": "Kevin Durant",
+      "team": "OKC",
+      "file": "kevin-durant-OKC.jpg"
+    },
+    {
+      "player": "Giannis Antetokounmpo",
+      "team": "MIL",
+      "file": "giannis-antetokounmpo-MIL.jpg"
+    },
+    {
+      "player": "Luka Doncic",
+      "team": "DAL",
+      "file": "luka-doncic-DAL.jpg"
+    },
+    {
+      "player": "Kyrie Irving",
+      "team": "CLE",
+      "file": "kyrie-irving-CLE.jpg"
+    },
+    {
+      "player": "James Harden",
+      "team": "BKN",
+      "file": "james-harden-BKN.jpg"
+    },
+    {
+      "player": "Damian Lillard",
+      "team": "POR",
+      "file": "damian-lillard-POR.jpg"
+    },
+    {
+      "player": "Kawhi Leonard",
+      "team": "SAS",
+      "file": "kawhi-leonard-SAS.jpg"
+    },
+    {
+      "player": "Paul George",
+      "team": "IND",
+      "file": "paul-george-IND.jpg"
     },
     {
       "player": "Anthony Davis",
       "team": "LAL",
-      "file": "anthony-davis-LAL.jpg",
-      "bytes": 31784518,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Anthony_Davis_-_53368614509.jpg"
+      "file": "anthony-davis-LAL.jpg"
     },
     {
       "player": "Jayson Tatum",
       "team": "BOS",
-      "file": "jayson-tatum-BOS.jpg",
-      "bytes": 1281187,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Jayson_Tatum_(cropped).jpg"
+      "file": "jayson-tatum-BOS.jpg"
     },
     {
       "player": "Donovan Mitchell",
       "team": "CLE",
-      "file": "donovan-mitchell-CLE.jpg",
-      "bytes": 21570174,
-      "license": "CC BY 2.0",
-      "photographer": "Erik Drost",
-      "sourceLink": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_(53368718915).jpg"
+      "file": "donovan-mitchell-CLE.jpg"
     }
   ],
   "skipped": [],
   "errors": [],
   "summary": {
-    "downloaded": 16,
+    "downloaded": 4,
+    "alreadyPresent": 12,
     "skipped": 0,
     "errors": 0,
-    "pendingVisualReview": 16,
-    "starsWithAtLeastOneCandidate": 13
+    "pendingVisualReview": 4,
+    "starsWithAtLeastOneNewCandidate": 3
   }
 }

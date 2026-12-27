@@ -3,20 +3,27 @@
   "jerseyTeam": "Cleveland Cavaliers",
   "teamCode": "CLE",
   "filename": "lebron-james-CLE.jpg",
-  "photographer": "Erik Drost",
+  "photographer": "LeBron James (37107780864).jpg : Erik Drost derivative work: Ryanhenrich26",
   "license": "CC BY 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "sourceLink": "https://commons.wikimedia.org/wiki/File:Justise_Winslow,_LeBron_James_20151030.jpg",
-  "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Justise_Winslow%2C_LeBron_James_20151030.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-  "sourceFileTitle": "Justise Winslow, LeBron James 20151030.jpg",
-  "sourceDescription": "Justise Winslow of the Miami Heat defending LeBron James of the Cleveland Cavaliers",
-  "sourceEvidence": "Cavaliers vs Heat, 2015; LeBron in Cleveland uniform; Erik Drost; CC BY 2.0",
+  "sourceLink": "https://commons.wikimedia.org/wiki/File:LeBron_James_going_for_slamdunk.jpg",
+  "originalImageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/LeBron_James_going_for_slamdunk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "sourceFileTitle": "LeBron James going for slamdunk.jpg",
+  "sourceDescription": "LeBron James",
+  "sourceEvidence": "Cavaliers in-game attack photo; white Cleveland #23 uniform; face and jersey are clearly visible; author Erik Drost; CC BY 2.0; visual review pending.",
   "sourceDimensions": {
-    "width": 3000,
-    "height": 4000
+    "width": 2825,
+    "height": 3769
   },
-  "downloadedBytes": 7722380,
+  "downloadedBytes": 4280307,
   "changesMade": false,
+  "compositionDirection": "Prioritize close-up or medium close-up in-game moments. The player should dominate the frame, with eyes/face and team jersey/number legible. Do not accept obstructed faces, back views, distant full-court frames, or jersey-only shots.",
+  "preferredMood": [
+    "calm/focused",
+    "intense/screaming",
+    "explosive attack"
+  ],
+  "playerStyleNote": "powerful downhill drive or focused command; broad upper-body framing",
   "reviewStatus": "needs_visual_review",
   "reviewChecklist": {
     "correctPlayer": null,
@@ -24,5 +31,5 @@
     "jerseyAndTeamClearlyVisible": null,
     "playerProminentInFrame": null
   },
-  "note": "License and attribution were checked automatically from Commons metadata. Visual composition and jersey identity still require human review before app use."
+  "note": "License and attribution were rechecked automatically from Commons metadata; framing still requires visual approval before app use."
 }
