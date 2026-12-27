@@ -77,3 +77,25 @@ node scripts/fetch-wikimedia-player-photos.mjs
 The script searches Wikimedia Commons, accepts only exact named-player matches with in-game/action context and a CC BY 2.0/3.0/4.0, CC0, or public-domain license, then saves the 1200px image and its source/license metadata. Every result is marked for visual review; it is not automatically approved for card use. Use `--search-only` to create a manifest without downloading.
 
 **Important:** The roster map, handoff, and fetch script are committed. No photo binaries were downloaded in this environment because external image-file retrieval was unavailable here. The script is ready for a network-enabled Claude environment to run. A photograph's copyright license also does not, by itself, settle player-likeness/publicity rights or league/team mark permissions.
+
+
+## Manually reviewed source set (2026-12-26)
+
+The accompanying `verified-action-photo-candidates.json` contains the file page, attribution, license and team-at-photo-capture for reviewed sources.
+
+Allowed starter candidates (all CC BY 2.0):
+- Giannis Antetokounmpo — 2016 Bucks in-game photo by Erik Drost, vertical original 2187×3813. Database team is MIA; historical jersey is MIL.
+  https://commons.wikimedia.org/wiki/File:Giannis_Antetokoummpo_(31669417562).jpg
+- Damian Lillard — 2013 Portland jump shot by nikk_la, original 1000×667. Database team and jersey team are POR.
+  https://commons.wikimedia.org/wiki/File:Warriors_vs_Blazers.jpg
+- Luka Doncic — 2021 Dallas game image by Erik Drost, cropped derivative 1072×1199. Database team is LAL; historical jersey is DAL.
+  https://commons.wikimedia.org/wiki/File:Luka_Doncic_2021_(cropped).jpg
+
+Excluded pending a different source/license or identity review:
+- Stephen Curry shooting photo: CC BY-SA 2.0.
+- Devin Booker cropped action photo: CC BY-SA 2.0 (a separate CC0 Kentucky scrimmage photo is only 313×400).
+- Joel Embiid / Ben Simmons game photo: CC BY-SA 2.0.
+- Trae Young photo: CC BY-SA 2.0; another candidate is All-Star event material rather than clearly verified game play.
+- Donovan Mitchell candidate: page is CC BY 2.0, but a derivative from the same source is captioned as Max Christie, so the exact image identity needs inspection.
+
+The bulk downloader prioritizes the three allowed sources and checks their current licenses against the recorded license before downloading. It deliberately excludes share-alike photos from the normal bulk flow. CC BY attribution must be preserved; do not imply photographer/player/team endorsement. Player publicity rights and league/team marks require a separate review for public/commercial use.
