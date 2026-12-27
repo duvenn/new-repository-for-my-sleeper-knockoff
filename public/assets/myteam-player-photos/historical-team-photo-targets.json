@@ -18,7 +18,7 @@
     "Pinterest and reposts are discovery routes: preserve the original source URL when one can be traced."
   ],
   "selectionPolicy": "Asset candidates in this branch must come from individual source pages with an explicit reusable license. Current safe starter set uses Wikimedia Commons CC BY 2.0 or CC BY-SA 2.0 files only. All other targets remain unfilled until a suitable source is verified.",
-  "status": "Candidate discovery complete; downloaded photos remain pending visual approval.",
+  "status": "Candidate photos pending visual review; unsuitable portrait/obstructed candidates removed.",
   "targets": [
     {
       "id": "001-james-harden-rockets",
@@ -252,14 +252,14 @@
       "tier": "priority",
       "player": "Damian Lillard",
       "team": "Bucks",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "photographer": "Hamilton O’Toole",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected candidate: The photo shows Lillard from behind; his face is not visible, so it fails the player-card face-visibility requirement.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "021-donovan-mitchell-jazz",
@@ -478,14 +478,14 @@
       "tier": "priority",
       "player": "Tracy McGrady",
       "team": "Rockets",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "photographer": "Keith Allison from Baltimore, USA",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
+      "originalSourceUrl": null,
+      "photographer": null,
+      "notes": "Rejected candidate: The file is a posed/portrait-style standing photo, not game action. It fails the action-photo requirement.",
+      "license": null,
+      "licenseUrl": null,
+      "candidateAssetPath": null
     },
     {
       "id": "038-vince-carter-raptors",
@@ -876,8 +876,8 @@
       "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
     }
   ],
-  "downloadedCount": 17,
-  "remainingCount": 52,
-  "pendingVisualReviewCount": 17,
-  "rejectedCandidateCount": 6
+  "downloadedCount": 26,
+  "remainingCount": 43,
+  "pendingVisualReviewCount": 26,
+  "rejectedCandidateCount": 8
 }
