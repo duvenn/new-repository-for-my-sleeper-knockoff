@@ -191,44 +191,80 @@
       "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/patrick-ewing-of-the-new-york-knicks-slam-dunks-against-the-news-photo/56811964",
       "description": "Ewing #33 dunking for New York against Miami in 1995.",
       "status": "research-lead-needs-visual-review"
-    }
-  ],
-  "stillNoStrongLead": [
+    },
     {
       "targetId": "008-paul-george-clippers",
       "player": "Paul George",
-      "team": "Clippers"
+      "team": "Clippers",
+      "source": "Getty Images / NBAE",
+      "title": "LA Clippers v Denver Nuggets",
+      "photographer": "Garrett Ellwood / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/orlando-fl-paul-george-of-the-la-clippers-handles-the-ball-news-photo/1228021994",
+      "description": "Paul George #13 handles the ball for the LA Clippers in 2020.",
+      "status": "research-lead-needs-visual-review"
     },
     {
       "targetId": "010-kawhi-leonard-clippers",
       "player": "Kawhi Leonard",
-      "team": "Clippers"
+      "team": "Clippers",
+      "source": "NBA Photo Store",
+      "title": "Kawhi Leonard #20",
+      "photographer": "Andrew D. Bernstein",
+      "sourceUrl": "https://photostore.nba.com/featured/20-kawhi-leonard-andrew-d-bernstein.html",
+      "description": "Source caption identifies Kawhi #2 shooting for the LA Clippers against Orlando in 2021.",
+      "status": "research-lead-needs-visual-review"
     },
     {
       "targetId": "020-damian-lillard-bucks",
       "player": "Damian Lillard",
-      "team": "Bucks"
+      "team": "Bucks",
+      "source": "NBA Photo Store",
+      "title": "Damian Lillard #10",
+      "photographer": "Jesse D. Garrabrant",
+      "sourceUrl": "https://photostore.nba.com/featured/10-damian-lillard-jesse-d-garrabrant.html",
+      "description": "Source caption identifies Lillard #0 driving for Milwaukee against Philadelphia in 2024.",
+      "status": "research-lead-needs-visual-review"
     },
     {
       "targetId": "030-allen-iverson-nuggets",
       "player": "Allen Iverson",
-      "team": "Nuggets"
+      "team": "Nuggets",
+      "source": "Getty Images / NBAE",
+      "title": "New Orleans Hornets v Denver Nuggets",
+      "photographer": "Garrett Ellwood / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/allen-iverson-of-the-denver-nuggets-goes-up-for-a-shot-news-photo/78118176",
+      "description": "Allen Iverson #3 goes up for a shot for Denver in 2007.",
+      "status": "research-lead-needs-visual-review"
     },
     {
       "targetId": "049-charles-barkley-suns",
       "player": "Charles Barkley",
-      "team": "Suns"
+      "team": "Suns",
+      "source": "Getty Images / NBAE",
+      "title": "Barkley takes a hook shot",
+      "photographer": "Andrew D. Bernstein / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/charles-barkley-the-phoenix-suns-takes-a-hook-shot-against-news-photo/1815501",
+      "description": "Barkley #34 takes a hook shot for Phoenix during the 1993 NBA Finals.",
+      "status": "research-lead-needs-visual-review"
     },
     {
       "targetId": "053-clyde-drexler-trail-blazers",
       "player": "Clyde Drexler",
-      "team": "Trail Blazers"
+      "team": "Trail Blazers",
+      "source": "NBA Photo Store",
+      "title": "Clyde Drexler #2",
+      "photographer": "Andrew D. Bernstein",
+      "sourceUrl": "https://photostore.nba.com/featured/2-clyde-drexler-andrew-d-bernstein.html",
+      "description": "Source caption identifies Drexler #22 dribbling for Portland during a 1986 game.",
+      "status": "research-lead-needs-visual-review"
     }
   ],
+  "stillNoStrongLead": [],
   "reviewNotes": [
     "These are external research leads, not local JPEG assets.",
     "Descriptions and player/team matches come from indexed source captions; inspect the actual image before selecting it.",
     "Some Getty/agency pages explicitly state prior approval or rights-managed use; no usage rights are represented as cleared.",
-    "Where a photo includes multiple named players, use it only if the intended card subject's face and requested jersey are independently clear."
+    "Where a photo includes multiple named players, use it only if the intended card subject's face and requested jersey are independently clear.",
+    "All 23 currently missing target pairings now have at least one broad-source research lead. These remain leads only until the actual images are inspected and local candidate assets are assembled."
   ]
 }
