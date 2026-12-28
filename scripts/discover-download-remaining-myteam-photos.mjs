@@ -96,6 +96,7 @@ const REJECTED_CANDIDATE_KEYS = new Set([
 
   "041-jason-kidd-nets|Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg",
   "051-kareem-abdul-jabbar-lakers|James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg",
+  "012-kyrie-irving-mavericks|KyrieIrving.jpg",
   "064-jaylen-brown-celtics|Isaiah Thomas (34481793836).jpg"
 ]);
 
@@ -250,7 +251,9 @@ async function commonsSearch(target) {
     // Player identity must appear in the filename/title or source-page caption.
     // Categories alone are too broad and caused unrelated arena/crowd matches.
     if (!playerMatches(target, subjectText)) continue;
-    if (!teamMatches(target, searchableText)) continue;
+    const verifiedTeamText = [title, ...categories].join(" ");
+    const manuallyVerified = MANUAL_ACTION_CANDIDATES.has(target.id + "|" + title);
+    if (!teamMatches(target, verifiedTeamText) && !manuallyVerified) continue;
     if (!allowedLicense(meta.license, meta.licenseUrl)) continue;
     if (String(info.mime || "").toLowerCase() !== "image/jpeg") continue;
     const width = Number(info.width || 0), height = Number(info.height || 0);
@@ -321,6 +324,7 @@ async function main() {
   catch { rejectedData = { generatedAt: new Date().toISOString(), totalRejected: 0, policy: "Rejected candidates are not app assets; source and reason retained for audit.", rejected: [] }; }
 
   const invalidExisting = [
+    ["012-kyrie-irving-mavericks", "KyrieIrving.jpg", "Kyrie is shown in a Cleveland Cavaliers-era image against Dallas; not a Mavericks uniform."],
     ["013-chris-paul-hornets", "Chris Paul Beijing Olympic.jpg", "Team USA uniform; not a New Orleans Hornets game photo."],
     ["014-chris-paul-clippers", "LA Clippers bench Dec 14, 2013.jpg", "Bench/group photo; Chris Paul is not a clear individual game-action subject."],
     ["020-damian-lillard-bucks", "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg", "Lillard is shown from behind; his face is not visible."],
