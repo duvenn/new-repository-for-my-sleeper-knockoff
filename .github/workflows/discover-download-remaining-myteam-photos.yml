@@ -7,7 +7,6 @@ on:
     paths:
       - .github/workflows/discover-download-remaining-myteam-photos.yml
       - scripts/discover-download-remaining-myteam-photos.mjs
-      - scripts/discover-download-remaining-myteam-photos.mjs
 
 permissions:
   contents: write
@@ -36,7 +35,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin assets/myteam-commons-licensed-photos
+          git fetch origin assets/myteam-commons-licensed-photos
+          git rebase FETCH_HEAD
           git add public/assets/myteam-player-photos
           if git diff --cached --quiet; then
             echo "No photo discovery updates to commit."
