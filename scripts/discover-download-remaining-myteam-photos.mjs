@@ -82,6 +82,7 @@ const CURATED_FILE_TITLES = {
   "058-joel-embiid-76ers": "Joel Embiid.jpg",
   "059-luka-doncic-lakers": "Luka Doncic (55095317361) (cropped).jpg",
   "065-kobe-bryant-lakers": "Kobe Bryant Dec 2014.jpg",
+  "064-jaylen-brown-celtics": "Jaylen Brown (51840869654).jpg",
   "063-jalen-brunson-knicks": "Jalen Brunson - 52977333593 (wide crop).jpg",
   "035-carmelo-anthony-knicks": "Carmelo Anthony (32640347745).jpg",
   "068-magic-johnson-lakers": "Magic Johnson and Sam Bowie, 1985.jpg"
