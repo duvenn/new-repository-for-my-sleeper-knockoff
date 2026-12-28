@@ -17,8 +17,8 @@
     "Search broadly across Pinterest, Flickr, Getty, AP, ESPN, NBA/team galleries, FOX Sports, newspapers, and other relevant sources.",
     "Pinterest and reposts are discovery routes: preserve the original source URL when one can be traced."
   ],
-  "selectionPolicy": "Asset candidates in this branch must come from individual source pages with an explicit reusable license. Current safe starter set uses Wikimedia Commons CC BY 2.0 or CC BY-SA 2.0 files only. All other targets remain unfilled until a suitable source is verified.",
-  "status": "Candidate discovery complete; downloaded photos remain pending visual approval.",
+  "selectionPolicy": "Candidate discovery must search broadly across suitable sources without filtering out a visually strong lead solely because its license is unclear or restrictive. Record source URL, photographer/agency, and any stated rights/approval notes. Keep external research leads separate from local downloaded assets, and never describe rights as cleared unless verified. Existing Commons downloads remain individually attributed candidates pending visual review.",
+  "status": "Broad-source research leads added; Commons download workflow is still running; all local candidates remain pending visual approval.",
   "targets": [
     {
       "id": "001-james-harden-rockets",
