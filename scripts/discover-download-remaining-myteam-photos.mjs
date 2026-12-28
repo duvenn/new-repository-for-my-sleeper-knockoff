@@ -7,13 +7,14 @@
  * requested team, and whose file page explicitly declares CC BY 2.0 or
  * CC BY-SA 2.0. Every downloaded file remains flagged for human visual review.
  */
-import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, stat, rm } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "public/assets/myteam-player-photos");
 const TARGETS_FILE = path.join(OUT, "historical-team-photo-targets.json");
 const MANIFEST_FILE = path.join(OUT, "licensed-photo-manifest.json");
+const REJECTED_FILE = path.join(OUT, "rejected-photo-candidates.json");
 const FINDINGS_FILE = path.join(OUT, "photo-search-findings.json");
 const REPORT_FILE = path.join(OUT, "download-report.json");
 const PROGRESS_FILE = path.join(OUT, "remaining-target-discovery-report.json");
@@ -59,23 +60,34 @@ const PLAYER_ALIASES = {
 };
 
 const CURATED_FILE_TITLES = {
+  "009-kawhi-leonard-raptors": "1 kawhi leonard 2019 nba finals (cropped).jpg",
+  "011-kyrie-irving-celtics": "Kyrie Irving free throw.jpg",
+  "013-chris-paul-hornets": "Chris paul hornets v celtics.jpg",
+  "014-chris-paul-clippers": "Chris Paul dribbling 20131118 Clippers v Grizzles.jpg",
+  "016-jimmy-butler-bulls": "JimmyButler.jpeg",
+  "018-karl-anthony-towns-timberwolves": "Towns-Gibson-20190120.jpg",
   "019-trae-young-hawks": "Trae Young.jpg",
   "021-donovan-mitchell-jazz": "Donovan Mitchell Utah.jpg",
   "028-shaquille-o-neal-heat": "Shaqmiami.jpg",
+  "037-tracy-mcgrady-rockets": "TMac over Deshawn.jpg",
   "039-vince-carter-nets": "Vinsanity.jpg",
   "040-paul-pierce-celtics": "Paul Pierce 2008-01-13.jpg",
   "041-jason-kidd-nets": "KiddFTline2.jpg",
   "044-michael-jordan-bulls": "Michael Jordan1.jpg",
   "046-scottie-pippen-bulls": "Scottie Pippen, Chicago Bulls at the Meadowlands Sports Complex, NJ, US.jpg",
   "051-kareem-abdul-jabbar-lakers": "Kareem Magic Lipofsky (hq).jpg",
-  "009-kawhi-leonard-raptors": "1 kawhi leonard 2019 nba finals.jpg",
-  "013-chris-paul-hornets": "Chris Paul.jpg",
-  "016-jimmy-butler-bulls": "JimmyButler.jpeg",
-  "018-karl-anthony-towns-timberwolves": "Towns-Gibson-20190120.jpg",
-  "021-donovan-mitchell-jazz": "Donovan Mitchell Utah.jpg",
-  "035-carmelo-anthony-knicks": "Carmelo Anthony (32640347745).jpg",
-  "019-trae-young-hawks": "Trae Young.jpg"
+  "056-nikola-jokic-nuggets": "Nikola Jokic (40980299891).jpg",
+  "057-shai-gilgeous-alexander-thunder": "Shai Gilgeous-Alexander (51815871018) (cropped).jpg",
+  "058-joel-embiid-76ers": "Joel Embiid.jpg",
+  "059-luka-doncic-lakers": "Luka Doncic (55095317361) (cropped).jpg",
+  "065-kobe-bryant-lakers": "Kobe Bryant Dec 2014.jpg"
 };
+
+const MANUAL_ACTION_CANDIDATES = new Set([
+  "019-trae-young-hawks|Trae Young.jpg",
+  "059-luka-doncic-lakers|Luka Doncic (55095317361) (cropped).jpg",
+  "065-kobe-bryant-lakers|Kobe Bryant Dec 2014.jpg"
+]);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const normalize = value => String(value ?? "")
@@ -226,7 +238,8 @@ async function commonsSearch(target) {
     if (width < MIN_WIDTH || height < MIN_HEIGHT) continue;
     if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.url || "")) continue;
     if (/\b(portrait|headshot|posed|warm[- ]?up|practice|fans?|crowd|arena|stadium|venue|statue|wax figure|trading card|logo|signature|hidden player)\b/i.test(subjectText)) continue;
-    if (!/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest)\b/i.test(subjectText)) continue;
+    const manualAction = MANUAL_ACTION_CANDIDATES.has(target.id + "|" + title);
+    if (!manualAction && !/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest|finals|guarded|posts up)\b/i.test(subjectText)) continue;
 
     const text = normalize(searchableText);
     let score = 0;
@@ -283,6 +296,47 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   const targetsData = JSON.parse(await readFile(TARGETS_FILE, "utf8"));
   const manifest = JSON.parse(await readFile(MANIFEST_FILE, "utf8"));
+  let rejectedData;
+  try { rejectedData = JSON.parse(await readFile(REJECTED_FILE, "utf8")); }
+  catch { rejectedData = { generatedAt: new Date().toISOString(), totalRejected: 0, policy: "Rejected candidates are not app assets; source and reason retained for audit.", rejected: [] }; }
+
+  const invalidExisting = [
+    ["013-chris-paul-hornets", "Chris Paul Beijing Olympic.jpg", "Team USA uniform; not a New Orleans Hornets game photo."],
+    ["014-chris-paul-clippers", "LA Clippers bench Dec 14, 2013.jpg", "Bench/group photo; Chris Paul is not a clear individual game-action subject."],
+    ["020-damian-lillard-bucks", "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg", "Lillard is shown from behind; his face is not visible."],
+    ["041-jason-kidd-nets", "Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg", "Pregame photo from a much later Nets era; it is not Jason Kidd in a Nets game."],
+    ["051-kareem-abdul-jabbar-lakers", "James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg", "The photo shows James Worthy, not Kareem Abdul-Jabbar."]
+  ];
+  const invalidIds = new Set(invalidExisting.map(item => item[0]));
+  const invalidById = new Map((manifest.photos || []).filter(photo => invalidIds.has(photo.targetId)).map(photo => [photo.targetId, photo]));
+  for (const [targetId, oldTitle, reason] of invalidExisting) {
+    const stale = invalidById.get(targetId);
+    if (stale?.localPath) await rm(path.join(ROOT, stale.localPath), { force: true });
+    const target = targetsData.targets.find(item => item.id === targetId);
+    if (target) {
+      target.status = "needs-licensed-photo";
+      target.selectedImage = null;
+      for (const key of ["originalSourceUrl", "photographer", "license", "licenseUrl", "candidateAssetPath"]) delete target[key];
+      target.notes = "Previous candidate rejected: " + reason;
+    }
+    if (stale) {
+      const record = {
+        targetId,
+        player: stale.player,
+        team: stale.team,
+        file: stale.localFile || (targetId + ".jpg"),
+        reason,
+        source: stale.sourcePage || oldTitle
+      };
+      rejectedData.rejected = rejectedData.rejected || [];
+      if (!rejectedData.rejected.some(item => item.targetId === record.targetId && item.source === record.source)) rejectedData.rejected.push(record);
+    }
+  }
+  manifest.photos = (manifest.photos || []).filter(photo => !invalidIds.has(photo.targetId));
+  rejectedData.generatedAt = new Date().toISOString();
+  rejectedData.totalRejected = (rejectedData.rejected || []).length;
+  await saveJson(REJECTED_FILE, rejectedData);
+
   const photoById = new Map((manifest.photos || []).map(photo => [photo.targetId, photo]));
   const report = {
     generatedAt: new Date().toISOString(),
