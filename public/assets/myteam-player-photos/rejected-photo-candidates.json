@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T05:37:24.964Z",
-  "totalRejected": 15,
+  "generatedAt": "2026-12-28T05:41:20.893Z",
+  "totalRejected": 13,
   "policy": "Rejected candidates are not app assets; source and reason retained for audit.",
   "rejected": [
     {
@@ -106,22 +106,6 @@
       "file": "041-jason-kidd-nets.jpg",
       "reason": "Pregame photo from a much later Nets era; it is not Jason Kidd in a Nets game.",
       "source": "https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg"
-    },
-    {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
-      "file": "031-steve-nash-suns.jpg",
-      "reason": "Source is a crowd/fan image and does not show Steve Nash as the subject.",
-      "source": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG"
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "file": "037-tracy-mcgrady-rockets.jpg",
-      "reason": "Portrait-style image rather than in-game action; reject in favor of TMac over Deshawn game-action candidate.",
-      "source": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg"
     }
   ]
 }

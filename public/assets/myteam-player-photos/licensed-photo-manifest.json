@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "PlayCourtside",
-  "generatedAt": "2026-12-28T05:41:03.808Z",
+  "generatedAt": "2026-12-28T05:44:10.067Z",
   "branch": "assets/myteam-commons-licensed-photos",
   "sourcePolicy": "Only files whose individual Wikimedia Commons page explicitly states CC BY 2.0 or CC BY-SA 2.0. The downloader rechecks the license link before saving each original.",
   "downloadDirectory": "public/assets/myteam-player-photos",
@@ -1127,6 +1127,42 @@
         "Flickr images reviewed by File Upload Bot (Magnus Manske)",
         "NBA photos taken by Keith Allison",
         "Tracy McGrady"
+      ]
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
+      "fileName": "Steve Nash at Suns at Warriors 3-15-09 1 (cropped).JPG",
+      "localFile": "031-steve-nash-suns.jpg",
+      "title": "Steve Nash at Suns at Warriors 3-15-09 1 (cropped).JPG",
+      "author": "BrokenSphere",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1_(cropped).JPG",
+      "date": "2009-03-15",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Steve_Nash_at_Suns_at_Warriors_3-15-09_1_%28cropped%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
+      "publicPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 1790,
+        "height": 1597
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "2008–09 Phoenix Suns season",
+        "CC-BY-SA-3.0",
+        "Extracted images",
+        "GFDL",
+        "License migration redundant",
+        "Number 13 on basketball jerseys",
+        "Photos by User:BrokenSphere",
+        "Retouched pictures",
+        "Self-published work",
+        "Steve Nash"
       ]
     }
   ],

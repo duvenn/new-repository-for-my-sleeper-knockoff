@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T05:37:24.976Z",
+  "generatedAt": "2026-12-28T05:41:20.952Z",
   "totalTargets": 69,
   "alreadyDownloaded": [
     {
@@ -17,6 +17,10 @@
     {
       "targetId": "011-kyrie-irving-celtics",
       "file": "public/assets/myteam-player-photos/011-kyrie-irving-celtics.jpg"
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "file": "public/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg"
     },
     {
       "targetId": "013-chris-paul-hornets",
@@ -73,6 +77,10 @@
     {
       "targetId": "035-carmelo-anthony-knicks",
       "file": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
     },
     {
       "targetId": "039-vince-carter-nets",
@@ -145,31 +153,17 @@
   ],
   "discoveredAndDownloaded": [
     {
-      "targetId": "012-kyrie-irving-mavericks",
-      "player": "Kyrie Irving",
-      "team": "Mavericks",
-      "file": "public/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg",
-      "bytes": 1600191,
-      "license": "CC BY 2.0",
-      "author": "Erik Drost from United States",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
+      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
+      "bytes": 847019,
+      "license": "CC BY-SA 3.0",
+      "author": "BrokenSphere",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1_(cropped).JPG",
       "sourceDimensions": {
-        "width": 1597,
-        "height": 1669
-      }
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "bytes": 1536506,
-      "license": "CC BY-SA 2.0",
-      "author": "Keith Allison from Baltimore, USA",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "sourceDimensions": {
-        "width": 1154,
-        "height": 1696
+        "width": 1790,
+        "height": 1597
       }
     }
   ],
@@ -262,12 +256,6 @@
       "targetId": "030-allen-iverson-nuggets",
       "player": "Allen Iverson",
       "team": "Nuggets",
-      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
-    },
-    {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
@@ -460,12 +448,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
-      "tier": "priority"
-    },
-    {
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
@@ -564,12 +546,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 37,
-    "remainingTargetsWithoutQualifiedPhoto": 32,
-    "newlyDownloaded": 2,
-    "previouslyDownloaded": 35,
-    "noQualifiedCandidate": 32,
+    "downloadedFiles": 38,
+    "remainingTargetsWithoutQualifiedPhoto": 31,
+    "newlyDownloaded": 1,
+    "previouslyDownloaded": 37,
+    "noQualifiedCandidate": 31,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 37
+    "pendingVisualReview": 38
   }
 }

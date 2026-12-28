@@ -399,9 +399,14 @@
       "tier": "priority",
       "player": "Steve Nash",
       "team": "Suns",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "notes": "Previous candidate rejected: Source is a crowd/fan image and does not show Steve Nash as the subject."
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1_(cropped).JPG",
+      "photographer": "BrokenSphere",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg"
     },
     {
       "id": "032-dwight-howard-magic",

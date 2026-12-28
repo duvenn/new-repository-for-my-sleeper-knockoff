@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T05:41:03.810Z",
+  "generatedAt": "2026-12-28T05:44:10.069Z",
   "total": 69,
-  "downloaded": 37,
+  "downloaded": 38,
   "failed": 0,
   "results": [
     {
@@ -326,7 +326,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY 2.0",
       "author": "Erik Drost from United States",
-      "bytes": 1600191
+      "bytes": null
     },
     {
       "targetId": "037-tracy-mcgrady-rockets",
@@ -335,7 +335,16 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison from Baltimore, USA",
-      "bytes": 1536506
+      "bytes": null
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1_(cropped).JPG",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 3.0",
+      "author": "BrokenSphere",
+      "bytes": 847019
     }
   ],
   "unresolved": [
@@ -427,12 +436,6 @@
       "targetId": "030-allen-iverson-nuggets",
       "player": "Allen Iverson",
       "team": "Nuggets",
-      "tier": "priority"
-    },
-    {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
       "tier": "priority"
     },
     {
@@ -534,12 +537,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 37,
-    "remainingTargetsWithoutQualifiedPhoto": 32,
-    "newlyDownloaded": 2,
-    "previouslyDownloaded": 35,
-    "noQualifiedCandidate": 32,
+    "downloadedFiles": 38,
+    "remainingTargetsWithoutQualifiedPhoto": 31,
+    "newlyDownloaded": 1,
+    "previouslyDownloaded": 37,
+    "noQualifiedCandidate": 31,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 37
+    "pendingVisualReview": 38
   }
 }
