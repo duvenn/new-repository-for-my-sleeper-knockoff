@@ -158,14 +158,9 @@
       "tier": "priority",
       "player": "Kyrie Irving",
       "team": "Mavericks",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
-      "photographer": "Erik Drost from United States",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg"
+      "notes": "Previous candidate rejected: Kyrie is shown in a Cleveland Cavaliers-era image against Dallas; not a Mavericks uniform."
     },
     {
       "id": "013-chris-paul-hornets",
@@ -714,11 +709,14 @@
       "tier": "nice-to-have",
       "player": "Nikola Jokić",
       "team": "Nuggets",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Nikola_Jokic_free_throw_(cropped).jpg",
+      "photographer": "All-Pro Reels",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/056-nikola-jokic-nuggets.jpg"
     },
     {
       "id": "057-shai-gilgeous-alexander-thunder",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T05:44:10.069Z",
+  "generatedAt": "2026-12-28T05:48:04.295Z",
   "total": 69,
   "downloaded": 38,
   "failed": 0,
@@ -320,15 +320,6 @@
       "bytes": null
     },
     {
-      "targetId": "012-kyrie-irving-mavericks",
-      "file": "public/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY 2.0",
-      "author": "Erik Drost from United States",
-      "bytes": null
-    },
-    {
       "targetId": "037-tracy-mcgrady-rockets",
       "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
@@ -344,7 +335,16 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 3.0",
       "author": "BrokenSphere",
-      "bytes": 847019
+      "bytes": null
+    },
+    {
+      "targetId": "056-nikola-jokic-nuggets",
+      "file": "public/assets/myteam-player-photos/056-nikola-jokic-nuggets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Nikola_Jokic_free_throw_(cropped).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "All-Pro Reels",
+      "bytes": 533055
     }
   ],
   "unresolved": [
@@ -388,6 +388,12 @@
       "targetId": "010-kawhi-leonard-clippers",
       "player": "Kawhi Leonard",
       "team": "Clippers",
+      "tier": "priority"
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
       "tier": "priority"
     },
     {
@@ -509,12 +515,6 @@
       "player": "Patrick Ewing",
       "team": "Knicks",
       "tier": "priority"
-    },
-    {
-      "targetId": "056-nikola-jokic-nuggets",
-      "player": "Nikola Jokić",
-      "team": "Nuggets",
-      "tier": "nice-to-have"
     },
     {
       "targetId": "057-shai-gilgeous-alexander-thunder",

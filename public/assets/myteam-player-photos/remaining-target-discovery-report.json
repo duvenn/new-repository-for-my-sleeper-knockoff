@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T05:41:20.952Z",
+  "generatedAt": "2026-12-28T05:44:40.405Z",
   "totalTargets": 69,
   "alreadyDownloaded": [
     {
@@ -17,10 +17,6 @@
     {
       "targetId": "011-kyrie-irving-celtics",
       "file": "public/assets/myteam-player-photos/011-kyrie-irving-celtics.jpg"
-    },
-    {
-      "targetId": "012-kyrie-irving-mavericks",
-      "file": "public/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg"
     },
     {
       "targetId": "013-chris-paul-hornets",
@@ -61,6 +57,10 @@
     {
       "targetId": "029-allen-iverson-76ers",
       "file": "public/assets/myteam-player-photos/029-allen-iverson-76ers.jpg"
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg"
     },
     {
       "targetId": "032-dwight-howard-magic",
@@ -153,17 +153,17 @@
   ],
   "discoveredAndDownloaded": [
     {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
-      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "bytes": 847019,
-      "license": "CC BY-SA 3.0",
-      "author": "BrokenSphere",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1_(cropped).JPG",
+      "targetId": "056-nikola-jokic-nuggets",
+      "player": "Nikola Jokić",
+      "team": "Nuggets",
+      "file": "public/assets/myteam-player-photos/056-nikola-jokic-nuggets.jpg",
+      "bytes": 533055,
+      "license": "CC BY-SA 2.0",
+      "author": "All-Pro Reels",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Nikola_Jokic_free_throw_(cropped).jpg",
       "sourceDimensions": {
-        "width": 1790,
-        "height": 1597
+        "width": 948,
+        "height": 1291
       }
     }
   ],
@@ -208,6 +208,12 @@
       "targetId": "010-kawhi-leonard-clippers",
       "player": "Kawhi Leonard",
       "team": "Clippers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
@@ -328,12 +334,6 @@
       "targetId": "054-patrick-ewing-knicks",
       "player": "Patrick Ewing",
       "team": "Knicks",
-      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
-    },
-    {
-      "targetId": "056-nikola-jokic-nuggets",
-      "player": "Nikola Jokić",
-      "team": "Nuggets",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
@@ -400,6 +400,12 @@
       "tier": "priority"
     },
     {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
+      "tier": "priority"
+    },
+    {
       "targetId": "014-chris-paul-clippers",
       "player": "Chris Paul",
       "team": "Clippers",
@@ -518,12 +524,6 @@
       "player": "Patrick Ewing",
       "team": "Knicks",
       "tier": "priority"
-    },
-    {
-      "targetId": "056-nikola-jokic-nuggets",
-      "player": "Nikola Jokić",
-      "team": "Nuggets",
-      "tier": "nice-to-have"
     },
     {
       "targetId": "057-shai-gilgeous-alexander-thunder",

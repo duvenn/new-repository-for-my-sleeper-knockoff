@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T05:41:20.893Z",
-  "totalRejected": 13,
+  "generatedAt": "2026-12-28T05:44:40.299Z",
+  "totalRejected": 14,
   "policy": "Rejected candidates are not app assets; source and reason retained for audit.",
   "rejected": [
     {
@@ -106,6 +106,14 @@
       "file": "041-jason-kidd-nets.jpg",
       "reason": "Pregame photo from a much later Nets era; it is not Jason Kidd in a Nets game.",
       "source": "https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg"
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
+      "file": "012-kyrie-irving-mavericks.jpg",
+      "reason": "Kyrie is shown in a Cleveland Cavaliers-era image against Dallas; not a Mavericks uniform.",
+      "source": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg"
     }
   ]
 }
