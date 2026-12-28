@@ -80,7 +80,9 @@ const CURATED_FILE_TITLES = {
   "057-shai-gilgeous-alexander-thunder": "Shai Gilgeous-Alexander (51815871018) (cropped).jpg",
   "058-joel-embiid-76ers": "Joel Embiid.jpg",
   "059-luka-doncic-lakers": "Luka Doncic (55095317361) (cropped).jpg",
-  "065-kobe-bryant-lakers": "Kobe Bryant Dec 2014.jpg"
+  "065-kobe-bryant-lakers": "Kobe Bryant Dec 2014.jpg",
+  "063-jalen-brunson-knicks": "Jalen Brunson - 52977333593 (wide crop).jpg",
+  "068-magic-johnson-lakers": "Kareem Magic Lipofsky (hq).jpg"
 };
 
 const MANUAL_ACTION_CANDIDATES = new Set([
@@ -239,7 +241,7 @@ async function commonsSearch(target) {
     if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.url || "")) continue;
     if (/\b(portrait|headshot|posed|warm[- ]?up|practice|fans?|crowd|arena|stadium|venue|statue|wax figure|trading card|logo|signature|hidden player)\b/i.test(subjectText)) continue;
     const manualAction = MANUAL_ACTION_CANDIDATES.has(target.id + "|" + title);
-    if (!manualAction && !/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest|finals|guarded|posts up)\b/i.test(subjectText)) continue;
+    if (!manualAction && !/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest|finals|guarded|posts up|drive|drives)\b/i.test(subjectText)) continue;
 
     const text = normalize(searchableText);
     let score = 0;
