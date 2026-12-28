@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T05:33:25.834Z",
+  "generatedAt": "2026-12-28T05:37:24.976Z",
   "totalTargets": 69,
   "alreadyDownloaded": [
     {
@@ -17,6 +17,10 @@
     {
       "targetId": "011-kyrie-irving-celtics",
       "file": "public/assets/myteam-player-photos/011-kyrie-irving-celtics.jpg"
+    },
+    {
+      "targetId": "013-chris-paul-hornets",
+      "file": "public/assets/myteam-player-photos/013-chris-paul-hornets.jpg"
     },
     {
       "targetId": "017-jimmy-butler-heat",
@@ -67,12 +71,20 @@
       "file": "public/assets/myteam-player-photos/034-carmelo-anthony-nuggets.jpg"
     },
     {
+      "targetId": "035-carmelo-anthony-knicks",
+      "file": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg"
+    },
+    {
       "targetId": "039-vince-carter-nets",
       "file": "public/assets/myteam-player-photos/039-vince-carter-nets.jpg"
     },
     {
       "targetId": "040-paul-pierce-celtics",
       "file": "public/assets/myteam-player-photos/040-paul-pierce-celtics.jpg"
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "file": "public/assets/myteam-player-photos/041-jason-kidd-nets.jpg"
     },
     {
       "targetId": "042-kevin-love-timberwolves",
@@ -133,45 +145,31 @@
   ],
   "discoveredAndDownloaded": [
     {
-      "targetId": "013-chris-paul-hornets",
-      "player": "Chris Paul",
-      "team": "Hornets",
-      "file": "public/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
-      "bytes": 1852508,
-      "license": "CC BY-SA 2.0",
-      "author": "Eric Kilby",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_paul_hornets_v_celtics.jpg",
-      "sourceDimensions": {
-        "width": 3180,
-        "height": 2281
-      }
-    },
-    {
-      "targetId": "035-carmelo-anthony-knicks",
-      "player": "Carmelo Anthony",
-      "team": "Knicks",
-      "file": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
-      "bytes": 1340191,
-      "license": "CC BY-SA 2.0",
-      "author": "Keith Allison from Hanover, MD, USA",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Carmelo_Anthony_(32640347745).jpg",
-      "sourceDimensions": {
-        "width": 3201,
-        "height": 2604
-      }
-    },
-    {
-      "targetId": "041-jason-kidd-nets",
-      "player": "Jason Kidd",
-      "team": "Nets",
-      "file": "public/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
-      "bytes": 320169,
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
+      "file": "public/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg",
+      "bytes": 1600191,
       "license": "CC BY 2.0",
-      "author": "photo taken by flickr user The CJM",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg",
+      "author": "Erik Drost from United States",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
       "sourceDimensions": {
-        "width": 1331,
-        "height": 2287
+        "width": 1597,
+        "height": 1669
+      }
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "bytes": 1536506,
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Baltimore, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "sourceDimensions": {
+        "width": 1154,
+        "height": 1696
       }
     }
   ],
@@ -216,12 +214,6 @@
       "targetId": "010-kawhi-leonard-clippers",
       "player": "Kawhi Leonard",
       "team": "Clippers",
-      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
-    },
-    {
-      "targetId": "012-kyrie-irving-mavericks",
-      "player": "Kyrie Irving",
-      "team": "Mavericks",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
@@ -282,12 +274,6 @@
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
-      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
@@ -426,12 +412,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "012-kyrie-irving-mavericks",
-      "player": "Kyrie Irving",
-      "team": "Mavericks",
-      "tier": "priority"
-    },
-    {
       "targetId": "014-chris-paul-clippers",
       "player": "Chris Paul",
       "team": "Clippers",
@@ -489,12 +469,6 @@
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
-      "tier": "priority"
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
       "tier": "priority"
     },
     {
@@ -590,12 +564,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 35,
-    "remainingTargetsWithoutQualifiedPhoto": 34,
-    "newlyDownloaded": 3,
-    "previouslyDownloaded": 32,
-    "noQualifiedCandidate": 34,
+    "downloadedFiles": 37,
+    "remainingTargetsWithoutQualifiedPhoto": 32,
+    "newlyDownloaded": 2,
+    "previouslyDownloaded": 35,
+    "noQualifiedCandidate": 32,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 35
+    "pendingVisualReview": 37
   }
 }

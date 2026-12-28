@@ -317,6 +317,24 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
+## Kyrie Irving — Mavericks
+- Local file: `012-kyrie-irving-mavericks.jpg`
+- Source file: KyrieIrving.jpg
+- Author: Erik Drost from United States
+- Source: https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg
+- License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Tracy McGrady — Rockets
+- Local file: `037-tracy-mcgrady-rockets.jpg`
+- Source file: Tracy McGrady 1.jpg
+- Author: Keith Allison from Baltimore, USA
+- Source: https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
 ## Attribution notes
 
 - CC BY licenses require attribution, a link to the license, and an indication of changes.

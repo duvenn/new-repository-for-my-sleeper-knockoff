@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "PlayCourtside",
-  "generatedAt": "2026-12-28T05:37:08.889Z",
+  "generatedAt": "2026-12-28T05:41:03.808Z",
   "branch": "assets/myteam-commons-licensed-photos",
   "sourcePolicy": "Only files whose individual Wikimedia Commons page explicitly states CC BY 2.0 or CC BY-SA 2.0. The downloader rechecks the license link before saving each original.",
   "downloadDirectory": "public/assets/myteam-player-photos",
@@ -1061,6 +1061,72 @@
         "Extracted images",
         "Flickr images reviewed by trusted users",
         "Jason Kidd"
+      ]
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
+      "fileName": "KyrieIrving.jpg",
+      "localFile": "012-kyrie-irving-mavericks.jpg",
+      "title": "KyrieIrving.jpg",
+      "author": "Erik Drost from United States",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
+      "date": "2012-11-17 21:29:06",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fa/KyrieIrving.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg",
+      "publicPath": "/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 1597,
+        "height": 1669
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "2012–13 Cleveland Cavaliers season",
+        "CC-BY-2.0",
+        "Dion Waiters",
+        "Flickr images missing SDC creator",
+        "Flickr images missing SDC source of file",
+        "Flickr images reviewed by trusted users",
+        "Kyrie Irving in 2012",
+        "Number 2 on basketball jerseys",
+        "Photographs by Erik Drost"
+      ]
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
+      "fileName": "Tracy McGrady 1.jpg",
+      "localFile": "037-tracy-mcgrady-rockets.jpg",
+      "title": "Tracy McGrady 1.jpg",
+      "author": "Keith Allison from Baltimore, USA",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "date": "2006-12-10 00:00",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Tracy_McGrady_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 1154,
+        "height": 1696
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "2006–07 Houston Rockets season",
+        "CC-BY-SA-2.0",
+        "Flickr images reviewed by File Upload Bot (Magnus Manske)",
+        "NBA photos taken by Keith Allison",
+        "Tracy McGrady"
       ]
     }
   ],

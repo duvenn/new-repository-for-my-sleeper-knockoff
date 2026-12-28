@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T05:37:08.891Z",
+  "generatedAt": "2026-12-28T05:41:03.810Z",
   "total": 69,
-  "downloaded": 35,
+  "downloaded": 37,
   "failed": 0,
   "results": [
     {
@@ -299,7 +299,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Eric Kilby",
-      "bytes": 1852508
+      "bytes": null
     },
     {
       "targetId": "035-carmelo-anthony-knicks",
@@ -308,7 +308,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison from Hanover, MD, USA",
-      "bytes": 1340191
+      "bytes": null
     },
     {
       "targetId": "041-jason-kidd-nets",
@@ -317,7 +317,25 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY 2.0",
       "author": "photo taken by flickr user The CJM",
-      "bytes": 320169
+      "bytes": null
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "file": "public/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY 2.0",
+      "author": "Erik Drost from United States",
+      "bytes": 1600191
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Baltimore, USA",
+      "bytes": 1536506
     }
   ],
   "unresolved": [
@@ -361,12 +379,6 @@
       "targetId": "010-kawhi-leonard-clippers",
       "player": "Kawhi Leonard",
       "team": "Clippers",
-      "tier": "priority"
-    },
-    {
-      "targetId": "012-kyrie-irving-mavericks",
-      "player": "Kyrie Irving",
-      "team": "Mavericks",
       "tier": "priority"
     },
     {
@@ -427,12 +439,6 @@
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
-      "tier": "priority"
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
       "tier": "priority"
     },
     {
@@ -528,12 +534,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 35,
-    "remainingTargetsWithoutQualifiedPhoto": 34,
-    "newlyDownloaded": 3,
-    "previouslyDownloaded": 32,
-    "noQualifiedCandidate": 34,
+    "downloadedFiles": 37,
+    "remainingTargetsWithoutQualifiedPhoto": 32,
+    "newlyDownloaded": 2,
+    "previouslyDownloaded": 35,
+    "noQualifiedCandidate": 32,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 35
+    "pendingVisualReview": 37
   }
 }

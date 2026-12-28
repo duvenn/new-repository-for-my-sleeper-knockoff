@@ -158,11 +158,14 @@
       "tier": "priority",
       "player": "Kyrie Irving",
       "team": "Mavericks",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:KyrieIrving.jpg",
+      "photographer": "Erik Drost from United States",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/012-kyrie-irving-mavericks.jpg"
     },
     {
       "id": "013-chris-paul-hornets",
@@ -475,9 +478,14 @@
       "tier": "priority",
       "player": "Tracy McGrady",
       "team": "Rockets",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "notes": "Previous candidate rejected: Portrait-style image rather than in-game action; reject in favor of TMac over Deshawn game-action candidate."
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
+      "photographer": "Keith Allison from Baltimore, USA",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
     },
     {
       "id": "038-vince-carter-raptors",
