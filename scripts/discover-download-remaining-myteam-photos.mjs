@@ -101,11 +101,30 @@ const REJECTED_CANDIDATE_KEYS = new Set([
 ]);
 
 const MANUAL_ACTION_CANDIDATES = new Set([
+  "009-kawhi-leonard-raptors|1 kawhi leonard 2019 nba finals (cropped).jpg",
+  "011-kyrie-irving-celtics|Kyrie Irving free throw.jpg",
+  "013-chris-paul-hornets|Chris paul hornets v celtics.jpg",
+  "014-chris-paul-clippers|Chris Paul dribbling 20131118 Clippers v Grizzles.jpg",
+  "016-jimmy-butler-bulls|JimmyButler.jpeg",
+  "018-karl-anthony-towns-timberwolves|Towns-Gibson-20190120.jpg",
   "019-trae-young-hawks|Trae Young.jpg",
+  "021-donovan-mitchell-jazz|Donovan Mitchell Utah.jpg",
+  "028-shaquille-o-neal-heat|Shaqmiami.jpg",
+  "035-carmelo-anthony-knicks|Carmelo Anthony (32640347745).jpg",
+  "037-tracy-mcgrady-rockets|TracyMcGrady.jpg",
+  "039-vince-carter-nets|Vinsanity.jpg",
+  "040-paul-pierce-celtics|Paul Pierce 2008-01-13.jpg",
+  "041-jason-kidd-nets|KiddFTline2.jpg",
+  "044-michael-jordan-bulls|Michael Jordan1.jpg",
+  "051-kareem-abdul-jabbar-lakers|Kareem-Abdul-Jabbar Lipofsky (HQ).jpg",
+  "056-nikola-jokic-nuggets|Nikola Jokic (40980299891).jpg",
+  "057-shai-gilgeous-alexander-thunder|Shai Gilgeous-Alexander (51815871018) (cropped).jpg",
+  "058-joel-embiid-76ers|Joel Embiid.jpg",
   "059-luka-doncic-lakers|Luka Doncic (55095317361) (cropped).jpg",
+  "063-jalen-brunson-knicks|Jalen Brunson - 52977333593 (wide crop).jpg",
+  "064-jaylen-brown-celtics|Jaylen Brown (51840869654).jpg",
   "065-kobe-bryant-lakers|Kobe Bryant Dec 2014.jpg",
-  "068-magic-johnson-lakers|Magic Johnson and Sam Bowie, 1985.jpg",
-  "035-carmelo-anthony-knicks|Carmelo Anthony (32640347745).jpg"
+  "068-magic-johnson-lakers|Magic Johnson and Sam Bowie, 1985.jpg"
 ]);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
