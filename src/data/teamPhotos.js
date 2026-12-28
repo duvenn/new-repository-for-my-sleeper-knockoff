@@ -1,8 +1,29 @@
 // In-game photos for a player's cards with one team. Key: the player, then the exact team on his jersey.
 // Files are 640 by 896 JPGs in public/assets/card-photos, cropped so his face is in the upper middle.
 // The photographer has to be credited wherever a photo is used, so every entry needs all four parts.
-const BY='https://creativecommons.org/licenses/by/2.0/',COMMONS='https://commons.wikimedia.org/wiki/File:';
+// The crops of CC BY-SA photos are shared under that same license.
+const BY='https://creativecommons.org/licenses/by/2.0/',SA='https://creativecommons.org/licenses/by-sa/2.0/',BY4='https://creativecommons.org/licenses/by/4.0/',COMMONS='https://commons.wikimedia.org/wiki/File:';
 export const TEAM_PHOTOS={
+ 'jamesharden-HOU':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:James_Harden_(30852408515).jpg"},
+ 'russellwestbrook-OKC':{by:"Erik Drost",license:'CC BY 2.0',licenseUrl:BY,source:"https://commons.wikimedia.org/wiki/File:Russell_Westbrook_dribbling_vs_Cavs_(cropped).jpg"},
+ 'anthonydavis-NOP':{by:"GabboT",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Anthony_Davis_20160221.jpg"},
+ 'jimmybutler-MIA':{by:"Joe Glorioso",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Jimmy_Butler_(cropped).jpg"},
+ 'jamorant-MEM':{by:"All-Pro Reels",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Ja_Morant_2021.jpg"},
+ 'dwyanewade-MIA':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Dwyane_Wade_Wizards_vs_Heat_2010.jpg"},
+ 'kevingarnett-BOS':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Kevin_Garnett_2008-01-13.jpg"},
+ 'shaquilleoneal-MIA':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Shaqmiami.jpg"},
+ 'dwighthoward-ORL':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Dwight_Howard.jpg"},
+ 'derrickrose-CHI':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Derrick_Rose_2.jpg"},
+ 'carmeloanthony-DEN':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:MeloNuggets.jpg"},
+ 'vincecarter-NJN':{by:"TheTruthAbout",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Vinsanity.jpg"},
+ 'paulpierce-BOS':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Paul_Pierce_2008-01-13.jpg"},
+ 'blakegriffin-LAC':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Blake_Griffin_2.jpg"},
+ 'stephencurry-GSW':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Stephen_Curry_(24511268640)_(cropped)_(b).jpg"},
+ 'anthonyedwards-MIN':{by:"All-Pro Reels",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Anthony_Edwards_Kentavious_Caldwell-Pope_(51734745028).jpg"},
+ 'devinbooker-PHX':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Devin_Booker_(30362063153).jpg"},
+ 'timduncan-SAS':{by:"Keith Allison",license:'CC BY-SA 2.0',licenseUrl:SA,source:"https://commons.wikimedia.org/wiki/File:Tim_Duncan,_Andray_Blatche,_and_Bruce_Bowen_2009-02-21.jpg"},
+ 'dirknowitzki-DAL':{by:"Scott Mecum",license:'CC BY 2.0',licenseUrl:BY,source:"https://commons.wikimedia.org/wiki/File:Dirk_Nowitzki_shooting_February_2013.jpg"},
+ 'kareemabduljabbar-LAL':{by:"Joe Kennedy, Los Angeles Times",license:'CC BY 4.0',licenseUrl:BY4,source:"https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg"},
  'kyrieirving-BKN':{by:'Erik Drost',license:'CC BY 2.0',licenseUrl:BY,source:COMMONS+'Kyrie_Irving_-_51831772061_01_(cropped).jpg'},
  'lebronjames-CLE':{by:'Erik Drost, crop by Ryanhenrich26',license:'CC BY 2.0',licenseUrl:BY,source:COMMONS+'LeBron_James_going_for_slamdunk.jpg'},
  'lebronjames-LAL':{by:'Erik Drost',license:'CC BY 2.0',licenseUrl:BY,source:COMMONS+'LeBron_James_-_51959723161_(cropped).jpg'},
