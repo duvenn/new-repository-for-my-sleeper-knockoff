@@ -256,10 +256,11 @@ async function commonsSearch(target) {
     if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.url || "")) continue;
     if (/\b(portrait|headshot|posed|warm[- ]?up|practice|fans?|crowd|arena|stadium|venue|statue|wax figure|trading card|logo|signature|hidden player|bench|pregame|pre-game)\b/i.test(subjectText)) continue;
     const manualAction = MANUAL_ACTION_CANDIDATES.has(target.id + "|" + title);
-    if (!manualAction && !/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest|finals|guarded|posts up|drive|drives)\b/i.test(subjectText)) continue;
+    if (!manualAction && !/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest|finals|guarded|posts up|drive|drives|skyhook)\b/i.test(subjectText)) continue;
 
     const text = normalize(searchableText);
     let score = 0;
+    if (curatedTitle && title.toLowerCase() === curatedTitle.toLowerCase()) score += 1000;
     const normalizedPlayer = normalize(target.player);
     if (normalize(title).includes(normalizedPlayer)) score += 20;
     if (normalize(meta.description).includes(normalizedPlayer)) score += 15;
