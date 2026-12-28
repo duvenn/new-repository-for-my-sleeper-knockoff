@@ -4,11 +4,11 @@
   "branch": "assets/myteam-commons-licensed-photos",
   "summary": {
     "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
-    "licensedCandidates": 38,
+    "licensedCandidates": 37,
     "totalTargets": 69,
-    "targetsStillNeedingLicensedPhoto": 31,
-    "actualFilesDownloaded": 38,
-    "candidatesPendingVisualReview": 38
+    "targetsStillNeedingLicensedPhoto": 32,
+    "actualFilesDownloaded": 37,
+    "candidatesPendingVisualReview": 37
   },
   "candidates": [
     {
@@ -404,34 +404,6 @@
       "status": "downloaded-needs-visual-review"
     },
     {
-      "targetId": "013-chris-paul-hornets",
-      "player": "Chris Paul",
-      "team": "Hornets",
-      "title": "Chris Paul Beijing Olympic.jpg",
-      "author": "Richard Giles",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Chris_Paul_Beijing_Olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "publicPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
-      "targetId": "014-chris-paul-clippers",
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "title": "LA Clippers bench Dec 14, 2013.jpg",
-      "author": "Keith Allison",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/LA_Clippers_bench_Dec_14%2C_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "publicPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
       "targetId": "019-trae-young-hawks",
       "player": "Trae Young",
       "team": "Hawks",
@@ -446,20 +418,6 @@
       "status": "downloaded-needs-visual-review"
     },
     {
-      "targetId": "020-damian-lillard-bucks",
-      "player": "Damian Lillard",
-      "team": "Bucks",
-      "title": "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
-      "author": "Hamilton O’Toole",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Milwaukee_Bucks_at_LA_Clippers_%28January_25%2C_2025%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "publicPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
       "targetId": "037-tracy-mcgrady-rockets",
       "player": "Tracy McGrady",
       "team": "Rockets",
@@ -470,34 +428,6 @@
       "license": "CC BY-SA 3.0",
       "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
       "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
-      "targetId": "041-jason-kidd-nets",
-      "player": "Jason Kidd",
-      "team": "Nets",
-      "title": "Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg",
-      "author": "Tdorante10",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "publicPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
-      "targetId": "051-kareem-abdul-jabbar-lakers",
-      "player": "Kareem Abdul-Jabbar",
-      "team": "Lakers",
-      "title": "James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg",
-      "author": "Joe Kennedy, Los Angeles Times",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d3/James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-      "publicPath": "/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     },
@@ -540,6 +470,62 @@
       "license": "CC BY 3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
       "publicPath": "/assets/myteam-player-photos/068-magic-johnson-lakers.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "013-chris-paul-hornets",
+      "player": "Chris Paul",
+      "team": "Hornets",
+      "title": "Chris Paul Beijing Olympic.jpg",
+      "author": "Richard Giles",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Chris_Paul_Beijing_Olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "title": "LA Clippers bench Dec 14, 2013.jpg",
+      "author": "Keith Allison",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/LA_Clippers_bench_Dec_14%2C_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "player": "Jason Kidd",
+      "team": "Nets",
+      "title": "KiddFTline2.jpg",
+      "author": "photo taken by flickr user The CJM",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1e/KiddFTline2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "publicPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "063-jalen-brunson-knicks",
+      "player": "Jalen Brunson",
+      "team": "Knicks",
+      "title": "Jalen Brunson cropped.jpg",
+      "author": "Erik Drost",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Jalen_Brunson_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "publicPath": "/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     }

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T05:29:04.940Z",
+  "generatedAt": "2026-12-28T05:33:06.684Z",
   "total": 69,
-  "downloaded": 38,
+  "downloaded": 37,
   "failed": 0,
   "results": [
     {
@@ -254,7 +254,52 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "All-Pro Reels",
-      "bytes": 402267
+      "bytes": null
+    },
+    {
+      "targetId": "019-trae-young-hawks",
+      "file": "public/assets/myteam-player-photos/019-trae-young-hawks.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Trae_Young.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Alexander Jonesi",
+      "bytes": null
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 3.0",
+      "author": "Keith Allison from Baltimore, USA",
+      "bytes": null
+    },
+    {
+      "targetId": "059-luka-doncic-lakers",
+      "file": "public/assets/myteam-player-photos/059-luka-doncic-lakers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_(55095317361)_(cropped).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY 4.0",
+      "author": "Erik Drost",
+      "bytes": null
+    },
+    {
+      "targetId": "065-kobe-bryant-lakers",
+      "file": "public/assets/myteam-player-photos/065-kobe-bryant-lakers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kobe_Bryant_Dec_2014.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison",
+      "bytes": null
+    },
+    {
+      "targetId": "068-magic-johnson-lakers",
+      "file": "public/assets/myteam-player-photos/068-magic-johnson-lakers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kareem_Magic_Lipofsky_(hq).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY 3.0",
+      "author": "Steve Lipofsky www.Basketballphoto.com",
+      "bytes": null
     },
     {
       "targetId": "013-chris-paul-hornets",
@@ -275,76 +320,22 @@
       "bytes": 595919
     },
     {
-      "targetId": "019-trae-young-hawks",
-      "file": "public/assets/myteam-player-photos/019-trae-young-hawks.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Trae_Young.jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 2.0",
-      "author": "Alexander Jonesi",
-      "bytes": 5102703
-    },
-    {
-      "targetId": "020-damian-lillard-bucks",
-      "file": "public/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 4.0",
-      "author": "Hamilton O’Toole",
-      "bytes": 532529
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 3.0",
-      "author": "Keith Allison from Baltimore, USA",
-      "bytes": 4669816
-    },
-    {
       "targetId": "041-jason-kidd-nets",
       "file": "public/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg",
       "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 4.0",
-      "author": "Tdorante10",
-      "bytes": 5355000
+      "license": "CC BY 2.0",
+      "author": "photo taken by flickr user The CJM",
+      "bytes": 320169
     },
     {
-      "targetId": "051-kareem-abdul-jabbar-lakers",
-      "file": "public/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg",
+      "targetId": "063-jalen-brunson-knicks",
+      "file": "public/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
       "status": "downloaded-needs-visual-review",
-      "license": "CC BY 4.0",
-      "author": "Joe Kennedy, Los Angeles Times",
-      "bytes": 4491437
-    },
-    {
-      "targetId": "059-luka-doncic-lakers",
-      "file": "public/assets/myteam-player-photos/059-luka-doncic-lakers.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_(55095317361)_(cropped).jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY 4.0",
+      "license": "CC BY 2.5",
       "author": "Erik Drost",
-      "bytes": 1310873
-    },
-    {
-      "targetId": "065-kobe-bryant-lakers",
-      "file": "public/assets/myteam-player-photos/065-kobe-bryant-lakers.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kobe_Bryant_Dec_2014.jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 2.0",
-      "author": "Keith Allison",
-      "bytes": 860110
-    },
-    {
-      "targetId": "068-magic-johnson-lakers",
-      "file": "public/assets/myteam-player-photos/068-magic-johnson-lakers.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kareem_Magic_Lipofsky_(hq).jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY 3.0",
-      "author": "Steve Lipofsky www.Basketballphoto.com",
-      "bytes": 198459
+      "bytes": 3120930
     }
   ],
   "unresolved": [
@@ -412,6 +403,12 @@
       "targetId": "018-karl-anthony-towns-timberwolves",
       "player": "Karl-Anthony Towns",
       "team": "Timberwolves",
+      "tier": "priority"
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
       "tier": "priority"
     },
     {
@@ -487,6 +484,12 @@
       "tier": "priority"
     },
     {
+      "targetId": "051-kareem-abdul-jabbar-lakers",
+      "player": "Kareem Abdul-Jabbar",
+      "team": "Lakers",
+      "tier": "priority"
+    },
+    {
       "targetId": "052-gary-payton-supersonics",
       "player": "Gary Payton",
       "team": "SuperSonics",
@@ -523,12 +526,6 @@
       "tier": "nice-to-have"
     },
     {
-      "targetId": "063-jalen-brunson-knicks",
-      "player": "Jalen Brunson",
-      "team": "Knicks",
-      "tier": "nice-to-have"
-    },
-    {
       "targetId": "064-jaylen-brown-celtics",
       "player": "Jaylen Brown",
       "team": "Celtics",
@@ -537,12 +534,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 38,
-    "remainingTargetsWithoutQualifiedPhoto": 31,
-    "newlyDownloaded": 11,
-    "previouslyDownloaded": 27,
-    "noQualifiedCandidate": 31,
+    "downloadedFiles": 37,
+    "remainingTargetsWithoutQualifiedPhoto": 32,
+    "newlyDownloaded": 4,
+    "previouslyDownloaded": 33,
+    "noQualifiedCandidate": 32,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 38
+    "pendingVisualReview": 37
   }
 }

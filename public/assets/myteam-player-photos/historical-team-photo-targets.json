@@ -261,14 +261,9 @@
       "tier": "priority",
       "player": "Damian Lillard",
       "team": "Bucks",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "photographer": "Hamilton O’Toole",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg"
+      "notes": "Previous candidate rejected: Lillard is shown from behind; his face is not visible."
     },
     {
       "id": "021-donovan-mitchell-jazz",
@@ -546,10 +541,10 @@
       "status": "downloaded-needs-visual-review",
       "selectedImage": null,
       "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
-      "photographer": "Tdorante10",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg",
+      "photographer": "photo taken by flickr user The CJM",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
       "candidateAssetPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg"
     },
     {
@@ -665,14 +660,9 @@
       "tier": "priority",
       "player": "Kareem Abdul-Jabbar",
       "team": "Lakers",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg",
-      "photographer": "Joe Kennedy, Los Angeles Times",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg"
+      "notes": "Previous candidate rejected: The photo shows James Worthy, not Kareem Abdul-Jabbar."
     },
     {
       "id": "052-gary-payton-supersonics",
@@ -815,11 +805,14 @@
       "tier": "nice-to-have",
       "player": "Jalen Brunson",
       "team": "Knicks",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
+      "photographer": "Erik Drost",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "candidateAssetPath": "/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg"
     },
     {
       "id": "064-jaylen-brown-celtics",

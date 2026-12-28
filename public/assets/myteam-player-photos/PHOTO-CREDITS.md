@@ -254,24 +254,6 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
-## Chris Paul — Hornets
-- Local file: `013-chris-paul-hornets.jpg`
-- Source file: Chris Paul Beijing Olympic.jpg
-- Author: Richard Giles
-- Source: https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg
-- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Chris Paul — Clippers
-- Local file: `014-chris-paul-clippers.jpg`
-- Source file: LA Clippers bench Dec 14, 2013.jpg
-- Author: Keith Allison
-- Source: https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg
-- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
 ## Trae Young — Hawks
 - Local file: `019-trae-young-hawks.jpg`
 - Source file: Trae Young.jpg
@@ -281,39 +263,12 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
-## Damian Lillard — Bucks
-- Local file: `020-damian-lillard-bucks.jpg`
-- Source file: Milwaukee Bucks at LA Clippers (January 25, 2025).jpg
-- Author: Hamilton O’Toole
-- Source: https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg
-- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
 ## Tracy McGrady — Rockets
 - Local file: `037-tracy-mcgrady-rockets.jpg`
 - Source file: TracyMcGrady.jpg
 - Author: Keith Allison from Baltimore, USA
 - Source: https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg
 - License: [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Jason Kidd — Nets
-- Local file: `041-jason-kidd-nets.jpg`
-- Source file: Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg
-- Author: Tdorante10
-- Source: https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg
-- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Kareem Abdul-Jabbar — Lakers
-- Local file: `051-kareem-abdul-jabbar-lakers.jpg`
-- Source file: James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg
-- Author: Joe Kennedy, Los Angeles Times
-- Source: https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg
-- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
@@ -341,6 +296,42 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Author: Steve Lipofsky www.Basketballphoto.com
 - Source: https://commons.wikimedia.org/wiki/File:Kareem_Magic_Lipofsky_(hq).jpg
 - License: [CC BY 3.0](https://creativecommons.org/licenses/by/3.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Chris Paul — Hornets
+- Local file: `013-chris-paul-hornets.jpg`
+- Source file: Chris Paul Beijing Olympic.jpg
+- Author: Richard Giles
+- Source: https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Chris Paul — Clippers
+- Local file: `014-chris-paul-clippers.jpg`
+- Source file: LA Clippers bench Dec 14, 2013.jpg
+- Author: Keith Allison
+- Source: https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Jason Kidd — Nets
+- Local file: `041-jason-kidd-nets.jpg`
+- Source file: KiddFTline2.jpg
+- Author: photo taken by flickr user The CJM
+- Source: https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg
+- License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Jalen Brunson — Knicks
+- Local file: `063-jalen-brunson-knicks.jpg`
+- Source file: Jalen Brunson cropped.jpg
+- Author: Erik Drost
+- Source: https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg
+- License: [CC BY 2.5](https://creativecommons.org/licenses/by/2.5)
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
