@@ -35,13 +35,12 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin assets/myteam-commons-licensed-photos
-          git rebase FETCH_HEAD
           git add public/assets/myteam-player-photos
           if git diff --cached --quiet; then
             echo "No photo discovery updates to commit."
             exit 1
           fi
           git commit -m "assets: add remaining licensed historical MyTeam photo candidates"
-          git pull --rebase origin assets/myteam-commons-licensed-photos
+          git fetch origin assets/myteam-commons-licensed-photos
+          git rebase FETCH_HEAD
           git push origin HEAD:assets/myteam-commons-licensed-photos
