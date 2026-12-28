@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T22:16:35.838Z",
-  "totalRejected": 8,
+  "generatedAt": "2026-12-28T05:26:03.288Z",
+  "totalRejected": 12,
   "policy": "Rejected candidates are not app assets; source and reason retained for audit.",
   "rejected": [
     {
@@ -66,6 +66,38 @@
       "file": "037-tracy-mcgrady-rockets.jpg",
       "reason": "The file is a posed/portrait-style standing photo, not game action. It fails the action-photo requirement.",
       "source": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg"
+    },
+    {
+      "targetId": "013-chris-paul-hornets",
+      "player": "Chris Paul",
+      "team": "Hornets",
+      "file": "013-chris-paul-hornets.jpg",
+      "reason": "Team USA uniform; not a New Orleans Hornets game photo.",
+      "source": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg"
+    },
+    {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "file": "014-chris-paul-clippers.jpg",
+      "reason": "Bench/group photo; Chris Paul is not a clear individual game-action subject.",
+      "source": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg"
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "player": "Jason Kidd",
+      "team": "Nets",
+      "file": "041-jason-kidd-nets.jpg",
+      "reason": "Pregame photo from a much later Nets era; it is not Jason Kidd in a Nets game.",
+      "source": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg"
+    },
+    {
+      "targetId": "051-kareem-abdul-jabbar-lakers",
+      "player": "Kareem Abdul-Jabbar",
+      "team": "Lakers",
+      "file": "051-kareem-abdul-jabbar-lakers.jpg",
+      "reason": "The photo shows James Worthy, not Kareem Abdul-Jabbar.",
+      "source": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg"
     }
   ]
 }

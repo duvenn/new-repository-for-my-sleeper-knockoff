@@ -144,11 +144,14 @@
       "tier": "priority",
       "player": "Kyrie Irving",
       "team": "Celtics",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Kyrie_Irving_free_throw.jpg",
+      "photographer": "All-Pro Reels",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/011-kyrie-irving-celtics.jpg"
     },
     {
       "id": "012-kyrie-irving-mavericks",
@@ -168,9 +171,9 @@
       "team": "Hornets",
       "status": "downloaded-needs-visual-review",
       "selectedImage": null,
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
       "photographer": "Richard Giles",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "candidateAssetPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg"
@@ -182,9 +185,9 @@
       "team": "Clippers",
       "status": "downloaded-needs-visual-review",
       "selectedImage": null,
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
       "photographer": "Keith Allison",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "candidateAssetPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg"
@@ -244,11 +247,14 @@
       "tier": "priority",
       "player": "Trae Young",
       "team": "Hawks",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Trae_Young.jpg",
+      "photographer": "Alexander Jonesi",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/019-trae-young-hawks.jpg"
     },
     {
       "id": "020-damian-lillard-bucks",
@@ -257,9 +263,9 @@
       "team": "Bucks",
       "status": "downloaded-needs-visual-review",
       "selectedImage": null,
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
       "photographer": "Hamilton O’Toole",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "candidateAssetPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg"
@@ -484,14 +490,14 @@
       "tier": "priority",
       "player": "Tracy McGrady",
       "team": "Rockets",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "Rejected candidate: The file is a posed/portrait-style standing photo, not game action. It fails the action-photo requirement.",
-      "license": null,
-      "licenseUrl": null,
-      "candidateAssetPath": null
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg",
+      "photographer": "Keith Allison from Baltimore, USA",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "candidateAssetPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
     },
     {
       "id": "038-vince-carter-raptors",
@@ -539,9 +545,9 @@
       "team": "Nets",
       "status": "downloaded-needs-visual-review",
       "selectedImage": null,
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
       "photographer": "Tdorante10",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "candidateAssetPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg"
@@ -661,9 +667,9 @@
       "team": "Lakers",
       "status": "downloaded-needs-visual-review",
       "selectedImage": null,
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg",
       "photographer": "Joe Kennedy, Los Angeles Times",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
       "candidateAssetPath": "/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg"
@@ -753,11 +759,14 @@
       "tier": "nice-to-have",
       "player": "Luka Dončić",
       "team": "Lakers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_(55095317361)_(cropped).jpg",
+      "photographer": "Erik Drost",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/059-luka-doncic-lakers.jpg"
     },
     {
       "id": "060-victor-wembanyama-spurs",
@@ -831,11 +840,14 @@
       "tier": "nice-to-have",
       "player": "Kobe Bryant",
       "team": "Lakers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Kobe_Bryant_Dec_2014.jpg",
+      "photographer": "Keith Allison",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/065-kobe-bryant-lakers.jpg"
     },
     {
       "id": "066-tim-duncan-spurs",
@@ -870,11 +882,14 @@
       "tier": "nice-to-have",
       "player": "Magic Johnson",
       "team": "Lakers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Kareem_Magic_Lipofsky_(hq).jpg",
+      "photographer": "Steve Lipofsky www.Basketballphoto.com",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/068-magic-johnson-lakers.jpg"
     },
     {
       "id": "069-larry-bird-celtics",
