@@ -1,0 +1,234 @@
+{
+  "project": "PlayCourtside",
+  "branch": "assets/myteam-commons-licensed-photos",
+  "updatedAt": "2026-12-28",
+  "purpose": "Broad-source discovery leads for missing historical MyTeam player/team game photos. These are research leads, not downloaded assets or approved selections.",
+  "criteria": "Prioritize clear player face, correct historical team jersey, actual game action, waist-up or tighter when available, and no obstruction. Keep source/photographer metadata. Do not treat source discovery as rights clearance.",
+  "leads": [
+    {
+      "targetId": "002-kevin-durant-warriors",
+      "player": "Kevin Durant",
+      "team": "Warriors",
+      "source": "Getty Images",
+      "title": "2018 NBA Finals - Game Three",
+      "photographer": "Andrew D. Bernstein / NBAE",
+      "sourceUrl": "https://www.gettyimages.com.au/detail/news-photo/kevin-durant-of-the-golden-state-warriors-shoots-the-ball-news-photo/968695720",
+      "description": "Kevin Durant #35 shoots for Golden State in the 2018 NBA Finals.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "003-kevin-durant-nets",
+      "player": "Kevin Durant",
+      "team": "Nets",
+      "source": "Brooklyn Nets / NBA.com",
+      "title": "Gallery: Nets vs. Warriors",
+      "photographer": "Not confirmed from search result",
+      "sourceUrl": "https://www.nba.com/nets/photos/gallery-nets-vs-warriors-12",
+      "description": "Official game gallery from the Nets-Warriors game; captions identify Durant shooting and dunking in a Brooklyn uniform.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "004-kevin-durant-suns",
+      "player": "Kevin Durant",
+      "team": "Suns",
+      "source": "Getty Images / NBAE",
+      "title": "Phoenix Suns v Golden State Warriors",
+      "photographer": "Noah Graham / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/kevin-durant-of-the-phoenix-suns-dribbles-the-ball-during-news-photo/2191033873",
+      "description": "Durant #35 dribbling for Phoenix during a Suns-Warriors game.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "007-paul-george-thunder",
+      "player": "Paul George",
+      "team": "Thunder",
+      "source": "NBA Photo Store",
+      "title": "Paul George",
+      "photographer": "Andrew D. Bernstein",
+      "sourceUrl": "https://photostore.nba.com/featured/paul-george-andrew-d-bernstein.html",
+      "description": "Source caption identifies Paul George #13 defending in an Oklahoma City Thunder uniform.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "012-kyrie-irving-mavericks",
+      "player": "Kyrie Irving",
+      "team": "Mavericks",
+      "source": "Getty Images / NBAE",
+      "title": "Phoenix Suns v Dallas Mavericks",
+      "photographer": "Glenn James / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/kyrie-irving-of-the-dallas-mavericks-handles-the-ball-news-photo/1247788828",
+      "description": "Kyrie Irving #2 handles the ball for Dallas in a 2023 game.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "015-chris-paul-suns",
+      "player": "Chris Paul",
+      "team": "Suns",
+      "source": "Getty Images",
+      "title": "Phoenix Suns v New York Knicks",
+      "photographer": "Elsa / Getty Images",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/chris-paul-of-the-phoenix-suns-goes-after-the-ball-as-news-photo/1355756682",
+      "description": "Chris Paul #3 pursuing the ball for Phoenix during a 2021 game.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "026-shaquille-o-neal-lakers",
+      "player": "Shaquille O'Neal",
+      "team": "Lakers",
+      "source": "Getty Images / NBAE",
+      "title": "Shaquille O'Neal Action Portrait",
+      "photographer": "Robert Mora / NBAE",
+      "sourceUrl": "https://www.gettyimages.com.br/detail/foto-jornal%C3%ADstica/shaquille-oneal-of-the-los-angeles-lakers-goes-for-a-foto-jornal%C3%ADstica/53342071",
+      "description": "Shaq #34 going for a dunk for the Lakers against Orlando.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "027-shaquille-o-neal-magic",
+      "player": "Shaquille O'Neal",
+      "team": "Magic",
+      "source": "Getty Images / NBAE",
+      "title": "Shaquille O'Neal Action Portrait",
+      "photographer": "Nathaniel S. Butler / NBAE",
+      "sourceUrl": "https://www.gettyimages.ae/detail/news-photo/shaquille-oneal-of-the-orlando-magic-goes-up-for-a-slam-news-photo/56425978",
+      "description": "Shaq #32 going up for a slam dunk for Orlando circa 1993.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "036-tracy-mcgrady-magic",
+      "player": "Tracy McGrady",
+      "team": "Magic",
+      "source": "Getty Images / NBAE",
+      "title": "Raptors v Magic",
+      "photographer": "Fernando Medina / NBAE",
+      "sourceUrl": "https://www.gettyimages.com.au/detail/news-photo/forward-tracy-mcgrady-of-the-orlando-magic-posts-up-guard-news-photo/519454",
+      "description": "McGrady #1 of Orlando posting up Vince Carter during a 2002 game.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "038-vince-carter-raptors",
+      "player": "Vince Carter",
+      "team": "Raptors",
+      "source": "Getty Images / NBAE",
+      "title": "Celtics v Raptors",
+      "photographer": "Noren Trotman / NBAE",
+      "sourceUrl": "https://www.gettyimages.ie/detail/news-photo/vince-carter-of-the-toronto-raptors-goes-for-a-dunk-against-news-photo/3130365",
+      "description": "Vince Carter #15 going for a dunk for Toronto circa 2000.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "045-hakeem-olajuwon-rockets",
+      "player": "Hakeem Olajuwon",
+      "team": "Rockets",
+      "source": "Getty Images / NBAE",
+      "title": "Hakeem Olajuwon Action Portrait",
+      "photographer": "Andy King / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/hakeem-olajuwon-of-the-houston-rockets-goes-for-a-layup-news-photo/52969360",
+      "description": "Hakeem #34 going for a layup for Houston.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "046-scottie-pippen-bulls",
+      "player": "Scottie Pippen",
+      "team": "Bulls",
+      "source": "Getty Images / Sports Illustrated",
+      "title": "Chicago Bulls Scottie Pippen",
+      "photographer": "John Biever",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/basketball-chicago-bulls-scottie-pippen-in-action-vs-news-photo/81341410",
+      "description": "Pippen #33 in action for Chicago against Portland in 1990.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "047-karl-malone-jazz",
+      "player": "Karl Malone",
+      "team": "Jazz",
+      "source": "Getty Images / Hulton Archive",
+      "title": "Utah Jazz vs Denver Nuggets",
+      "photographer": "Tim DeFrisco / Allsport",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/karl-malone-power-forward-for-the-utah-jazz-prepares-to-news-photo/1490616379",
+      "description": "Karl Malone #32 preparing to shoot a free throw for Utah in 1992.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "048-charles-barkley-76ers",
+      "player": "Charles Barkley",
+      "team": "76ers",
+      "source": "Getty Images / Sports Illustrated",
+      "title": "Philadelphia 76ers Charles Barkley",
+      "photographer": "Jerry Wachter",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/basketball-philadelphia-76ers-charles-barkley-in-action-news-photo/81369971",
+      "description": "Barkley #34 driving for a layup for Philadelphia in 1987.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "050-kareem-abdul-jabbar-bucks",
+      "player": "Kareem Abdul-Jabbar",
+      "team": "Bucks",
+      "source": "Getty Images / NBAE",
+      "title": "Los Angeles Lakers v Milwaukee Bucks",
+      "photographer": "Vernon Biever / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/kareem-abdul-jabbar-of-the-milwaukee-bucks-looks-on-during-news-photo/1133269491",
+      "description": "Kareem #33 during a Milwaukee Bucks game in 1974.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "052-gary-payton-supersonics",
+      "player": "Gary Payton",
+      "team": "SuperSonics",
+      "source": "Getty Images / AFP",
+      "title": "Knicks v SuperSonics",
+      "photographer": "Dan Levine / AFP",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/seattle-supersonics-gary-payton-attempts-to-score-against-news-photo/51717975",
+      "description": "Gary Payton for Seattle attacking against Houston in a 1996 playoff game.",
+      "status": "research-lead-needs-visual-review"
+    },
+    {
+      "targetId": "054-patrick-ewing-knicks",
+      "player": "Patrick Ewing",
+      "team": "Knicks",
+      "source": "Getty Images / NBAE",
+      "title": "Patrick Ewing Action Portrait",
+      "photographer": "Nathaniel S. Butler / NBAE",
+      "sourceUrl": "https://www.gettyimages.co.uk/detail/news-photo/patrick-ewing-of-the-new-york-knicks-slam-dunks-against-the-news-photo/56811964",
+      "description": "Ewing #33 dunking for New York against Miami in 1995.",
+      "status": "research-lead-needs-visual-review"
+    }
+  ],
+  "stillNoStrongLead": [
+    {
+      "targetId": "008-paul-george-clippers",
+      "player": "Paul George",
+      "team": "Clippers"
+    },
+    {
+      "targetId": "010-kawhi-leonard-clippers",
+      "player": "Kawhi Leonard",
+      "team": "Clippers"
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks"
+    },
+    {
+      "targetId": "030-allen-iverson-nuggets",
+      "player": "Allen Iverson",
+      "team": "Nuggets"
+    },
+    {
+      "targetId": "049-charles-barkley-suns",
+      "player": "Charles Barkley",
+      "team": "Suns"
+    },
+    {
+      "targetId": "053-clyde-drexler-trail-blazers",
+      "player": "Clyde Drexler",
+      "team": "Trail Blazers"
+    }
+  ],
+  "reviewNotes": [
+    "These are external research leads, not local JPEG assets.",
+    "Descriptions and player/team matches come from indexed source captions; inspect the actual image before selecting it.",
+    "Some Getty/agency pages explicitly state prior approval or rights-managed use; no usage rights are represented as cleared.",
+    "Where a photo includes multiple named players, use it only if the intended card subject's face and requested jersey are independently clear."
+  ]
+}
