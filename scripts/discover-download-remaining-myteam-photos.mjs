@@ -73,11 +73,13 @@ const CURATED_FILE_TITLES = {
   "016-jimmy-butler-bulls": "JimmyButler.jpeg",
   "018-karl-anthony-towns-timberwolves": "Towns-Gibson-20190120.jpg",
   "021-donovan-mitchell-jazz": "Donovan Mitchell Utah.jpg",
-  "035-carmelo-anthony-knicks": "Carmelo Anthony (32640347745).jpg"
+  "035-carmelo-anthony-knicks": "Carmelo Anthony (32640347745).jpg",
+  "019-trae-young-hawks": "Trae Young.jpg"
 };
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const normalize = value => String(value ?? "")
+  .replace(/([a-z])([A-Z])/g, "$1 $2")
   .normalize("NFKD")
   .replace(/[\u0300-\u036f]/g, "")
   .replace(/['’]/g, "")
@@ -224,7 +226,7 @@ async function commonsSearch(target) {
     if (width < MIN_WIDTH || height < MIN_HEIGHT) continue;
     if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.url || "")) continue;
     if (/\b(portrait|headshot|posed|warm[- ]?up|practice|fans?|crowd|arena|stadium|venue|statue|wax figure|trading card|logo|signature|hidden player)\b/i.test(subjectText)) continue;
-    if (!/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship)\b/i.test(subjectText)) continue;
+    if (!/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest)\b/i.test(subjectText)) continue;
 
     const text = normalize(searchableText);
     let score = 0;
