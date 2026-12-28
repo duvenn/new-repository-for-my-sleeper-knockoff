@@ -2,9 +2,10 @@
 
 Branch: `assets/myteam-commons-licensed-photos`.
 
-- Exact-source license candidates downloaded: 46
-- Targets still without a qualified candidate: 23
-- Every downloaded file has a Commons source page, author, and approved CC BY or CC BY-SA 2.0, 2.5, 3.0, or 4.0 license recorded.
-- Newly discovered assets are candidate files pending human visual review; only approve them in-app after checking face visibility, team jersey, and obstruction.
+- Exact-source Wikimedia Commons candidates downloaded: 46
+- Remaining targets with no Commons file passing the strict download checks: 23
+- Broad-source research leads added for all 23 remaining pairings in `external-photo-leads.json`, including Getty/NBAE, official NBA team galleries, and NBA Photo Store.
+- The external leads are not downloaded assets and are not rights-cleared; preserve source/photographer details and visually inspect the original image before choosing.
+- All 46 local JPEGs remain pending human visual review; only approve them in-app after checking face visibility, exact team jersey, and obstruction.
 
-See `licensed-photo-manifest.json` and `remaining-target-discovery-report.json` for exact results.
+See `licensed-photo-manifest.json`, `remaining-target-discovery-report.json`, and `external-photo-leads.json` for exact results.
