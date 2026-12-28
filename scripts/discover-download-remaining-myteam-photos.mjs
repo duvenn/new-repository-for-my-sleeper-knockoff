@@ -33,7 +33,7 @@ const TEAM_ALIASES = {
   "Raptors": ["Toronto Raptors", "Raptors"],
   "Celtics": ["Boston Celtics", "Celtics"],
   "Mavericks": ["Dallas Mavericks", "Mavericks"],
-  "Hornets": ["New Orleans Hornets", "New Orleans"],
+  "Hornets": ["New Orleans Hornets", "Charlotte Hornets", "Hornets"],
   "Heat": ["Miami Heat", "Heat"],
   "Timberwolves": ["Minnesota Timberwolves", "Timberwolves"],
   "Hawks": ["Atlanta Hawks", "Hawks"],
@@ -82,14 +82,27 @@ const CURATED_FILE_TITLES = {
   "059-luka-doncic-lakers": "Luka Doncic (55095317361) (cropped).jpg",
   "065-kobe-bryant-lakers": "Kobe Bryant Dec 2014.jpg",
   "063-jalen-brunson-knicks": "Jalen Brunson - 52977333593 (wide crop).jpg",
+  "035-carmelo-anthony-knicks": "Carmelo Anthony (32640347745).jpg",
   "068-magic-johnson-lakers": "Magic Johnson and Sam Bowie, 1985.jpg"
 };
+
+const REJECTED_CANDIDATE_KEYS = new Set([
+  "013-chris-paul-hornets|Chris Paul Beijing Olympic.jpg",
+  "014-chris-paul-clippers|LA Clippers bench Dec 14, 2013.jpg",
+  "020-damian-lillard-bucks|Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
+  "031-steve-nash-suns|Steve Nash at Suns at Warriors 3-15-09 1.JPG",
+  "037-tracy-mcgrady-rockets|TracyMcGrady.jpg",
+  "041-jason-kidd-nets|Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg",
+  "051-kareem-abdul-jabbar-lakers|James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg",
+  "064-jaylen-brown-celtics|Isaiah Thomas (34481793836).jpg"
+]);
 
 const MANUAL_ACTION_CANDIDATES = new Set([
   "019-trae-young-hawks|Trae Young.jpg",
   "059-luka-doncic-lakers|Luka Doncic (55095317361) (cropped).jpg",
   "065-kobe-bryant-lakers|Kobe Bryant Dec 2014.jpg",
-  "068-magic-johnson-lakers|Magic Johnson and Sam Bowie, 1985.jpg"
+  "068-magic-johnson-lakers|Magic Johnson and Sam Bowie, 1985.jpg",
+  "035-carmelo-anthony-knicks|Carmelo Anthony (32640347745).jpg"
 ]);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -231,6 +244,7 @@ async function commonsSearch(target) {
     const meta = licenseMetadata(info);
     const subjectText = [title, meta.description].join(" ");
     const searchableText = [subjectText, ...categories].join(" ");
+    if (REJECTED_CANDIDATE_KEYS.has(target.id + "|" + title)) continue;
     // Player identity must appear in the filename/title or source-page caption.
     // Categories alone are too broad and caused unrelated arena/crowd matches.
     if (!playerMatches(target, subjectText)) continue;
@@ -240,7 +254,7 @@ async function commonsSearch(target) {
     const width = Number(info.width || 0), height = Number(info.height || 0);
     if (width < MIN_WIDTH || height < MIN_HEIGHT) continue;
     if (!/^https:\/\/upload\.wikimedia\.org\//i.test(info.url || "")) continue;
-    if (/\b(portrait|headshot|posed|warm[- ]?up|practice|fans?|crowd|arena|stadium|venue|statue|wax figure|trading card|logo|signature|hidden player)\b/i.test(subjectText)) continue;
+    if (/\b(portrait|headshot|posed|warm[- ]?up|practice|fans?|crowd|arena|stadium|venue|statue|wax figure|trading card|logo|signature|hidden player|bench|pregame|pre-game)\b/i.test(subjectText)) continue;
     const manualAction = MANUAL_ACTION_CANDIDATES.has(target.id + "|" + title);
     if (!manualAction && !/\b(game|playing|action|basketball|dunk|shoot|shot|court|match|rebound|dribbl|layup|nba|playoff|championship|against|vs\.?|free throw|three point contest|finals|guarded|posts up|drive|drives)\b/i.test(subjectText)) continue;
 
@@ -308,6 +322,8 @@ async function main() {
     ["014-chris-paul-clippers", "LA Clippers bench Dec 14, 2013.jpg", "Bench/group photo; Chris Paul is not a clear individual game-action subject."],
     ["020-damian-lillard-bucks", "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg", "Lillard is shown from behind; his face is not visible."],
     ["041-jason-kidd-nets", "Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg", "Pregame photo from a much later Nets era; it is not Jason Kidd in a Nets game."],
+    ["031-steve-nash-suns", "Steve Nash at Suns at Warriors 3-15-09 1.JPG", "Source is a crowd/fan image and does not show Steve Nash as the subject."],
+    ["037-tracy-mcgrady-rockets", "TracyMcGrady.jpg", "Portrait-style image rather than in-game action; reject in favor of TMac over Deshawn game-action candidate."],
     ["051-kareem-abdul-jabbar-lakers", "James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg", "The photo shows James Worthy, not Kareem Abdul-Jabbar."]
   ];
   const invalidIds = new Set(invalidExisting.map(item => item[0]));
