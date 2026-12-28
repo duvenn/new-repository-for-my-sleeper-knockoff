@@ -75,20 +75,21 @@ const CURATED_FILE_TITLES = {
   "041-jason-kidd-nets": "KiddFTline2.jpg",
   "044-michael-jordan-bulls": "Michael Jordan1.jpg",
   "046-scottie-pippen-bulls": "Scottie Pippen, Chicago Bulls at the Meadowlands Sports Complex, NJ, US.jpg",
-  "051-kareem-abdul-jabbar-lakers": "Kareem Magic Lipofsky (hq).jpg",
+  "051-kareem-abdul-jabbar-lakers": "Kareem-Abdul-Jabbar Lipofsky (HQ).jpg",
   "056-nikola-jokic-nuggets": "Nikola Jokic (40980299891).jpg",
   "057-shai-gilgeous-alexander-thunder": "Shai Gilgeous-Alexander (51815871018) (cropped).jpg",
   "058-joel-embiid-76ers": "Joel Embiid.jpg",
   "059-luka-doncic-lakers": "Luka Doncic (55095317361) (cropped).jpg",
   "065-kobe-bryant-lakers": "Kobe Bryant Dec 2014.jpg",
   "063-jalen-brunson-knicks": "Jalen Brunson - 52977333593 (wide crop).jpg",
-  "068-magic-johnson-lakers": "Kareem Magic Lipofsky (hq).jpg"
+  "068-magic-johnson-lakers": "Magic Johnson and Sam Bowie, 1985.jpg"
 };
 
 const MANUAL_ACTION_CANDIDATES = new Set([
   "019-trae-young-hawks|Trae Young.jpg",
   "059-luka-doncic-lakers|Luka Doncic (55095317361) (cropped).jpg",
-  "065-kobe-bryant-lakers|Kobe Bryant Dec 2014.jpg"
+  "065-kobe-bryant-lakers|Kobe Bryant Dec 2014.jpg",
+  "068-magic-johnson-lakers|Magic Johnson and Sam Bowie, 1985.jpg"
 ]);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
