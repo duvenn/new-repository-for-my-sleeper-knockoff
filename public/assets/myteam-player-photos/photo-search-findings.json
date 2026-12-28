@@ -1,15 +1,14 @@
 {
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "project": "PlayCourtside",
   "branch": "assets/myteam-commons-licensed-photos",
   "summary": {
     "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
-    "licensedCandidates": 26,
+    "licensedCandidates": 27,
     "totalTargets": 69,
-    "targetsStillNeedingLicensedPhoto": 43,
-    "actualFilesDownloaded": 26,
-    "candidatesPendingVisualReview": 26,
-    "rejectedFalsePositives": 8
+    "targetsStillNeedingLicensedPhoto": 42,
+    "actualFilesDownloaded": 27,
+    "candidatesPendingVisualReview": 27
   },
   "candidates": [
     {
@@ -373,6 +372,20 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "publicPath": "/assets/myteam-player-photos/060-victor-wembanyama-spurs.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "player": "Jason Kidd",
+      "team": "Nets",
+      "title": "Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg",
+      "author": "Tdorante10",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "publicPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     }

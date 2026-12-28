@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "PlayCourtside",
-  "generatedAt": "2026-12-27T22:16:35.838Z",
+  "generatedAt": "2026-12-28T04:32:22.711Z",
   "branch": "assets/myteam-commons-licensed-photos",
   "sourcePolicy": "Only files whose individual Wikimedia Commons page explicitly states CC BY 2.0 or CC BY-SA 2.0. The downloader rechecks the license link before saving each original.",
   "downloadDirectory": "public/assets/myteam-player-photos",
@@ -762,6 +762,53 @@
         "Photographs taken on 2024-02-12",
         "Self-published work",
         "Victor Wembanyama"
+      ]
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "player": "Jason Kidd",
+      "team": "Nets",
+      "fileName": "Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg",
+      "localFile": "041-jason-kidd-nets.jpg",
+      "title": "Brooklyn Nets vs NY Knicks 2018-10-03 td 13 - Pregame.jpg",
+      "author": "Tdorante10",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
+      "date": "2018-10-03 19:01:13",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
+      "publicPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 5472,
+        "height": 3648
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "2018 Brooklyn photographs by Tdorante10",
+        "Basketball scoreboards",
+        "Brooklyn Nets retired numbers",
+        "Buck Williams",
+        "CC-BY-SA-4.0",
+        "Dražen Petrović",
+        "Interior of Barclays Center",
+        "Jason Kidd",
+        "Julius Erving",
+        "Number 23 on sportswear",
+        "Number 25 on sportswear",
+        "Number 32 on basketball jerseys",
+        "Number 3 on sportswear",
+        "Number 52 on basketball jerseys",
+        "Number 5 on sportswear",
+        "October 3, 2018: Nets vs. Knicks",
+        "Photographs by Tdorante10 taken on 2018-10-03",
+        "Self-published work",
+        "Sports venues in the United States photographed in 2018",
+        "Taken with Sony DSC-RX100",
+        "Video cubes"
       ]
     }
   ],

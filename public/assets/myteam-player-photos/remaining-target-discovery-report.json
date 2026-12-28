@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T22:10:15.523Z",
+  "generatedAt": "2026-12-28T04:28:27.161Z",
   "totalTargets": 69,
   "alreadyDownloaded": [
     {
@@ -39,8 +39,16 @@
       "file": "public/assets/myteam-player-photos/025-kevin-garnett-celtics.jpg"
     },
     {
+      "targetId": "028-shaquille-o-neal-heat",
+      "file": "public/assets/myteam-player-photos/028-shaquille-o-neal-heat.jpg"
+    },
+    {
       "targetId": "029-allen-iverson-76ers",
       "file": "public/assets/myteam-player-photos/029-allen-iverson-76ers.jpg"
+    },
+    {
+      "targetId": "031-steve-nash-suns",
+      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg"
     },
     {
       "targetId": "032-dwight-howard-magic",
@@ -55,6 +63,14 @@
       "file": "public/assets/myteam-player-photos/034-carmelo-anthony-nuggets.jpg"
     },
     {
+      "targetId": "039-vince-carter-nets",
+      "file": "public/assets/myteam-player-photos/039-vince-carter-nets.jpg"
+    },
+    {
+      "targetId": "040-paul-pierce-celtics",
+      "file": "public/assets/myteam-player-photos/040-paul-pierce-celtics.jpg"
+    },
+    {
       "targetId": "042-kevin-love-timberwolves",
       "file": "public/assets/myteam-player-photos/042-kevin-love-timberwolves.jpg"
     },
@@ -63,8 +79,16 @@
       "file": "public/assets/myteam-player-photos/043-blake-griffin-clippers.jpg"
     },
     {
+      "targetId": "051-kareem-abdul-jabbar-lakers",
+      "file": "public/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg"
+    },
+    {
       "targetId": "055-stephen-curry-warriors",
       "file": "public/assets/myteam-player-photos/055-stephen-curry-warriors.jpg"
+    },
+    {
+      "targetId": "060-victor-wembanyama-spurs",
+      "file": "public/assets/myteam-player-photos/060-victor-wembanyama-spurs.jpg"
     },
     {
       "targetId": "061-anthony-edwards-timberwolves",
@@ -85,115 +109,17 @@
   ],
   "discoveredAndDownloaded": [
     {
-      "targetId": "020-damian-lillard-bucks",
-      "player": "Damian Lillard",
-      "team": "Bucks",
-      "file": "public/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
-      "bytes": 532529,
-      "license": "CC BY-SA 4.0",
-      "author": "Hamilton O’Toole",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
-      "sourceDimensions": {
-        "width": 1179,
-        "height": 2096
-      }
-    },
-    {
-      "targetId": "028-shaquille-o-neal-heat",
-      "player": "Shaquille O'Neal",
-      "team": "Heat",
-      "file": "public/assets/myteam-player-photos/028-shaquille-o-neal-heat.jpg",
-      "bytes": 9495776,
-      "license": "CC BY-SA 2.0",
-      "author": "Keith Allison",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Shaqmiami.jpg",
-      "sourceDimensions": {
-        "width": 2336,
-        "height": 3504
-      }
-    },
-    {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
-      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "bytes": 1165480,
-      "license": "CC BY-SA 3.0",
-      "author": "BrokenSphere",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG",
-      "sourceDimensions": {
-        "width": 2288,
-        "height": 1712
-      }
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "bytes": 1536506,
-      "license": "CC BY-SA 2.0",
-      "author": "Keith Allison from Baltimore, USA",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tracy_McGrady_1.jpg",
-      "sourceDimensions": {
-        "width": 1154,
-        "height": 1696
-      }
-    },
-    {
-      "targetId": "039-vince-carter-nets",
-      "player": "Vince Carter",
+      "targetId": "041-jason-kidd-nets",
+      "player": "Jason Kidd",
       "team": "Nets",
-      "file": "public/assets/myteam-player-photos/039-vince-carter-nets.jpg",
-      "bytes": 254324,
-      "license": "CC BY-SA 2.0",
-      "author": "TheTruthAbout",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Vinsanity.jpg",
-      "sourceDimensions": {
-        "width": 1188,
-        "height": 2124
-      }
-    },
-    {
-      "targetId": "040-paul-pierce-celtics",
-      "player": "Paul Pierce",
-      "team": "Celtics",
-      "file": "public/assets/myteam-player-photos/040-paul-pierce-celtics.jpg",
-      "bytes": 6682157,
-      "license": "CC BY-SA 2.0",
-      "author": "Keith Allison from Baltimore, USA",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Paul_Pierce_2008-01-13.jpg",
-      "sourceDimensions": {
-        "width": 2074,
-        "height": 3110
-      }
-    },
-    {
-      "targetId": "051-kareem-abdul-jabbar-lakers",
-      "player": "Kareem Abdul-Jabbar",
-      "team": "Lakers",
-      "file": "public/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg",
-      "bytes": 4491437,
-      "license": "CC BY 4.0",
-      "author": "Joe Kennedy, Los Angeles Times",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:James_Worthy_attempting_layup_vs_Houston_Rockets_1986-05-17.jpg",
-      "sourceDimensions": {
-        "width": 2634,
-        "height": 3936
-      }
-    },
-    {
-      "targetId": "060-victor-wembanyama-spurs",
-      "player": "Victor Wembanyama",
-      "team": "Spurs",
-      "file": "public/assets/myteam-player-photos/060-victor-wembanyama-spurs.jpg",
-      "bytes": 3970361,
+      "file": "public/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
+      "bytes": 5355000,
       "license": "CC BY-SA 4.0",
-      "author": "H4stings",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:San_Antonio_at_Toronto_-_Wembanyama_2024.jpg",
+      "author": "Tdorante10",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
       "sourceDimensions": {
-        "width": 3000,
-        "height": 4000
+        "width": 5472,
+        "height": 3648
       }
     }
   ],
@@ -283,6 +209,12 @@
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
+    },
+    {
       "targetId": "021-donovan-mitchell-jazz",
       "player": "Donovan Mitchell",
       "team": "Jazz",
@@ -319,15 +251,15 @@
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
-      "targetId": "038-vince-carter-raptors",
-      "player": "Vince Carter",
-      "team": "Raptors",
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
-      "targetId": "041-jason-kidd-nets",
-      "player": "Jason Kidd",
-      "team": "Nets",
+      "targetId": "038-vince-carter-raptors",
+      "player": "Vince Carter",
+      "team": "Raptors",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
@@ -532,6 +464,12 @@
       "tier": "priority"
     },
     {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "tier": "priority"
+    },
+    {
       "targetId": "021-donovan-mitchell-jazz",
       "player": "Donovan Mitchell",
       "team": "Jazz",
@@ -568,15 +506,15 @@
       "tier": "priority"
     },
     {
-      "targetId": "038-vince-carter-raptors",
-      "player": "Vince Carter",
-      "team": "Raptors",
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
       "tier": "priority"
     },
     {
-      "targetId": "041-jason-kidd-nets",
-      "player": "Jason Kidd",
-      "team": "Nets",
+      "targetId": "038-vince-carter-raptors",
+      "player": "Vince Carter",
+      "team": "Raptors",
       "tier": "priority"
     },
     {
@@ -696,12 +634,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 28,
-    "remainingTargetsWithoutQualifiedPhoto": 41,
-    "newlyDownloaded": 8,
-    "previouslyDownloaded": 20,
-    "noQualifiedCandidate": 41,
+    "downloadedFiles": 27,
+    "remainingTargetsWithoutQualifiedPhoto": 42,
+    "newlyDownloaded": 1,
+    "previouslyDownloaded": 26,
+    "noQualifiedCandidate": 42,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 28
+    "pendingVisualReview": 27
   }
 }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "project": "PlayCourtside",
   "branch": "assets/myteam-commons-licensed-photos",
   "totalPlayerTeamPhotos": 69,
@@ -18,7 +18,7 @@
     "Pinterest and reposts are discovery routes: preserve the original source URL when one can be traced."
   ],
   "selectionPolicy": "Asset candidates in this branch must come from individual source pages with an explicit reusable license. Current safe starter set uses Wikimedia Commons CC BY 2.0 or CC BY-SA 2.0 files only. All other targets remain unfilled until a suitable source is verified.",
-  "status": "Candidate photos pending visual review; unsuitable portrait/obstructed candidates removed.",
+  "status": "Candidate discovery complete; downloaded photos remain pending visual approval.",
   "targets": [
     {
       "id": "001-james-harden-rockets",
@@ -531,11 +531,14 @@
       "tier": "priority",
       "player": "Jason Kidd",
       "team": "Nets",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
+      "photographer": "Tdorante10",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg"
     },
     {
       "id": "042-kevin-love-timberwolves",

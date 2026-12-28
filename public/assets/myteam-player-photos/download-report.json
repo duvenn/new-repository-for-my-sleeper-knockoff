@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-27T22:15:08.755Z",
+  "generatedAt": "2026-12-28T04:32:22.714Z",
   "total": 69,
-  "downloaded": 26,
+  "downloaded": 27,
   "failed": 0,
   "results": [
     {
@@ -191,7 +191,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison",
-      "bytes": 9495776
+      "bytes": null
     },
     {
       "targetId": "031-steve-nash-suns",
@@ -200,7 +200,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 3.0",
       "author": "BrokenSphere",
-      "bytes": 1165480
+      "bytes": null
     },
     {
       "targetId": "039-vince-carter-nets",
@@ -209,7 +209,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "TheTruthAbout",
-      "bytes": 254324
+      "bytes": null
     },
     {
       "targetId": "040-paul-pierce-celtics",
@@ -218,7 +218,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "Keith Allison from Baltimore, USA",
-      "bytes": 6682157
+      "bytes": null
     },
     {
       "targetId": "051-kareem-abdul-jabbar-lakers",
@@ -227,7 +227,7 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY 4.0",
       "author": "Joe Kennedy, Los Angeles Times",
-      "bytes": 4491437
+      "bytes": null
     },
     {
       "targetId": "060-victor-wembanyama-spurs",
@@ -236,7 +236,16 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 4.0",
       "author": "H4stings",
-      "bytes": 3970361
+      "bytes": null
+    },
+    {
+      "targetId": "041-jason-kidd-nets",
+      "file": "public/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Brooklyn_Nets_vs_NY_Knicks_2018-10-03_td_13_-_Pregame.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 4.0",
+      "author": "Tdorante10",
+      "bytes": 5355000
     }
   ],
   "unresolved": [
@@ -379,12 +388,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "041-jason-kidd-nets",
-      "player": "Jason Kidd",
-      "team": "Nets",
-      "tier": "priority"
-    },
-    {
       "targetId": "044-michael-jordan-bulls",
       "player": "Michael Jordan",
       "team": "Bulls",
@@ -501,9 +504,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 26,
-    "remainingTargetsWithoutQualifiedPhoto": 43,
-    "quarantinedFalsePositives": 8,
-    "pendingVisualReview": 26
+    "downloadedFiles": 27,
+    "remainingTargetsWithoutQualifiedPhoto": 42,
+    "newlyDownloaded": 1,
+    "previouslyDownloaded": 26,
+    "noQualifiedCandidate": 42,
+    "downloadOrSearchErrors": 0,
+    "pendingVisualReview": 27
   }
 }
