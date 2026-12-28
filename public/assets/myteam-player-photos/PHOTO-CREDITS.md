@@ -245,6 +245,51 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
+## Chris Paul — Hornets
+- Local file: `013-chris-paul-hornets.jpg`
+- Source file: Chris Paul Beijing Olympic.jpg
+- Author: Richard Giles
+- Source: https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Damian Lillard — Bucks
+- Local file: `020-damian-lillard-bucks.jpg`
+- Source file: Milwaukee Bucks at LA Clippers (January 25, 2025).jpg
+- Author: Hamilton O’Toole
+- Source: https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg
+- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Donovan Mitchell — Jazz
+- Local file: `021-donovan-mitchell-jazz.jpg`
+- Source file: Donovan Mitchell Utah.jpg
+- Author: Frenchieinportland
+- Source: https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_Utah.jpg
+- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Michael Jordan — Bulls
+- Local file: `044-michael-jordan-bulls.jpg`
+- Source file: Chicago Bulls and New Jersey Nets, January 23, 1991.jpg
+- Author: The Eloquent Peasant
+- Source: https://commons.wikimedia.org/wiki/File:Chicago_Bulls_and_New_Jersey_Nets,_January_23,_1991.jpg
+- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Larry Bird — Celtics
+- Local file: `069-larry-bird-celtics.jpg`
+- Source file: Larry Bird Lipofsky (high quality).jpg
+- Author: Steve Lipofsky www.Basketballphoto.com
+- Source: https://commons.wikimedia.org/wiki/File:Larry_Bird_Lipofsky_(high_quality).jpg
+- License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
 ## Attribution notes
 
 - CC BY licenses require attribution, a link to the license, and an indication of changes.

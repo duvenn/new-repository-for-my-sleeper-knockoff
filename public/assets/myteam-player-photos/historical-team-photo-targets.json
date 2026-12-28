@@ -166,11 +166,14 @@
       "tier": "priority",
       "player": "Chris Paul",
       "team": "Hornets",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
+      "photographer": "Richard Giles",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg"
     },
     {
       "id": "014-chris-paul-clippers",
@@ -252,25 +255,28 @@
       "tier": "priority",
       "player": "Damian Lillard",
       "team": "Bucks",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "Rejected candidate: The photo shows Lillard from behind; his face is not visible, so it fails the player-card face-visibility requirement.",
-      "license": null,
-      "licenseUrl": null,
-      "candidateAssetPath": null
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
+      "photographer": "Hamilton O’Toole",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg"
     },
     {
       "id": "021-donovan-mitchell-jazz",
       "tier": "priority",
       "player": "Donovan Mitchell",
       "team": "Jazz",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_Utah.jpg",
+      "photographer": "Frenchieinportland",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/021-donovan-mitchell-jazz.jpg"
     },
     {
       "id": "022-ja-morant-grizzlies",
@@ -573,11 +579,14 @@
       "tier": "priority",
       "player": "Michael Jordan",
       "team": "Bulls",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_and_New_Jersey_Nets,_January_23,_1991.jpg",
+      "photographer": "The Eloquent Peasant",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/044-michael-jordan-bulls.jpg"
     },
     {
       "id": "045-hakeem-olajuwon-rockets",
@@ -872,11 +881,14 @@
       "tier": "nice-to-have",
       "player": "Larry Bird",
       "team": "Celtics",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Larry_Bird_Lipofsky_(high_quality).jpg",
+      "photographer": "Steve Lipofsky www.Basketballphoto.com",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/069-larry-bird-celtics.jpg"
     }
   ],
   "downloadedCount": 26,

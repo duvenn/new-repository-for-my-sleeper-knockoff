@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "PlayCourtside",
-  "generatedAt": "2026-12-28T04:32:22.711Z",
+  "generatedAt": "2026-12-28T04:59:15.295Z",
   "branch": "assets/myteam-commons-licensed-photos",
   "sourcePolicy": "Only files whose individual Wikimedia Commons page explicitly states CC BY 2.0 or CC BY-SA 2.0. The downloader rechecks the license link before saving each original.",
   "downloadDirectory": "public/assets/myteam-player-photos",
@@ -809,6 +809,170 @@
         "Sports venues in the United States photographed in 2018",
         "Taken with Sony DSC-RX100",
         "Video cubes"
+      ]
+    },
+    {
+      "targetId": "013-chris-paul-hornets",
+      "player": "Chris Paul",
+      "team": "Hornets",
+      "fileName": "Chris Paul Beijing Olympic.jpg",
+      "localFile": "013-chris-paul-hornets.jpg",
+      "title": "Chris Paul Beijing Olympic.jpg",
+      "author": "Richard Giles",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
+      "date": "2008-08-22 22:43:28",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Chris_Paul_Beijing_Olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
+      "publicPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 2304,
+        "height": 3456
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "Basketball media uploaded by User:Ytoyoda",
+        "CC-BY-SA-2.0",
+        "Chris Paul",
+        "Flickr images uploaded by Flickr upload bot",
+        "Taken with Canon EOS 350D",
+        "United States men's national basketball team at the 2008 Summer Olympics"
+      ]
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "fileName": "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
+      "localFile": "020-damian-lillard-bucks.jpg",
+      "title": "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
+      "author": "Hamilton O’Toole",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
+      "date": "2025-01-25",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Milwaukee_Bucks_at_LA_Clippers_%28January_25%2C_2025%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
+      "publicPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 1179,
+        "height": 2096
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "2024–25 Los Angeles Clippers season",
+        "2024–25 Milwaukee Bucks season",
+        "CC-BY-SA-4.0",
+        "Damian Lillard in 2025",
+        "Gary Trent Jr.",
+        "Norman Powell (basketball)",
+        "United States photographs taken on 2025-01-25"
+      ]
+    },
+    {
+      "targetId": "021-donovan-mitchell-jazz",
+      "player": "Donovan Mitchell",
+      "team": "Jazz",
+      "fileName": "Donovan Mitchell Utah.jpg",
+      "localFile": "021-donovan-mitchell-jazz.jpg",
+      "title": "Donovan Mitchell Utah.jpg",
+      "author": "Frenchieinportland",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_Utah.jpg",
+      "date": "2018-10-07 19:33:41",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Donovan_Mitchell_Utah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/021-donovan-mitchell-jazz.jpg",
+      "publicPath": "/assets/myteam-player-photos/021-donovan-mitchell-jazz.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 4608,
+        "height": 3456
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "2018–19 Utah Jazz season",
+        "CC-BY-SA-4.0",
+        "Donovan Mitchell",
+        "Images with extracted images",
+        "Self-published work"
+      ]
+    },
+    {
+      "targetId": "044-michael-jordan-bulls",
+      "player": "Michael Jordan",
+      "team": "Bulls",
+      "fileName": "Chicago Bulls and New Jersey Nets, January 23, 1991.jpg",
+      "localFile": "044-michael-jordan-bulls.jpg",
+      "title": "Chicago Bulls and New Jersey Nets, January 23, 1991.jpg",
+      "author": "The Eloquent Peasant",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_and_New_Jersey_Nets,_January_23,_1991.jpg",
+      "date": "1991-01-23",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/10/Chicago_Bulls_and_New_Jersey_Nets%2C_January_23%2C_1991.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/044-michael-jordan-bulls.jpg",
+      "publicPath": "/assets/myteam-player-photos/044-michael-jordan-bulls.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 974,
+        "height": 696
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "1990–91 NBA season",
+        "Bill Cartwright",
+        "CC-BY-SA-4.0",
+        "Chris Dudley",
+        "Michael Jordan in 1991",
+        "Michael Jordan in the United States",
+        "Self-published work"
+      ]
+    },
+    {
+      "targetId": "069-larry-bird-celtics",
+      "player": "Larry Bird",
+      "team": "Celtics",
+      "fileName": "Larry Bird Lipofsky (high quality).jpg",
+      "localFile": "069-larry-bird-celtics.jpg",
+      "title": "Larry Bird Lipofsky (high quality).jpg",
+      "author": "Steve Lipofsky www.Basketballphoto.com",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Larry_Bird_Lipofsky_(high_quality).jpg",
+      "date": "1985",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Larry_Bird_Lipofsky_%28high_quality%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/069-larry-bird-celtics.jpg",
+      "publicPath": "/assets/myteam-player-photos/069-larry-bird-celtics.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 1932,
+        "height": 2600
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "1984–85 NBA season",
+        "CC-BY-SA-3.0",
+        "Extracted images",
+        "GFDL",
+        "Images with extracted images",
+        "Larry Bird",
+        "License migration redundant",
+        "Photographs by Steve Lipofsky",
+        "Self-published work"
       ]
     }
   ],

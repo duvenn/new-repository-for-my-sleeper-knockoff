@@ -4,11 +4,11 @@
   "branch": "assets/myteam-commons-licensed-photos",
   "summary": {
     "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
-    "licensedCandidates": 27,
+    "licensedCandidates": 32,
     "totalTargets": 69,
-    "targetsStillNeedingLicensedPhoto": 42,
-    "actualFilesDownloaded": 27,
-    "candidatesPendingVisualReview": 27
+    "targetsStillNeedingLicensedPhoto": 37,
+    "actualFilesDownloaded": 32,
+    "candidatesPendingVisualReview": 32
   },
   "candidates": [
     {
@@ -386,6 +386,76 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "publicPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "013-chris-paul-hornets",
+      "player": "Chris Paul",
+      "team": "Hornets",
+      "title": "Chris Paul Beijing Olympic.jpg",
+      "author": "Richard Giles",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Chris_Paul_Beijing_Olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "publicPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "020-damian-lillard-bucks",
+      "player": "Damian Lillard",
+      "team": "Bucks",
+      "title": "Milwaukee Bucks at LA Clippers (January 25, 2025).jpg",
+      "author": "Hamilton O’Toole",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Milwaukee_Bucks_at_LA_Clippers_(January_25,_2025).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Milwaukee_Bucks_at_LA_Clippers_%28January_25%2C_2025%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "publicPath": "/assets/myteam-player-photos/020-damian-lillard-bucks.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "021-donovan-mitchell-jazz",
+      "player": "Donovan Mitchell",
+      "team": "Jazz",
+      "title": "Donovan Mitchell Utah.jpg",
+      "author": "Frenchieinportland",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Donovan_Mitchell_Utah.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Donovan_Mitchell_Utah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "publicPath": "/assets/myteam-player-photos/021-donovan-mitchell-jazz.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "044-michael-jordan-bulls",
+      "player": "Michael Jordan",
+      "team": "Bulls",
+      "title": "Chicago Bulls and New Jersey Nets, January 23, 1991.jpg",
+      "author": "The Eloquent Peasant",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chicago_Bulls_and_New_Jersey_Nets,_January_23,_1991.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/10/Chicago_Bulls_and_New_Jersey_Nets%2C_January_23%2C_1991.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "publicPath": "/assets/myteam-player-photos/044-michael-jordan-bulls.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
+      "targetId": "069-larry-bird-celtics",
+      "player": "Larry Bird",
+      "team": "Celtics",
+      "title": "Larry Bird Lipofsky (high quality).jpg",
+      "author": "Steve Lipofsky www.Basketballphoto.com",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Larry_Bird_Lipofsky_(high_quality).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Larry_Bird_Lipofsky_%28high_quality%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "publicPath": "/assets/myteam-player-photos/069-larry-bird-celtics.jpg",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     }
