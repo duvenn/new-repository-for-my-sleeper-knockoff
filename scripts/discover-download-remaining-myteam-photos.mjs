@@ -219,24 +219,15 @@ async function getJson(url) {
 async function commonsSearch(target) {
   const aliases = TEAM_ALIASES[target.team] || [target.team];
   const teamQuery = aliases[0];
-  // Search broadly for the named player first. Team evidence is checked below
-  // against the page caption/title and its team categories.
-  const query = '"' + target.player + '" basketball';
-  const url = new URL("https://commons.wikimedia.org/w/api.php");
-  url.search = new URLSearchParams({
-    action: "query",
-    generator: "search",
-    gsrsearch: query,
-    gsrnamespace: "6",
-    gsrlimit: "50",
-    prop: "imageinfo|categories",
-    cllimit: "max",
-    iiprop: "url|size|mime|extmetadata",
-    format: "json",
-    formatversion: "2"
-  }).toString();
-
+  // Search by both player and historical team before the broad fallback.
+  // The former single player-only search often buried the exact-era photo
+  // beneath unrelated seasons and teams in Commons' first 50 results.
+  const queries = [...new Set([
+    ...aliases.map(alias => '"' + target.player + '" "' + alias + '"'),
+    '"' + target.player + '" basketball'
+  ])];
   const pages = [];
+  const seenTitles = new Set();
   const curatedTitle = CURATED_FILE_TITLES[target.id];
   if (curatedTitle) {
     const curatedUrl = new URL("https://commons.wikimedia.org/w/api.php");
@@ -250,12 +241,35 @@ async function commonsSearch(target) {
       formatversion: "2"
     }).toString();
     const curatedData = await getJson(curatedUrl);
-    pages.push(...(curatedData.query?.pages || []));
+    for (const page of (curatedData.query?.pages || [])) {
+      if (!seenTitles.has(page.title)) {
+        seenTitles.add(page.title);
+        pages.push(page);
+      }
+    }
   }
-  const data = await getJson(url);
-  const seenTitles = new Set(pages.map(page => page.title));
-  for (const page of (data.query?.pages || [])) {
-    if (!seenTitles.has(page.title)) pages.push(page);
+  for (const query of queries) {
+    const url = new URL("https://commons.wikimedia.org/w/api.php");
+    url.search = new URLSearchParams({
+      action: "query",
+      generator: "search",
+      gsrsearch: query,
+      gsrnamespace: "6",
+      gsrlimit: "100",
+      prop: "imageinfo|categories",
+      cllimit: "max",
+      iiprop: "url|size|mime|extmetadata",
+      format: "json",
+      formatversion: "2"
+    }).toString();
+    const data = await getJson(url);
+    for (const page of (data.query?.pages || [])) {
+      if (!seenTitles.has(page.title)) {
+        seenTitles.add(page.title);
+        pages.push(page);
+      }
+    }
+    await sleep(750);
   }
   const candidates = [];
   for (const page of pages) {
