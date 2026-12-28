@@ -32,7 +32,7 @@ const TEAM_ALIASES = {
   "Raptors": ["Toronto Raptors", "Raptors"],
   "Celtics": ["Boston Celtics", "Celtics"],
   "Mavericks": ["Dallas Mavericks", "Mavericks"],
-  "Hornets": ["New Orleans Hornets"],
+  "Hornets": ["New Orleans Hornets", "New Orleans"],
   "Heat": ["Miami Heat", "Heat"],
   "Timberwolves": ["Minnesota Timberwolves", "Timberwolves"],
   "Hawks": ["Atlanta Hawks", "Hawks"],
@@ -68,7 +68,12 @@ const CURATED_FILE_TITLES = {
   "044-michael-jordan-bulls": "Michael Jordan1.jpg",
   "046-scottie-pippen-bulls": "Scottie Pippen, Chicago Bulls at the Meadowlands Sports Complex, NJ, US.jpg",
   "051-kareem-abdul-jabbar-lakers": "Kareem Magic Lipofsky (hq).jpg",
-  "009-kawhi-leonard-raptors": "1 kawhi leonard 2019 (cropped).jpg"
+  "009-kawhi-leonard-raptors": "1 kawhi leonard 2019 nba finals.jpg",
+  "013-chris-paul-hornets": "Chris Paul.jpg",
+  "016-jimmy-butler-bulls": "JimmyButler.jpeg",
+  "018-karl-anthony-towns-timberwolves": "Towns-Gibson-20190120.jpg",
+  "021-donovan-mitchell-jazz": "Donovan Mitchell Utah.jpg",
+  "035-carmelo-anthony-knicks": "Carmelo Anthony (32640347745).jpg"
 };
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
