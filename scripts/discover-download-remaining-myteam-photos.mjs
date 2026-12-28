@@ -327,11 +327,22 @@ async function main() {
     ["037-tracy-mcgrady-rockets", "TracyMcGrady.jpg", "Portrait-style image rather than in-game action; reject in favor of TMac over Deshawn game-action candidate."],
     ["051-kareem-abdul-jabbar-lakers", "James Worthy attempting layup vs Houston Rockets 1986-05-17.jpg", "The photo shows James Worthy, not Kareem Abdul-Jabbar."]
   ];
-  const invalidIds = new Set(invalidExisting.map(item => item[0]));
-  const invalidById = new Map((manifest.photos || []).filter(photo => invalidIds.has(photo.targetId)).map(photo => [photo.targetId, photo]));
+  const normalizeFileTitle = value => String(value || "")
+    .replace(/^File:/i, "")
+    .replace(/_/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim()
+    .toLowerCase();
+  const rejectedManifestKeys = new Set();
   for (const [targetId, oldTitle, reason] of invalidExisting) {
-    const stale = invalidById.get(targetId);
-    if (stale?.localPath) await rm(path.join(ROOT, stale.localPath), { force: true });
+    const stale = (manifest.photos || []).find(photo =>
+      photo.targetId === targetId &&
+      normalizeFileTitle(photo.title || photo.fileName) === normalizeFileTitle(oldTitle)
+    );
+    // Never delete a newer, valid replacement for the same player/team slot.
+    if (!stale) continue;
+    rejectedManifestKeys.add(targetId + "|" + normalizeFileTitle(stale.title || stale.fileName));
+    if (stale.localPath) await rm(path.join(ROOT, stale.localPath), { force: true });
     const target = targetsData.targets.find(item => item.id === targetId);
     if (target) {
       target.status = "needs-licensed-photo";
@@ -339,20 +350,20 @@ async function main() {
       for (const key of ["originalSourceUrl", "photographer", "license", "licenseUrl", "candidateAssetPath"]) delete target[key];
       target.notes = "Previous candidate rejected: " + reason;
     }
-    if (stale) {
-      const record = {
-        targetId,
-        player: stale.player,
-        team: stale.team,
-        file: stale.localFile || (targetId + ".jpg"),
-        reason,
-        source: stale.sourcePage || oldTitle
-      };
-      rejectedData.rejected = rejectedData.rejected || [];
-      if (!rejectedData.rejected.some(item => item.targetId === record.targetId && item.source === record.source)) rejectedData.rejected.push(record);
-    }
+    const record = {
+      targetId,
+      player: stale.player,
+      team: stale.team,
+      file: stale.localFile || (targetId + ".jpg"),
+      reason,
+      source: stale.sourcePage || oldTitle
+    };
+    rejectedData.rejected = rejectedData.rejected || [];
+    if (!rejectedData.rejected.some(item => item.targetId === record.targetId && item.source === record.source)) rejectedData.rejected.push(record);
   }
-  manifest.photos = (manifest.photos || []).filter(photo => !invalidIds.has(photo.targetId));
+  manifest.photos = (manifest.photos || []).filter(photo =>
+    !rejectedManifestKeys.has(photo.targetId + "|" + normalizeFileTitle(photo.title || photo.fileName))
+  );
   rejectedData.generatedAt = new Date().toISOString();
   rejectedData.totalRejected = (rejectedData.rejected || []).length;
   await saveJson(REJECTED_FILE, rejectedData);
