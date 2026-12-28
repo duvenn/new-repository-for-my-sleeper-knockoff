@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T05:33:06.684Z",
+  "generatedAt": "2026-12-28T05:37:08.891Z",
   "total": 69,
-  "downloaded": 37,
+  "downloaded": 35,
   "failed": 0,
   "results": [
     {
@@ -185,15 +185,6 @@
       "bytes": null
     },
     {
-      "targetId": "031-steve-nash-suns",
-      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 3.0",
-      "author": "BrokenSphere",
-      "bytes": null
-    },
-    {
       "targetId": "039-vince-carter-nets",
       "file": "public/assets/myteam-player-photos/039-vince-carter-nets.jpg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Vinsanity.jpg",
@@ -266,15 +257,6 @@
       "bytes": null
     },
     {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 3.0",
-      "author": "Keith Allison from Baltimore, USA",
-      "bytes": null
-    },
-    {
       "targetId": "059-luka-doncic-lakers",
       "file": "public/assets/myteam-player-photos/059-luka-doncic-lakers.jpg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_(55095317361)_(cropped).jpg",
@@ -302,22 +284,31 @@
       "bytes": null
     },
     {
-      "targetId": "013-chris-paul-hornets",
-      "file": "public/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
+      "targetId": "063-jalen-brunson-knicks",
+      "file": "public/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
       "status": "downloaded-needs-visual-review",
-      "license": "CC BY-SA 2.0",
-      "author": "Richard Giles",
-      "bytes": 2607116
+      "license": "CC BY 2.5",
+      "author": "Erik Drost",
+      "bytes": null
     },
     {
-      "targetId": "014-chris-paul-clippers",
-      "file": "public/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
+      "targetId": "013-chris-paul-hornets",
+      "file": "public/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_paul_hornets_v_celtics.jpg",
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
-      "author": "Keith Allison",
-      "bytes": 595919
+      "author": "Eric Kilby",
+      "bytes": 1852508
+    },
+    {
+      "targetId": "035-carmelo-anthony-knicks",
+      "file": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Carmelo_Anthony_(32640347745).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "bytes": 1340191
     },
     {
       "targetId": "041-jason-kidd-nets",
@@ -327,15 +318,6 @@
       "license": "CC BY 2.0",
       "author": "photo taken by flickr user The CJM",
       "bytes": 320169
-    },
-    {
-      "targetId": "063-jalen-brunson-knicks",
-      "file": "public/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
-      "status": "downloaded-needs-visual-review",
-      "license": "CC BY 2.5",
-      "author": "Erik Drost",
-      "bytes": 3120930
     }
   ],
   "unresolved": [
@@ -388,6 +370,12 @@
       "tier": "priority"
     },
     {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "tier": "priority"
+    },
+    {
       "targetId": "015-chris-paul-suns",
       "player": "Chris Paul",
       "team": "Suns",
@@ -430,15 +418,21 @@
       "tier": "priority"
     },
     {
-      "targetId": "035-carmelo-anthony-knicks",
-      "player": "Carmelo Anthony",
-      "team": "Knicks",
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
       "tier": "priority"
     },
     {
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
+      "tier": "priority"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
       "tier": "priority"
     },
     {
@@ -534,12 +528,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 37,
-    "remainingTargetsWithoutQualifiedPhoto": 32,
-    "newlyDownloaded": 4,
-    "previouslyDownloaded": 33,
-    "noQualifiedCandidate": 32,
+    "downloadedFiles": 35,
+    "remainingTargetsWithoutQualifiedPhoto": 34,
+    "newlyDownloaded": 3,
+    "previouslyDownloaded": 32,
+    "noQualifiedCandidate": 34,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 37
+    "pendingVisualReview": 35
   }
 }

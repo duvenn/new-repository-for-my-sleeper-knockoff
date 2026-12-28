@@ -3,9 +3,9 @@
 All 69 player/team variants are tracked (54 priority, 15 nice-to-have).
 
 ## Current status
-- Downloaded, licensed candidates: 37
-- Targets still without a qualified licensed candidate: 32
-- Downloaded candidates pending visual review: 37
+- Downloaded, licensed candidates: 35
+- Targets still without a qualified licensed candidate: 34
+- Downloaded candidates pending visual review: 35
 
 ## Acceptance criteria
 - Exactly one selected game photo per player/team pairing.

@@ -182,15 +182,6 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
-## Steve Nash — Suns
-- Local file: `031-steve-nash-suns.jpg`
-- Source file: Steve Nash at Suns at Warriors 3-15-09 1.JPG
-- Author: BrokenSphere
-- Source: https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG
-- License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
 ## Vince Carter — Nets
 - Local file: `039-vince-carter-nets.jpg`
 - Source file: Vinsanity.jpg
@@ -263,15 +254,6 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
-## Tracy McGrady — Rockets
-- Local file: `037-tracy-mcgrady-rockets.jpg`
-- Source file: TracyMcGrady.jpg
-- Author: Keith Allison from Baltimore, USA
-- Source: https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg
-- License: [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
 ## Luka Dončić — Lakers
 - Local file: `059-luka-doncic-lakers.jpg`
 - Source file: Luka Doncic (55095317361) (cropped).jpg
@@ -299,20 +281,29 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
+## Jalen Brunson — Knicks
+- Local file: `063-jalen-brunson-knicks.jpg`
+- Source file: Jalen Brunson cropped.jpg
+- Author: Erik Drost
+- Source: https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg
+- License: [CC BY 2.5](https://creativecommons.org/licenses/by/2.5)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
 ## Chris Paul — Hornets
 - Local file: `013-chris-paul-hornets.jpg`
-- Source file: Chris Paul Beijing Olympic.jpg
-- Author: Richard Giles
-- Source: https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg
+- Source file: Chris paul hornets v celtics.jpg
+- Author: Eric Kilby
+- Source: https://commons.wikimedia.org/wiki/File:Chris_paul_hornets_v_celtics.jpg
 - License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
-## Chris Paul — Clippers
-- Local file: `014-chris-paul-clippers.jpg`
-- Source file: LA Clippers bench Dec 14, 2013.jpg
-- Author: Keith Allison
-- Source: https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg
+## Carmelo Anthony — Knicks
+- Local file: `035-carmelo-anthony-knicks.jpg`
+- Source file: Carmelo Anthony (32640347745).jpg
+- Author: Keith Allison from Hanover, MD, USA
+- Source: https://commons.wikimedia.org/wiki/File:Carmelo_Anthony_(32640347745).jpg
 - License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
@@ -323,15 +314,6 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Author: photo taken by flickr user The CJM
 - Source: https://commons.wikimedia.org/wiki/File:KiddFTline2.jpg
 - License: [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
-- Modification: none (original file)
-- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
-
-## Jalen Brunson — Knicks
-- Local file: `063-jalen-brunson-knicks.jpg`
-- Source file: Jalen Brunson cropped.jpg
-- Author: Erik Drost
-- Source: https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg
-- License: [CC BY 2.5](https://creativecommons.org/licenses/by/2.5)
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 

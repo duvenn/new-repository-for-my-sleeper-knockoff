@@ -172,8 +172,8 @@
       "status": "downloaded-needs-visual-review",
       "selectedImage": null,
       "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
-      "photographer": "Richard Giles",
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Chris_paul_hornets_v_celtics.jpg",
+      "photographer": "Eric Kilby",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "candidateAssetPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg"
@@ -183,14 +183,9 @@
       "tier": "priority",
       "player": "Chris Paul",
       "team": "Clippers",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
-      "photographer": "Keith Allison",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg"
+      "notes": "Previous candidate rejected: Bench/group photo; Chris Paul is not a clear individual game-action subject."
     },
     {
       "id": "015-chris-paul-suns",
@@ -401,14 +396,9 @@
       "tier": "priority",
       "player": "Steve Nash",
       "team": "Suns",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG",
-      "photographer": "BrokenSphere",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-      "candidateAssetPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg"
+      "notes": "Previous candidate rejected: Source is a crowd/fan image and does not show Steve Nash as the subject."
     },
     {
       "id": "032-dwight-howard-magic",
@@ -457,14 +447,14 @@
       "tier": "priority",
       "player": "Carmelo Anthony",
       "team": "Knicks",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "Rejected previous file candidate: Source description identifies a Knicks-at-Wizards team scene but not Carmelo Anthony; visible extracted crop is identified as Cleanthony Early. Player identity is not reliably supported.",
-      "license": null,
-      "licenseUrl": null,
-      "candidateAssetPath": null
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Carmelo_Anthony_(32640347745).jpg",
+      "photographer": "Keith Allison from Hanover, MD, USA",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg"
     },
     {
       "id": "036-tracy-mcgrady-magic",
@@ -485,14 +475,9 @@
       "tier": "priority",
       "player": "Tracy McGrady",
       "team": "Rockets",
-      "status": "downloaded-needs-visual-review",
+      "status": "needs-licensed-photo",
       "selectedImage": null,
-      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg",
-      "photographer": "Keith Allison from Baltimore, USA",
-      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-      "candidateAssetPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
+      "notes": "Previous candidate rejected: Portrait-style image rather than in-game action; reject in favor of TMac over Deshawn game-action candidate."
     },
     {
       "id": "038-vince-carter-raptors",

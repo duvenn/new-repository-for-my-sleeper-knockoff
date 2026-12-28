@@ -4,11 +4,11 @@
   "branch": "assets/myteam-commons-licensed-photos",
   "summary": {
     "oldUnverifiedLeadsRemovedFromThisBranchAsAssetCandidates": true,
-    "licensedCandidates": 37,
+    "licensedCandidates": 35,
     "totalTargets": 69,
-    "targetsStillNeedingLicensedPhoto": 32,
-    "actualFilesDownloaded": 37,
-    "candidatesPendingVisualReview": 37
+    "targetsStillNeedingLicensedPhoto": 34,
+    "actualFilesDownloaded": 35,
+    "candidatesPendingVisualReview": 35
   },
   "candidates": [
     {
@@ -292,20 +292,6 @@
       "status": "downloaded-needs-visual-review"
     },
     {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
-      "title": "Steve Nash at Suns at Warriors 3-15-09 1.JPG",
-      "author": "BrokenSphere",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/09/Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-      "publicPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
       "targetId": "039-vince-carter-nets",
       "player": "Vince Carter",
       "team": "Nets",
@@ -418,20 +404,6 @@
       "status": "downloaded-needs-visual-review"
     },
     {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "title": "TracyMcGrady.jpg",
-      "author": "Keith Allison from Baltimore, USA",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ed/TracyMcGrady.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-      "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
       "targetId": "059-luka-doncic-lakers",
       "player": "Luka Dončić",
       "team": "Lakers",
@@ -474,13 +446,27 @@
       "status": "downloaded-needs-visual-review"
     },
     {
+      "targetId": "063-jalen-brunson-knicks",
+      "player": "Jalen Brunson",
+      "team": "Knicks",
+      "title": "Jalen Brunson cropped.jpg",
+      "author": "Erik Drost",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Jalen_Brunson_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "publicPath": "/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "status": "downloaded-needs-visual-review"
+    },
+    {
       "targetId": "013-chris-paul-hornets",
       "player": "Chris Paul",
       "team": "Hornets",
-      "title": "Chris Paul Beijing Olympic.jpg",
-      "author": "Richard Giles",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Chris_Paul_Beijing_Olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "title": "Chris paul hornets v celtics.jpg",
+      "author": "Eric Kilby",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_paul_hornets_v_celtics.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Chris_paul_hornets_v_celtics.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "publicPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
@@ -488,16 +474,16 @@
       "status": "downloaded-needs-visual-review"
     },
     {
-      "targetId": "014-chris-paul-clippers",
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "title": "LA Clippers bench Dec 14, 2013.jpg",
-      "author": "Keith Allison",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/LA_Clippers_bench_Dec_14%2C_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "targetId": "035-carmelo-anthony-knicks",
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "title": "Carmelo Anthony (32640347745).jpg",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Carmelo_Anthony_(32640347745).jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Carmelo_Anthony_%2832640347745%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "publicPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
+      "publicPath": "/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     },
@@ -512,20 +498,6 @@
       "license": "CC BY 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
       "publicPath": "/assets/myteam-player-photos/041-jason-kidd-nets.jpg",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "status": "downloaded-needs-visual-review"
-    },
-    {
-      "targetId": "063-jalen-brunson-knicks",
-      "player": "Jalen Brunson",
-      "team": "Knicks",
-      "title": "Jalen Brunson cropped.jpg",
-      "author": "Erik Drost",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Jalen_Brunson_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "license": "CC BY 2.5",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
-      "publicPath": "/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "status": "downloaded-needs-visual-review"
     }

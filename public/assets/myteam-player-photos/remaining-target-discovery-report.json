@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T05:29:28.585Z",
+  "generatedAt": "2026-12-28T05:33:25.834Z",
   "totalTargets": 69,
   "alreadyDownloaded": [
     {
@@ -55,10 +55,6 @@
       "file": "public/assets/myteam-player-photos/029-allen-iverson-76ers.jpg"
     },
     {
-      "targetId": "031-steve-nash-suns",
-      "file": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg"
-    },
-    {
       "targetId": "032-dwight-howard-magic",
       "file": "public/assets/myteam-player-photos/032-dwight-howard-magic.jpg"
     },
@@ -69,10 +65,6 @@
     {
       "targetId": "034-carmelo-anthony-nuggets",
       "file": "public/assets/myteam-player-photos/034-carmelo-anthony-nuggets.jpg"
-    },
-    {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "file": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg"
     },
     {
       "targetId": "039-vince-carter-nets",
@@ -115,6 +107,10 @@
       "file": "public/assets/myteam-player-photos/062-devin-booker-suns.jpg"
     },
     {
+      "targetId": "063-jalen-brunson-knicks",
+      "file": "public/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg"
+    },
+    {
       "targetId": "065-kobe-bryant-lakers",
       "file": "public/assets/myteam-player-photos/065-kobe-bryant-lakers.jpg"
     },
@@ -141,27 +137,27 @@
       "player": "Chris Paul",
       "team": "Hornets",
       "file": "public/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
-      "bytes": 2607116,
+      "bytes": 1852508,
       "license": "CC BY-SA 2.0",
-      "author": "Richard Giles",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
+      "author": "Eric Kilby",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_paul_hornets_v_celtics.jpg",
       "sourceDimensions": {
-        "width": 2304,
-        "height": 3456
+        "width": 3180,
+        "height": 2281
       }
     },
     {
-      "targetId": "014-chris-paul-clippers",
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "file": "public/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
-      "bytes": 595919,
+      "targetId": "035-carmelo-anthony-knicks",
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "file": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
+      "bytes": 1340191,
       "license": "CC BY-SA 2.0",
-      "author": "Keith Allison",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
+      "author": "Keith Allison from Hanover, MD, USA",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Carmelo_Anthony_(32640347745).jpg",
       "sourceDimensions": {
-        "width": 2177,
-        "height": 1284
+        "width": 3201,
+        "height": 2604
       }
     },
     {
@@ -176,20 +172,6 @@
       "sourceDimensions": {
         "width": 1331,
         "height": 2287
-      }
-    },
-    {
-      "targetId": "063-jalen-brunson-knicks",
-      "player": "Jalen Brunson",
-      "team": "Knicks",
-      "file": "public/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
-      "bytes": 3120930,
-      "license": "CC BY 2.5",
-      "author": "Erik Drost",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
-      "sourceDimensions": {
-        "width": 3000,
-        "height": 4000
       }
     }
   ],
@@ -243,6 +225,12 @@
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
+    },
+    {
       "targetId": "015-chris-paul-suns",
       "player": "Chris Paul",
       "team": "Suns",
@@ -285,15 +273,21 @@
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
-      "targetId": "035-carmelo-anthony-knicks",
-      "player": "Carmelo Anthony",
-      "team": "Knicks",
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
+      "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
       "reason": "No Commons result passed player, exact-team, action-photo, image-size, JPEG, and CC BY/CC BY-SA license checks (versions 2.0, 2.5, 3.0, or 4.0)."
     },
     {
@@ -438,6 +432,12 @@
       "tier": "priority"
     },
     {
+      "targetId": "014-chris-paul-clippers",
+      "player": "Chris Paul",
+      "team": "Clippers",
+      "tier": "priority"
+    },
+    {
       "targetId": "015-chris-paul-suns",
       "player": "Chris Paul",
       "team": "Suns",
@@ -480,15 +480,21 @@
       "tier": "priority"
     },
     {
-      "targetId": "035-carmelo-anthony-knicks",
-      "player": "Carmelo Anthony",
-      "team": "Knicks",
+      "targetId": "031-steve-nash-suns",
+      "player": "Steve Nash",
+      "team": "Suns",
       "tier": "priority"
     },
     {
       "targetId": "036-tracy-mcgrady-magic",
       "player": "Tracy McGrady",
       "team": "Magic",
+      "tier": "priority"
+    },
+    {
+      "targetId": "037-tracy-mcgrady-rockets",
+      "player": "Tracy McGrady",
+      "team": "Rockets",
       "tier": "priority"
     },
     {
@@ -584,12 +590,12 @@
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 37,
-    "remainingTargetsWithoutQualifiedPhoto": 32,
-    "newlyDownloaded": 4,
-    "previouslyDownloaded": 33,
-    "noQualifiedCandidate": 32,
+    "downloadedFiles": 35,
+    "remainingTargetsWithoutQualifiedPhoto": 34,
+    "newlyDownloaded": 3,
+    "previouslyDownloaded": 32,
+    "noQualifiedCandidate": 34,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 37
+    "pendingVisualReview": 35
   }
 }

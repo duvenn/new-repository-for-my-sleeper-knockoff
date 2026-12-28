@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "PlayCourtside",
-  "generatedAt": "2026-12-28T05:33:06.682Z",
+  "generatedAt": "2026-12-28T05:37:08.889Z",
   "branch": "assets/myteam-commons-licensed-photos",
   "sourcePolicy": "Only files whose individual Wikimedia Commons page explicitly states CC BY 2.0 or CC BY-SA 2.0. The downloader rechecks the license link before saving each original.",
   "downloadDirectory": "public/assets/myteam-player-photos",
@@ -549,43 +549,6 @@
       ]
     },
     {
-      "targetId": "031-steve-nash-suns",
-      "player": "Steve Nash",
-      "team": "Suns",
-      "fileName": "Steve Nash at Suns at Warriors 3-15-09 1.JPG",
-      "localFile": "031-steve-nash-suns.jpg",
-      "title": "Steve Nash at Suns at Warriors 3-15-09 1.JPG",
-      "author": "BrokenSphere",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG",
-      "date": "2009-03-15",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/09/Steve_Nash_at_Suns_at_Warriors_3-15-09_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "publicPath": "/assets/myteam-player-photos/031-steve-nash-suns.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 2288,
-        "height": 1712
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2008–09 Phoenix Suns season",
-        "CC-BY-SA-3.0",
-        "GFDL",
-        "Images with extracted images",
-        "License migration redundant",
-        "Number 13 on basketball jerseys",
-        "Photos by User:BrokenSphere",
-        "Retouched pictures",
-        "Self-published work",
-        "Steve Nash",
-        "Taken with Nikon Coolpix 4800"
-      ]
-    },
-    {
       "targetId": "039-vince-carter-nets",
       "player": "Vince Carter",
       "team": "Nets",
@@ -853,41 +816,6 @@
       ]
     },
     {
-      "targetId": "037-tracy-mcgrady-rockets",
-      "player": "Tracy McGrady",
-      "team": "Rockets",
-      "fileName": "TracyMcGrady.jpg",
-      "localFile": "037-tracy-mcgrady-rockets.jpg",
-      "title": "TracyMcGrady.jpg",
-      "author": "Keith Allison from Baltimore, USA",
-      "license": "CC BY-SA 3.0",
-      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:TracyMcGrady.jpg",
-      "date": "2006-12-10 00:00",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ed/TracyMcGrady.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "publicPath": "/assets/myteam-player-photos/037-tracy-mcgrady-rockets.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 2095,
-        "height": 2781
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "2006–07 Houston Rockets season",
-        "2006–07 Washington Wizards season",
-        "CC-BY-SA-3.0-migrated",
-        "Caron Butler",
-        "GFDL",
-        "Items with VRTS permission confirmed",
-        "License migration completed",
-        "NBA photos taken by Keith Allison",
-        "Tracy McGrady"
-      ]
-    },
-    {
       "targetId": "059-luka-doncic-lakers",
       "player": "Luka Dončić",
       "team": "Lakers",
@@ -1000,74 +928,108 @@
       ]
     },
     {
+      "targetId": "063-jalen-brunson-knicks",
+      "player": "Jalen Brunson",
+      "team": "Knicks",
+      "fileName": "Jalen Brunson cropped.jpg",
+      "localFile": "063-jalen-brunson-knicks.jpg",
+      "title": "Jalen Brunson cropped.jpg",
+      "author": "Erik Drost",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
+      "date": "2023-04-26 19:29:00",
+      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
+      "source": "Wikimedia Commons",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Jalen_Brunson_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
+      "publicPath": "/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
+      "modified": false,
+      "sourceDimensions": {
+        "width": 3000,
+        "height": 4000
+      },
+      "reviewStatus": "needs-visual-review",
+      "sourceCategories": [
+        "CC-BY-2.5",
+        "Extracted images",
+        "Jalen Brunson",
+        "Men dribbling basketballs",
+        "New York Knicks at Cleveland Cavaliers (April 26, 2023)",
+        "Photographs by Erik Drost",
+        "United States photographs taken on 2023-04-26"
+      ]
+    },
+    {
       "targetId": "013-chris-paul-hornets",
       "player": "Chris Paul",
       "team": "Hornets",
-      "fileName": "Chris Paul Beijing Olympic.jpg",
+      "fileName": "Chris paul hornets v celtics.jpg",
       "localFile": "013-chris-paul-hornets.jpg",
-      "title": "Chris Paul Beijing Olympic.jpg",
-      "author": "Richard Giles",
+      "title": "Chris paul hornets v celtics.jpg",
+      "author": "Eric Kilby",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_Beijing_Olympic.jpg",
-      "date": "2008-08-22 22:43:28",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_paul_hornets_v_celtics.jpg",
+      "date": "2008-12-12 23:34:23",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/Chris_Paul_Beijing_Olympic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Chris_paul_hornets_v_celtics.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
       "localPath": "public/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
       "publicPath": "/assets/myteam-player-photos/013-chris-paul-hornets.jpg",
       "modified": false,
       "sourceDimensions": {
-        "width": 2304,
-        "height": 3456
+        "width": 3180,
+        "height": 2281
       },
       "reviewStatus": "needs-visual-review",
       "sourceCategories": [
-        "Basketball media uploaded by User:Ytoyoda",
+        "2008–09 Boston Celtics season",
+        "2008–09 New Orleans Hornets season",
         "CC-BY-SA-2.0",
         "Chris Paul",
-        "Flickr images uploaded by Flickr upload bot",
-        "Taken with Canon EOS 350D",
-        "United States men's national basketball team at the 2008 Summer Olympics"
+        "Files from Eric Kilby Flickr stream",
+        "Flickr images missing SDC creator",
+        "Flickr images missing SDC source of file",
+        "Flickr images reviewed by FlickreviewR",
+        "Kendrick Perkins",
+        "Rajon Rondo",
+        "Ray Allen",
+        "Taken with Nikon D200"
       ]
     },
     {
-      "targetId": "014-chris-paul-clippers",
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "fileName": "LA Clippers bench Dec 14, 2013.jpg",
-      "localFile": "014-chris-paul-clippers.jpg",
-      "title": "LA Clippers bench Dec 14, 2013.jpg",
-      "author": "Keith Allison",
+      "targetId": "035-carmelo-anthony-knicks",
+      "player": "Carmelo Anthony",
+      "team": "Knicks",
+      "fileName": "Carmelo Anthony (32640347745).jpg",
+      "localFile": "035-carmelo-anthony-knicks.jpg",
+      "title": "Carmelo Anthony (32640347745).jpg",
+      "author": "Keith Allison from Hanover, MD, USA",
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:LA_Clippers_bench_Dec_14,_2013.jpg",
-      "date": "2013-12-14 21:03:34",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Carmelo_Anthony_(32640347745).jpg",
+      "date": "2017-01-31 20:41",
       "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
       "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/LA_Clippers_bench_Dec_14%2C_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
-      "publicPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Carmelo_Anthony_%2832640347745%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "localPath": "public/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
+      "publicPath": "/assets/myteam-player-photos/035-carmelo-anthony-knicks.jpg",
       "modified": false,
       "sourceDimensions": {
-        "width": 2177,
-        "height": 1284
+        "width": 3201,
+        "height": 2604
       },
       "reviewStatus": "needs-visual-review",
       "sourceCategories": [
-        "2013–14 Los Angeles Clippers season",
-        "Alvin Gentry",
-        "Basketball games at Capital One Arena",
-        "Blake Griffin",
         "CC-BY-SA-2.0",
-        "Chris Paul",
-        "Doc Rivers",
+        "Carmelo Anthony",
         "Flickr images missing SDC published in",
         "Flickr images reviewed by FlickreviewR",
-        "Howard Eisley",
         "NBA photos taken by Keith Allison",
-        "Ryan Hollins",
-        "Taken with Canon EOS-1D X"
+        "New York Knicks vs Washington Wizards, 31 January 2017",
+        "Otto Porter",
+        "Taken with Canon EOS-1D X Mark II"
       ]
     },
     {
@@ -1099,39 +1061,6 @@
         "Extracted images",
         "Flickr images reviewed by trusted users",
         "Jason Kidd"
-      ]
-    },
-    {
-      "targetId": "063-jalen-brunson-knicks",
-      "player": "Jalen Brunson",
-      "team": "Knicks",
-      "fileName": "Jalen Brunson cropped.jpg",
-      "localFile": "063-jalen-brunson-knicks.jpg",
-      "title": "Jalen Brunson cropped.jpg",
-      "author": "Erik Drost",
-      "license": "CC BY 2.5",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jalen_Brunson_cropped.jpg",
-      "date": "2023-04-26 19:29:00",
-      "visualReview": "Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.",
-      "source": "Wikimedia Commons",
-      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Jalen_Brunson_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "localPath": "public/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
-      "publicPath": "/assets/myteam-player-photos/063-jalen-brunson-knicks.jpg",
-      "modified": false,
-      "sourceDimensions": {
-        "width": 3000,
-        "height": 4000
-      },
-      "reviewStatus": "needs-visual-review",
-      "sourceCategories": [
-        "CC-BY-2.5",
-        "Extracted images",
-        "Jalen Brunson",
-        "Men dribbling basketballs",
-        "New York Knicks at Cleveland Cavaliers (April 26, 2023)",
-        "Photographs by Erik Drost",
-        "United States photographs taken on 2023-04-26"
       ]
     }
   ],
