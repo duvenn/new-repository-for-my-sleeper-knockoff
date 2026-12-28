@@ -344,6 +344,78 @@ These images are unmodified JPEGs from Wikimedia Commons. Every source page was 
 - Modification: none (original file)
 - Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
 
+## Kawhi Leonard — Raptors
+- Local file: `009-kawhi-leonard-raptors.jpg`
+- Source file: 1 kawhi leonard 2019 nba finals (cropped).jpg
+- Author: Chensiyuan
+- Source: https://commons.wikimedia.org/wiki/File:1_kawhi_leonard_2019_nba_finals_(cropped).jpg
+- License: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Chris Paul — Clippers
+- Local file: `014-chris-paul-clippers.jpg`
+- Source file: Chris Paul dribbling 20131118 Clippers v Grizzles.jpg
+- Author: Verse Photography
+- Source: https://commons.wikimedia.org/wiki/File:Chris_Paul_dribbling_20131118_Clippers_v_Grizzles.jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Jimmy Butler — Bulls
+- Local file: `016-jimmy-butler-bulls.jpg`
+- Source file: JimmyButler.jpeg
+- Author: Jacob Gaertner
+- Source: https://commons.wikimedia.org/wiki/File:JimmyButler.jpeg
+- License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Karl-Anthony Towns — Timberwolves
+- Local file: `018-karl-anthony-towns-timberwolves.jpg`
+- Source file: Towns-Rose-Saric-20190120.jpg
+- Author: SusanLesch
+- Source: https://commons.wikimedia.org/wiki/File:Towns-Rose-Saric-20190120.jpg
+- License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Kareem Abdul-Jabbar — Lakers
+- Local file: `051-kareem-abdul-jabbar-lakers.jpg`
+- Source file: Kareem-Abdul-Jabbar Lipofsky (HQ).jpg
+- Author: copyright Steve lipofsky www.Basketballphoto.com
+- Source: https://commons.wikimedia.org/wiki/File:Kareem-Abdul-Jabbar_Lipofsky_(HQ).jpg
+- License: [CC BY 3.0](https://creativecommons.org/licenses/by/3.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Shai Gilgeous-Alexander — Thunder
+- Local file: `057-shai-gilgeous-alexander-thunder.jpg`
+- Source file: Shai Gilgeous-Alexander (51815871018) (cropped).jpg
+- Author: All-Pro Reels
+- Source: https://commons.wikimedia.org/wiki/File:Shai_Gilgeous-Alexander_(51815871018)_(cropped).jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Joel Embiid — 76ers
+- Local file: `058-joel-embiid-76ers.jpg`
+- Source file: Joel Embiid.jpg
+- Author: TastyPoutine
+- Source: https://commons.wikimedia.org/wiki/File:Joel_Embiid.jpg
+- License: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
+## Jaylen Brown — Celtics
+- Local file: `064-jaylen-brown-celtics.jpg`
+- Source file: Jaylen Brown (51840869654).jpg
+- Author: All-Pro Reels
+- Source: https://commons.wikimedia.org/wiki/File:Jaylen_Brown_(51840869654).jpg
+- License: [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0)
+- Modification: none (original file)
+- Review: Player name is present in the Commons title/caption, requested team is supported by title/caption/category metadata, and the source text indicates game/action context. The original JPEG is downloaded unchanged. Human visual confirmation of face, jersey, and obstruction is still required before marking selectedImage final.
+
 ## Attribution notes
 
 - CC BY licenses require attribution, a link to the license, and an indication of changes.

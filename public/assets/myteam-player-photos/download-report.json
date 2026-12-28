@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T05:48:04.295Z",
+  "generatedAt": "2026-12-28T05:50:00.365Z",
   "total": 69,
-  "downloaded": 38,
+  "downloaded": 46,
   "failed": 0,
   "results": [
     {
@@ -344,7 +344,79 @@
       "status": "downloaded-needs-visual-review",
       "license": "CC BY-SA 2.0",
       "author": "All-Pro Reels",
-      "bytes": 533055
+      "bytes": null
+    },
+    {
+      "targetId": "009-kawhi-leonard-raptors",
+      "file": "public/assets/myteam-player-photos/009-kawhi-leonard-raptors.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:1_kawhi_leonard_2019_nba_finals_(cropped).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 4.0",
+      "author": "Chensiyuan",
+      "bytes": 3812092
+    },
+    {
+      "targetId": "014-chris-paul-clippers",
+      "file": "public/assets/myteam-player-photos/014-chris-paul-clippers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Chris_Paul_dribbling_20131118_Clippers_v_Grizzles.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "Verse Photography",
+      "bytes": 3714633
+    },
+    {
+      "targetId": "016-jimmy-butler-bulls",
+      "file": "public/assets/myteam-player-photos/016-jimmy-butler-bulls.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:JimmyButler.jpeg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 3.0",
+      "author": "Jacob Gaertner",
+      "bytes": 1350675
+    },
+    {
+      "targetId": "018-karl-anthony-towns-timberwolves",
+      "file": "public/assets/myteam-player-photos/018-karl-anthony-towns-timberwolves.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Towns-Rose-Saric-20190120.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY 4.0",
+      "author": "SusanLesch",
+      "bytes": 2612958
+    },
+    {
+      "targetId": "051-kareem-abdul-jabbar-lakers",
+      "file": "public/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kareem-Abdul-Jabbar_Lipofsky_(HQ).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY 3.0",
+      "author": "copyright Steve lipofsky www.Basketballphoto.com",
+      "bytes": 1063640
+    },
+    {
+      "targetId": "057-shai-gilgeous-alexander-thunder",
+      "file": "public/assets/myteam-player-photos/057-shai-gilgeous-alexander-thunder.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Shai_Gilgeous-Alexander_(51815871018)_(cropped).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "All-Pro Reels",
+      "bytes": 1510009
+    },
+    {
+      "targetId": "058-joel-embiid-76ers",
+      "file": "public/assets/myteam-player-photos/058-joel-embiid-76ers.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Joel_Embiid.jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 3.0",
+      "author": "TastyPoutine",
+      "bytes": 526730
+    },
+    {
+      "targetId": "064-jaylen-brown-celtics",
+      "file": "public/assets/myteam-player-photos/064-jaylen-brown-celtics.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Jaylen_Brown_(51840869654).jpg",
+      "status": "downloaded-needs-visual-review",
+      "license": "CC BY-SA 2.0",
+      "author": "All-Pro Reels",
+      "bytes": 2813772
     }
   ],
   "unresolved": [
@@ -379,12 +451,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "009-kawhi-leonard-raptors",
-      "player": "Kawhi Leonard",
-      "team": "Raptors",
-      "tier": "priority"
-    },
-    {
       "targetId": "010-kawhi-leonard-clippers",
       "player": "Kawhi Leonard",
       "team": "Clippers",
@@ -397,27 +463,9 @@
       "tier": "priority"
     },
     {
-      "targetId": "014-chris-paul-clippers",
-      "player": "Chris Paul",
-      "team": "Clippers",
-      "tier": "priority"
-    },
-    {
       "targetId": "015-chris-paul-suns",
       "player": "Chris Paul",
       "team": "Suns",
-      "tier": "priority"
-    },
-    {
-      "targetId": "016-jimmy-butler-bulls",
-      "player": "Jimmy Butler",
-      "team": "Bulls",
-      "tier": "priority"
-    },
-    {
-      "targetId": "018-karl-anthony-towns-timberwolves",
-      "player": "Karl-Anthony Towns",
-      "team": "Timberwolves",
       "tier": "priority"
     },
     {
@@ -493,12 +541,6 @@
       "tier": "priority"
     },
     {
-      "targetId": "051-kareem-abdul-jabbar-lakers",
-      "player": "Kareem Abdul-Jabbar",
-      "team": "Lakers",
-      "tier": "priority"
-    },
-    {
       "targetId": "052-gary-payton-supersonics",
       "player": "Gary Payton",
       "team": "SuperSonics",
@@ -515,34 +557,16 @@
       "player": "Patrick Ewing",
       "team": "Knicks",
       "tier": "priority"
-    },
-    {
-      "targetId": "057-shai-gilgeous-alexander-thunder",
-      "player": "Shai Gilgeous-Alexander",
-      "team": "Thunder",
-      "tier": "nice-to-have"
-    },
-    {
-      "targetId": "058-joel-embiid-76ers",
-      "player": "Joel Embiid",
-      "team": "76ers",
-      "tier": "nice-to-have"
-    },
-    {
-      "targetId": "064-jaylen-brown-celtics",
-      "player": "Jaylen Brown",
-      "team": "Celtics",
-      "tier": "nice-to-have"
     }
   ],
   "summary": {
     "totalTargets": 69,
-    "downloadedFiles": 38,
-    "remainingTargetsWithoutQualifiedPhoto": 31,
-    "newlyDownloaded": 1,
-    "previouslyDownloaded": 37,
-    "noQualifiedCandidate": 31,
+    "downloadedFiles": 46,
+    "remainingTargetsWithoutQualifiedPhoto": 23,
+    "newlyDownloaded": 8,
+    "previouslyDownloaded": 38,
+    "noQualifiedCandidate": 23,
     "downloadOrSearchErrors": 0,
-    "pendingVisualReview": 38
+    "pendingVisualReview": 46
   }
 }

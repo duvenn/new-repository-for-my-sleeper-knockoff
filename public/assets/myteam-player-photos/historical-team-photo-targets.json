@@ -122,11 +122,14 @@
       "tier": "priority",
       "player": "Kawhi Leonard",
       "team": "Raptors",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:1_kawhi_leonard_2019_nba_finals_(cropped).jpg",
+      "photographer": "Chensiyuan",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/009-kawhi-leonard-raptors.jpg"
     },
     {
       "id": "010-kawhi-leonard-clippers",
@@ -181,9 +184,14 @@
       "tier": "priority",
       "player": "Chris Paul",
       "team": "Clippers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "notes": "Previous candidate rejected: Bench/group photo; Chris Paul is not a clear individual game-action subject."
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Chris_Paul_dribbling_20131118_Clippers_v_Grizzles.jpg",
+      "photographer": "Verse Photography",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/014-chris-paul-clippers.jpg"
     },
     {
       "id": "015-chris-paul-suns",
@@ -201,14 +209,14 @@
       "tier": "priority",
       "player": "Jimmy Butler",
       "team": "Bulls",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "Rejected previous file candidate: Source is a Bulls players warm-up/group image, not a live game-action image with Butler as the clear subject.",
-      "license": null,
-      "licenseUrl": null,
-      "candidateAssetPath": null
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:JimmyButler.jpeg",
+      "photographer": "Jacob Gaertner",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/016-jimmy-butler-bulls.jpg"
     },
     {
       "id": "017-jimmy-butler-heat",
@@ -229,11 +237,14 @@
       "tier": "priority",
       "player": "Karl-Anthony Towns",
       "team": "Timberwolves",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Towns-Rose-Saric-20190120.jpg",
+      "photographer": "SusanLesch",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/018-karl-anthony-towns-timberwolves.jpg"
     },
     {
       "id": "019-trae-young-hawks",
@@ -653,9 +664,14 @@
       "tier": "priority",
       "player": "Kareem Abdul-Jabbar",
       "team": "Lakers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "notes": "Previous candidate rejected: The photo shows James Worthy, not Kareem Abdul-Jabbar."
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Kareem-Abdul-Jabbar_Lipofsky_(HQ).jpg",
+      "photographer": "copyright Steve lipofsky www.Basketballphoto.com",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/051-kareem-abdul-jabbar-lakers.jpg"
     },
     {
       "id": "052-gary-payton-supersonics",
@@ -723,22 +739,28 @@
       "tier": "nice-to-have",
       "player": "Shai Gilgeous-Alexander",
       "team": "Thunder",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Shai_Gilgeous-Alexander_(51815871018)_(cropped).jpg",
+      "photographer": "All-Pro Reels",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/057-shai-gilgeous-alexander-thunder.jpg"
     },
     {
       "id": "058-joel-embiid-76ers",
       "tier": "nice-to-have",
       "player": "Joel Embiid",
       "team": "76ers",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "No approved image yet. Do not reuse the superseded unverified research lead."
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Joel_Embiid.jpg",
+      "photographer": "TastyPoutine",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/058-joel-embiid-76ers.jpg"
     },
     {
       "id": "059-luka-doncic-lakers",
@@ -815,14 +837,14 @@
       "tier": "nice-to-have",
       "player": "Jaylen Brown",
       "team": "Celtics",
-      "status": "needs-licensed-photo",
+      "status": "downloaded-needs-visual-review",
       "selectedImage": null,
-      "originalSourceUrl": null,
-      "photographer": null,
-      "notes": "Rejected previous file candidate: Source description explicitly identifies Jaylen Brown as the hidden player; his face and jersey cannot be reviewed.",
-      "license": null,
-      "licenseUrl": null,
-      "candidateAssetPath": null
+      "originalSourceUrl": "https://commons.wikimedia.org/wiki/File:Jaylen_Brown_(51840869654).jpg",
+      "photographer": "All-Pro Reels",
+      "notes": "Downloaded candidate after stricter subject matching. Player is named in the title/caption and team evidence appears in the source metadata; visual review is still required.",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "candidateAssetPath": "/assets/myteam-player-photos/064-jaylen-brown-celtics.jpg"
     },
     {
       "id": "065-kobe-bryant-lakers",
