@@ -35,7 +35,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
  fontsReady().then(()=>{if(!arena||arena.lost)return;looks.clear();worn.fill(null);});
  const W=p=>worldOf(s,p,seat),mine=side=>side===seat,hoopFor=side=>s.full&&!mine(side)?{x:25,y:FULL-HOOP.y,end:'near'}:{x:25,y:HOOP.y,end:'far'},actors=s.P.map(p=>{const f=facing(s,seat);return styleActor(createActor(p.fx*f,p.fy*f),p.card);});
  const nets={far:{x:0,y:0,vx:0,vy:0,flick:0,pull:0,lit:0,fade:1},near:{x:0,y:0,vx:0,vy:0,flick:0,pull:0,lit:0,fade:tv?1:.34}},pops=[],bits=[],later=[],turnM=new Float32Array([1,0,0,0,1,0,0,0,1]);
- let w=0,h=0,cam=null,at=null,shake=0,flash=0,cheer=0,arcs=[],asking=0,wants=new Set(),punch=0,scale=min(slowDevice?1.25:2,globalThis.devicePixelRatio||1),load=0,frames=0,time=0,drop=null,lastBall=null,show=0,banner=null;
+ let w=0,h=0,cam=null,at=null,shake=0,flash=0,cheer=0,arcs=[],asking=0,wants=new Set(),punch=0,scale=min(slowDevice?1.25:2,globalThis.devicePixelRatio||1),load=0,frames=0,time=0,drop=null,lastBall=null,show=0,banner=null,stripe=0,stripeEnd=1;
  const zoom=CAMERAS[cameraPref()][1],after=(delay,run)=>later.push({t:delay,run});
  const size=()=>{const r=canvas.getBoundingClientRect(),d=min(2,globalThis.devicePixelRatio||1);if(!r.width)return;w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;c.setTransform(d,0,0,d,0,0);sizeGl();};
  const sizeGl=()=>{if(!arena)return;glCanvas.width=Math.round(w*scale);glCanvas.height=Math.round(h*scale);};
@@ -47,12 +47,17 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   const b=W(s.ball),tall=h>w,ratio=w/h,jolt=shake>0&&!calm?shake:0,jx=(Math.random()-.5)*jolt*1.3,jz=(Math.random()-.5)*jolt*1.3;
   if(tv){const y=tall?clamp(b.y,13,81):clamp(47+(b.y-47)*.66,24,70);if(!at)at={x:25,y};at.y=lerp(at.y,y,min(1,dt*(tall?3.4:2.4)));const fov=tall?.8:.6,span=(tall?34:clamp(66-ratio*3,54,64))/2/(Math.tan(fov/2)*ratio),dist=max(span,48),rise=tall?.56:.36;cam=makeCamera([27+dist*cos(rise)+jx,at.y+jx,dist*sin(rise)+3.5+jz],[24,at.y+(47-at.y)*.06,3.8],fov,w,h);return;}
   if(s.phase==='tip'){if(!at)at={x:25,y:47,k:0};at.k=min(1,(at.k||0)+dt*.42);const k=smooth(at.k),a=lerp(.95,0,k),dist=lerp(25,tall?48:42,k);cam=makeCamera([25+sin(a)*dist,47+cos(a)*dist,lerp(5,tall?25:17,k)],[25,47-lerp(0,tall?3:4,k),lerp(7,4,k)],tall?.86:.66,w,h);at.x=25;at.y=40;return;}
-  const h0=holder(s),spot=h0?W(h0):b,going=mine(s.side)||!s.full,line=s.phase==='ft',ballY=lerp(b.y,spot.y,.5),deep=line?20:ballY,y=s.full?going?clamp(deep-5-deep*.12,tall?15:16,70):clamp(deep+3+(94-deep)*.1,24,75):tall?15:16,x=25+((line?25:b.x)-25)*(tall?.76:.42);
+  const h0=holder(s),spot=h0?W(h0):b,going=mine(s.side)||!s.full,line=s.phase==='ft',ballY=lerp(b.y,spot.y,.5),deep=line?going?20:FULL-20:ballY,y=s.full?going?clamp(deep-5-deep*.12,tall?15:16,70):clamp(deep+3+(94-deep)*.1,24,75):tall?15:16,x=25+((line?25:b.x)-25)*(tall?.76:.42);
   if(!at||at.k!==undefined)at={x:at?.x??x,y:at?.y??y};const quick=min(1,dt*(s.phase==='inbound'||s.phase==='dead'?2.1:3.2));at.x=lerp(at.x,x,quick);at.y=lerp(at.y,y,quick);
   const fov=(tall?.84:.66)*(1-.1*punch),wide=(tall?31:clamp(54-ratio*4,42,50))*zoom*(line?.84:1),span=wide/2/(Math.tan((tall?.84:.66)/2)*ratio),dist=tall?span:max(span,36),rise=tall?.6:.43,low=inset/h;
   const eye=[at.x+jx,at.y+dist*cos(rise)+2,dist*sin(rise)+jz+2],lift=(tall?-3.4:-6)+low*dist*.42,seeAt=()=>[at.x+(25-at.x)*.12,at.y+lift,1.5+(at.up||0)];cam=makeCamera(eye,seeAt(),fov,w,h);
   // Tilt up just enough that the basket you're attacking never hides behind the scoreboard.
   if(going&&s.phase!=='inbound'&&deep<46){const top=cam.to(25,4,13.4).y,room=tall?118:86,need=clamp((room-top)/cam.to(25,at.y,0).k*1.15,0,14);at.up=lerp(at.up||0,(at.up||0)+need-(top>room+14?(top-room-14)/cam.to(25,at.y,0).k:0),min(1,dt*4));at.up=clamp(at.up,0,16);cam=makeCamera(eye,seeAt(),fov,w,h);}else at.up=lerp(at.up||0,0,min(1,dt*2));
+  // At the line the camera stands behind whoever is shooting and looks at the basket he's really shooting at. Your own
+  // free throws ease in. At the other end that would spin the whole building around, so it cuts, the way TV does.
+  const was=stripe;stripe=clamp(stripe+dt*(line?1.9:-2.6),0,1);if(line)stripeEnd=going?1:-1;if(stripe>0){
+   const k=stripeEnd>0?smooth(stripe):line||was<1&&stripe>.75?1:0,end=stripeEnd>0?HOOP.y:FULL-HOOP.y,back=tall?18.5:17,side=(tall?3.4:6.4)*zoom,to=[25+side+jx,end+stripeEnd*(13.7+back*zoom),(tall?8.6:7.6)+jz],see=[25-side*.12,end+stripeEnd*3.5,(tall?6.6:6.1)-low*7],seen=seeAt();
+   if(k>0)cam=makeCamera(eye.map((v,i)=>lerp(v,to[i],k)),seen.map((v,i)=>lerp(v,see[i],k)),lerp(fov,tall?.8:.62,k),w,h);}
  };
  // ---- things people do once ----
  const listen=e=>{
