@@ -16,8 +16,10 @@ import {cleanName,seasonLabel,teamName} from '../lib/cardLibrary.js';
 import {useLibrary} from '../lib/useLibrary.js';
 import {isLive,timeLeft} from '../lib/liveEvents.js';
 import {SOUND_NAMES,sfx} from '../lib/sound.js';
+import {labelOf as nameEvent} from '../lib/eventNames.js';
 
-export const labelOf=(kind,payload)=>kind==='odds'?payload.multiplier+'x Diamond and better odds':kind==='double'?payload.multiplier+'x credits':kind==='mod'?MODS[payload.mod]?.name||payload.mod:kind==='fx'?FX[payload.fx]?.name||payload.fx:kind==='pack'?payload.quantity+' '+(PACK_TYPES[payload.pack]?.name||payload.pack):kind==='credits'?Number(payload.amount).toLocaleString()+' credits':'“'+payload.text+'”';
+const names={pack:id=>PACK_TYPES[id]?.name,fx:id=>FX[id]?.name};
+export const labelOf=(kind,payload)=>nameEvent(kind,payload,names);
 const WHEEL=[['fx',{fx:'confetti'},5],['credits',{amount:1000},60],['mod',{mod:'bighead'},30],['pack',{pack:'tipoff',quantity:1},60],['double',{multiplier:2},30],['fx',{fx:'disco'},5],['pack',{pack:'galaxychase',quantity:1},30],['mod',{mod:'moon'},30],['credits',{amount:5000},60],['odds',{multiplier:3},30]];
 const WHEEL_COLORS=['#ff3b50','#7a2fa8','#1d5f8a','#c98a16','#2f7d4f','#a81f33','#5b2a86','#2c7fb8','#c2410c','#8a4a86'];
 const pick=list=>list[Math.floor(Math.random()*list.length)];
@@ -106,12 +108,12 @@ function CardLab({supabase,userId,library}){
   {state.note&&<p className={state.bad?'dv-error':''} role="status">{state.note}</p>}</section>;
 }
 export default function DevPlayground({supabase,live,userId}){
- const {library,failed}=useLibrary(),[show,setShow]=useState(null),[fps,setFps]=useState(fpsOn()),art=useMemo(()=>library?library.list.filter(card=>card.type==='CURRENT').sort((a,b)=>b.ovr-a.ovr).slice(0,15).map(card=>card.player.headshotUrl):[],[library]);
+ const {library,failed}=useLibrary(),[show,setShow]=useState(null),[fps,setFps]=useState(fpsOn());
  return <div className="dp-all"><Party supabase={supabase} live={live}/>{supabase&&<MusicLab supabase={supabase}/>}{library?<><SimLab library={library}/><OddsLab library={library}/><CardLab supabase={supabase} userId={userId} library={library}/><Sandbox library={library}/></>:<section className="ui-panel dp"><p role="status">{failed?'The card library didn’t load. Reload to try again.':'Loading the card library…'}</p></section>}
   <section className="ui-panel dp"><header className="ui-head"><h2><Clapperboard size={20}/> Intro theater</h2></header><div className="dp-chips">{THEATER.map(([id,name])=><button type="button" key={id} data-sfx="none" onClick={()=>setShow(id)}>{name}</button>)}</div>
    <header className="ui-head"><h2><Gauge size={20}/> Frame counter</h2></header><p>Shows real frames per second on top of every screen until you turn it off or reload.</p><button type="button" className="ui-btn ghost" aria-pressed={fps} onClick={()=>setFps(toggleFps())}>{fps?'Turn it off':'Turn it on'}</button></section>
   <section className="ui-panel dp"><header className="ui-head"><h2><Volume2 size={20}/> Soundboard</h2></header><div className="dp-chips sounds">{SOUND_NAMES.map(name=><button type="button" key={name} data-sfx={name}>{name}</button>)}</div></section>
-  {show&&<Intro theme={show} images={art} meta={1} replay onDone={()=>setShow(null)}/>}</div>;
+  {show&&<Intro theme={show} replay onDone={()=>setShow(null)}/>}</div>;
 }
 export function FeedbackInbox({supabase}){
  const [rows,setRows]=useState(null),[error,setError]=useState(''),[all,setAll]=useState(false);

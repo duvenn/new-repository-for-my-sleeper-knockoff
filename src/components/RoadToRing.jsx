@@ -3,6 +3,7 @@ import {skipIntro} from '../lib/resume.js';
 import {createPortal} from 'react-dom';
 import {BatteryCharging,Check,ChevronRight,Dumbbell,FastForward,Film,Home,Play,Plus,Shield,Star,Trophy,Users,Zap} from 'lucide-react';
 import Intro from './Intro.jsx';
+import Guide from './Guide.jsx';
 import Overlay from './Overlay.jsx';
 import RoadGame from './RoadGame.jsx';
 import {supabase} from '../lib/supabase.js';
@@ -15,6 +16,7 @@ import {sfx} from '../lib/sound.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
 import {MYCAREER_SKILL_GROUPS,getMyCareerBuildStorageKey} from '../lib/mycareerBuild.js';
 import {useRoadSave} from '../lib/roadSave.js';
+import {inTeam} from '../lib/cast.js';
 import {ACTIVITIES,BADGES,ROUND_NAMES,SEASON_GAMES,SHOWCASE_GAMES,applyGame,autoSpend,badgeProgress,capsFor,createGame,defaultBuild,doActivity,heightsFor,legacy,nextGame,nextSeason,normalizeBuild,overallOf,retire,runDraft,simGame,startCareer,startingAttributes,stylesFor,upgrade,upgradeCost,xpForLevel} from '../lib/road.js';
 
 const POSITIONS=['PG','SG','SF','PF','C'],REACH=['-3"','-2"','-1"','Average','+1"','+2"','+3"','+4"'];
@@ -71,7 +73,7 @@ export default function RoadToRing({userId,live}){
  const begin=build=>{setSave(startCareer(build));setCreating(false);setTab('home');window.scrollTo({top:0});};
  const bar=<header className="ui-modebar"><h1 className="ui-wordmark">Road to <em>the Ring</em></h1></header>;
  const saved=<p className="ui-savestate">{({loading:'Loading your career…',cloud:'Saved to the cloud',device:'Cloud is unavailable. Saved on this device.',local:'Saved on this device',unsaved:'This device is out of space, so changes are not being saved.'})[status]}</p>;
- const introLayer=intro&&<Intro theme="mycareer" meta={save?.build.number??1} onDone={()=>setIntro(false)}/>;
+ const introLayer=intro&&<Intro theme="mycareer" cast={inTeam([{name:save?.build.name||'You',position:save?.build.position||'SF',number:save?.build.number??1,skin:save?.build.skin}],save?.team)} onDone={()=>setIntro(false)}/>;
  if(!save&&status==='loading')return <main className="mc-screen ui-mode ui-lime">{introLayer}{bar}<div className="ui-loading" role="status">Loading your career…</div></main>;
  if(!save||creating)return <main className="mc-screen ui-mode ui-lime">{introLayer}{bar}<Creator userId={userId} onStart={begin} onCancel={save?()=>setCreating(false):null}/>{saved}</main>;
 

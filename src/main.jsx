@@ -9,6 +9,8 @@ import './ui.css';
 import './vault-cards.css';
 import './cards.css';
 import './vault.css';
+import './intro.css';
+import './menu.css';
 import './court-ui.css';
 import './game.css';
 import { initMotion } from './lib/motion.js';

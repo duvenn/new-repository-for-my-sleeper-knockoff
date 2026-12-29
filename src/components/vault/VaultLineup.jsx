@@ -8,7 +8,7 @@ import {POSITIONS,cardRating,fitsPosition} from '../../lib/myteamRules.js';
 import {seasonLabel,teamName} from '../../lib/cardLibrary.js';
 import {MATE_LIMIT,playedTogether,readyLineup} from '../../lib/vaultSystems.js';
 
-const SPOT={C:[50,17],SF:[18,47],PF:[82,47],PG:[30,82],SG:[70,82]},AREAS=[['Shooting',k=>(k.three*1.3+k.mid*.7)/2],['Inside',k=>k.finish],['Playmaking',k=>(k.pass+k.handle)/2],['Defense',k=>(k.defense*1.4+k.steal*.6)/2],['Boards',k=>(k.rebound*1.4+k.block*.6)/2]];
+const SPOT={C:[50,19],SF:[18,49],PF:[82,49],PG:[30,81],SG:[70,81]},AREAS=[['Shooting',k=>(k.three*1.3+k.mid*.7)/2],['Inside',k=>k.finish],['Playmaking',k=>(k.pass+k.handle)/2],['Defense',k=>(k.defense*1.4+k.steal*.6)/2],['Boards',k=>(k.rebound*1.4+k.block*.6)/2]];
 export const strengths=cards=>AREAS.map(([name,of])=>{const list=cards.map(card=>of(skillsOf(card))).sort((a,b)=>b-a);return [name,list.length?Math.round(list.slice(0,3).reduce((a,b)=>a+b,0)/Math.min(3,list.length)):0];});
 const last=name=>name.split(' ').slice(1).join(' ')||name;
 export default function VaultLineup({save,library,lineupCards,rating,pairs,photoFor,isSyncing,lineupReady,onSwitch,onSlot,onAutoPick,onKit}){

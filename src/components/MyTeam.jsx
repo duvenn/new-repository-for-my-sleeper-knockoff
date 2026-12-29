@@ -32,7 +32,10 @@ import CardSheet from './vault/CardSheet.jsx';
 import NightGame from './vault/NightGame.jsx';
 import CourtSchool from './CourtSchool.jsx';
 import ModeSlot from './ModeSlot.jsx';
+import Guide,{takeAsk} from './Guide.jsx';
+import {writeBrief} from '../lib/vaultBrief.js';
 import {cleanKit,gameKit} from '../lib/vaultKit.js';
+import {fromCards} from '../lib/cast.js';
 import {DAILY_PACK,addDaily,blankDaily,dailyList,dailyReady,freshDaily} from '../lib/vaultDaily.js';
 import {STAR_LEVELS,nightCardId} from '../lib/nightGames.js';
 import {CardPhoto} from './MyTeamCards.jsx';
@@ -264,13 +267,16 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
  const goTo=(id,next)=>{setTab(id);if(id==='collection')setView(next||'mine');window.scrollTo({top:0});},openShop=id=>{goTo('packs');setShop(id);};
  // Three guys against three, for practice. Yours if you have them, today's players if you don't.
  const practice=()=>{if(!library)return;const mine=lineupCards.filter(row=>row.card&&['PG','SF','C'].includes(row.slot)).map(row=>row.card),today=library.list.filter(card=>card.type==='CURRENT'&&card.ovr>=80&&card.ovr<=88),used=new Set(mine.map(card=>card.player.id)),take=(slot,i)=>{const card=today.find((c,n)=>n>=i*3&&c.player.position===slot&&!used.has(c.player.id))||today.find(c=>!used.has(c.player.id));used.add(card.player.id);return card;},ready=(list,tag)=>list.map((card,i)=>({...card,id:tag+i,photo:card.player.headshotUrl}));setSchool({you:ready(mine.length===3?mine:['PG','SF','C'].map(take),'y'),cpu:ready(['PG','SF','C'].map((slot,i)=>take(slot,i+4)),'c')});};
+ useEffect(()=>{if(ready.current)writeBrief(userId,{rating:lineupRating,record:save.record.wins+'-'+save.record.losses,floor:save.climb.floor,free:Object.entries(save.freePacks).reduce((sum,[id,n])=>PACK_TYPES[id]?sum+n:sum,0)});},[save,lineupRating,userId]);
+ useEffect(()=>{if(library&&!showIntro&&takeAsk('practice'))practice();},[library,showIntro]);
+ const introCast=useMemo(()=>{const mine=lineupCards.map(row=>row.card).filter(Boolean).sort((a,b)=>cardRating(b)-cardRating(a));return mine.length>=3?{cast:fromCards(mine,save.kit),colors:mine.map(card=>RARITIES[card.rarity].color)}:{};},[]);
  if(!isDeveloper&&!isTester)return <main className="mt-mode"><section className="ui-panel"><h2>Private beta</h2><p>HardwoodVault is open to testers right now.</p><button type="button" className="ui-btn" onClick={onBack}>Back to modes</button></section></main>;
- const introArt=lineupCards.map(row=>photoFor(row.card)).filter(Boolean),odds=[...RARITY_ORDER].reverse(),label=name=>RARITIES[name].name;
+ const label=name=>RARITIES[name].name;
  const recent=save.collection.slice(-8).reverse(),featured=Object.keys(save.freePacks).find(id=>PACK_TYPES[id]&&save.freePacks[id]>0)||today,money=save.credits>=1e5?(Math.floor(save.credits/(save.credits>=1e6?1e5:1e3))/(save.credits>=1e6?10:1)).toLocaleString()+(save.credits>=1e6?'M':'K'):save.credits.toLocaleString(),jobs=dailyList().filter(item=>dailyReady(freshDaily(save.daily),item)).length,freeNow=Object.entries(save.freePacks).reduce((sum,[id,n])=>PACK_TYPES[id]?sum+n:sum,0);
  const lastPack=packSession&&!packSession.deal?packSession.packType:null,againCount=packSession?.count>1?save.freePacks[lastPack]?Math.min(5,save.freePacks[lastPack]):5:1,againCost=lastPack?save.freePacks[lastPack]>0?0:priceFor(lastPack)*againCount:0;
  const TABS=[['home','Home',Home,jobs],['play','Play',Gamepad2],['packs','Packs',PackageOpen,freeNow],['lineup','Lineup',Users],['collection','Cards',Layers,waiting]];
  return <main className="mt-mode ui-mode ui-purple">
-  {showIntro&&<Intro theme="myteam" images={introArt} five={lineupCards.map(row=>row.card).filter(Boolean)} kit={save.kit} onDone={()=>setShowIntro(false)}/>}
+  {showIntro&&<Intro theme="myteam" {...introCast} onDone={()=>setShowIntro(false)}/>}
   <ModeSlot><div className="ui-wallet"><span title={save.credits.toLocaleString()+' credits'}><Coins size={16}/><b>{money}</b></span></div></ModeSlot>
   <nav className="ui-tabs" aria-label="HardwoodVault">{TABS.map(([id,name,Icon,dot])=><button type="button" key={id} data-guide={'tab-'+id} className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>goTo(id)}><i><Icon size={20}/>{dot>0&&tab!==id&&<u aria-hidden="true"/>}</i>{name}</button>)}</nav>
 
@@ -301,6 +307,7 @@ export default function MyTeam({onBack,userId,isDeveloper=false,isTester=false,l
   {pendingCards.length>0&&!packSession&&!game&&!nightGame&&<PickOne title={save.pending.title} cards={pendingCards} owned={owned} photoFor={photoFor} onKeep={keepOne}/>}
   {pickSlot&&<SwapSheet slot={pickSlot} save={save} library={library} lineupCards={lineupCards} isSyncing={isSyncing} photoFor={photoFor} onAssign={assign} onClear={slot=>{setSave(s=>({...s,lineup:{...s.lineup,[slot]:null}}));setPickSlot(null);}} onClose={()=>setPickSlot(null)}/>}
   {selected&&<CardSheet card={selected} library={library} save={save} ownedKeys={ownedKeys} inLineup={assignedIds.has(selected.id)} isSyncing={isSyncing} photoFor={photoFor} onAssign={assign} onSell={sell} onLock={toggleLock} onPerk={pickPerk} onVersion={pickGallery} onFindPack={card=>{setSelected(null);const home='team'+String(franchiseOf(card.player.team)||'').toLowerCase();openShop(card.night?'onenight':PACK_TYPES[home]?home:'tipoff');}} onClose={()=>setSelected(null)}/>}
+  <Guide id="myteam" ready={!showIntro&&Boolean(library)&&!isSyncing} go={goTo}/>
   {toast&&typeof document!=='undefined'&&createPortal(<div className="ui-toast purple" role="status">{toast}</div>,document.body)}
   <p className="ui-savestate">{({'CLOUD SAVED':'Saved to the cloud','SYNCING':'Syncing your cards…','LOCAL SAVE':'Saved on this device','LOCAL ONLY':'Cloud is unavailable. Saved on this device.'})[saveStatus]||saveStatus}</p>
  </main>;

@@ -3,6 +3,7 @@ import {skipIntro} from '../lib/resume.js';
 import {ArrowLeftRight,CalendarDays,FastForward,Flame,Home,Phone,Play,Settings2,Trophy,Users,X} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import Intro from './Intro.jsx';
+import Guide from './Guide.jsx';
 import LiveGame from './LiveGame.jsx';
 import ScreenFx from './ScreenFx.jsx';
 import TakeOver from './gm/TakeOver.jsx';
@@ -19,7 +20,8 @@ import {refreshNBAFeeds} from '../lib/nbaFeed.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
 import {normalizeNBAPlayerRecord} from '../lib/playerRatings.js';
 import {readCreated} from '../lib/createdPlayers.js';
-import {NBA_TEAMS,teamInfo,teamLogo} from '../lib/mynba.js';
+import {inTeam} from '../lib/cast.js';
+import {NBA_TEAMS,teamInfo} from '../lib/mynba.js';
 import {ALL_STAR_DAY,DEADLINE_DAY,LAST_DAY,confOf,dayLabel,nick,seasonLabel,standings} from '../lib/gm/league.js';
 import {DIFFICULTY,release,rosterOf} from '../lib/gm/market.js';
 import {teamRating,winChance} from '../lib/gm/game.js';
@@ -93,7 +95,8 @@ export default function MyNBA({initialTab='home',onTabChange,userId}){
  const plays=watch?.game.playByPlay?.length||0;
  useEffect(()=>{if(!watch?.playing||watch.over||watch.index>=plays)return;const timer=window.setTimeout(()=>setWatch(w=>w&&({...w,index:Math.min(plays,w.index+1)})),Math.max(60,({reb:360,oreb:460,out:300,tov:520}[watch.game.playByPlay[watch.index-1]?.k]||640)/watch.speed));return()=>window.clearTimeout(timer);},[watch]);
  const photo=useCallback(id=>latest.current?.people[id]?.headshotUrl||null,[]);
- const front=intro&&<Intro theme="mynba" images={NBA_TEAMS.map(row=>teamLogo(row[0]))} onDone={()=>setIntro(false)}/>;
+ const opening=useMemo(()=>{const saved=readLocal(userId);return saved?.franchise?inTeam(rosterOf(saved,saved.franchise).slice(0,5),saved.franchise):null;},[]);
+ const front=intro&&<Intro theme="mynba" cast={opening} onDone={()=>setIntro(false)}/>;
  if(!state||picking)return <>{front}{!ready?<main className="fr"><p className="fr-load" role="status">Loading your franchise…</p></main>:cloud==='error'&&!state?<main className="fr"><Panel title="Your franchise didn’t load"><p>The cloud didn’t answer, so nothing was changed. Try again in a moment.</p><button type="button" className="ui-btn" onClick={()=>window.location.reload()}>Try again</button></Panel></main>:<PickTeam pool={pool.length?pool:bundled} onClose={state?()=>setPicking(false):null} onPick={(code,difficulty)=>{const next=createLeague(pool.length?pool:bundled,code,{difficulty});next.introSeen=true;set(next);setPicking(false);setRules(false);setTab('home');}}/>}</>;
  const me=state.franchise,row=standings(state,confOf(me)).find(r=>r.team===me),off=state.phase==='offseason',signTrade=id=>{setOffer(null);setPlayer(null);setTarget(null);setDeal(id);setMoves('trade');setTab('moves');},openTrade=id=>{setPlayer(null);setDeal(null);setTarget(id);setMoves('trade');setTab('moves');};
  return <main className="fr">{front}{party&&<ScreenFx kind="confetti" onClose={()=>setParty(false)}/>}
@@ -111,5 +114,6 @@ export default function MyNBA({initialTab='home',onTabChange,userId}){
   {rules&&<Rules state={state} set={set} onClose={()=>setRules(false)} onNew={()=>{setRules(false);setPicking(true);}}/>}
   {watch&&!watch.take&&<LiveGame game={watch.game} index={watch.over?plays:watch.index} playing={watch.playing} speed={watch.speed} photoFor={photo} when={dayLabel(state.season,watch.game.day||state.day)} records={Object.fromEntries(standings(state).map(r=>[r.team,r.wins+'-'+r.losses]))} onTogglePlay={()=>setWatch(w=>({...w,playing:!w.playing}))} onSpeed={speed=>setWatch(w=>({...w,speed}))} onSkip={()=>setWatch(w=>({...w,index:plays,playing:false}))} onTakeOver={watch.over?null:()=>setWatch(w=>({...w,playing:false,take:'play'}))} onCourt={watch.over?null:()=>setWatch(w=>({...w,playing:false,take:'watch'}))} onClose={()=>watch.over?setWatch(null):settle()}/>}
   {watch?.take&&<TakeOver state={watch.state} game={watch.game} index={watch.index} watching={watch.take==='watch'} onDone={game=>{if(!game)setWatch(w=>({...w,take:false,playing:true}));else settle(game);}}/>}
+  <Guide id="mynba" ready={!intro&&ready} go={setTab}/>
   {note&&<div className="ui-toast lime" role="status">{note}</div>}</main>;
 }

@@ -7,7 +7,7 @@ import {isCalm,runJob} from '../lib/motion.js';
 // (see sets.js). Changing either one takes the lights down for a blink, so nobody ever slides across the floor.
 // Drag sideways to look around. Tags are real buttons that follow the players' heads.
 const wait=isCalm;
-export default function Stage3D({cast,set,look,tone,mark='COURTSIDE',onTap,tag,label,paused=false,fallback=null,className='',children}){
+export default function Stage3D({cast,set,look,tone,mark='COURTSIDE',onTap,onSwipe,tag,label,paused=false,fallback=null,className='',children}){
  const canvas=useRef(null),tags=useRef([]),live=useRef({t:0,enter:0,dark:1,drag:0,pull:0,want:null,seen:true,gap:0}),[flat,setFlat]=useState(false),latest=useRef(null);
  latest.current={set,onTap,paused};const key=(look||'')+'|'+cast.map(p=>p?(p.card.v||p.card.id||p.card.player.name):'-').join(',');
  useEffect(()=>{
@@ -28,9 +28,9 @@ export default function Stage3D({cast,set,look,tone,mark='COURTSIDE',onTap,tag,l
   return()=>{stop();fit.disconnect();eye.disconnect();s.show=null;show.close();};
  },[]);
  useLayoutEffect(()=>{const s=live.current;if(s.show&&(s.key!==key||s.tone!==tone)){s.key=key;s.want={cast,set,tone,mark};}else if(s.show&&s.now&&!s.want)s.now={...s.now,set};},[key,tone,mark,set]);
- const down=event=>{const s=live.current;s.finger={x:event.clientX,y:event.clientY,from:s.drag,moved:0};};
+ const down=event=>{const s=live.current;s.finger={x:event.clientX,y:event.clientY,from:s.drag,moved:0,at:performance.now()};};
  const move=event=>{const s=live.current;if(!s.finger)return;const gone=event.clientX-s.finger.x;s.finger.moved=Math.max(s.finger.moved,Math.abs(gone));if(s.finger.moved>6){try{event.currentTarget.setPointerCapture(event.pointerId);}catch{/* already gone */}s.drag=Math.max(-1,Math.min(1,s.finger.from-gone/220));}};
- const up=event=>{const s=live.current,f=s.finger;s.finger=null;if(!f||f.moved>8||event.type!=='pointerup'||!s.cam||!onTap)return;const r=canvas.current.getBoundingClientRect(),who=whoIsAt(s.cam,s.people,event.clientX-r.left,event.clientY-r.top);if(who>=0)onTap(who);};
+ const up=event=>{const s=live.current,f=s.finger;s.finger=null;const gone=f?event.clientX-f.x:0;if(f&&onSwipe&&event.type==='pointerup'&&Math.abs(gone)>48&&performance.now()-f.at<480&&Math.abs(event.clientY-f.y)<Math.abs(gone)){onSwipe(gone<0?1:-1);return;}if(!f||f.moved>8||event.type!=='pointerup'||!s.cam||!onTap)return;const r=canvas.current.getBoundingClientRect(),who=whoIsAt(s.cam,s.people,event.clientX-r.left,event.clientY-r.top);if(who>=0)onTap(who);};
  if(flat)return fallback;
  return <div className={'s3 '+className} role="group" aria-label={label}>
   <canvas ref={canvas} aria-hidden="true" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}/>

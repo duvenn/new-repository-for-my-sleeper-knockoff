@@ -1,0 +1,3 @@
+// What a live event is called, for whoever is reading. `names` can look up a pack or an effect when that list is loaded.
+import {MODS} from './mods.js';
+export const labelOf=(kind,payload={},names={})=>kind==='odds'?payload.multiplier+'x odds on Glacier and better':kind==='double'?payload.multiplier+'x credits':kind==='mod'?MODS[payload.mod]?.name||payload.mod:kind==='fx'?names.fx?.(payload.fx)||payload.fx:kind==='pack'?payload.quantity+' free '+(names.pack?.(payload.pack)||(payload.quantity===1?'pack':'packs')):kind==='credits'?Number(payload.amount).toLocaleString()+' free credits':'“'+payload.text+'”';

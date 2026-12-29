@@ -3,6 +3,7 @@
 // Positions are always seen from the team with the ball: x runs 0-50 across the floor and y runs from the baseline
 // they attack (0) to the other one (94, or 47 in a half-court game). In a full-court game the whole floor turns around
 // when the ball changes hands, so one set of basketball rules covers both baskets. worldOf turns it back for drawing.
+import {MODS} from './mods.js';
 import {SERIES,cardRating} from './myteamRules.js';
 
 export const COURT={w:50,h:47},HOOP={x:25,y:5.3},ARC=23.75,SHOT_CLOCK=16,FULL=94;
@@ -12,7 +13,7 @@ const {hypot,min,max,abs}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b
 export const fromHoop=p=>hypot(p.x-HOOP.x,p.y-HOOP.y);
 export const isThree=p=>fromHoop(p)>=ARC||(p.y<14&&(p.x<=3.4||p.x>=46.6));
 export const zoneOf=p=>fromHoop(p)<8?'rim':isThree(p)?'three':'mid';
-export const MODS={bighead:{id:'bighead',name:'Big heads',text:'Everyone’s head is huge'},moon:{id:'moon',name:'Moon gravity',text:'Floaty shots and huge jumps'},turbo:{id:'turbo',name:'Turbo',text:'Everybody moves faster'},fourpoint:{id:'fourpoint',name:'Four-point line',text:'Shots from way out are worth 4'},hothand:{id:'hothand',name:'Hot hands',text:'Every shot is easier'},ice:{id:'ice',name:'Ice floor',text:'Nobody can stop or turn'},tiny:{id:'tiny',name:'Little league',text:'Everyone is tiny'},hurry:{id:'hurry',name:'Hurry up',text:'The shot clock is 10 seconds'}};
+export {MODS};
 
 // ---- who can do what --------------------------------------------------------------------------
 const KEYS=['finish','mid','three','handle','pass','steal','block','rebound','defense','speed'];
