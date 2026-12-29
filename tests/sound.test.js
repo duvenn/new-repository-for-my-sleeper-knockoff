@@ -11,3 +11,9 @@ test('every sound the app asks for exists',()=>{
 test('the drawn figures are gone for good',()=>{
  for(const dir of ['src','src/components','src/lib'])for(const file of fs.readdirSync(dir))if(/\.(jsx?|css)$/.test(file))assert.doesNotMatch(fs.readFileSync(dir+'/'+file,'utf8'),/athleteArt|MyTeamGame|athleteSvg/,file);
 });
+test('music stops once for a game and comes back once after it, even when the court is drawn again',async()=>{
+ const heard=[],old=globalThis.window;globalThis.window={dispatchEvent:event=>heard.push(event.detail),addEventListener(){}};
+ try{const {holdMusic,musicHeld}=await import('../src/lib/introSong.js'),wait=ms=>new Promise(done=>setTimeout(done,ms));
+  let free=holdMusic();assert.equal(musicHeld(),true);free();free();free=holdMusic();await wait(450);assert.deepEqual(heard,[true]);const second=holdMusic();free();await wait(450);assert.deepEqual(heard,[true],'still one game on');second();await wait(450);assert.deepEqual(heard,[true,false]);assert.equal(musicHeld(),false);
+ }finally{globalThis.window=old;}
+});

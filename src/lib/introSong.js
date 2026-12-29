@@ -10,10 +10,12 @@ export function askForIntroSong(opening){
 }
 // The soundtrack steps aside while a game is on, in every mode, and picks up where it left off afterwards.
 export const MUSIC_HOLD='courtside:music-hold';
-let games=0;
-const tell=on=>window.dispatchEvent(new CustomEvent(MUSIC_HOLD,{detail:on}));
+let games=0,quiet=false,timer=0;
+const tell=on=>{quiet=on;window.dispatchEvent(new CustomEvent(MUSIC_HOLD,{detail:on}));};
 export const musicHeld=()=>games>0;
+// One game often follows another right away, or draws its court again in the middle. That still counts as one long hold,
+// so the player only ever hears "stop" once and "go on" once.
 export function holdMusic(){
- let gone=false;if(++games===1)tell(true);
- return()=>{if(gone)return;gone=true;games--;window.setTimeout(()=>{if(!games)tell(false);},400);};
+ let gone=false;games++;globalThis.clearTimeout(timer);if(!quiet)tell(true);
+ return()=>{if(gone)return;gone=true;games--;if(!games){globalThis.clearTimeout(timer);timer=globalThis.setTimeout(()=>{if(!games&&quiet)tell(false);},400);}};
 }
