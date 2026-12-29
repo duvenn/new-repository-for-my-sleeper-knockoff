@@ -24,7 +24,7 @@
 body:has(.cg-pad) .ui-toast{bottom:calc(min(312px,40dvh) + 24px)!important}
 @media(max-height:700px) and (max-width:759px){.cg-pad{height:248px}.cg-me{bottom:226px}.cg-keys .a{width:98px;height:98px}.cg-keys .b{right:122px}.cg-keys .c{right:98px;bottom:92px}.cg-keys .d{bottom:122px}.cg-keys .heat{bottom:168px;right:18px}}
 @media(min-width:760px){.cg-pad{height:300px;padding:0 26px 20px;background:none;pointer-events:none}.cg-stick{width:300px}.cg-keys{width:300px}.cg-me{left:22px;bottom:78px;width:200px}.cg-me .tc-photo{width:52px;height:46px}.cg-me b{font-size:18px}.cg-floor.play~.cg-hints{position:absolute;left:0;right:0;bottom:0}}
-@media(max-height:480px) and (orientation:landscape){.cg-pad{height:100%;background:none}.cg-me{bottom:auto;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left))}.cg-stick{width:46vw}}
+@media(max-height:480px) and (orientation:landscape){.cg-pad{height:100%;background:none}.cg-me{bottom:auto;top:calc(82px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));width:152px}.cg-me .tc-photo{width:40px;height:36px}.cg-me b{font-size:14.5px}.cg-stick{width:46vw}}
 @media(prefers-reduced-motion:reduce){.cg-keys .heat{animation:none}}
 :root[data-fx=light] .cg-keys button{-webkit-backdrop-filter:none;backdrop-filter:none}
 .cg .sb,.cg-me,.cg-pad,.cg-hints{transition:opacity .18s}.cg.replaying .sb,.cg.replaying .cg-me,.cg.replaying .cg-pad,.cg.replaying .cg-hints,.cg.replaying .rr-line{opacity:0!important;pointer-events:none}

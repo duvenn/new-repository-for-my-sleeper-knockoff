@@ -104,8 +104,7 @@ export default function LiveGame({game,index,playing,speed,records={},photoFor=(
      </li>)}{!shown.length&&<li className="lg-feed-empty">Plays show up here as they happen.</li>}</ol>}
    </aside>
   </main>
-  {onCourt&&!final&&<div className="lg-court-row"><button type="button" className="lg-watch" onClick={onCourt}><Tv size={22}/><span><b>Watch it on the court</b><small>The players play the rest for real, and it counts</small></span></button></div>}
-  {onTakeOver&&!final&&period>=4&&<button type="button" className="lg-take" data-sfx="whistle" onClick={onTakeOver}><Gamepad2 size={24}/><span><b>Take over</b><small>Finish this game yourself on the court</small></span></button>}
+  {!final&&(onCourt||onTakeOver)&&<div className="lg-jump">{onCourt&&<button type="button" className="lg-watch" onClick={onCourt}><Tv size={22}/><span><b>Watch in 3D</b><small>The players play the rest for real, and it counts</small></span></button>}{onTakeOver&&<button type="button" className="lg-take" data-sfx="whistle" onClick={onTakeOver}><Gamepad2 size={24}/><span><b>{index?'Take over':'Play it'}</b><small>{period>=4?'Finish this game yourself':'Play from here. You can always sim the rest'}</small></span></button>}</div>}
   <footer className="lg-controls">
    {total>0&&<div className="lg-progress" aria-hidden="true"><i style={{width:Math.min(100,index/total*100)+'%'}}/></div>}
    {final?<button type="button" className="ui-btn lg-continue" onClick={onClose}>Continue <ArrowRight size={18}/></button>
