@@ -2,7 +2,6 @@
 .cg-floor{overflow:hidden}.cg-floor.play{position:absolute;inset:0;z-index:0}
 .cg-floor:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,transparent 56%,#05040a85 100%),linear-gradient(#05040ac2,transparent 16%)}
 .cg .cg-hint{bottom:auto;top:calc(112px + env(safe-area-inset-top));z-index:2}
-.cg .sb{background:none}
 .cg-pad{position:absolute;z-index:3;left:0;right:0;bottom:0;height:min(312px,40dvh);padding:0;grid-template-columns:1fr 1.18fr;background:linear-gradient(transparent,#05040a9e 70%);pointer-events:none}
 .cg-pad>*{pointer-events:auto}.cg-pad.off *{pointer-events:none}
 .cg-stick{position:relative;display:block;height:100%}

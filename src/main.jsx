@@ -15,6 +15,7 @@ import './road.css';
 import './franchise.css';
 import './dev.css';
 import './court-ui.css';
+import './scorebug.css';
 import './game.css';
 import './contest.css';
 import './park.css';
