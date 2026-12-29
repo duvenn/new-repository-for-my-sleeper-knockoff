@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
-import {CalendarDays,ChevronRight,GraduationCap,Music,Newspaper,PackageOpen,Plus,Radio,Settings,Swords,Wifi} from 'lucide-react';
+import {CalendarDays,ChevronRight,GraduationCap,Music,Newspaper,PackageOpen,Plus,Radio,Settings,Swords,Wifi,PartyPopper} from 'lucide-react';
 import MenuStage from './MenuStage.jsx';
 import DevDeck from './DevDeck.jsx';
 import TesterBoard from './TesterBoard.jsx';
@@ -18,6 +18,8 @@ import {labelOf} from '../lib/eventNames.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
 import {franchiseSummary} from '../lib/gm/save.js';
 import {readBrief} from '../lib/vaultBrief.js';
+import {seasonAt} from '../lib/seasons.js';
+import {newYearNow} from '../lib/newYear.js';
 
 const hide=event=>{event.currentTarget.style.display='none';};
 function readFranchise(){const saved=franchiseSummary();return saved&&{...saved,name:teamInfo(saved.team)[1]};}
@@ -35,12 +37,13 @@ export default function ModeHub({leagues=[],isDeveloper=false,hasVault=false,use
  const nba=useNBAGames(supabase,Boolean(userId),()=>loadPool(true)),queue=useQueueStatus(supabase,Boolean(userId)&&hasVault),league=leagues[0],running=live?.live||[];
  const modes=[
   {id:'mynba',title:['My','Franchise'],tab:'Franchise',joined:true,face:0,short:'Pick a team',blurb:'Run a franchise. Trade, train and chase the title.',facts:franchise?[franchise.name,franchise.record,stageOf(franchise)]:[],cta:franchise?'Continue':'Pick a team',onOpen:onMyNBA},
-  hasVault&&{id:'myteam',title:['Hardwood','Vault'],tab:'Vault',joined:true,face:1,short:'Cards and games',blurb:'Open packs, build a five and run the floor yourself.',facts:brief?.rating?[brief.rating+' overall',brief.record,brief.floor?'Climb floor '+brief.floor:'']:[],onOpen:onMyTeam},
+  hasVault&&{id:'myteam',title:['Hardwood','Vault'],tab:'Vault',joined:true,face:1,short:'Cards and games',blurb:'Open packs, build a five and run the floor yourself.',facts:brief?.rating?['Season '+seasonAt().n,brief.rating+' overall',brief.record,brief.floor?'Climb floor '+brief.floor:'']:[],onOpen:onMyTeam},
   isDeveloper&&{id:'mycareer',title:['Road to','the Ring'],tab:'Road',face:2,short:'Your career',blurb:'Build a player, get drafted and chase the ring.',onOpen:onMyCareer},
   {id:'fantasy',title:['Fantasy','League'],tab:'Fantasy',face:3,short:'Create a league',blurb:'Draft, trade and beat your friends every week.',facts:league?[league.name]:[],cta:league?'Open league':'Create a league',onOpen:()=>league?onSelect(league.id):onCreate()},
   isDeveloper&&{id:'wager',title:['Wager','Mode'],tab:'Wager',face:4,short:'Virtual credits',blurb:'Call the games with virtual credits.',onOpen:onWager},
  ].filter(Boolean);
- const now=[
+ const ny=newYearNow(),now=[
+  ny&&hasVault&&{id:'ny',title:ny.eve?'New Year’s Eve':'Happy New Year',text:'2x credits and a free pack today',color:'#ffd35c',icon:PartyPopper,go:onMyTeam},
   ...running.slice(0,2).map(event=>({id:event.id,title:labelOf(event.kind,event.payload),text:timeLeft(event,live.now)+' left',color:'#ffd35c',icon:Radio,go:event.kind==='pack'||event.kind==='credits'||event.kind==='odds'?onMyTeam:onEvents})),
   hasVault&&queue.searching>0&&{id:'queue',title:queue.searching===1?'Someone wants a game':queue.searching+' want a game',text:'HardwoodVault online',color:'#c57bff',icon:Wifi,go:onMyTeam},
   hasVault&&brief?.free>0&&{id:'packs',title:brief.free+(brief.free===1?' free pack':' free packs'),text:'Waiting in the Vault',color:'#c57bff',icon:PackageOpen,go:onMyTeam},

@@ -1,7 +1,8 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {Activity,ArrowLeft,Bug,CalendarRange,ChevronRight,ClipboardList,Clapperboard,Database,Dices,FlaskConical,Gamepad2,Inbox,Layers,ListOrdered,Megaphone,Music,PackageOpen,PartyPopper,PersonStanding,RefreshCw,Save,Search,Server,SlidersHorizontal,Volume2} from 'lucide-react';
+import {Activity,ArrowLeft,Bug,CalendarRange,ChevronRight,ClipboardList,Clapperboard,Database,Dices,FlaskConical,Gamepad2,Inbox,Layers,ListOrdered,Megaphone,Music,PackageOpen,PartyPopper,PersonStanding,RefreshCw,Save,Search,Server,SlidersHorizontal,Volume2,Mic} from 'lucide-react';
 import AdminEvents from './AdminEvents.jsx';
 import MusicLab from './MusicLab.jsx';
+import CommentaryLab from './dev/CommentaryLab.jsx';
 import {CardLab,FeedbackInbox,OddsLab,Party,Sandbox,SimLab,Soundboard,Switches,Theater} from './DevPlayground.jsx';
 import CrashLog,{groupCrashes} from './dev/CrashLog.jsx';
 import ModelLab from './dev/ModelLab.jsx';
@@ -14,7 +15,7 @@ import {APP_BUILD,APP_STEP,APP_VERSION,fetchDeployedRelease} from '../lib/releas
 // Every tool, in the order it shows up. `needs` is what has to load first.
 const GROUPS=[
  ['For everyone','Reaches everybody who’s signed in. Always two taps to send.',[
-  ['party','Party board','Screen effects, game twists and the chaos button',PartyPopper],['wheel','Drop wheel','Spin for something to give everyone',Dices],['events','Events','Odds, packs, credits and messages',Megaphone],['music','Soundtrack','Add, rename and remove songs',Music]]],
+  ['party','Party board','Screen effects, game twists and the chaos button',PartyPopper],['wheel','Drop wheel','Spin for something to give everyone',Dices],['events','Events','Odds, packs, credits and messages',Megaphone],['music','Soundtrack','Add, rename and remove songs',Music],['voices','Commentary','Pick the voices and record the lines',Mic,'library']]],
  ['Try things out','Only on your screen. Nothing is saved unless it says so.',[
   ['sandbox','Sandbox game','Any matchup, with dials for the whole engine',Gamepad2,'library'],['models','Player viewer','Anyone, any season, any uniform, in 3D',PersonStanding,'library'],['season','Season lab','Play whole NBA seasons in seconds',CalendarRange],['games','Game lab','Two great teams, up to 82 times',FlaskConical,'library'],['packs','Pack lab','Open a thousand and check the odds',PackageOpen,'library'],['cards','Card lab','Make a card and put it in your collection',Layers,'library'],['films','Openings','Watch every opening',Clapperboard],['sounds','Soundboard','Hear every sound',Volume2]]],
  ['What people run into','',[
@@ -123,7 +124,7 @@ export default function DevConsole({supabase,live,userId,startTab='home',onLaunc
    <ul className="dv-checks">{checks.map(check=><li key={check.id} className={check.status}><div><b>{check.label}</b><p>{check.detail}</p></div><Pill status={check.status}/></li>)}</ul>
    <section className="ui-panel dv-tools"><button type="button" onClick={copyReport} disabled={loading}><ClipboardList size={20}/><span><b>Copy a report</b><small>Every check and recent error as text.</small></span></button></section></>}
 
-  <div className="dp-all">{tab==='party'&&<Party supabase={supabase} live={live} only="board"/>}{tab==='wheel'&&<Party supabase={supabase} live={live} only="wheel"/>}{tab==='events'&&<AdminEvents supabase={supabase} live={live}/>}{tab==='music'&&supabase&&<MusicLab supabase={supabase}/>}
+  <div className="dp-all">{tab==='party'&&<Party supabase={supabase} live={live} only="board"/>}{tab==='wheel'&&<Party supabase={supabase} live={live} only="wheel"/>}{tab==='events'&&<AdminEvents supabase={supabase} live={live}/>}{tab==='music'&&supabase&&<MusicLab supabase={supabase}/>}{tab==='voices'&&supabase&&<CommentaryLab supabase={supabase} library={library}/>}
    {tab==='sandbox'&&lib(()=><Sandbox library={library}/>)}{tab==='models'&&lib(()=><ModelLab library={library}/>)}{tab==='season'&&<SeasonLab/>}{tab==='games'&&lib(()=><SimLab library={library}/>)}{tab==='packs'&&lib(()=><OddsLab library={library}/>)}{tab==='cards'&&lib(()=><CardLab supabase={supabase} userId={userId} library={library}/>)}{tab==='films'&&<Theater/>}{tab==='sounds'&&<Soundboard/>}
    {tab==='inbox'&&<FeedbackInbox supabase={supabase}/>}{tab==='crashes'&&<CrashLog supabase={supabase}/>}{tab==='switches'&&<Switches onTester={onTester} onTestLeague={launch} launching={launching}/>}</div>
 

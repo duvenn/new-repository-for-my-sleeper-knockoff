@@ -12,6 +12,7 @@ import {groupShot} from '../../lib/sets.js';
 import {kitFor} from '../../lib/vaultKit.js';
 import {DAILY_PACK,dailyList,dailyReady,freshDaily} from '../../lib/vaultDaily.js';
 import {NIGHT_GAMES,nightCardId} from '../../lib/nightGames.js';
+import {SeasonBar} from './SeasonTrack.jsx';
 
 const TONE={paint:'#3d1c5e',you:'#c57bff',cpu:'#ffb37a',glow:'#a04be8',ink:'#120a1b'};
 // Your actual five, standing at center court in uniform. The ring under each one is the color of his card.
@@ -36,7 +37,7 @@ export function Tonight({daily,onTake,compact=false}){
  return <section className="vd"><header className="ui-head"><h2>Tonight</h2><span>{paid===3?'All done. New ones tomorrow.':'All three for a free '+PACK_TYPES[DAILY_PACK].name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())+' pack'}</span></header>
   <ul>{list.map(item=>{const have=Math.min(item.need,now.count[item.id]||0),done=now.paid.includes(item.id),ready=dailyReady(now,item);return <li key={item.id} className={done?'done':ready?'ready':''}><span className="vd-ring" style={{'--p':have/item.need}} aria-hidden="true"><b>{done?<Check size={17}/>:have}</b></span><span><b>{item.text}</b><small>{done?'Done':have+' of '+item.need}</small></span>{ready?<button type="button" className="ui-btn" data-sfx="coin" onClick={()=>onTake(item)}><Coins size={16}/>{item.credits}</button>:!done&&<em><Coins size={14}/>{item.credits}</em>}</li>;})}</ul></section>;
 }
-export default function VaultHome({save,five,rating,lineupReady,isSyncing,photoFor,library,queue,featured,isFree,waiting,recent,onCard,onSlot,onKit,goTo,openShop,onAutoPick,onOnline,onTakeDaily,onNight}){
+export default function VaultHome({save,five,rating,lineupReady,isSyncing,photoFor,library,queue,featured,isFree,waiting,recent,onCard,onSlot,onKit,goTo,openShop,onAutoPick,onOnline,onTakeDaily,onNight,onSeason,onPark}){
  const [kits,setKits]=useState(false),{record}=save,played=record.wins+record.losses,next=NIGHT_GAMES.find(game=>(save.stars[game.id]||0)<3),nightCard=next&&library?.byId.get(nightCardId(next)),free=Object.entries(save.freePacks).filter(([id,n])=>PACK_TYPES[id]&&n>0),count=free.reduce((sum,[,n])=>sum+n,0);
  return <div className="vh">
   <section className="vh-hero"><Floor five={five} kit={save.kit} photoFor={photoFor} onCard={onCard} onSlot={onSlot}/>
@@ -45,6 +46,8 @@ export default function VaultHome({save,five,rating,lineupReady,isSyncing,photoF
    <button type="button" className="vh-play" onClick={()=>lineupReady?goTo('play'):onAutoPick()}>{lineupReady||isSyncing?<><Gamepad2 size={24}/> Play</>:<><Wand2 size={24}/> Build my five</>}</button></section>
 
   {queue.searching>0&&lineupReady&&<button type="button" className="vh-alert" onClick={onOnline}><Wifi size={20}/><span><b>Someone is looking for a game</b><small>Join and you’ll be matched</small></span><ChevronRight size={20}/></button>}
+  <SeasonBar season={save.season} onOpen={onSeason}/>
+  <button type="button" className="vp-mode park" data-guide="park" onClick={onPark}><span><small>{save.park.streak>1?save.park.streak+' in a row on the main court':'Walk in and get next'}</small><b>The park</b></span></button>
   <Tonight daily={save.daily} onTake={onTakeDaily}/>
   <button type="button" className="vh-pack" onClick={()=>openShop(featured)}><PackArt type={featured}/><span><small>{count?count+(count===1?' free pack':' free packs')+' to open':'Deal of the day, '+DEAL_OFF*100+'% off'}</small><b>{PACK_TYPES[featured].name}</b><em>{PACK_TYPES[featured].description}</em></span><ChevronRight size={22}/></button>
   {nightCard&&<button type="button" className="vh-night" onClick={()=>onNight(next)}><PlayerCard card={nightCard} photo={photoFor(nightCard)} as="div" compact/><span><small>One Night Only</small><b>{next.name}</b><em>{next.text}</em><i className="vn-stars" aria-label={(save.stars[next.id]||0)+' of 3 stars'}>{[1,2,3].map(n=><u key={n} className={(save.stars[next.id]||0)>=n?'on':''}/>)}</i></span></button>}
