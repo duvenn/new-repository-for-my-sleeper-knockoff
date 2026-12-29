@@ -4,14 +4,14 @@ const KEY='courtside-controls';
 export const LAYOUTS={
  practical:{name:'Practical',text:'Everything on the left hand. No number pad needed.',
   always:{up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],sprint:['ShiftLeft','ShiftRight'],heat:['KeyG'],pause:['KeyP']},
-  attack:{shoot:['KeyE','Space'],pass:['KeyF'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['KeyZ'],stepBack:['KeyX'],crossRight:['KeyC'],burst:['KeyV'],screen:['KeyR']},
+  attack:{shoot:['KeyE','Space'],pass:['KeyF'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['KeyZ'],stepBack:['KeyX'],crossRight:['KeyC'],burst:['KeyV'],screen:['KeyR'],post:['KeyQ']},
   defense:{block:['Space'],steal:['KeyF','KeyE'],swap:['KeyQ'],guard:['KeyR']}},
  nba2k27:{name:'2K27',text:'Move on the left, ball on the number pad. No number pad? Use the arrows and Enter.',
   always:{up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],sprint:['NumpadEnter','ShiftLeft','ShiftRight'],heat:['Numpad9','KeyG'],pause:['PageDown','KeyP']},
-  attack:{shoot:['Numpad5','Enter','KeyJ'],pass:['Space','Numpad1'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['Numpad4','ArrowLeft'],stepBack:['Numpad2','ArrowDown'],crossRight:['Numpad6','ArrowRight'],burst:['Numpad8','ArrowUp'],screen:['NumpadAdd','KeyK']},
+  attack:{shoot:['Numpad5','Enter','KeyJ'],pass:['Space','Numpad1'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['Numpad4','ArrowLeft'],stepBack:['Numpad2','ArrowDown'],crossRight:['Numpad6','ArrowRight'],burst:['Numpad8','ArrowUp'],screen:['NumpadAdd','KeyK'],post:['Numpad0','KeyL']},
   defense:{block:['Numpad8','ArrowUp','Enter'],steal:['Numpad2','ArrowDown','KeyJ'],swap:['Space'],guard:['Numpad0','KeyK']}},
 };
-export const ACTION_NAMES={shoot:'Shoot',pass:'Pass where you aim',mates:'Pass to a teammate',crossLeft:'Cross left',stepBack:'Step back',crossRight:'Cross right',burst:'Burst to the rim',sprint:'Sprint',screen:'Call a screen',heat:'Heat up',guard:'Guard, hold',block:'Block',steal:'Steal',swap:'Switch player',pause:'Pause'};
+export const ACTION_NAMES={shoot:'Shoot',pass:'Pass where you aim',mates:'Pass to a teammate',crossLeft:'Cross left',stepBack:'Step back',crossRight:'Cross right',burst:'Burst to the rim',sprint:'Sprint',screen:'Call a screen',post:'Post up, hold',heat:'Heat up',guard:'Guard, hold',block:'Block',steal:'Steal',swap:'Switch player',pause:'Pause'};
 const NAMES={Space:'Space',ShiftLeft:'Shift',ShiftRight:'Shift',Enter:'Enter',NumpadEnter:'Num Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',PageDown:'Page Down',NumpadAdd:'Num +'};
 export const keyName=code=>NAMES[code]||String(code||'').replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ');
 
@@ -67,9 +67,11 @@ export function nextFocus(from,list,dir){
 }
 
 // ---- saved choices ----
-const BASE={layout:'practical',icons:'auto',rumble:true};
+// shot: hold and let go, or rhythm, where you push up and the speed of the push counts too. feedback: whose shots get a
+// readout: yours, everybody's, or nobody's.
+const BASE={layout:'practical',icons:'auto',rumble:true,shot:'button',feedback:'mine'};
 let prefs=null;const watchers=new Set();
-const clean=v=>({layout:LAYOUTS[v?.layout]?v.layout:BASE.layout,icons:['auto','xbox','playstation','nintendo'].includes(v?.icons)?v.icons:'auto',rumble:v?.rumble!==false});
+const clean=v=>({layout:LAYOUTS[v?.layout]?v.layout:BASE.layout,icons:['auto','xbox','playstation','nintendo'].includes(v?.icons)?v.icons:'auto',rumble:v?.rumble!==false,shot:v?.shot==='rhythm'?'rhythm':'button',feedback:['mine','all','off'].includes(v?.feedback)?v.feedback:'mine'});
 export function controlPrefs(){if(prefs)return prefs;try{prefs=clean(JSON.parse(globalThis.localStorage?.getItem(KEY)||'{}'));}catch{prefs={...BASE};}return prefs;}
 export function setControlPrefs(change){prefs=clean({...controlPrefs(),...change});try{globalThis.localStorage?.setItem(KEY,JSON.stringify(prefs));}catch{/* private mode: it still applies until the page closes */}for(const fn of watchers)fn();return prefs;}
 export const watchControls=fn=>{watchers.add(fn);return()=>watchers.delete(fn);};

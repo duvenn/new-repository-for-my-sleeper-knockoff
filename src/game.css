@@ -28,3 +28,14 @@ body:has(.cg-pad) .ui-toast{bottom:calc(min(312px,40dvh) + 24px)!important}
 @media(prefers-reduced-motion:reduce){.cg-keys .heat{animation:none}}
 :root[data-fx=light] .cg-keys button{-webkit-backdrop-filter:none;backdrop-filter:none}
 .cg .sb,.cg-me,.cg-pad,.cg-hints{transition:opacity .18s}.cg.replaying .sb,.cg.replaying .cg-me,.cg.replaying .cg-pad,.cg.replaying .cg-hints,.cg.replaying .rr-line{opacity:0!important;pointer-events:none}
+
+/* the readout after a shot */
+.sr{position:absolute;z-index:3;left:0;right:0;top:calc(92px + env(safe-area-inset-top));display:grid;justify-items:center;gap:3px;pointer-events:none;animation:sr-in 2.3s ease-out both}@keyframes sr-in{0%{opacity:0;transform:translateY(-8px)}7%{opacity:1;transform:none}86%{opacity:1}100%{opacity:0}}
+.sr-who{font:800 14px/1 var(--display);text-shadow:0 1px 4px #000}.sr dl{display:flex;gap:3px;margin:0}.sr dl>div{display:grid;gap:2px;min-width:84px;padding:5px 11px 6px;border-radius:7px;background:#0b0910e0;text-align:center}
+.sr dt{font-size:11px;font-weight:700;color:#ffffffa6}.sr dd{margin:0;font:800 18px/1 var(--display);white-space:nowrap}.sr .green dd{color:#5dff7c}.sr .near dd{color:#ffe07a}.sr .late dd{color:#ffab5c}.sr .bad dd{color:#ff7a70}
+.cg-me .en{position:relative}.cg-me .en s{position:absolute;right:0;top:0;height:100%;background:#7c2f2f;text-decoration:none}
+.cg-keys .d.post{background:#5a3b12e6;box-shadow:inset 0 0 0 1.5px #ffcf7a99}.cg-keys .d.post.on{background:#c97d16;transform:scale(1.06)}
+@media(min-width:760px){.sr{top:calc(78px + env(safe-area-inset-top))}.sr dd{font-size:21px}.sr dl>div{min-width:104px}}@media(prefers-reduced-motion:reduce){.sr{animation:none}}.cg.replaying .sr{opacity:0;animation:none}
+/* what the commentators say, when it's written down */
+.cg-call{position:absolute;z-index:2;left:50%;bottom:calc(min(312px,40dvh) + 26px);width:max-content;max-width:min(340px,86vw);margin:0;padding:6px 13px;border-radius:9px;background:#0b0910b8;color:#fff;font-size:15px;font-weight:600;line-height:1.3;text-align:center;text-wrap:balance;transform:translateX(-50%);pointer-events:none;animation:cg-call .22s ease-out both}@keyframes cg-call{0%{opacity:0;transform:translate(-50%,6px)}}
+@media(max-height:700px) and (max-width:759px){.cg-call{bottom:276px}}@media(min-width:760px){.cg-call{bottom:62px;font-size:17px;max-width:560px}}@media(max-height:480px) and (orientation:landscape){.cg-call{bottom:10px}.cg:has(.cg-hints) .cg-call{bottom:58px}}.cg.replaying .cg-call{bottom:calc(9% + 10px)}@media(prefers-reduced-motion:reduce){.cg-call{animation:none}}

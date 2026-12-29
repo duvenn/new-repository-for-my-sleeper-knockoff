@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Clapperboard,Dices,Eye,FlaskConical,Gamepad2,Gauge,PackageOpen,PartyPopper,Send,Volume2} from 'lucide-react';
 import Intro from './Intro.jsx';
+import {NY_SHOW,forceNy,nyForced} from '../lib/newYear.js';
 import MusicLab from './MusicLab.jsx';
 import ScreenFx,{FX} from './ScreenFx.jsx';
 import VaultGame from './VaultGame.jsx';
@@ -113,7 +114,9 @@ export function CardLab({supabase,userId,library}){
   <div className="dp-wallet"><button type="button" className="ui-btn ghost" disabled={state.busy} onClick={()=>go(save=>({...save,credits:(Number(save.credits)||0)+50000}),'50,000 credits added.')}>Give me 50,000 credits</button><select value={gift} onChange={event=>setGift(event.target.value)} aria-label="Pack to give yourself">{Object.values(PACK_TYPES).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select><button type="button" className="ui-btn ghost" disabled={state.busy} onClick={()=>go(save=>({...save,freePacks:{...(save.freePacks||{}),[gift]:Math.min(999,(Number(save.freePacks?.[gift])||0)+5)}}),'Five '+PACK_TYPES[gift].name+' packs added.')}>Give me 5</button></div>
   {state.note&&<p className={state.bad?'dv-error':''} role="status">{state.note}</p>}</section>;
 }
-export function Theater(){const [show,setShow]=useState(null);return <section className="ui-panel dp"><header className="ui-head"><h2><Clapperboard size={20}/> Openings</h2></header><p>Every opening in full, as many times as you like.</p><div className="dp-chips">{THEATER.map(([id,name])=><button type="button" key={id} data-sfx="none" onClick={()=>setShow(id)}>{name}</button>)}</div>{show&&<Intro theme={show} replay onDone={()=>setShow(null)}/>}</section>;}
+export function Theater(){const [show,setShow]=useState(null);return <section className="ui-panel dp"><header className="ui-head"><h2><Clapperboard size={20}/> Openings</h2></header><p>Every opening in full, as many times as you like.</p><div className="dp-chips">{THEATER.map(([id,name])=><button type="button" key={id} data-sfx="none" onClick={()=>setShow(id)}>{name}</button>)}</div>{show&&<Intro theme={show} replay onDone={()=>setShow(null)}/>}<NyTools/></section>;}
+// New Year's runs by itself. These only change your own screen.
+function NyTools(){const [on,setOn]=useState(nyForced);return <><h3>New Year’s</h3><p>It starts at noon on December 31 and ends after January 2, by each person’s own clock. These two only change your screen.</p><div className="dp-chips"><button type="button" data-sfx="none" onClick={()=>window.dispatchEvent(new Event(NY_SHOW))}>Play the countdown</button><button type="button" className={on?'on':''} aria-pressed={on} onClick={()=>{forceNy(!on);setOn(!on);}}>{on?'Event is on for me':'Turn it on for me'}</button></div></>;}
 export function Soundboard(){return <section className="ui-panel dp"><header className="ui-head"><h2><Volume2 size={20}/> Soundboard</h2></header><p>Every sound in the app, at the volume you have set.</p><div className="dp-chips sounds">{SOUND_NAMES.map(name=><button type="button" key={name} data-sfx={name}>{name}</button>)}</div></section>;}
 export function Switches({onTester,onTestLeague,launching}){const [fps,setFps]=useState(fpsOn()),[note,setNote]=useState('');const clear=()=>{try{Object.keys(localStorage).filter(key=>key.startsWith('courtside-mynba-player-pool')).forEach(key=>localStorage.removeItem(key));setNote('Stored player list cleared on this device. Saves were not touched.');}catch{setNote('Device storage is blocked.');}};
  return <section className="ui-panel dv-tools">

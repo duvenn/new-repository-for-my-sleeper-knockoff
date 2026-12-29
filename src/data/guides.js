@@ -15,9 +15,11 @@ export const GUIDES={
   {tab:'moves',at:'.fr-tabs button:nth-child(3)',title:'Make a move',text:'Trades, free agents and picks. Ask a team what they’d give you and see.'},
   {tab:'league',at:'.fr-tabs button:nth-child(4)',title:'The league',text:'Standings, leaders, the Courtside Cup and your banners.'},
  ]},
- myteam:{name:'HardwoodVault',tips:['Real teammates in the same five make each other better.','Playing with a card levels it up, and it keeps the level forever.','Tonight’s three jobs are the easiest free pack you’ll get.'],steps:[
+ myteam:{name:'HardwoodVault',tips:['Real teammates in the same five make each other better.','The words after your shot tell you how open you were and if you were early or late.','Close to the basket with a big man? Hold Post up and back him down.','Playing with a card levels it up, and it keeps the level forever.','Tonight’s three jobs are the easiest free pack you’ll get.'],steps:[
   {tab:'home',at:'.vh-stage',title:'This is your five',text:'Tap anyone to open his card. Drag to look around. The ring is his card’s color.'},
   {tab:'home',at:'.vh-copy .vh-round',title:'Dress them',text:'Any team’s uniform, throwbacks too. They wear it in games.'},
+  {tab:'home',at:'[data-guide=season]',title:'The season',text:'Every game moves you up it. Forty levels, each one pays, and it starts over every six weeks.'},
+  {tab:'home',at:'[data-guide=park]',title:'The Park',text:'Walk around as your best card. Step on a court to run with whoever’s there and keep the streak alive.'},
   {tab:'home',at:'.vd',title:'Three jobs a night',text:'They change every day. All three gets you a pack.'},
   {tab:'packs',at:'.sh-lead',title:'Open packs',text:'Free ones wait at the top. Tap any pack to see the best cards in it and the real odds.'},
   {tab:'lineup',at:'.vl-floor',title:'Build your five',text:'Tap a spot to swap somebody. Gold lines mean they were really teammates, and that helps both.'},
@@ -26,8 +28,8 @@ export const GUIDES={
   {tab:'play',at:'.vp-learn',title:'Never played?',text:'Start here. It’s a quick practice on the real court, and it comes with a free pack.'},
  ]},
  mycareer:{name:'Road to the Ring',tips:['Energy comes back a little after each game. Spend it on what your build needs.','Badges come from doing the thing, not from points.','Your coach watches your grade. Good shots and passes raise it more than points do.'],steps:[
-  {tab:'home',at:'.rr-hero',title:'This is you',text:'Drag to turn him around. You can put your own face on him in the locker.'},
-  {tab:'home',at:'.rr-next',title:'Your next game',text:'Play the moments that matter, play the whole game, or sim it.'},
+  {tab:'home',at:'.rr-hero',title:'This is you',text:'Drag to turn him around. Scan your face, change his hair and pick his moves in the locker.'},
+  {tab:'home',at:'.rr-next',title:'Your next game',text:'Big minutes is the end of every quarter. You can also play the whole game, or sim it.'},
   {tab:'home',at:'.rr-week',title:'Between games',text:'Get shots up, lift, rest, or go make a name for yourself. Each one uses energy.'},
   {tab:'skills',at:'.ui-tabs button:nth-child(2)',title:'Get better',text:'Spend the points you earn. Your build decides how far each one can go.'},
   {tab:'badges',at:'.ui-tabs button:nth-child(3)',title:'Badges',text:'You earn these by playing. Each one changes how you play.'},

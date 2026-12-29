@@ -18,10 +18,15 @@ test('old wager slips and credits survive the change',()=>{
  const old=W.loadWager({credits:640,slips:[{id:'x',status:'won',stake:50,payout:80},{id:'y',status:'open',stake:60}]}),now=W.settleWager(old,[]);
  assert.equal(now.credits,700);assert.equal(now.slips[0].status,'won');assert.equal(now.slips[1].status,'refunded');assert.equal(W.loadWager(null).credits,1000);
 });
-test('a whole Road game played live keeps score, saves between moments and finishes',()=>{
+test('a whole Road game played live keeps score, saves between quarters and finishes',()=>{
  const pool=Array.from({length:60},(_,i)=>({id:'p'+i,name:'Player '+i,team:'BOS',position:['PG','SG','SF','PF','C'][i%5],overall:62+i%12,stats:{}}));
  const save=R.startCareer({name:'Kev Duvenn',position:'SF'});
  let game=R.createGame(save);const fives=R.fivesFor(save,game,pool);assert.equal(fives.you.length,5);assert.equal(fives.cpu.length,5);assert.equal(fives.you[fives.me].player.name,'Kev Duvenn');assert.equal(new Set([...fives.you,...fives.cpu].map(c=>c.id)).size,10);
- while(!game.over){const moment=game.moments[game.at],court=simCourt(createCourt({...fives,target:999,first:moment.kind==='offense'?'you':'cpu',lock:fives.me,moment:true,sharp:.5}));const out=R.momentOutcome(court,fives.me,moment);assert.ok(out.text&&!/undefined|NaN/.test(out.text));const next=R.playCourtMoment(save,JSON.parse(JSON.stringify(game)),out);assert.ok(next.at===game.at+1);assert.ok(next.you>=game.you&&next.them>=game.them);game=next;}
- assert.notEqual(game.you,game.them);assert.equal(typeof game.won,'boolean');
+ let quarter=0;while(!game.over){
+  const open=R.openStretch(save,game),q=R.stretchOf(open);assert.equal(q,++quarter);assert.ok(open.you>game.you&&open.them>game.them,'the rest of the quarter was played');assert.equal(R.openStretch(save,open),open,'and only once');
+  const court=createCourt({you:fives.you,cpu:fives.cpu,lock:fives.me,full:true,sharp:.5,timed:{quarters:4,length:R.STRETCH.length,q,left:R.STRETCH.left[q-1],stop:q<4?q:0,ot:60}});court.score={you:open.you,cpu:open.them};simCourt(court);
+  assert.equal(court.phase,'over');if(q<4)assert.equal(court.time.q,q,'it stops at the horn');assert.equal(court.P.length,10);
+  const next=R.closeStretch(save,JSON.parse(JSON.stringify(open)),court,fives.me);assert.ok(next.you>=open.you&&next.them>=open.them);assert.ok(next.at>game.at||next.over);assert.equal(next.log.length,quarter);game=next;}
+ assert.equal(quarter,4);assert.notEqual(game.you,game.them);assert.equal(typeof game.won,'boolean');assert.ok(!/NaN|undefined/.test(JSON.stringify(game)));
+ const half=R.openStretch(save,R.createGame(save)),rest=R.simRest(save,half);assert.ok(rest.over&&rest.you>half.you,'you can walk away in the middle');
 });

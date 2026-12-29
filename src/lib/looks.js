@@ -3,7 +3,8 @@
 import {faceUrl} from './faces.js';
 import {TEAM_COLORS} from './teamColors.js';
 import {cleanName,teamName} from './cardLibrary.js';
-const {min,max,abs,round}=Math;
+import {beardAmount,layOut,paintFace,scanCutout} from './faceScan.js';
+const {abs}=Math;
 const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const NEUTRAL={skin:'#a47350',hair:'#231a16'};
 export const rgb=color=>{const text=String(color),hex=text.match(/^#([0-9a-f]{6})/i);if(hex){const n=parseInt(hex[1],16);return [n>>16&255,n>>8&255,n&255];}const n=text.match(/[\d.]+/g);return n?n.slice(0,3).map(Number):[128,128,128];};
@@ -23,7 +24,7 @@ const surname=name=>{const parts=String(name||'').replace(/\s+(Jr\.?|Sr\.?|II|II
 function paintShirt(p,kit,k){
  const c=sheet(256*k,160*k),g=c.getContext('2d');g.scale(k,k);g.textAlign='center';g.textBaseline='middle';g.fillStyle=kit.ink;g.strokeStyle=kit.edge;g.lineJoin='round';
  const put=(text,x,y,size,width)=>{g.font='800 '+size+'px "Barlow Condensed","Arial Narrow",sans-serif';if(kit.edge){g.lineWidth=size*.13;g.strokeText(text,x,y,width);}g.fillText(text,x,y,width);},n=numberOf(p),last=surname(p.name),word=String(kit.word||p.team||'').toUpperCase();
- if(n!==null){put(word,64,38,word.length>6?22:27,82);put(n,64,82,66,80);put(last,192,30,last.length>8?18:22,92);put(n,192,82,80,92);}else{put(word,64,58,word.length>5?30:40,88);put(last,192,54,last.length>8?24:32,98);}
+ if(n!==null){put(word,64,44,word.length>6?21:25,80);put(n,64,88,62,80);put(last,192,30,last.length>8?18:22,92);put(n,192,82,80,92);}else{put(word,64,62,word.length>5?28:36,84);put(last,192,54,last.length>8?24:32,98);}
  return c;
 }
 // Two teams that can always be told apart: if the colors are close, the visitors wear white.
@@ -37,54 +38,38 @@ export function kitsFor(home,away){
 const TALL={PG:.925,G:.94,SG:.955,SF:1,F:1.01,PF:1.035,C:1.075},KNOWN={victorwembanyama:1.13,yaoming:1.15,shaquilleoneal:1.09,manutebol:1.17,muggsybogues:.8,spudwebb:.84,earlboykins:.82,alleniverson:.9,isaiahthomas:.86,boban:1.13,bobanmarjanovic:1.13,magicjohnson:1.02,lukadoncic:1,lebronjames:1.02,kevindurant:1.06,giannisantetokounmpo:1.055,kristapsporzingis:1.1,rudygobert:1.09,shawnbradley:1.16,markeaton:1.13,wiltchamberlain:1.09,kareemabduljabbar:1.1,chriskaman:1.06,nateRobinson:.85,natrobinson:.85,natearchibald:.9,chrispaul:.9},WIDE={shaquilleoneal:.055,zionwilliamson:.045,charlesbarkley:.05,lebronjames:.025,karlmalone:.03,nikolajokic:.04,joelembiid:.03,wiltchamberlain:.02,dwighthoward:.03,lukadoncic:.025,glendavis:.06};
 export const sizeOf=p=>KNOWN[cleanName(p?.name)]||TALL[p?.position]||1;
 export const bulkOf=p=>WIDE[cleanName(p?.name)]??({C:.02,PF:.012}[p?.position]||0);
+// How people wore their hair and what they wore with it, where it's part of how everybody remembers them. The photo decides
+// for everyone else. cut is a number from CUTS, up and out are how far it stands off the head, in feet.
+export const CUTS=[['bald','Bald',[0,0,0,.6]],['buzz','Buzz',[.018,.014,1,.6]],['short','Short',[.05,.02,2,.6]],['fade','Fade',[.075,.012,2,.56]],['waves','Waves',[.03,.022,5,.6]],['hightop','High top',[.24,.03,3,.58]],['curls','Curls',[.12,.05,2,.55]],['afro','Afro',[.23,.21,4,.58]],['rows','Cornrows',[.034,.03,6,.62]],['locs','Locs',[.07,.05,7,.6]],['long','Long',[.075,.06,8,.62]]];
+export const cutOf=id=>(CUTS.find(([key])=>key===id)||CUTS[2])[2];
+const HAIR={alleniverson:'rows',kawhileonard:'rows',latrellsprewell:'rows',jamorant:'locs',kennethfaried:'locs',buddyhield:'short',benwallace:'afro',juliuserving:'afro',artisgilmore:'afro',dariusmiles:'rows',robinlopez:'long',stevenadams:'long',andersonvarejao:'afro',joakimnoah:'long',kellyoubre:'long',billwalton:'long',petemaravich:'long',michaeljordan:'bald',shaquilleoneal:'bald',kareemabduljabbar:'short',gilbertarenas:'short',richardhamilton:'rows',carmeloanthony:'short'};
+const BAND=new Set(['alleniverson','carmeloanthony','jasonterry','rajonrondo','wiltchamberlain','rasheedwallace','benwallace','richardjefferson','jimmybutler','quentinrichardson','cliffordrobinson','paulmillsap','kellyoubre']),SLEEVED=new Set(['alleniverson','rayallen','dwyanewade','carmeloanthony','jamesharden','joelembiid','kobebryant','paulgeorge','lebronjames','russellwestbrook','tracymcgrady','jimmybutler']),KNEES=new Set(['dwyanewade','kobebryant','anthonydavis','joelembiid','jamorant','lamarcusaldridge']);
 // ---- faces ----
-// Finds the head in a cut-out photo: it widens to the ears, narrows at the neck, and then the shoulders open up.
-export function headBox(alpha,w,h){
- const solid=(x,y)=>alpha[y*w+x]>110;if(solid(2,2)&&solid(w-3,2))return {x:w*.35,y:h*.06,w:w*.3,h:h*.62,solid:true};
- const rows=[];for(let y=0;y<h;y++){let a=-1,b=-1;for(let x=0;x<w;x++)if(solid(x,y)){if(a<0)a=x;b=x;}rows.push(a<0?null:[a,b]);}
- const wide=y=>rows[y]?rows[y][1]-rows[y][0]+1:0;let top=0;while(top<h&&wide(top)<w*.05)top++;if(top>h*.5)return null;
- let ears=0,at=top,end=h-1;for(let y=top;y<h;y++){const n=wide(y);if(y>top+h*.24&&n>ears*1.45){end=y;break;}if(n>ears&&y<top+h*.5){ears=n;at=y;}}
- let neck=min(h-1,end);for(let y=at;y<end;y++)if(wide(y)<wide(neck)||neck===end)neck=y;
- const tall=min(neck-top,ears*1.44);if(ears<w*.12||ears>w*.6||tall<h*.2)return null;
- let mid=0,n=0;for(let y=round(top+tall*.25);y<top+tall*.75;y++)if(rows[y]){mid+=(rows[y][0]+rows[y][1])/2;n++;}mid/=n||1;return {x:mid-ears*.53,y:top-1,w:ears*1.06,h:tall+2,solid:false};
-}
-function readFace(img){
- const w=208,h=152,small=sheet(w,h),g=small.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);const d=g.getImageData(0,0,w,h).data,alpha=new Uint8Array(w*h);for(let i=0;i<alpha.length;i++)alpha[i]=d[i*4+3];
- const box=headBox(alpha,w,h);if(!box)return null;
- const mean=(x0,x1,y0,y1,least=0)=>{let r=0,gg=0,b=0,n=0;for(let y=round(box.y+box.h*y0);y<box.y+box.h*y1;y++)for(let x=round(box.x+box.w*x0);x<box.x+box.w*x1;x++){const i=(y*w+x)*4;if(d[i+3]<200)continue;const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(l<least)continue;r+=d[i];gg+=d[i+1];b+=d[i+2];n++;}return n>4?'rgb('+[r,gg,b].map(v=>round(v/n)).join(',')+')':null;};
- const skin=mean(.24,.76,.5,.68,46)||NEUTRAL.skin,hair=mean(.34,.66,.03,.1)||NEUTRAL.hair,face=sheet(128,160),f=face.getContext('2d'),kx=img.naturalWidth/w,ky=img.naturalHeight/h;
- f.drawImage(img,box.x*kx,box.y*ky,box.w*kx,box.h*ky,0,0,128,160);
- // Fade the edges, so the photo melts into the head instead of ending in a line.
- f.globalCompositeOperation='destination-in';f.save();f.translate(64,80);f.scale(64,80);const fade=f.createRadialGradient(0,0,.66,0,0,1);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');f.fillStyle=fade;f.fillRect(-1,-1,2,2);f.restore();
- return {face,skin,hair};
-}
 const faces=new Map();
-// The same photo everywhere in the app, asked for in a way that lets the 3D court use it.
+// The same photo everywhere in the app, asked for in a way that lets the 3D court scan it.
 export function loadFace(url){
  if(!url)return Promise.resolve(null);if(faces.has(url))return faces.get(url);
  const small=faceUrl(url,350),through=String(url).replace('https://a.espncdn.com/','/face/espn/').replace('https://cdn.nba.com/','/face/nba/'),tries=[small+(small.includes('?')?'&':'?')+'c=1',...(through.startsWith('/')?[through]:[])];
- const load=src=>new Promise(done=>{const img=new Image();img.crossOrigin='anonymous';img.decoding='async';img.onload=()=>{try{done(readFace(img));}catch{done(null);}};img.onerror=()=>done(null);img.src=src;});
+ const load=src=>new Promise(done=>{const img=new Image();img.crossOrigin='anonymous';img.decoding='async';img.onload=()=>{try{done(scanCutout(img));}catch{done(null);}};img.onerror=()=>done(null);img.src=src;});
  const job=(async()=>{for(const src of tries){const found=await load(src);if(found)return found;}return null;})();faces.set(url,job);return job;
 }
-// ---- a player you made ----
-// The edges of a face melt into the head, so it never looks like a sticker.
-const melt=(f,w=128,h=160)=>{f.globalCompositeOperation='destination-in';f.save();f.translate(w/2,h/2);f.scale(w/2,h/2);const fade=f.createRadialGradient(0,0,.62,0,0,.98);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');f.fillStyle=fade;f.fillRect(-1,-1,2,2);f.restore();f.globalCompositeOperation='source-over';};
-// His own photo, already cropped to a face (see FaceSheet.jsx).
-const ownFace=src=>new Promise(done=>{const img=new Image();img.onload=()=>{const c=sheet(128,160),f=c.getContext('2d');f.drawImage(img,0,0,128,160);melt(f);done(c);};img.onerror=()=>done(null);img.src=src;});
-const shade=(color,k)=>'rgb('+rgb(color).map(v=>round(max(0,min(255,v*k)))).join(',')+')';
-// Without a photo: just light and shadow where eyes, nose and mouth sit, the way a statue reads as a face.
-function softFace(skin,hair){
- const c=sheet(128,160),f=c.getContext('2d'),dark=shade(skin,.5),deep=shade(skin,.32),lit=shade(skin,1.16),blob=(x,y,rx,ry,color,a)=>{f.save();f.translate(x,y);f.scale(rx,ry);const g=f.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,color);g.addColorStop(1,'#0000');f.globalAlpha=a;f.fillStyle=g;f.fillRect(-1,-1,2,2);f.restore();};
- f.fillStyle=skin;f.fillRect(0,0,128,160);blob(64,30,58,26,hair,.95);blob(64,12,70,24,hair,1);blob(64,60,40,16,lit,.4);
- for(const s of [-1,1]){blob(64+s*22,76,17,10,dark,.75);blob(64+s*22,77,8,5,deep,.95);blob(64+s*23,64,16,4.4,hair,.85);blob(64+s*30,100,15,12,lit,.28);}
- blob(64,92,7,20,lit,.42);blob(64,106,13,5,dark,.55);blob(64,124,18,4.2,deep,.72);blob(64,130,13,4,lit,.3);blob(64,150,34,9,dark,.35);melt(f);return c;
-}
+// Your own scan (see FaceScan.jsx): the picture, where its features are, and nothing else. Old ones were a plain crop of a
+// face inside an oval, so their features are where the oval put them.
+const ownFace=scan=>new Promise(done=>{const old=typeof scan==='string',src=old?scan:scan.src,img=new Image();img.onload=()=>{try{const w=img.naturalWidth,h=img.naturalHeight,f=old?{cx:w*.5,half:w*.4,eye:h*.44,nose:h*.635,mouth:h*.735,chin:h*.925,top:h*.05,jaw:1}:{...scan.points,jaw:scan.points.jaw||1};done({face:layOut(img,f,{oval:true}),shape:old?null:scan.shape});}catch{done(null);}};img.onerror=()=>done(null);img.src=src;});
+let noShirt=null;const blankShirt=()=>noShirt??=sheet(4,4);
 const hash=text=>{let h=7;for(const c of String(text))h=(h*31+c.charCodeAt(0))>>>0;return h;};
 // Everything the 3D court needs to draw one player. `ready` runs again when his face arrives.
 export function dress(card,kit,{light=false}={},ready){
- const p=card.player||{},n=hash(p.id||p.name),out={main:kit.main,trim:kit.trim,shorts:kit.shorts,skin:NEUTRAL.skin,hair:NEUTRAL.hair,shoe:n%3?bright(kit.main)>170?kit.trim:'#f4f2ee':kit.main,sock:n%4?'#f4f2ee':'#17151c',sleeve:n%5===0?kit.trim:null,shirt:paintShirt(p,kit,light?1:2),face:null,size:sizeOf(p),bulk:bulkOf(p)};
- const own=card.look;if(own){if(own.skin)out.skin=own.skin;if(own.hair)out.hair=own.hair;out.sleeve=own.sleeve?kit.trim:null;if(own.shoe)out.shoe=own.shoe;const face=own.face?ownFace(own.face):Promise.resolve(softFace(out.skin,out.hair));face.then(found=>{if(found){out.face=found;ready?.(out);}});return out;}
- loadFace(card.photo||p.headshotUrl).then(found=>{if(found){Object.assign(out,found);ready?.(out);}});return out;
+ const p=card.player||{},key=cleanName(p.name||''),n=hash(p.id||p.name),known=HAIR[key],out={main:kit.main,trim:kit.trim,shorts:kit.shorts,skin:NEUTRAL.skin,hair:NEUTRAL.hair,shoe:n%3?bright(kit.main)>170?kit.trim:'#f4f2ee':kit.main,sock:n%4?'#f4f2ee':'#17151c',sleeve:SLEEVED.has(key)||!p.name&&n%5===0?kit.trim==='#ffffff'?'#f4f2ee':kit.trim:null,band:BAND.has(key)?'#f4f2ee':null,knee:KNEES.has(key)?'#17151c':null,wrist:n%4===1?kit.trim:null,shirt:paintShirt(p,kit,light?1:2),face:null,size:sizeOf(p),bulk:bulkOf(p),shape:[1,1,1,1],mane:known?cutOf(known):cutOf('short'),beard:0,kitStyle:hash(kit.main+kit.trim)%3};
+ const own=card.look;
+ if(own){
+  Object.assign(out,{skin:own.skin||out.skin,hair:own.hair||out.hair,sleeve:own.sleeve?kit.trim==='#ffffff'?'#f4f2ee':kit.trim:null,band:own.band?bright(kit.main)>150?kit.trim:'#f4f2ee':null,knee:own.knee?'#17151c':null,wrist:own.wrist?kit.trim:null,mane:cutOf(own.cut||'short'),beard:beardAmount(own.beard),shape:own.shape||out.shape});if(own.shoe)out.shoe=own.shoe;if(own.sock)out.sock=own.sock;if(own.tall)out.size=own.tall;if(own.wide!==undefined)out.bulk=own.wide;
+  // Dressed for something other than a game: {kind: 'suit' or 'street', top, bottom, shirt, tie}.
+  if(own.outfit){const o=own.outfit;Object.assign(out,{outfit:o.kind==='suit'?1:2,main:o.top,shorts:o.bottom,trim:o.shirt||'#f4f2ee',tie:o.kind==='suit'?o.tie||'#7a1522':null,sleeve:o.top,wrist:o.shirt||o.top,shirt:blankShirt()});}
+  out.face=paintFace({skin:out.skin,hair:out.hair,eye:own.eye,beard:own.beard||0,brows:own.brows??1,seed:n%97+1});if(own.face)ownFace(own.face).then(found=>{if(found){out.face=found.face;if(found.shape)out.shape=found.shape;ready?.(out);}});return out;
+ }
+ const photo=card.photo||p.headshotUrl;if(!photo)out.face=paintFace({skin:out.skin,hair:out.hair,seed:n%97+1,beard:n%4});
+ loadFace(photo).then(found=>{if(found){const {face,skin,hair,shape,mane,beard}=found;Object.assign(out,{face,skin,hair,shape,beard,mane:known?cutOf(known):mane});}else if(!out.face)out.face=paintFace({skin:out.skin,hair:out.hair,seed:n%97+1});ready?.(out);});return out;
 }
 // Fonts can arrive after the first jersey was painted.
 export const fontsReady=()=>document.fonts?.load?.('800 40px "Barlow Condensed"').catch(()=>{})||Promise.resolve();

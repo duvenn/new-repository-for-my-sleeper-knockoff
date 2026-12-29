@@ -48,11 +48,24 @@ export function sfx(name,delay=0,gain=1){
 export function crowdBed(){
  if(!soundPrefs().on||!unlockSound())return()=>{};stopCrowd();const g=ctx.createGain();let b=null,gone=false;g.gain.value=0;g.connect(out);loadSounds(['bounce','squeak','swish','rim','pass','catch','dunk','block','steal','cheer','groan','buzzer','whistle','perfect']);
  fetchSound('crowd').then(buffer=>{if(!buffer||gone)return;b=ctx.createBufferSource();b.buffer=buffer;b.loop=true;b.loopStart=.3;b.loopEnd=6.3;b.connect(g);b.start(0,.3);g.gain.linearRampToValueAtTime(.09,ctx.currentTime+1.6);});
- const mine=crowd={lift(level=1){if(!b)return;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(.09+.17*level,now,.18);g.gain.setTargetAtTime(.09,now+1.1,1);},stop(){gone=true;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.25);try{b?.stop(now+1.6);}catch{}}};
+ const mine=crowd={lift(level=1){if(!b)return;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(.09+.17*level,now,.18);g.gain.setTargetAtTime(.09,now+1.1,1);},duck(seconds){if(!b)return;const now=ctx.currentTime;g.gain.setTargetAtTime(.05,now,.12);g.gain.setTargetAtTime(.09,now+seconds,.4);},stop(){gone=true;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.25);try{b?.stop(now+1.6);}catch{}}};
  return()=>{if(crowd===mine)stopCrowd();else mine.stop();};
 }
 export const crowdLift=level=>{try{crowd?.lift(level);}catch{}};
 function stopCrowd(){try{crowd?.stop();}catch{}crowd=null;}
+
+// ---- voices ----
+// Commentary clips play one after another on their own channel, and the crowd steps back while somebody talks.
+let voice=null,talking=[];const spokenClips=new Map();
+export const clipReady=url=>Boolean(spokenClips.get(url)?.buffer);
+function fetchClip(url){let row=spokenClips.get(url);if(row)return row;row={buffer:null};spokenClips.set(url,row);if(spokenClips.size>260)spokenClips.delete(spokenClips.keys().next().value);fetch(url).then(answer=>answer.ok?answer.arrayBuffer():Promise.reject(new Error(String(answer.status)))).then(data=>new Promise((done,fail)=>{const p=ctx.decodeAudioData(data,done,fail);p?.catch?.(()=>{});})).then(buffer=>{row.buffer=buffer;}).catch(()=>{window.setTimeout(()=>spokenClips.delete(url),15000);});return row;}
+// Returns how long it will take in seconds. With only:'load' it just gets them ready for next time.
+export function playClips(urls,{gain=1,only=null}={}){
+ if(!soundPrefs().on||!unlockSound())return 0;const rows=urls.map(fetchClip);if(only==='load'||rows.some(row=>!row.buffer))return 0;
+ try{stopClips();if(!voice){voice=ctx.createGain();voice.connect(out);}voice.gain.cancelScheduledValues(ctx.currentTime);voice.gain.value=1.25*gain;let at=ctx.currentTime+.03;const from=at;for(const {buffer} of rows){const b=ctx.createBufferSource();b.buffer=buffer;b.connect(voice);b.start(at);talking.push(b);at+=Math.max(.1,buffer.duration-.09);}return at-from+.09;}catch{return 0;}
+}
+export function stopClips(){for(const b of talking.splice(0))try{b.stop();}catch{/* already done */}}
+export function crowdDuck(seconds){try{crowd?.duck?.(seconds);}catch{/* no crowd */}}
 
 // The openings. `slam` is when the title lands and `beats` are the hits on the way there, both straight from the film
 // (see openings.js), so the picture and the sound can't drift apart.

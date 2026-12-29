@@ -1,7 +1,8 @@
 // Road to the Ring: one player's career. Pure functions; each returns a new save.
 import {MYCAREER_HEIGHTS,MYCAREER_SKILL_GROUPS,getMyCareerOverall} from './mycareerBuild.js';
 import {NBA_TEAMS,EAST_TEAMS,WEST_TEAMS,teamInfo} from './mynba.js';
-import {afterGame,answerMail,cleanLife,crewLevel,goalsFor,matchupFor} from './roadLife.js';
+import {afterGame,answerMail,applyDoes,cleanLife,crewLevel,goalsFor,matchupFor} from './roadLife.js';
+import {HAIRS,SKINS,cleanStyle} from './playerLook.js';
 
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 export const SKILLS=MYCAREER_SKILL_GROUPS.flatMap(group=>group.skills.map(skill=>({...skill,group:group.id})));
@@ -32,12 +33,13 @@ const HEIGHTS={PG:['5\'10"','6\'8"'],SG:['6\'2"','6\'9"'],SF:['6\'4"','6\'10"'],
 const inches=text=>{const m=String(text).match(/(\d)'(\d+)/);return m?Number(m[1])*12+Number(m[2]):77;};
 export const heightsFor=position=>{const [a,b]=HEIGHTS[position]||HEIGHTS.SF;return MYCAREER_HEIGHTS.filter(h=>inches(h)>=inches(a)&&inches(h)<=inches(b));};
 // How he looks. Skin and hair are colors, and the sleeve is optional.
-export const SKINS=['#f0c8a6','#dca77d','#c68a5e','#a86f48','#8a5636','#6a3f27','#4d2c1c'],HAIRS=['#17110e','#3a2417','#6b4528','#b98a4a','#d9c7a3','#8d2f1c','#6d6d74'];
+export {SKINS,HAIRS};
 const LOOK={skin:'#a86f48',hair:'#17110e',sleeve:false},hexOr=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(String(value))?String(value).toLowerCase():fallback;
+const feet=text=>{const m=String(text).match(/(\d)'(\d+)/);return m?Number(m[1])*12+Number(m[2]):78;};
 export function defaultBuild(position='PG'){const [height,weight]=USUAL[position];return {name:'',number:1,position,height,weight,reach:3,style:stylesFor(position)[0].name,hand:'Right',...LOOK};}
 export function normalizeBuild(raw){
  const position=USUAL[raw?.position]?raw.position:'PG',base=defaultBuild(position),heights=heightsFor(position),styles=stylesFor(position);
- return {...base,name:String(raw?.name||'').slice(0,24),number:clamp(Math.round(Number(raw?.number)||0),0,99),height:heights.includes(raw?.height)?raw.height:base.height,weight:clamp(Math.round(Number(raw?.weight)||base.weight),160,300),reach:clamp(Math.round(Number(raw?.reach??3)),0,7),style:styles.some(item=>item.name===raw?.style)?raw.style:base.style,hand:raw?.hand==='Left'?'Left':'Right',skin:hexOr(raw?.skin,LOOK.skin),hair:hexOr(raw?.hair,LOOK.hair),sleeve:Boolean(raw?.sleeve)};
+ return {...base,name:String(raw?.name||'').slice(0,24),number:clamp(Math.round(Number(raw?.number)||0),0,99),height:heights.includes(raw?.height)?raw.height:base.height,weight:clamp(Math.round(Number(raw?.weight)||base.weight),160,300),reach:clamp(Math.round(Number(raw?.reach??3)),0,7),style:styles.some(item=>item.name===raw?.style)?raw.style:base.style,hand:raw?.hand==='Left'?'Left':'Right',skin:hexOr(raw?.skin,LOOK.skin),hair:hexOr(raw?.hair,LOOK.hair),sleeve:Boolean(raw?.sleeve),style2:cleanStyle(raw?.style2)};
 }
 export function capsFor(raw){
  const build=normalizeBuild(raw),item=STYLES.find(row=>row.name===build.style),[height,weight]=USUAL[build.position],tall=inches(build.height)-inches(height),heavy=(build.weight-weight)/12,long=build.reach-3;
@@ -134,7 +136,7 @@ const mean=(a,...ids)=>ids.reduce((sum,id)=>sum+a[id],0)/ids.length;
 export function courtSkills(a){return {finish:mean(a,'drivingLayup','drivingDunk','closeShot'),mid:a.midRange,three:a.threePoint,handle:mean(a,'ballHandle','ballHandle','speedWithBall'),pass:a.passAccuracy,steal:a.steal,block:a.block,rebound:mean(a,'strength','strength','block'),defense:mean(a,'perimeterDefense','perimeterDefense','agility'),speed:mean(a,'speed','agility')};}
 const asCard=(player,ovr)=>({id:String(player.id),player,ovr:ovr??player.overall,photo:player.headshotUrl});
 // What he wears and looks like, for the 3D side. Your own photo stays on this device and is added there.
-export const lookOf=save=>({skin:save.build.skin,hair:save.build.hair,sleeve:save.build.sleeve,shoe:save.shoe||null});
+export const lookOf=save=>({...save.build.style2,skin:save.build.skin,hair:save.build.hair,sleeve:save.build.sleeve,shoe:save.shoe||null,hand:save.build.hand==='Left'?'left':'right',tall:feet(save.build.height)/80,wide:clamp((save.build.weight-(feet(save.build.height)*6.2-262))*.0011,-.03,.07)});
 // Real rosters: your teammates and the other five are the players on those teams right now.
 export function fivesFor(save,game,pool){
  const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:courtSkills(save.attributes),photo:null,look:lookOf(save),player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
@@ -143,17 +145,19 @@ export function fivesFor(save,game,pool){
  const you=mates.map(p=>asCard(p));you.splice(big?4:0,0,me);
  return {you,cpu:five(game.opponent,false,you.map(c=>c.id)).map(p=>asCard(p)),me:big?4:0};
 }
-// What one possession was worth to you, read from what happened on the floor.
-export function momentOutcome(court,me,moment){
- const row=court.stats[me],mine=court.events.filter(e=>e.p===me&&e.kind==='make'),name=id=>court.P[id].card.player.name,make=court.events.find(e=>e.kind==='make'),us=court.score.you,them=court.score.cpu,good=moment.kind==='offense'?us>0:them===0;
- const text=mine[0]?mine[0].shot==='dunk'?'You throw it down.':mine[0].pts>=3?'You drill the three.':'You score.':row.ast?'Your pass, '+name(make.p)+' scores.':row.blk?'You block it.':row.stl?'You steal it.':make&&make.p<court.n?name(make.p)+' scores.':make?name(make.p)+' scores on you guys.':row.reb?'You grab the board.':row.tov?'Turnover.':good?'Stop. Good defense.':'Empty trip.';
- return {good,text,us,them,line:{pts:row.pts,made:row.made,shots:row.shots,threes:row.threes,reb:row.reb,ast:row.ast,stl:row.stl,blk:row.blk,rim:mine.filter(e=>e.zone==='rim').length,mids:mine.filter(e=>e.zone==='mid').length}};
+// ---- the stretches you play ---------------------------------------------------------------------------------
+// The end of every quarter, five on five with the clock running, both ends of the floor. Everything between them is
+// played for you. The last one goes until somebody wins.
+export const STRETCHES=4,STRETCH={length:180,left:[60,60,60,90]};
+export const stretchOf=game=>Math.min(STRETCHES,1+Math.floor(game.at/game.moments.length*STRETCHES+1e-6));
+// Plays the part of the quarter you're not in and leaves the game where you check in. Only once per quarter.
+export function openStretch(save,game,random=Math.random){
+ const q=stretchOf(game);if(game.over||game.open===q)return game;const base=q===4?16:19,tilt=(game.mine-game.strength)*.12,roll=()=>(random()+random()-1)*6;return {...game,open:q,you:game.you+Math.max(9,Math.round(base+tilt+roll())),them:game.them+Math.max(9,Math.round(base-tilt+roll()))};
 }
-export function playCourtMoment(save,game,out,random=Math.random){
- if(game.over)return game;
- const moment=game.moments[game.at],line={...game.line},[a,b]=flow(game,random),you=game.you+a+out.us,them=game.them+b+out.them;
- for(const [key,value] of Object.entries(out.line))line[key]=(line[key]||0)+value;if(moment.quarter===4)line.clutch+=out.line.made;if(out.good)line.good++;
- const at=game.at+1,next={...game,you,them,line,at,log:[...game.log,{at:game.at,quarter:moment.quarter,kind:moment.kind,good:out.good,text:out.text,you,them}]};
+const lineFrom=(court,me)=>{const row=court.stats[me],mine=court.events.filter(e=>e.kind==='make'&&e.p===me);return {pts:row.pts,made:row.made,shots:row.shots,threes:row.threes||0,reb:row.reb,ast:row.ast,stl:row.stl,blk:row.blk,rim:mine.filter(e=>e.zone==='rim').length,mids:mine.filter(e=>e.zone==='mid').length};};
+export function closeStretch(save,game,court,me,random=Math.random){
+ if(game.over)return game;const q=stretchOf(game),got=lineFrom(court,me),line={...game.line},you=court.score.you,them=court.score.cpu;for(const [key,value] of Object.entries(got))line[key]=(line[key]||0)+value;if(q===4)line.clutch+=got.made;const good=got.made+got.ast+got.stl+got.blk+(you-game.you>=them-game.them?1:0);line.good=Math.min(game.moments.length,line.good+good);
+ const at=q>=STRETCHES?game.moments.length:Math.ceil(game.moments.length*q/STRETCHES),him=game.foe&&court.P.find(p=>p.side==='cpu'&&String(p.card.id)===game.foe.id),next={...game,you,them,line,at,log:[...game.log,{quarter:q,you:you-game.you,them:them-game.them,line:got,...(him?{foe:court.stats[him.id].pts}:{})}]};
  return at>=game.moments.length?finishGame(save,next,random):next;
 }
 // A full game you really played. Quarters are three minutes, so everything you did counts double toward your season.
@@ -163,7 +167,10 @@ export function playedGame(save,game,court,me){
  const you=court.score.you,them=court.score.cpu,won=you>them,him=game.foe&&court.P.find(p=>p.side==='cpu'&&String(p.card.id)===game.foe.id);return {...game,...(him?{foe:{...game.foe,pts:court.stats[him.id].pts*FULL_GAME.times}}:{}),you,them,line,real,over:true,full:true,won,at:game.moments.length,grade:gradeOf(line,game.moments.length,won)};
 }
 const autoChoice=(save,game)=>{const ids=Object.keys(game.moments[game.at].kind==='offense'?PLAYS:STOPS),value=id=>momentChance(save,game,id)*(PLAYS[id]?.points||2);return ids.reduce((a,b)=>value(b)>value(a)?b:a);};
-export function simRest(save,game,random=Math.random){let next=game;while(!next.over)next=playMoment(save,next,{choice:autoChoice(save,next),timing:'ok'},random);return next;}
+export function simRest(save,game,random=Math.random){let next=game;
+ // You already checked in this quarter, so most of its points are on the board.
+ if(!game.over&&game.open===stretchOf(game))next={...game,at:Math.max(game.at,Math.min(game.moments.length,Math.ceil(game.moments.length*game.open/STRETCHES))-1)};
+ while(!next.over)next=playMoment(save,next,{choice:autoChoice(save,next),timing:'ok'},random);return next;}
 
 // ---- schedule, results and progress --------------------------------------------------------------------
 export function buildSchedule(team,random=Math.random){
@@ -181,6 +188,8 @@ export const xpForLevel=level=>150+level*5;
 function gainXp(save,amount){let {xp,level,points}=save;xp+=Math.round(amount);while(xp>=xpForLevel(level)&&level<99){xp-=xpForLevel(level);level++;points+=6;}return {...save,xp,level,points};}
 // Answers the text that is waiting. Returns the save and what happened.
 export function replyTo(save,index){const out=answerMail(save,index);return {save:out.xp?gainXp(out.save,out.xp):out.save,after:out.after,broke:out.broke};}
+// A cutscene is over: remember it, and do whatever you answered.
+export function sceneDone(save,key,does=null){const next={...(does?applyDoes(save,does):save),scenes:[key,...(save.scenes||[]).filter(id=>id!==key)].slice(0,80),...(key==='press'?{pressAt:save.totals.games}:{})};return does?.xp?gainXp(next,does.xp):next;}
 // Forty-five seconds alone in the gym. Every make is XP, and it costs a little energy whatever happens.
 export const DRILL_ENERGY=8;
 export function finishDrill(save,makes){if(save.didActivity)return save;return gainXp({...save,didActivity:true,drills:(save.drills||0)+1,energy:clamp(save.energy-DRILL_ENERGY,15,100)},Math.round(Math.min(26,makes)*9*(1+[0,.1,.2,.35][crewLevel(save,'trainer')])));}
