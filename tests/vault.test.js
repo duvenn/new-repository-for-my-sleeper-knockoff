@@ -23,10 +23,10 @@ test('auto-pick finds the best legal five and never repeats a player',()=>{
  for(const [slot,id] of Object.entries(lineup))assert.ok(R.fitsPosition([...cards,twin].find(c=>c.id===id).player,slot));
  assert.deepEqual(R.bestLineup([]),{});
 });
-test('auto-sell never takes lineup, locked, foil or Emerald cards',()=>{
+test('auto-sell never takes lineup, locked, foil or Cobalt cards',()=>{
  const cards=[card('a',60,'PG'),card('b',60,'PG'),card('c',75,'SG'),card('d',85,'SF'),{...card('e',72,'C'),series:'clamps'}];
  assert.deepEqual(R.autoSellList(cards,{PG:'a'},['c']).map(c=>c.id),['b']);
- assert.deepEqual(R.autoSellList(cards,{},[],{tiers:['EMERALD','GALAXY']}),[]);
+ assert.deepEqual(R.autoSellList(cards,{},[],{tiers:['COBALT','AURORA']}),[]);
  const twins=[card('t1',60,'PG',{v:'same'}),card('t2',60,'PG',{v:'same'}),card('z',60,'C',{v:'other'})];
  assert.equal(R.autoSellList(twins,{},[],{duplicatesOnly:true}).length,1,'one copy is always kept');
 });

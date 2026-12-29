@@ -1,13 +1,19 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {skipIntro} from '../lib/resume.js';
 import {createPortal} from 'react-dom';
-import {BatteryCharging,Check,ChevronRight,Dumbbell,FastForward,Film,Home,Play,Plus,Shield,Star,Trophy,Users,Zap} from 'lucide-react';
+import {BatteryCharging,Check,ChevronRight,Dumbbell,FastForward,Film,Heart,Home,Play,Plus,Shield,Shirt,Star,Target,Trophy,Users,Zap} from 'lucide-react';
 import Intro from './Intro.jsx';
+import Guide from './Guide.jsx';
 import Overlay from './Overlay.jsx';
 import RoadGame from './RoadGame.jsx';
 import {supabase} from '../lib/supabase.js';
 import Jersey from './Jersey.jsx';
-import {CardPhoto} from './MyTeamCards.jsx';
+import ModeSlot from './ModeSlot.jsx';
+import {LookPicker,MyGuy} from './road/Locker.jsx';
+import RoadLife,{Goals,MailCard} from './road/RoadLife.jsx';
+import RoadDrill from './road/RoadDrill.jsx';
+import {readFace,writeFace} from '../lib/ownFace.js';
+import {cashLabel} from '../lib/roadLife.js';
 import {TEAM_COLORS} from '../lib/teamColors.js';
 import {MODS} from '../lib/court.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
@@ -15,7 +21,8 @@ import {sfx} from '../lib/sound.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
 import {MYCAREER_SKILL_GROUPS,getMyCareerBuildStorageKey} from '../lib/mycareerBuild.js';
 import {useRoadSave} from '../lib/roadSave.js';
-import {ACTIVITIES,BADGES,ROUND_NAMES,SEASON_GAMES,SHOWCASE_GAMES,applyGame,autoSpend,badgeProgress,capsFor,createGame,defaultBuild,doActivity,heightsFor,legacy,nextGame,nextSeason,normalizeBuild,overallOf,retire,runDraft,simGame,startCareer,startingAttributes,stylesFor,upgrade,upgradeCost,xpForLevel} from '../lib/road.js';
+import {inTeam} from '../lib/cast.js';
+import {ACTIVITIES,DRILL_ENERGY,BADGES,ROUND_NAMES,SEASON_GAMES,SHOWCASE_GAMES,applyGame,autoSpend,badgeProgress,capsFor,createGame,defaultBuild,doActivity,heightsFor,legacy,nextGame,nextSeason,normalizeBuild,overallOf,retire,runDraft,simGame,startCareer,startingAttributes,stylesFor,upgrade,upgradeCost,xpForLevel,finishDrill,fivesFor,replyTo} from '../lib/road.js';
 
 const POSITIONS=['PG','SG','SF','PF','C'],REACH=['-3"','-2"','-1"','Average','+1"','+2"','+3"','+4"'];
 const ICONS={train:Dumbbell,rest:BatteryCharging,film:Film,fans:Users};
@@ -26,13 +33,13 @@ const per=(total,games)=>games?(total/games).toFixed(1):'0.0';
 function firstBuild(userId){try{const old=JSON.parse(localStorage.getItem(getMyCareerBuildStorageKey(userId))||'null');if(old)return {...defaultBuild(POSITIONS.includes(old.position)?old.position:'PG'),name:String(old.name||'').slice(0,24),number:Number(old.number)||1};}catch{}return defaultBuild('PG');}
 
 function Creator({userId,onStart,onCancel}){
- const [build,setBuild]=useState(()=>firstBuild(userId)),[step,setStep]=useState(0),[error,setError]=useState('');
+ const [build,setBuild]=useState(()=>firstBuild(userId)),[step,setStep]=useState(0),[error,setError]=useState(''),[face,setFace]=useState(()=>readFace(userId));
  const clean=normalizeBuild(build),caps=useMemo(()=>capsFor(clean),[build]),set=(key,value)=>setBuild(current=>({...current,[key]:value}));
- const pickPosition=position=>setBuild(current=>({...defaultBuild(position),name:current.name,number:current.number,hand:current.hand}));
+ const pickPosition=position=>setBuild(current=>({...defaultBuild(position),name:current.name,number:current.number,hand:current.hand,skin:current.skin,hair:current.hair,sleeve:current.sleeve}));
  const start=()=>{if(!clean.name.trim()){setStep(0);setError('Give your player a name first.');return;}onStart(clean);};
  const next=()=>{if(step===0&&!clean.name.trim()){setError('Give your player a name first.');return;}setError('');setStep(step+1);window.scrollTo({top:0});};
- return <div className="mc-edit rr-create"><aside className="mc-mini rr-mini"><Jersey team={null} number={clean.number} name={clean.name||'Your Player'}/><div><b>{clean.name||'Your player'}</b><small>{clean.position} · {clean.height} · {clean.weight} lbs</small></div><strong>{overallOf(caps,clean.position)}<small>MAX OVR</small></strong></aside>
-  <section className="ui-panel"><ol className="rr-steps">{['Player','Play style','Ceiling'].map((name,i)=><li key={name} className={i===step?'on':i<step?'done':''}><button type="button" onClick={()=>i<step&&setStep(i)} disabled={i>step}>{i<step?<Check size={15}/>:i+1} {name}</button></li>)}</ol>
+ return <div className="mc-edit rr-create"><MyGuy build={clean} team={null} face={face} pose={['hips','crossed','hip','spin'][step]}><div className="rl-tag"><span><b>{clean.name||'Your player'}</b><small>{clean.position}, {clean.height}, {clean.weight} lbs</small></span><strong>{overallOf(caps,clean.position)}<small>max OVR</small></strong></div></MyGuy>
+  <section className="ui-panel"><ol className="rr-steps">{['Player','Look','Style','Ceiling'].map((name,i)=><li key={name} className={i===step?'on':i<step?'done':''}><button type="button" onClick={()=>i<step&&setStep(i)} disabled={i>step}>{i<step?<Check size={15}/>:i+1} {name}</button></li>)}</ol>
    {step===0&&<div className="mc-form"><label className="wide">Name<input value={build.name} maxLength={24} onChange={event=>{set('name',event.target.value);setError('');}} placeholder="Player name"/></label>
     <fieldset className="wide"><legend>Position</legend><div className="ui-seg">{POSITIONS.map(p=><button type="button" key={p} className={clean.position===p?'active':''} aria-pressed={clean.position===p} onClick={()=>pickPosition(p)}>{p}</button>)}</div></fieldset>
     <label>Height<select value={clean.height} onChange={event=>set('height',event.target.value)}>{heightsFor(clean.position).map(h=><option key={h}>{h}</option>)}</select></label>
@@ -40,10 +47,11 @@ function Creator({userId,onStart,onCancel}){
     <label>Wingspan<select value={clean.reach} onChange={event=>set('reach',Number(event.target.value))}>{REACH.map((text,i)=><option key={text} value={i}>{text}</option>)}</select></label>
     <label>Jersey number<input type="number" inputMode="numeric" min="0" max="99" value={build.number} onChange={event=>set('number',event.target.value===''?'':Math.max(0,Math.min(99,Math.round(Number(event.target.value))||0)))}/></label>
     <fieldset className="wide"><legend>Shooting hand</legend><div className="ui-seg">{['Right','Left'].map(hand=><button type="button" key={hand} className={clean.hand===hand?'active':''} aria-pressed={clean.hand===hand} onClick={()=>set('hand',hand)}>{hand}</button>)}</div></fieldset></div>}
-   {step===1&&<div className="mc-styles rr-styles">{stylesFor(clean.position).map(item=><button type="button" key={item.name} className={clean.style===item.name?'active':''} aria-pressed={clean.style===item.name} onClick={()=>set('style',item.name)}><span><b>{item.name}</b><small>{item.text}</small></span>{clean.style===item.name&&<Check size={18}/>}</button>)}</div>}
-   {step===2&&<><p className="rr-text">You start as a {overallOf(startingAttributes(clean),clean.position)} OVR prospect. These are the highest your skills can ever go with this body and play style.</p><div className="rr-caps">{MYCAREER_SKILL_GROUPS.map(group=><div key={group.id}><h3>{group.label.toLowerCase()}</h3>{group.skills.map(skill=><p key={skill.id}><span>{skill.label}</span><span className="ui-bar"><i style={{width:caps[skill.id]+'%'}}/></span><b>{caps[skill.id]}</b></p>)}</div>)}</div></>}
+   {step===1&&<LookPicker build={clean} onChange={change=>setBuild(old=>({...old,...change}))} face={face} onFace={data=>{writeFace(userId,data);setFace(data);}}/>}
+   {step===2&&<div className="mc-styles rr-styles">{stylesFor(clean.position).map(item=><button type="button" key={item.name} className={clean.style===item.name?'active':''} aria-pressed={clean.style===item.name} onClick={()=>set('style',item.name)}><span><b>{item.name}</b><small>{item.text}</small></span>{clean.style===item.name&&<Check size={18}/>}</button>)}</div>}
+   {step===3&&<><p className="rr-text">You start as a {overallOf(startingAttributes(clean),clean.position)} OVR prospect. These are the highest your skills can ever go with this body and play style.</p><div className="rr-caps">{MYCAREER_SKILL_GROUPS.map(group=><div key={group.id}><h3>{group.label.toLowerCase()}</h3>{group.skills.map(skill=><p key={skill.id}><span>{skill.label}</span><span className="ui-bar"><i style={{width:caps[skill.id]+'%'}}/></span><b>{caps[skill.id]}</b></p>)}</div>)}</div></>}
    {error&&<p className="rr-error" role="alert">{error}</p>}
-   <div className="rr-row">{(step>0||onCancel)&&<button type="button" className="ui-btn ghost" onClick={()=>step?setStep(step-1):onCancel()}>Back</button>}<button type="button" className="ui-btn" onClick={step<2?next:start}>{step<2?'Next':'Start the road'}</button></div></section></div>;
+   <div className="rr-row">{(step>0||onCancel)&&<button type="button" className="ui-btn ghost" onClick={()=>step?setStep(step-1):onCancel()}>Back</button>}<button type="button" className="ui-btn" onClick={step<3?next:start}>{step<3?'Next':'Start the road'}</button></div></section></div>;
 }
 
 function DraftNight({save,onDone}){
@@ -62,32 +70,33 @@ export default function RoadToRing({userId,live}){
  useEffect(()=>{let gone=false;refreshMyNBAPlayerPool(supabase,{force:false}).then(rows=>{if(!gone&&rows?.length)setPool(rows);}).catch(()=>{});return()=>{gone=true;};},[]);
  const mods=(live?.live||[]).filter(event=>event.kind==='mod').map(event=>event.payload.mod).filter(id=>MODS[id]);
  const [save,setSave,status]=useRoadSave(supabase,userId);
- const [intro,setIntro]=useState(()=>!skipIntro('mycareer')),[tab,setTab]=useState('home'),[creating,setCreating]=useState(false),[draft,setDraft]=useState(false),[playing,setPlaying]=useState(false),[toast,setToast]=useState(''),[confirm,setConfirm]=useState(false);
+ const [intro,setIntro]=useState(()=>!skipIntro('mycareer')),[tab,setTab]=useState('home'),[creating,setCreating]=useState(false),[draft,setDraft]=useState(false),[playing,setPlaying]=useState(false),[drill,setDrill]=useState(null),[face,setFace]=useState(()=>readFace(userId)),[toast,setToast]=useState(''),[confirm,setConfirm]=useState(false);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),3200);return()=>window.clearTimeout(timer);},[toast]);
- const say=(before,after)=>{const parts=[];if(after.level>before.level)parts.push('Level '+after.level+', +'+(after.points-before.points)+' skill points');for(const id of after.newBadges||[])parts.push('New badge: '+BADGES.find(b=>b.id===id).name);const won=after.awards.slice(before.awards.length).map(a=>a.name);if(won.length)parts.push(won.join(', '));if(parts.length)setToast(parts.join('. '));};
+ const say=(before,after)=>{const parts=[];if(after.level>before.level)parts.push('Level '+after.level+', +'+(after.points-before.points)+' skill points');for(const id of after.newBadges||[])parts.push('New badge: '+BADGES.find(b=>b.id===id).name);const won=after.awards.slice(before.awards.length).map(a=>a.name);if(won.length)parts.push(won.join(', '));if(after.lifeNotes?.length)parts.push(...after.lifeNotes);if(parts.length)setToast(parts.join('. '));};
  const finish=game=>{const next={...applyGame(save,game),live:null};say(save,next);setSave(next);setPlaying(false);};
- const open=()=>{if(!save.live)setSave({...save,live:createGame(save)});setPlaying(true);};
- const sim=count=>{let next={...save,live:null};const phase=save.phase;for(let i=0;i<count&&next.phase===phase&&['showcase','season','playoffs'].includes(phase);i++)next=applyGame(next,simGame(next));say(save,next);setSave(next);const last=next.log[0];if(count===1&&last)setToast((last.won?'Won ':'Lost ')+last.you+'–'+last.them+'. Grade '+last.grade);};
- const begin=build=>{setSave(startCareer(build));setCreating(false);setTab('home');window.scrollTo({top:0});};
- const bar=<header className="ui-modebar"><h1 className="ui-wordmark">Road to <em>the Ring</em></h1></header>;
+ const open=()=>{if(!save.live)setSave({...save,live:createGame(save,Math.random,pool)});setPlaying(true);};
+ const sim=count=>{let next={...save,live:null};const phase=save.phase;for(let i=0;i<count&&next.phase===phase&&['showcase','season','playoffs'].includes(phase);i++)next=applyGame(next,simGame(next,Math.random,pool));say(save,next);setSave(next);const last=next.log[0];if(count===1&&last)setToast((last.won?'Won ':'Lost ')+last.you+'–'+last.them+'. Grade '+last.grade);};
+ const begin=build=>{setSave(startCareer(build));setCreating(false);setFace(readFace(userId));setTab('home');window.scrollTo({top:0});};
+ const bar=save?.team?<ModeSlot><div className="ui-wallet"><span title="Energy"><Zap size={15}/><b>{Math.round(save.energy)}</b></span><span title="In the bank"><b>{cashLabel(save.cash||0)}</b></span></div></ModeSlot>:null;
+ const setLook=change=>setSave(old=>({...old,build:normalizeBuild({...old.build,...change})})),setMyFace=data=>{writeFace(userId,data);setFace(data);};
+ const startDrill=()=>{const probe=createGame(save,()=>.5,pool),me=fivesFor(save,probe,pool).you.find(card=>card.id==='me');setDrill({...me,photo:face,look:{...me.look,face}});};
  const saved=<p className="ui-savestate">{({loading:'Loading your career…',cloud:'Saved to the cloud',device:'Cloud is unavailable. Saved on this device.',local:'Saved on this device',unsaved:'This device is out of space, so changes are not being saved.'})[status]}</p>;
- const introLayer=intro&&<Intro theme="mycareer" meta={save?.build.number??1} onDone={()=>setIntro(false)}/>;
+ const introLayer=intro&&<Intro theme="mycareer" cast={inTeam([{name:save?.build.name||'You',position:save?.build.position||'SF',number:save?.build.number??1,skin:save?.build.skin}],save?.team)} onDone={()=>setIntro(false)}/>;
  if(!save&&status==='loading')return <main className="mc-screen ui-mode ui-lime">{introLayer}{bar}<div className="ui-loading" role="status">Loading your career…</div></main>;
  if(!save||creating)return <main className="mc-screen ui-mode ui-lime">{introLayer}{bar}<Creator userId={userId} onStart={begin} onCancel={save?()=>setCreating(false):null}/>{saved}</main>;
 
- const {build,season,totals}=save,overall=overallOf(save.attributes,build.position),caps=capsFor(build),game=['showcase','season','playoffs'].includes(save.phase)?nextGame(save):null,[,teamName]=save.team?teamInfo(save.team):[],[primary]=TEAM_COLORS[save.team]||['#2c3b17'],end=legacy(save);
- const mates=save.team?pool.filter(p=>p.team===save.team&&p.headshotUrl).sort((a,b)=>b.overall-a.overall).slice(0,2):[];
- const TABS=[['home','Home',Home],['skills','Skills',Dumbbell],['badges','Badges',Shield],['career','Career',Trophy]];
+ const {build,season,totals}=save,overall=overallOf(save.attributes,build.position),caps=capsFor(build),game=['showcase','season','playoffs'].includes(save.phase)?nextGame(save):null,[,teamName]=save.team?teamInfo(save.team):[],end=legacy(save);
+ const TABS=[['home','Home',Home],['skills','Skills',Dumbbell],['badges','Badges',Shield],['life','Life',Heart],['locker','Locker',Shirt],['career','Career',Trophy]];
  return <main className="mc-screen ui-mode ui-lime">{introLayer}{bar}
   <nav className="ui-tabs" aria-label="Road to the Ring">{TABS.map(([id,label,Icon])=><button key={id} type="button" className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}{id==='skills'&&save.points>0&&<em className="rr-dot">{save.points}</em>}</button>)}</nav>
 
   {tab==='home'&&<div className="rr-home">
-   <section className="rr-hero" style={{'--team':primary}}><span className="rr-hero-number" aria-hidden="true">{build.number}</span><div className="rr-mates" aria-hidden="true">{mates.map(p=><CardPhoto key={p.id} url={p.headshotUrl} name={p.name} width={260}/>)}</div><Jersey team={save.team} number={build.number} name={build.name}/>{save.team&&<img className="rr-hero-logo" src={teamLogo(save.team)} alt="" onError={hide}/>}
-    <div className="mc-hero-copy"><small>{save.phase==='retired'?end.title:save.team?teamName+' · Season '+save.year:'Draft prospect'}</small><b>{build.name}</b><span>{build.position} · {build.height} · {build.style}</span></div><span className="mc-hero-ovr"><b>{overall}</b><small>OVR</small></span></section>
+   <section className="rr-hero"><MyGuy build={build} team={save.team} shoe={save.shoe} face={face} pose="crossed" far={9.8} cover={.24}/><div className="rr-id"><span><small>{save.phase==='retired'?end.title:save.team?teamName+', season '+save.year:'Draft prospect'}</small><b>{build.name}</b><em>{build.position}, {build.style}</em></span><strong>{overall}<small>OVR</small></strong></div></section>
+   <MailCard save={save} onReply={index=>{const out=replyTo(save,index);if(!out.broke){say(save,out.save);setSave(out.save);}return out.after;}}/>
 
    {game&&<section className="ui-panel rr-next"><header className="ui-head"><h2>{save.phase==='playoffs'?ROUND_NAMES[save.playoffs.round]:save.phase==='showcase'?'Pre-draft showcase':'Next game'}</h2><b>{save.phase==='showcase'?save.log.length+'/'+SHOWCASE_GAMES:save.phase==='playoffs'?save.playoffs.wins+'–'+save.playoffs.losses:save.record.wins+'–'+save.record.losses}</b></header>
     <div className="rr-match">{game.opponent&&<img src={teamLogo(game.opponent)} alt="" onError={hide}/>}<div><b>{game.opponent?(game.home?'vs ':'at ')+teamInfo(game.opponent)[1]:'Top prospects'}</b><small>{game.label}{save.phase==='playoffs'?' · best of 3':''}</small></div></div>
-    <div className="rr-row"><button type="button" className="ui-btn" onClick={open}><Play size={18}/>{save.live?'Resume':'Play'}</button><button type="button" className="ui-btn ghost" onClick={()=>sim(1)}><FastForward size={18}/>Sim</button>{save.phase==='season'&&<button type="button" className="ui-btn ghost" onClick={()=>sim(5)}>Sim 5</button>}</div>
+    {save.live?.goals&&<Goals goals={save.live.goals} line={save.live.line}/>}<div className="rr-row"><button type="button" className="ui-btn" onClick={open}><Play size={18}/>{save.live?'Resume':'Play'}</button><button type="button" className="ui-btn ghost" onClick={()=>sim(1)}><FastForward size={18}/>Sim</button>{save.phase==='season'&&<button type="button" className="ui-btn ghost" onClick={()=>sim(5)}>Sim 5</button>}</div>
     {save.phase==='season'&&<><span className="ui-bar"><i style={{width:(save.record.wins+save.record.losses)/SEASON_GAMES*100+'%'}}/></span><p className="rr-text">Win 10 of {SEASON_GAMES} to make the playoffs.</p></>}</section>}
    {save.phase==='draft'&&<section className="ui-panel rr-next"><header className="ui-head"><h2>Draft night</h2><b>{save.stock}</b></header><p className="rr-text">Your draft stock is {save.stock} out of 99. The better you played, the earlier you go.</p><button type="button" className="ui-btn" onClick={()=>setDraft(true)}>Go to the draft</button></section>}
    {save.phase==='offseason'&&<section className="ui-panel rr-next"><header className="ui-head"><h2>Season {save.year} is over</h2></header><p className="rr-text">{save.history.at(-1)?.result}. {save.history.at(-1)?.wins}–{save.history.at(-1)?.losses}, {save.history.at(-1)?.ppg} points a game.</p>
@@ -96,7 +105,7 @@ export default function RoadToRing({userId,live}){
     {save.age>=34&&<button type="button" className="ui-btn ghost" onClick={()=>setSave(retire(save))}>Retire at {save.age}</button>}</section>}
    {save.phase==='retired'&&<section className="ui-panel rr-next"><header className="ui-head"><h2>{end.title}</h2></header><p className="rr-text">{save.history.length} seasons, {save.rings} {save.rings===1?'ring':'rings'} and {totals.pts.toLocaleString()} points.</p><button type="button" className="ui-btn" onClick={()=>setCreating(true)}>Build a new player</button></section>}
 
-   {['season','playoffs'].includes(save.phase)&&<section className="ui-panel"><header className="ui-head"><h2>Before the game</h2><small>{save.didActivity?'Done':'Pick one'}</small></header><div className="rr-acts">{ACTIVITIES.map(item=>{const Icon=ICONS[item.id];return <button type="button" key={item.id} disabled={save.didActivity} onClick={()=>{const next=doActivity(save,item.id);say(save,next);setSave(next);}}><Icon size={22}/><b>{item.name}</b><small>{item.text}</small></button>;})}</div></section>}
+   {['season','playoffs'].includes(save.phase)&&<section className="ui-panel rr-week"><header className="ui-head"><h2>Before the game</h2><small>{save.didActivity?'Done':'Pick one'}</small></header><button type="button" className="rr-gym" disabled={save.didActivity||save.energy<15} onClick={startDrill}><Target size={26}/><span><b>Shootaround</b><small>45 seconds on the court. The more you make, the more XP. {DRILL_ENERGY} energy</small></span><ChevronRight size={20}/></button><div className="rr-acts">{ACTIVITIES.map(item=>{const Icon=ICONS[item.id];return <button type="button" key={item.id} disabled={save.didActivity} onClick={()=>{const next=doActivity(save,item.id);say(save,next);setSave(next);}}><Icon size={22}/><b>{item.name}</b><small>{item.text}</small></button>;})}</div></section>}
 
    <section className="ui-panel rr-meters"><header className="ui-head"><h2>Status</h2><b>LVL {save.level}</b></header>{[['XP',save.xp/xpForLevel(save.level)*100,Math.round(save.xp)+'/'+xpForLevel(save.level),Zap],['Energy',save.energy,save.energy+'%',BatteryCharging],['Coach trust',save.trust,save.trust+'%',Shield]].map(([name,width,text,Icon])=><div key={name}><Icon size={17}/><span>{name}</span><span className="ui-bar"><i style={{width:Math.min(100,width)+'%'}}/></span><b>{text}</b></div>)}<p className="rr-text"><Star size={15}/> {fansLabel(save.fans)} fans{save.contract?' · $'+save.contract.salary+'M a season'+(save.contract.years>0?', '+save.contract.years+(save.contract.years===1?' year left':' years left'):', contract is up'):''}</p></section>
    {!!season.games&&<section className="ui-panel"><header className="ui-head"><h2>{save.phase==='showcase'||save.phase==='draft'?'Showcase averages':'Season averages'}</h2></header><dl className="rr-box">{[['PTS',season.pts],['REB',season.reb],['AST',season.ast],['STL',season.stl],['BLK',season.blk],['3PM',season.threes]].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{per(value,season.games)}</dd></div>)}</dl></section>}
@@ -108,13 +117,18 @@ export default function RoadToRing({userId,live}){
 
   {tab==='badges'&&<div className="rr-badges">{BADGES.map(badge=>{const has=save.badges.includes(badge.id),progress=badgeProgress(save,badge);return <section className={'ui-panel'+(has?' has':'')} key={badge.id}><Shield size={30}/><div><b>{badge.name}</b><small>{badge.text}</small><span className="ui-bar"><i style={{width:progress*100+'%'}}/></span></div><strong>{has?'Earned':Math.min(badge.at,totals[badge.need]||0)+'/'+badge.at}</strong></section>;})}</div>}
 
+  {tab==='life'&&<RoadLife save={save} setSave={setSave}/>}
+  {tab==='locker'&&<div className="rr-locker"><MyGuy build={build} team={save.team} shoe={save.shoe} face={face} pose="hips"/><section className="ui-panel"><header className="ui-head"><h2>Your look</h2></header><LookPicker build={build} onChange={setLook} face={face} onFace={setMyFace} brands={save.brands||[]} shoe={save.shoe} onShoe={shoe=>setSave(old=>({...old,shoe}))}/></section></div>}
+
   {tab==='career'&&<div className="rr-home"><section className="ui-panel"><header className="ui-head"><h2>Career</h2><b>{end.title}</b></header><dl className="rr-box">{[['Rings',save.rings],['Games',totals.games],['Wins',totals.wins],['Points',totals.pts.toLocaleString()],['Rebounds',totals.reb.toLocaleString()],['Assists',totals.ast.toLocaleString()]].map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>{save.pick&&<p className="rr-text">Drafted number {save.pick} overall. Age {save.age}.</p>}</section>
    <section className="ui-panel"><header className="ui-head"><h2>Trophy case</h2></header>{save.awards.length?<ul className="rr-awards">{save.awards.map((award,i)=><li key={i}><Trophy size={18}/><b>{award.name}</b><small>Season {award.year}</small></li>)}</ul>:<p className="rr-text">Awards and rings show up here.</p>}</section>
    <section className="ui-panel rr-wide"><header className="ui-head"><h2>Seasons</h2></header>{save.history.length?<div className="rr-table"><table><thead><tr><th>Yr</th><th>Team</th><th>W–L</th><th>PTS</th><th>REB</th><th>AST</th><th>Result</th></tr></thead><tbody>{[...save.history].reverse().map(row=><tr key={row.year}><td>{row.year}</td><td>{row.team}</td><td>{row.wins}–{row.losses}</td><td>{row.ppg}</td><td>{row.rpg}</td><td>{row.apg}</td><td>{row.result}</td></tr>)}</tbody></table></div>:<p className="rr-text">Finish a season to start your record.</p>}</section>
    <section className="ui-panel rr-wide"><header className="ui-head"><h2>New career</h2></header>{confirm?<><p className="rr-text">This replaces {build.name}’s career when you finish building the new player. It can’t be undone.</p><div className="rr-row"><button type="button" className="ui-btn ghost" onClick={()=>setConfirm(false)}>Keep {build.name}</button><button type="button" className="ui-btn" onClick={()=>{setConfirm(false);setCreating(true);window.scrollTo({top:0});}}>Build a new player</button></div></>:<button type="button" className="ui-btn ghost" onClick={()=>setConfirm(true)}>Start over</button>}</section></div>}
 
   {draft&&save.phase==='draft'&&<DraftNight save={save} onDone={next=>{setSave(next);setDraft(false);window.scrollTo({top:0});}}/>}
-  {playing&&save.live&&<RoadGame pool={pool} mods={mods} save={save} game={save.live} onChange={live=>setSave(current=>({...current,live}))} onDone={()=>finish(save.live)} onLeave={()=>setPlaying(false)}/>}
+  {playing&&save.live&&<RoadGame pool={pool} face={face} mods={mods} save={save} game={save.live} onChange={live=>setSave(current=>({...current,live}))} onDone={()=>finish(save.live)} onLeave={()=>setPlaying(false)}/>}
+  {drill&&<RoadDrill me={drill} team={save.team} onDone={points=>{const next=finishDrill(save,points);say(save,next);setSave(next);}} onClose={()=>setDrill(null)}/>}
+  <Guide id="mycareer" ready={!intro&&!creating} go={setTab}/>
   {toast&&createPortal(<div className="ui-toast lime" role="status">{toast}</div>,document.body)}
   {saved}
  </main>;

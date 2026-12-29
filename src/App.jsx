@@ -13,6 +13,7 @@ import MyNBAErrorBoundary from './components/MyNBAErrorBoundary.jsx';
 import ComingSoonScreen from './components/ComingSoonScreen.jsx';
 import UpdateLog from './components/UpdateLog.jsx';
 import Intro from './components/Intro.jsx';
+import Guide from './components/Guide.jsx';
 import LiveEventLayer from './components/LiveEventLayer.jsx';
 import {useLiveEvents} from './lib/liveEvents.js';
 import {APP_VERSION,onBeforeRefresh} from './lib/release.js';
@@ -20,6 +21,8 @@ import AppSettings from './components/AppSettings.jsx';
 import WinterLayer from './components/WinterLayer.jsx';
 import {lazyMode} from './lib/lazyMode.jsx';
 import {isDeveloperAccount} from './lib/dev.js';
+import {FANTASY_LOCAL} from './lib/slots.js';
+import {connectCrash,crashScreen} from './lib/crash.js';
 import {forgetPlace,rememberPlace,skipIntro,startedAt} from './lib/resume.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool,preloadMyNBAPortraits} from './lib/mynbaPlayerPool.js';
 
@@ -43,8 +46,8 @@ function fresh(name='Kev',playerPool=seedPlayers){
  members.forEach((m,i)=>{for(let j=0;j<(i===0?9:5)&&index<players.length;j++,index++){const p=players[index];roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:j<5?p.position:'BN'});}});
  return {league:{id:'demo',name:'Courtside Dynasty',mode:'real',format:'Dynasty',scoringMode:'points',season:1,week:1,commissionerId:'demo-0',inviteCode:'COURT26',settings:{playoffTeams:4,draftType:'snake',draftTimer:60,draftRounds:13,faabBudget:100,tradeVeto:true,injuriesEnabled:true,scoring:SCORE}},members,players,roster,futurePicks:members.flatMap((m,i)=>Array.from({length:39},(_,n)=>({id:uid(),season:Math.floor(n/13)+1,round:n%13+1,pickNumber:i+1,originalOwnerId:m.userId,currentOwnerId:m.userId}))),weekResult:null,weekHistory:[],matchups:[],gamePicks:{},lockedGames:{},messages:[{id:uid(),userId:'demo-1',displayName:'Marcus',body:'Welcome to the league chat 🏀',createdAt:new Date().toISOString()}],trades:[],tradeBlock:[],waiverClaims:[],activity:[{id:uid(),text:'Courtside Dynasty is ready for a new season.',createdAt:new Date().toISOString()}],draft:{started:false,status:'not_started',type:'snake',rounds:13,timer:60,currentPick:0,picks:[],deadline:null}};
 }
-// Fantasy started over with 0.18.0, so leagues saved on this device under the old name are left behind.
-function loadDemo(){try{localStorage.removeItem('courtside-react-v'+2);const x=JSON.parse(localStorage.getItem('courtside-react-v3'));return x?.league&&x?.members&&x?.players?x:fresh();}catch{return fresh();}}
+// A league kept on this device. See slots.js for how a fresh start works.
+function loadDemo(){try{const x=JSON.parse(localStorage.getItem(FANTASY_LOCAL));return x?.league&&x?.members&&x?.players?x:fresh();}catch{return fresh();}}
 function Badge({children,tone=''}){return <span className={'badge '+tone}>{children}</span>;}
 function Field({label,children}){return <label className="field"><span>{label}</span>{children}</label>;}
 function Modal({title,subtitle,onClose,children}){return <div className="modal-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><div className="modal-card"><div className="modal-heading"><div><h2>{title}</h2><p>{subtitle}</p></div><button className="icon-button" onClick={onClose}><X/></button></div>{children}</div></div>;}
@@ -85,12 +88,15 @@ function App(){
  const startupProgressRef=useRef(0),userRef=useRef(null),booted=useRef(false);
  useEffect(()=>{if(!testMode)rememberPlace({page,tab:mynbaTab,league:activeLeague});},[page,mynbaTab,activeLeague,testMode]);
  useEffect(()=>{const mark=()=>{if(document.visibilityState==='hidden'&&!testMode)rememberPlace({});};document.addEventListener('visibilitychange',mark);return()=>document.removeEventListener('visibilitychange',mark);},[testMode]);
- const isDeveloper=isDeveloperAccount(session?.user);
- const isTester=session?.user?.app_metadata?.role==='tester';
+ // A developer can look at the app the way a tester does. It only hides things here; the server still knows who he is.
+ const [asTester,setAsTester]=useState(false),reallyDeveloper=isDeveloperAccount(session?.user),isDeveloper=reallyDeveloper&&!asTester;
+ const isTester=session?.user?.app_metadata?.role==='tester'||reallyDeveloper&&asTester;
  const hasEarlyAccess=isDeveloper||isTester;
+ useEffect(()=>{crashScreen(page);},[page]);
+ useEffect(()=>supabase&&session?.user?.id?connectCrash(report=>supabase.rpc('report_crash',{...report,p_version:APP_VERSION})):undefined,[session?.user?.id]);
  const live=useLiveEvents(supabase,hasEarlyAccess?session?.user?.id:null);
  const [fantasyIntro,setFantasyIntro]=useState('');
- const [devTab,setDevTab]=useState('play');
+ const [devTab,setDevTab]=useState('home');
  const viewer=isDeveloper?'developer':isTester?'tester':'user';
  useEffect(()=>{
   if(!authReady)return;
@@ -133,7 +139,7 @@ function App(){
  const notify=s=>setToast(s);
  // One timer for every toast, including the ones set directly, so none can get stuck on screen.
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),2800);return()=>window.clearTimeout(timer);},[toast]);
- const persist=s=>{setState(s);if(demo&&!testMode)localStorage.setItem('courtside-react-v3',JSON.stringify(s));};
+ const persist=s=>{setState(s);if(demo&&!testMode)localStorage.setItem(FANTASY_LOCAL,JSON.stringify(s));};
  const change=fn=>{const s=JSON.parse(JSON.stringify(state));fn(s);persist(s);};
  const activity=(s,text)=>s.activity.unshift({id:uid(),text,createdAt:new Date().toISOString()});
  const activeLeagueRef=useRef(activeLeague),meIdRef=useRef(meId),playerSyncAttempted=useRef(new Set());
@@ -154,7 +160,7 @@ function App(){
  });return()=>{active=false;subscription.unsubscribe();};},[]);
 
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true,false);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage(now=>FANTASY_PAGES.includes(now)?'menu':now);}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
- useEffect(()=>{if(demo&&!testMode)localStorage.setItem('courtside-react-v3',JSON.stringify(state));},[state,demo,testMode]);
+ useEffect(()=>{if(demo&&!testMode)localStorage.setItem(FANTASY_LOCAL,JSON.stringify(state));},[state,demo,testMode]);
  useEffect(()=>{if(testMode&&page==='menu')setPage('home');},[testMode,page]);
  useEffect(()=>{if(!authReady||!hasEarlyAccess)return;const key='courtside-release-seen:'+viewer;try{if(localStorage.getItem(key)===APP_VERSION)return;localStorage.setItem(key,APP_VERSION);}catch{return;}setModal({type:'updateLog'});},[authReady,viewer,hasEarlyAccess]);
  useEffect(()=>testMode?onBeforeRefresh(()=>Promise.reject(new Error('A test league is open.'))):undefined,[testMode]);
@@ -569,14 +575,15 @@ async function resetDraft(){
  if(!authReady&&isSupabaseConfigured||intro)return <Intro key={isDeveloper?'dev':'boot'} theme={isDeveloper?'dev':'boot'} ready={authReady&&startupReady} progress={authReady?startupProgress:2} status={authReady?startupStage:'Restoring your session'} onDone={()=>setIntro(false)}/>;
  if(!session&&!demo)return <><Landing onExplore={demoMode} onSignIn={()=>openAuth('signin')} onSignUp={()=>openAuth('signup')} accountAvailable={isSupabaseConfigured}/>{modal?.type==='auth'&&<Login onClose={()=>setModal(null)} initialMode={authMode}/>}</>;
  if(!hasEarlyAccess)return <><ComingSoonScreen onSignOut={logout} onUpdates={()=>setModal({type:'updateLog'})}/>{modal?.type==='updateLog'&&<UpdateLog supabase={supabase} viewer={viewer} onClose={()=>setModal(null)}/>}</>;
- return <div className={'app-shell '+(showFantasyNav?'has-fantasy-nav':'')}><LiveEventLayer live={live.live}/><WinterLayer/>{fantasyIntro&&<Intro key={fantasyIntro} theme="fantasy" images={(state.players||[]).slice().sort((a,b)=>(b.overall||b.stats?.overall||0)-(a.overall||a.stats?.overall||0)).map(p=>p.headshotUrl).filter(Boolean).slice(0,15)} onDone={()=>setFantasyIntro('')}/>}
- <main className="main-area"><header className="topbar"><div className="topbar-left">{page!=='menu'&&!testMode&&<button type="button" className="myleague-back-button" onClick={()=>setPage('menu')}><ArrowLeft size={16}/><span>Menu</span></button>}{page==='menu'&&<span className="brand-mark" aria-hidden="true"><Activity size={17}/></span>}<b>{page==='notifications'?'Notifications':page.startsWith('mynba')?'MyFranchise':page==='developer'?'Developer':page==='mycareer'?'Road to the Ring':page==='myteam'?'HardwoodVault':page==='app-settings'?'Settings':page==='events'?'Events':page==='wager'?'Wager':NAV.find(x=>x[0]===page)?.[1]||'Main menu'}</b></div><div className="topbar-right">{showFantasyNav&&league.id&&<><button className="league-switcher" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/>{league.name}<ChevronDown size={14}/></button><span className="mode-pill">FANTASY LEAGUE</span><button className="icon-button" onClick={()=>setPage('notifications')} aria-label="Notifications"><Bell size={17}/></button></>}{testMode&&<button type="button" className="cs-dev-launch" onClick={()=>{setTestMode(false);setDemo(false);setActiveLeague(null);setPage('developer');setState(fresh());notify('Exited unsaved test league');}}><X size={14}/><span>EXIT TEST</span></button>}{isDeveloper&&<button type="button" className="cs-dev-launch" onClick={()=>setPage('developer')}><Code2 size={15}/><span>DEV</span></button>}<button className="account-button" onClick={()=>session?setModal({type:'profile'}):openAuth('signin')} aria-label={session?'Open account':'Sign in'}>{session?<><span className="account-avatar">{initials(session.user.user_metadata?.display_name||session.user.email)}</span><span className="account-label">{session.user.user_metadata?.display_name||'Account'}</span></>:<><Users size={16}/><span>Sign in</span></>}</button>{showFantasyNav&&<button className="primary-button small" onClick={()=>setModal({type:'create'})}><Plus/> New League</button>}</div></header>
+ return <div className={'app-shell '+(showFantasyNav?'has-fantasy-nav':'')}><LiveEventLayer live={live.live}/><WinterLayer/>{asTester&&<button type="button" className="dc-as" onClick={()=>{setAsTester(false);setDevTab('home');setPage('developer');}}>This is what testers see <b>Go back</b></button>}{fantasyIntro&&<Intro key={fantasyIntro} theme="fantasy" onDone={()=>setFantasyIntro('')}/>}
+ <main className="main-area"><header className="topbar"><div className="topbar-left">{page!=='menu'&&!testMode&&<button type="button" className="myleague-back-button" onClick={()=>setPage('menu')}><ArrowLeft size={16}/><span>Menu</span></button>}{page==='menu'&&<span className="brand-mark" aria-hidden="true"><Activity size={17}/></span>}<b>{page==='notifications'?'Notifications':page.startsWith('mynba')?<>My<em>Franchise</em></>:page==='developer'?'Developer':page==='mycareer'?<>Road to <em>the Ring</em></>:page==='myteam'?<>Hardwood<em>Vault</em></>:page==='app-settings'?'Settings':page==='events'?'Events':page==='wager'?'Wager':NAV.find(x=>x[0]===page)?.[1]||'Main menu'}</b></div><div id="mode-slot" className="topbar-slot"/><div className="topbar-right">{showFantasyNav&&league.id&&<><button className="league-switcher" onClick={()=>setModal({type:'switch'})}><i className="online-dot"/>{league.name}<ChevronDown size={14}/></button><span className="mode-pill">FANTASY LEAGUE</span><button className="icon-button" onClick={()=>setPage('notifications')} aria-label="Notifications"><Bell size={17}/></button></>}{testMode&&<button type="button" className="cs-dev-launch" onClick={()=>{setTestMode(false);setDemo(false);setActiveLeague(null);setPage('developer');setState(fresh());notify('Exited unsaved test league');}}><X size={14}/><span>EXIT TEST</span></button>}{isDeveloper&&<button type="button" className="cs-dev-launch" onClick={()=>{setDevTab('home');setPage('developer');}}><Code2 size={15}/><span>DEV</span></button>}<button className="account-button" onClick={()=>session?setModal({type:'profile'}):openAuth('signin')} aria-label={session?'Open account':'Sign in'}>{session?<><span className="account-avatar">{initials(session.user.user_metadata?.display_name||session.user.email)}</span><span className="account-label">{session.user.user_metadata?.display_name||'Account'}</span></>:<><Users size={16}/><span>Sign in</span></>}</button>{showFantasyNav&&<button className="primary-button small" onClick={()=>setModal({type:'create'})}><Plus/> New League</button>}</div></header>
+ {showFantasyNav&&!testMode&&<Guide id="fantasy" ready={!fantasyIntro} go={setPage}/>}{['wager','events'].includes(page)&&<Guide key={page} id={page}/>}
  {showFantasyNav&&<nav className="ui-tabs fan-tabs" aria-label="Fantasy league">{FANTASY_NAV.map(([id,label,Icon])=><button type="button" key={id} className={page===id?'active':''} aria-current={page===id?'page':undefined} onClick={()=>setPage(id)}><i><Icon size={19}/></i>{label}</button>)}</nav>}
- <div className="page-content"><Suspense fallback={<div className="ui-loading" role="status">Loading…</div>}>{(!testMode&&page==='menu')||(!league.id&&!['injuries','mynba','developer','events','wager','myteam','mycareer','app-settings'].includes(page))?<ModeHub live={live} onDeveloper={tab=>{setDevTab(tab||'play');setPage('developer');}} isDeveloper={isDeveloper} hasVault={hasEarlyAccess} userId={session?.user?.id} onWager={()=>setPage('wager')} onMyTeam={()=>setPage('myteam')} onMyCareer={()=>setPage('mycareer')} leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)} onMyNBA={()=>setPage('mynba')} onEvents={()=>setPage('events')} onSettings={()=>setPage('app-settings')} onUpdates={()=>setModal({type:'updateLog'})}/>:<>
+ <div className="page-content"><Suspense fallback={<div className="ui-loading" role="status">Loading…</div>}>{(!testMode&&page==='menu')||(!league.id&&!['injuries','mynba','developer','events','wager','myteam','mycareer','app-settings'].includes(page))?<ModeHub live={live} onDeveloper={tab=>{setDevTab(tab||'home');setPage('developer');}} isDeveloper={isDeveloper} hasVault={hasEarlyAccess} userId={session?.user?.id} onWager={()=>setPage('wager')} onMyTeam={()=>setPage('myteam')} onMyCareer={()=>setPage('mycareer')} leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)} onMyNBA={()=>setPage('mynba')} onEvents={()=>setPage('events')} onSettings={()=>setPage('app-settings')} onUpdates={()=>setModal({type:'updateLog'})}/>:<>
  {page==='mynba'&&<MyNBAErrorBoundary onBack={()=>setPage('menu')}><MyNBA userId={session?.user?.id} isDeveloper={isDeveloper} initialTab={mynbaTab} onTabChange={setMynbaTab} onBack={()=>setPage('menu')}/></MyNBAErrorBoundary>}   {page==='wager'&&isDeveloper&&<WagerMode supabase={supabase} userId={session?.user?.id}/>} {page==='myteam'&&hasEarlyAccess&&<MyTeam key={session?.user?.id} userId={session?.user?.id} isDeveloper={isDeveloper} isTester={isTester} live={live} onBack={()=>setPage('menu')}/>}
   {page==='mycareer'&&isDeveloper&&<RoadToRing key={session?.user?.id} userId={session?.user?.id} live={live}/>}
-  {page==='app-settings'&&<AppSettings isDeveloper={isDeveloper} onUpdates={()=>setModal({type:'updateLog'})} onBack={()=>setPage('menu')}/>}
-  {page==='developer'&&isDeveloper&&<DevConsole key={devTab} supabase={supabase} live={live} userId={session?.user?.id} startTab={devTab} onLaunchTestLeague={launchTestLeague}/>}
+  {page==='app-settings'&&<AppSettings onUpdates={()=>setModal({type:'updateLog'})}/>}
+  {page==='developer'&&isDeveloper&&<DevConsole key={devTab} supabase={supabase} live={live} userId={session?.user?.id} startTab={devTab} onLaunchTestLeague={launchTestLeague} onTester={()=>{setAsTester(true);setPage('menu');}}/>}
   {page==='events'&&<EventsHub supabase={supabase} userId={session?.user?.id} isDeveloper={isDeveloper}/>}
  {page==='home'&&<Dashboard state={state} me={me} rank={rank} commissioner={commissioner} onSimulate={simulate} onSimulateSeason={simulateWholeSeason} onGo={setPage} busy={busy} onInvite={invite}/>}
  {page==='matchups'&&<Matchups state={state} meId={meId} roster={roster} commissioner={commissioner} onSimulate={simulate} onFinalize={()=>finalize()} onLock={lock} onGamePick={setGamePick} busy={busy}/>}

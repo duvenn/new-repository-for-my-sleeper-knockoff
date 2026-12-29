@@ -1,62 +1,66 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
-import {CalendarDays,ChevronRight,Lock,Music,Newspaper,Plus,Settings,Shield,Trophy} from 'lucide-react';
+import {CalendarDays,ChevronRight,GraduationCap,Music,Newspaper,PackageOpen,Plus,Radio,Settings,Swords,Wifi} from 'lucide-react';
 import MenuStage from './MenuStage.jsx';
 import DevDeck from './DevDeck.jsx';
 import TesterBoard from './TesterBoard.jsx';
+import HowToPlay from './HowToPlay.jsx';
+import Guide from './Guide.jsx';
 import {openMusic} from './MusicPlayer.jsx';
 import {topFive} from '../lib/faces.js';
-import NbaToday,{headline} from './NbaToday.jsx';
+import NbaToday from './NbaToday.jsx';
 import {supabase} from '../lib/supabase.js';
-import {gameDay,useNBAGames} from '../lib/nbaFeed.js';
+import {useNBAGames} from '../lib/nbaFeed.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool} from '../lib/mynbaPlayerPool.js';
 import {APP_VERSION} from '../lib/release.js';
+import {useQueueStatus} from '../lib/vaultOnline.js';
+import {timeLeft} from '../lib/liveEvents.js';
+import {labelOf} from '../lib/eventNames.js';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
 import {franchiseSummary} from '../lib/gm/save.js';
+import {readBrief} from '../lib/vaultBrief.js';
 
 const hide=event=>{event.currentTarget.style.display='none';};
 function readFranchise(){const saved=franchiseSummary();return saved&&{...saved,name:teamInfo(saved.team)[1]};}
 const initials=name=>String(name||'CL').split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,3).toUpperCase();
+const stageOf=f=>['playin','playoffs'].includes(f.phase)?'Playoffs':f.phase==='offseason'?'Offseason':'Game '+Math.min(82,f.played+1);
+// Things you can jump straight back into. Only what is true right now, so some days there are none.
+function Now({items}){return items.length?<section className="nw" aria-label="Right now">{items.map(item=><button type="button" key={item.id} style={{'--t':item.color}} onClick={item.go}><i>{item.logo?<img src={item.logo} alt="" onError={hide}/>:<item.icon size={21}/>}</i><span><b>{item.title}</b><small>{item.text}</small></span></button>)}</section>:null;}
 
 export default function ModeHub({leagues=[],isDeveloper=false,hasVault=false,userId,live,onDeveloper,onCreate,onJoin,onSelect,onMyNBA,onMyTeam,onMyCareer,onWager,onEvents,onSettings,onUpdates}){
- const franchise=useMemo(readFranchise,[]);
+ const franchise=useMemo(readFranchise,[]),brief=useMemo(()=>readBrief(userId),[userId]),[help,setHelp]=useState(false);
  const [pool,setPool]=useState(readCachedMyNBAPlayerPool);
  const faces=useMemo(()=>topFive(pool),[pool]);
  const loadPool=useCallback(force=>{refreshMyNBAPlayerPool(supabase,{force}).then(rows=>{if(rows?.length)setPool(rows);}).catch(()=>{});},[]);
  useEffect(()=>{loadPool(false);},[loadPool]);
- const nba=useNBAGames(supabase,Boolean(userId),()=>loadPool(true));
- const today=gameDay(new Date().toISOString()),recent=nba.games.filter(game=>game.state!=='pre'||gameDay(game.starts_at)===today).slice(-12);
- const news=recent.length?recent.map(headline):franchise?.news?.length?franchise.news:['Real NBA scores show up here on game days.'];
- const league=leagues[0];
+ const nba=useNBAGames(supabase,Boolean(userId),()=>loadPool(true)),queue=useQueueStatus(supabase,Boolean(userId)&&hasVault),league=leagues[0],running=live?.live||[];
  const modes=[
-  {id:'mynba',title:['My','Franchise'],joined:true,tone:'red',face:0,short:'Pick a team',blurb:'Run a franchise. Trade, train and chase the title.',facts:franchise?[franchise.name,franchise.record,['playin','playoffs'].includes(franchise.phase)?'Playoffs':franchise.phase==='offseason'?'Offseason':'Game '+Math.min(82,franchise.played+1)]:[],cta:franchise?'Continue':'Pick a team',onOpen:onMyNBA},
-  hasVault&&{id:'myteam',title:['Hardwood','Vault'],joined:true,tone:'purple',face:1,short:'Cards and live games',blurb:'Build a five and run the floor yourself, against the CPU or online.',onOpen:onMyTeam},
-  isDeveloper&&{id:'mycareer',title:['Road to','the Ring'],tone:'lime',face:2,short:'Your career',blurb:'Build a player, get drafted and chase the ring.',onOpen:onMyCareer},
-  {id:'fantasy',title:['Fantasy','League'],tone:'crimson',face:3,short:'Create a league',blurb:'Draft, trade and beat your friends every week.',facts:league?[league.name]:[],cta:league?'Open league':'Create a league',onOpen:()=>league?onSelect(league.id):onCreate()},
-  isDeveloper&&{id:'wager',title:['Wager','Mode'],tone:'gold',face:4,short:'Virtual credits',blurb:'Call the games with virtual credits.',onOpen:onWager},
+  {id:'mynba',title:['My','Franchise'],tab:'Franchise',joined:true,face:0,short:'Pick a team',blurb:'Run a franchise. Trade, train and chase the title.',facts:franchise?[franchise.name,franchise.record,stageOf(franchise)]:[],cta:franchise?'Continue':'Pick a team',onOpen:onMyNBA},
+  hasVault&&{id:'myteam',title:['Hardwood','Vault'],tab:'Vault',joined:true,face:1,short:'Cards and games',blurb:'Open packs, build a five and run the floor yourself.',facts:brief?.rating?[brief.rating+' overall',brief.record,brief.floor?'Climb floor '+brief.floor:'']:[],onOpen:onMyTeam},
+  isDeveloper&&{id:'mycareer',title:['Road to','the Ring'],tab:'Road',face:2,short:'Your career',blurb:'Build a player, get drafted and chase the ring.',onOpen:onMyCareer},
+  {id:'fantasy',title:['Fantasy','League'],tab:'Fantasy',face:3,short:'Create a league',blurb:'Draft, trade and beat your friends every week.',facts:league?[league.name]:[],cta:league?'Open league':'Create a league',onOpen:()=>league?onSelect(league.id):onCreate()},
+  isDeveloper&&{id:'wager',title:['Wager','Mode'],tab:'Wager',face:4,short:'Virtual credits',blurb:'Call the games with virtual credits.',onOpen:onWager},
  ].filter(Boolean);
-  const tries=[{id:'gm',name:'Pick a team in the new MyFranchise',text:'Trade, sim to the playoffs and check the bracket',go:onMyNBA},{id:'takeover',name:'Take over a 4th quarter',text:'Press Play game, then Take over when it shows up',go:onMyNBA},{id:'pad',name:'Play HardwoodVault with a controller',text:'Or a keyboard. Xbox and PS5 both work',go:onMyTeam}];
+ const now=[
+  ...running.slice(0,2).map(event=>({id:event.id,title:labelOf(event.kind,event.payload),text:timeLeft(event,live.now)+' left',color:'#ffd35c',icon:Radio,go:event.kind==='pack'||event.kind==='credits'||event.kind==='odds'?onMyTeam:onEvents})),
+  hasVault&&queue.searching>0&&{id:'queue',title:queue.searching===1?'Someone wants a game':queue.searching+' want a game',text:'HardwoodVault online',color:'#c57bff',icon:Wifi,go:onMyTeam},
+  hasVault&&brief?.free>0&&{id:'packs',title:brief.free+(brief.free===1?' free pack':' free packs'),text:'Waiting in the Vault',color:'#c57bff',icon:PackageOpen,go:onMyTeam},
+  franchise&&{id:'gm',title:stageOf(franchise),text:franchise.name+', '+franchise.record,color:'#ff5566',logo:teamLogo(franchise.team),go:onMyNBA},
+  league&&{id:'league',title:league.name,text:'Fantasy league',color:'#ff4d78',icon:Swords,go:()=>onSelect(league.id)},
+ ].filter(Boolean);
+ const tries=[{id:'night',name:'Win a One Night game',text:'In the Vault, under Play. Real score, real clock',go:onMyTeam},{id:'school',name:'Do the practice',text:'Also under Play. It gives you a free pack',go:onMyTeam},{id:'gm',name:'Play a franchise game yourself',text:'Pick Play game, then Take over',go:onMyNBA}];
+ const quick=[['Events',CalendarDays,onEvents],['Music',Music,openMusic],['How to play',GraduationCap,()=>setHelp(true)],["What’s new",Newspaper,onUpdates,APP_VERSION],['Settings',Settings,onSettings]];
  return <main className={'hub'+(isDeveloper?' hub-dev':'')}>
-  {isDeveloper?<DevDeck items={modes} faces={faces} supabase={supabase} live={live} nba={nba} onDeveloper={onDeveloper}/>:<MenuStage items={modes} faces={faces} label="Game modes" start="mynba"/>}
-  <nav className="hub-quick" aria-label="More">{[['Events',CalendarDays,onEvents],['Music',Music,openMusic],["What’s new",Newspaper,onUpdates,APP_VERSION],['Settings',Settings,onSettings]].map(([name,Icon,open,extra])=><button type="button" key={name} onClick={open}><Icon size={21}/><b>{name}</b>{extra&&<small>{extra}</small>}</button>)}</nav>
-
+  <MenuStage items={modes} faces={faces} label="Game modes" start="mynba"/>
+  {isDeveloper&&<DevDeck supabase={supabase} live={live} nba={nba} queue={queue} onDeveloper={onDeveloper} onVault={onMyTeam}/>}
+  <Now items={now}/>
+  <nav className="hub-quick" aria-label="More">{quick.map(([name,Icon,open,extra])=><button type="button" key={name} onClick={open}><Icon size={22}/><b>{name}</b>{extra&&<small>{extra}</small>}</button>)}</nav>
   {hasVault&&!isDeveloper&&userId&&<TesterBoard supabase={supabase} tries={tries}/>}
-
-  {franchise&&!isDeveloper&&<button type="button" className="hub-continue" onClick={onMyNBA}>
-   <img src={teamLogo(franchise.team)} alt="" onError={hide}/>
-   <span className="hub-continue-copy"><small>Continue MyFranchise</small><b>{franchise.name}</b>
-    <span className="hub-progress"><span><i>{franchise.phase==='regular'?'Regular season':['playin','playoffs'].includes(franchise.phase)?'Playoffs':'Offseason'}</i><i>{franchise.played}/82</i></span><span className="ui-bar"><i style={{width:franchise.played/82*100+'%'}}/></span></span></span>
-   <strong>{franchise.record}</strong><ChevronRight size={20}/>
-  </button>}
-
   {userId&&<NbaToday nba={nba} players={pool}/>}
-
   <section className="hub-leagues"><header className="ui-head"><h2>Fantasy leagues</h2><span><button type="button" onClick={onCreate}><Plus size={16}/> Create</button><button type="button" onClick={onJoin}>Join</button></span></header>
-   {leagues.length?<div className="hub-league-list">{leagues.map(league=><button type="button" key={league.id} onClick={()=>onSelect(league.id)}><i>{initials(league.name)}</i><span><b>{league.name}</b><small>{league.format||'Fantasy'}</small></span><em>{league.role==='commissioner'?'Commissioner':'Manager'}</em><ChevronRight size={18}/></button>)}</div>
+   {leagues.length?<div className="hub-league-list">{leagues.map(row=><button type="button" key={row.id} onClick={()=>onSelect(row.id)}><i>{initials(row.name)}</i><span><b>{row.name}</b><small>{row.format||'Fantasy'}</small></span><em>{row.role==='commissioner'?'Commissioner':'Manager'}</em><ChevronRight size={18}/></button>)}</div>
     :<div className="ui-empty"><b>No leagues yet</b><p>Create one for your crew, or join with an invite code.</p></div>}
   </section>
-
-  <section className="hub-soon"><header className="ui-head"><h2>Coming later</h2></header><div>{[['MyGM',Shield],['Tournaments',Trophy]].map(([title,Icon])=><span key={title}><Icon size={18}/><b>{title}</b><Lock size={14}/></span>)}</div></section>
-
-  <div className="hub-ticker"><b className="ui-wordmark">{recent.length?<>NBA<em> Scores</em></>:<>League<em> News</em></>}</b><div><p style={{'--n':news.length}}>{[0,1].map(copy=><span key={copy} aria-hidden={copy===1}>{news.map((text,i)=><i key={i}>{text}</i>)}</span>)}</p></div></div>
+  <Guide id="menu"/>
+  {help&&<HowToPlay modes={modes} isDeveloper={isDeveloper} onClose={()=>setHelp(false)}/>}
  </main>;
 }

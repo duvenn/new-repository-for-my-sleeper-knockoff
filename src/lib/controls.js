@@ -3,16 +3,16 @@ const KEY='courtside-controls';
 // Each layout lists its keys per action. The first key is the one shown on screen.
 export const LAYOUTS={
  practical:{name:'Practical',text:'Everything on the left hand. No number pad needed.',
-  always:{up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],sprint:['ShiftLeft','ShiftRight'],pause:['KeyP']},
-  attack:{shoot:['KeyE','Space'],pass:['KeyF'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['KeyZ'],stepBack:['KeyX'],crossRight:['KeyC'],burst:['KeyV']},
-  defense:{block:['Space'],steal:['KeyF','KeyE'],swap:['KeyQ']}},
+  always:{up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],sprint:['ShiftLeft','ShiftRight'],heat:['KeyG'],pause:['KeyP']},
+  attack:{shoot:['KeyE','Space'],pass:['KeyF'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['KeyZ'],stepBack:['KeyX'],crossRight:['KeyC'],burst:['KeyV'],screen:['KeyR']},
+  defense:{block:['Space'],steal:['KeyF','KeyE'],swap:['KeyQ'],guard:['KeyR']}},
  nba2k27:{name:'2K27',text:'Move on the left, ball on the number pad. No number pad? Use the arrows and Enter.',
-  always:{up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],sprint:['NumpadEnter','ShiftLeft','ShiftRight'],pause:['PageDown','KeyP']},
-  attack:{shoot:['Numpad5','Enter','KeyJ'],pass:['Space','Numpad1'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['Numpad4','ArrowLeft'],stepBack:['Numpad2','ArrowDown'],crossRight:['Numpad6','ArrowRight'],burst:['Numpad8','ArrowUp']},
-  defense:{block:['Numpad8','ArrowUp','Enter'],steal:['Numpad2','ArrowDown','KeyJ'],swap:['Space']}},
+  always:{up:['KeyW'],down:['KeyS'],left:['KeyA'],right:['KeyD'],sprint:['NumpadEnter','ShiftLeft','ShiftRight'],heat:['Numpad9','KeyG'],pause:['PageDown','KeyP']},
+  attack:{shoot:['Numpad5','Enter','KeyJ'],pass:['Space','Numpad1'],mate1:['Digit1'],mate2:['Digit2'],mate3:['Digit3'],mate4:['Digit4'],crossLeft:['Numpad4','ArrowLeft'],stepBack:['Numpad2','ArrowDown'],crossRight:['Numpad6','ArrowRight'],burst:['Numpad8','ArrowUp'],screen:['NumpadAdd','KeyK']},
+  defense:{block:['Numpad8','ArrowUp','Enter'],steal:['Numpad2','ArrowDown','KeyJ'],swap:['Space'],guard:['Numpad0','KeyK']}},
 };
-export const ACTION_NAMES={shoot:'Shoot',pass:'Pass where you aim',mates:'Pass to a teammate',crossLeft:'Cross left',stepBack:'Step back',crossRight:'Cross right',burst:'Burst to the rim',sprint:'Sprint',block:'Block',steal:'Steal',swap:'Switch player',pause:'Pause'};
-const NAMES={Space:'Space',ShiftLeft:'Shift',ShiftRight:'Shift',Enter:'Enter',NumpadEnter:'Num Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',PageDown:'Page Down'};
+export const ACTION_NAMES={shoot:'Shoot',pass:'Pass where you aim',mates:'Pass to a teammate',crossLeft:'Cross left',stepBack:'Step back',crossRight:'Cross right',burst:'Burst to the rim',sprint:'Sprint',screen:'Call a screen',heat:'Heat up',guard:'Guard, hold',block:'Block',steal:'Steal',swap:'Switch player',pause:'Pause'};
+const NAMES={Space:'Space',ShiftLeft:'Shift',ShiftRight:'Shift',Enter:'Enter',NumpadEnter:'Num Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',PageDown:'Page Down',NumpadAdd:'Num +'};
 export const keyName=code=>NAMES[code]||String(code||'').replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ');
 
 const tables={};
@@ -30,7 +30,7 @@ export const keysFor=(layout,side,action)=>{const set=LAYOUTS[layout]||LAYOUTS.p
 export const BUTTONS=['south','east','west','north','lb','rb','lt','rt','select','start','ls','rs','up','down','left','right','home'];
 const FACES={xbox:{south:'A',east:'B',west:'X',north:'Y'},playstation:{south:'✕',east:'○',west:'□',north:'△'},nintendo:{south:'B',east:'A',west:'Y',north:'X'}};
 const REST={xbox:{lb:'LB',rb:'RB',lt:'LT',rt:'RT',start:'Menu',select:'View'},playstation:{lb:'L1',rb:'R1',lt:'L2',rt:'R2',start:'Options',select:'Create'},nintendo:{lb:'L',rb:'R',lt:'ZL',rt:'ZR',start:'+',select:'−'}};
-export const buttonName=(family,button)=>FACES[family]?.[button]||REST[family]?.[button]||({lstick:'Left stick',rstick:'Right stick',dpad:'D-pad'})[button]||FACES.xbox[button]||REST.xbox[button]||button;
+export const buttonName=(family,button)=>FACES[family]?.[button]||REST[family]?.[button]||({lstick:'Left stick',rstick:'Right stick',rs:'Click right stick',ls:'Click left stick',dpad:'D-pad'})[button]||FACES.xbox[button]||REST.xbox[button]||button;
 const PS5={'0ce6':'DualSense','0df2':'DualSense Edge'},PS4={'05c4':'DualShock 4','09cc':'DualShock 4','0ba0':'DualShock 4'};
 const XBOX={'028e':'Xbox 360 controller','02d1':'Xbox One controller','02dd':'Xbox One controller','02e3':'Xbox Elite controller','02ea':'Xbox One controller','02fd':'Xbox One controller','0b00':'Xbox Elite Series 2','0b05':'Xbox Elite Series 2','0b12':'Xbox Series controller','0b13':'Xbox Series controller'};
 // Browsers describe the same pad differently, so read the maker's number first and the name second.

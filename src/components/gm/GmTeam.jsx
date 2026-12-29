@@ -13,7 +13,7 @@ import {addToFranchise} from '../../lib/createdPlayers.js';
 
 export function PlayerSheet({state,id,onClose,onTrade,onRelease,onTrain,onSign}){
  const p=state.people[id],[sure,setSure]=useState(false);if(!p)return null;const mine=p.team===state.franchise,row=state.stats[id],career=state.career?.[id]||[],progress=state.training?.[id]?.progress||0,done=trainedThisWeek(state,id),gain=trainGain(p,state);
- return <Overlay className="ui-sheet-layer" onClose={onClose} closeOnBackdrop label={p.name}><section className="ui-sheet fr-player"><button type="button" className="ui-close" onClick={onClose} aria-label="Close"><X size={18}/></button>
+ return <Overlay className="ui-sheet-layer ui-lime" onClose={onClose} closeOnBackdrop label={p.name}><section className="ui-sheet fr-player"><button type="button" className="ui-close" onClick={onClose} aria-label="Close"><X size={18}/></button>
   <header><Face p={p} width={260}/><div><h2>{p.name}</h2><p>{[p.position,p.team?nick(p.team):'Free agent',p.height?feet(p.height):null,'age '+p.age].filter(Boolean).join(', ')}</p>{p.style&&<p>{p.style}</p>}<Health p={p}/></div><span><Ovr v={p.overall} big/><small>Potential {grade(p.potential)}</small></span></header>
   {row?.gp>0&&<dl className="fr-line">{[['PTS','pts'],['REB','reb'],['AST','ast'],['STL','stl'],['BLK','blk'],['MIN','min']].map(([n,k])=><div key={k}><dt>{n}</dt><dd>{per(row,k)}</dd></div>)}</dl>}
   <div className="fr-skills">{SKILLS.map((k,i)=><p key={k}><span>{SKILL_NAMES[k]}</span><Bar part={(p.skills[i]-25)/74} tone={p.skills[i]>=85?'hi':p.skills[i]<62?'lo':''}/><b>{p.skills[i]}</b></p>)}</div>

@@ -5,7 +5,7 @@ import * as S from '../src/lib/gm/season.js';import * as M from '../src/lib/gm/m
 import {alive,answerCall,openCall} from '../src/lib/gm/story.js';
 import {boxAt} from '../src/lib/gm/game.js';import {startTakeover,takeoverSetup,finishTakeover} from '../src/lib/gm/takeover.js';
 import {createCourt,simCourt} from '../src/lib/court.js';
-import * as Save from '../src/lib/gm/save.js';import {migrate} from '../src/lib/gm/migrate.js';
+import * as Save from '../src/lib/gm/save.js';import * as Slots from '../src/lib/slots.js';
 import {addToFranchise,makeCreated} from '../src/lib/createdPlayers.js';
 const pool=fakePool(),start=(team='BOS',extra={})=>S.createLeague(pool,team,{seed:'test',...extra});
 const sum=(list,key)=>list.reduce((n,row)=>n+row[key],0);
@@ -80,21 +80,19 @@ test('created players only join the save they are added to',()=>{
 });
 
 const box=()=>{const map=new Map();return {getItem:k=>map.has(k)?map.get(k):null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k),map};};
-const old=()=>({franchise:'MIA',season:2027,day:30,phase:'regular',introSeen:true,gamesSimulated:1500,wins:Object.fromEntries(CODES.map(c=>[c,14])),losses:Object.fromEntries(CODES.map(c=>[c,15])),pointsFor:{},pointsAgainst:{},playerTransactions:{'p0-0':{team:'MIA'}},playerDevelopment:{'p1-1':{trainingSessions:4}},createdPlayers:[{id:'created-abc',name:'Kev',team:'MIA',position:'PG',overall:85,age:21,stats:{}}],seasonHistory:[{season:2026,champion:'MIA',standings:[]}],news:[]});
 const cloud=(rows,{readError=null}={})=>{const writes=[];return {writes,from(){const want={};const q={select:()=>q,eq:(k,v)=>{want[k]=v;return q;},maybeSingle:async()=>({data:rows[want.save_slot]?{save_state:rows[want.save_slot]}:null,error:readError}),upsert:async(row,options)=>{writes.push({row,options});return {error:null};}};return q;}};};
-test('an old franchise moves over with its record and people, and the old save is not touched',async()=>{
- globalThis.localStorage=box();const rows={main:old()},before=JSON.stringify(rows.main),db=cloud(rows),found=await Save.loadFranchise(db,'user',pool);
- assert.equal(found.source,'moved');assert.equal(found.state.franchise,'MIA');assert.equal(found.state.season,2027);assert.equal(found.state.wins.MIA,14);assert.equal(found.state.people['created-abc'].team,'MIA');assert.equal(found.state.history[0].champion,'MIA');
- assert.equal(JSON.stringify(rows.main),before);await Save.persist(db,'user',found.state);assert.equal(db.writes.length,1);assert.equal(db.writes[0].row.save_slot,'franchise','the old slot is never written');assert.ok(db.writes[0].row.day>=1&&db.writes[0].row.day<=83);
- const done=toPlayoffs(found.state,'playin');for(const code of CODES)assert.equal(done.wins[code]+done.losses[code],82);
+test('everyone starts over: older seasons are never opened, changed or deleted',async()=>{
+ globalThis.localStorage=box();const past=JSON.stringify({...start('MIA'),updatedAt:'2027-01-01T00:00:00Z'}),rows={main:JSON.parse(past),franchise:JSON.parse(past)},db=cloud(rows);for(const key of Slots.OLD_LOCAL)localStorage.setItem(key,past);
+ assert.deepEqual(await Save.loadFranchise(db,'user',pool),{state:null,source:'new'});assert.equal(Save.franchiseSummary(),null);const mine={...start('NYK'),introSeen:true};await Save.persist(db,'user',mine);Save.writeLocal(mine,'user');assert.equal(db.writes.length,1);assert.equal(db.writes[0].row.save_slot,Slots.FRANCHISE_SLOT);assert.equal(db.writes[0].options.onConflict,'user_id,save_slot');assert.ok(db.writes[0].row.day>=1&&db.writes[0].row.day<=83);
+ for(const key of Slots.OLD_LOCAL)assert.equal(localStorage.getItem(key),past);assert.equal(JSON.stringify(rows.franchise),past);assert.equal(Save.franchiseSummary().team,'NYK');assert.ok(!['main','franchise','season2'].includes(Slots.FRANCHISE_SLOT)&&!['main','season2'].includes(Slots.VAULT_SLOT));
 });
 test('a save that did not load is never replaced',async()=>{
  globalThis.localStorage=box();const db=cloud({},{readError:new Error('network unavailable')});await assert.rejects(()=>Save.loadFranchise(db,'user',pool),/network unavailable/);assert.equal(db.writes.length,0);
- await assert.rejects(()=>Save.persist(db,'user',{franchise:'BOS'}),/not a franchise/);assert.equal(db.writes.length,0);assert.equal(migrate({franchise:'XYZ'},pool),null);
+ await assert.rejects(()=>Save.persist(db,'user',{franchise:'BOS'}),/not a franchise/);assert.equal(db.writes.length,0);
 });
 test('the newest copy wins, and another account on this device never sees yours',async()=>{
  globalThis.localStorage=box();const a={...start('BOS'),updatedAt:'2026-12-26T10:00:00Z'},b={...start('NYK'),updatedAt:'2026-12-26T11:00:00Z'};Save.writeLocal(a,'user');
- assert.equal((await Save.loadFranchise(cloud({franchise:b}),'user',pool)).state.franchise,'NYK');assert.equal((await Save.loadFranchise(cloud({franchise:{...b,updatedAt:'2026-12-20T00:00:00Z'}}),'user',pool)).state.franchise,'BOS');
+ assert.equal((await Save.loadFranchise(cloud({[Slots.FRANCHISE_SLOT]:b}),'user',pool)).state.franchise,'NYK');assert.equal((await Save.loadFranchise(cloud({[Slots.FRANCHISE_SLOT]:{...b,updatedAt:'2026-12-20T00:00:00Z'}}),'user',pool)).state.franchise,'BOS');
  assert.equal(Save.readLocal('someone-else'),null);assert.equal((await Save.loadFranchise(cloud({}),'someone-else',pool)).state,null);
 });
 test('the trade deadline is a real date in the season',()=>{const s=S.advance(start('BOS'),DEADLINE_DAY+1);assert.ok(s.day>DEADLINE_DAY);assert.equal(s.phase,'regular');});

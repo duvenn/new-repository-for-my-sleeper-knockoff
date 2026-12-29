@@ -1,6 +1,6 @@
 // Wager Mode on the real NBA schedule. Virtual credits only. Chances come from the two teams' real
 // records plus home court, and are always shown as Courtside's own estimate, not a bookmaker's odds.
-export const WAGER_KEY='courtside-wager-mode-v1';
+export const WAGER_KEY='courtside-wager-2';
 export function winShare(record){const m=String(record||'').match(/^(\d+)-(\d+)/);if(!m)return .5;return (Number(m[1])+4)/(Number(m[1])+Number(m[2])+8);}
 export function homeChance(game){const h=winShare(game.home_record),a=winShare(game.away_record),raw=h*(1-a)/(h*(1-a)+a*(1-h)),k=raw/(1-raw)*1.32;return Math.max(.06,Math.min(.94,k/(1+k)));}
 export const payoutFor=(stake,chance)=>Math.max(stake+1,Math.round(stake/chance*.98));

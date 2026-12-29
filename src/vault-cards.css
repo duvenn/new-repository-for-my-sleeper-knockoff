@@ -16,52 +16,11 @@
 .tc-edition{position:absolute;z-index:5;left:2.4cqw;right:2.4cqw;bottom:2.4cqw;height:11.5%;display:flex;align-items:center;justify-content:space-between;gap:3cqw;padding:0 5cqw;border-radius:0 0 calc(13px - 2.4cqw) calc(13px - 2.4cqw);background:var(--tier);color:#0b0b0e;font:800 8.4cqw/1 var(--display);text-transform:uppercase;white-space:nowrap}.tc-edition b,.tc-edition i{overflow:hidden;text-overflow:ellipsis}.tc-edition b{flex:none}.tc-edition i{min-width:0;font-style:normal;font-size:7.4cqw;opacity:.78}
 .tc-shade{position:absolute;z-index:6;inset:0;background:#0b0b10a6}.tc.missing .tc-fx,.tc.missing .tc-fx:before,.tc.missing .tc-fx:after{animation:none!important}
 .mt-grid .tc{content-visibility:auto;contain-intrinsic-size:120px 168px}
-
-/* Bronze: hammered plate. Nothing moves. */
-.tier-bronze>.tc-fx{background:radial-gradient(circle at 74% 20%,#ffd9bd3d,transparent 46%),repeating-linear-gradient(118deg,#00000030 0 1.4cqw,transparent 1.4cqw 5cqw)}
-/* Silver: brushed steel with one flash. */
-.tier-silver>.tc-fx{background:repeating-linear-gradient(90deg,#ffffff16 0 .5cqw,transparent .5cqw 1.7cqw),linear-gradient(200deg,#ffffff42,transparent 44%)}
-/* Gold: light fanning out from behind him. */
-.tier-gold>.tc-fx:before{content:'';left:-60%;right:-60%;top:-40%;aspect-ratio:1;background:repeating-conic-gradient(#ffd97a4a 0 6deg,transparent 6deg 15deg);-webkit-mask:radial-gradient(circle,#000,transparent 58%);mask:radial-gradient(circle,#000,transparent 58%);animation:tc-turn 60s linear infinite}
-/* Emerald: a step-cut stone. The facets catch the light in turn. */
-.tier-emerald>.tc-fx{background:conic-gradient(from -45deg at 50% 40%,#d8ffe94d 90deg,#0a3d2440 0 180deg,#00000052 0 270deg,#7dffbb38 0)}
-.tier-emerald>.tc-fx:before{content:'';inset:9% 10% 28%;background:conic-gradient(from -45deg,#ffffff3d 90deg,#0a3d2447 0 180deg,#02180c70 0 270deg,#7dffbb42 0);clip-path:polygon(16% 0,84% 0,100% 12%,100% 88%,84% 100%,16% 100%,0 88%,0 12%)}
-.tier-emerald>.tc-fx:after{content:'';inset:19% 23% 38%;background:linear-gradient(150deg,#b6ffd8a8,#1b8a55 60%,#0c4a2c);opacity:.6;clip-path:polygon(14% 0,86% 0,100% 12%,100% 88%,86% 100%,14% 100%,0 88%,0 12%);animation:tc-pulse 3.4s ease-in-out infinite alternate}
-/* Sapphire: water. Rings run up the card. */
-.tier-sapphire>.tc-fx{background:linear-gradient(200deg,#9cc4ff80,transparent 52%)}
-.tier-sapphire>.tc-fx:before{content:'';left:-70%;right:-70%;top:-14%;height:170%;background:repeating-radial-gradient(ellipse 62% 40% at 50% 62%,transparent 0 6.6cqw,#bfe0ff66 7.4cqw 8.2cqw,transparent 9cqw 14cqw);animation:tc-swell 4.6s linear infinite}
-/* Ruby: embers coming off him. */
-.tier-ruby>.tc-fx{background:radial-gradient(ellipse 90% 46% at 50% 76%,#ff9b3ea8,#ff2d5a5c 46%,transparent 76%)}
-.tier-ruby>.tc-fx:before,.tier-ruby>.tc-fx:after{content:'';left:0;right:0;top:0;height:200%;background:radial-gradient(circle,#ffd08a 0 .9cqw,transparent 1.2cqw) 6cqw 0/31cqw 43cqw,radial-gradient(circle,#ff8f5a 0 1.3cqw,transparent 1.7cqw) 19cqw 21cqw/47cqw 57cqw,radial-gradient(circle,#ffe7c2 0 .6cqw,transparent .9cqw) 0 9cqw/23cqw 33cqw;animation:tc-rise 9s linear infinite}
-.tier-ruby>.tc-fx:after{opacity:.6;transform:scaleX(-1);animation:tc-rise2 6s linear infinite}
-/* Amethyst: crystals growing up from the bottom, with a slow glint. */
-.tier-amethyst>.tc-fx{background:linear-gradient(190deg,#d9c2ff73,transparent 48%)}
-.tier-amethyst>.tc-fx:before{content:'';inset:2% -4% 14%;background:conic-gradient(from -78deg at 50% 100%,#f4eaff8c 0 11deg,#8a5fe0 0 24deg,#cdb0ffa8 0 39deg,#5b33a8c4 0 57deg,#e6d6ffa0 0 72deg,#7a4fd0 0 90deg,#d3baff9e 0 104deg,#5b33a8b8 0 122deg,#f1e6ff8c 0 137deg,#8a5fe0a8 0 156deg,transparent 0);clip-path:polygon(0 62%,7% 38%,15% 58%,24% 14%,33% 44%,42% 2%,52% 36%,61% 8%,69% 42%,79% 20%,87% 54%,95% 34%,100% 60%,100% 100%,0 100%);opacity:.62}
-.tier-amethyst>.tc-fx:after{content:'';inset:-40%;background:linear-gradient(74deg,transparent 45%,#fff8 49%,#ffffff1f 53%,transparent 56%);animation:tc-glint 5.5s ease-in-out infinite}
-/* Diamond: cut light and a hard shine. */
-.tier-diamond>.tc-fx{background:linear-gradient(118deg,transparent 34%,#dffcff66 35% 43%,transparent 44% 55%,#dffcff3d 56% 61%,transparent 62%),radial-gradient(circle at 24% 8%,#dffcffa8,transparent 44%),linear-gradient(168deg,#4fd0dac4,transparent 58%)}
-.tier-diamond>.tc-fx:after{content:'';inset:-40%;background:linear-gradient(115deg,transparent 43%,#ffffff9e 49%,#ffffff2e 52%,transparent 56%);animation:tc-glint 4s ease-in-out infinite}
-/* Galaxy: a nebula with stars sliding past at two speeds. */
-.tier-galaxy>.tc-fx{background:radial-gradient(circle at 16% 10%,#5b8cff,transparent 46%),radial-gradient(circle at 88% 30%,#ff5fc4,transparent 50%),radial-gradient(circle at 34% 62%,#7a3df0,transparent 54%),#120a24}
-.tier-galaxy>.tc-fx:before,.tier-galaxy>.tc-fx:after{content:'';left:0;top:0;width:200%;height:100%;background:radial-gradient(circle,#fff 0 .5cqw,transparent .8cqw) 4cqw 11cqw/25cqw 35cqw,radial-gradient(circle,#ffd0f2 0 .8cqw,transparent 1.2cqw) 13cqw 3cqw/50cqw 70cqw,radial-gradient(circle,#bcd6ff 0 .4cqw,transparent .7cqw) 9cqw 22cqw/20cqw 28cqw;animation:tc-drift 26s linear infinite}
-.tier-galaxy>.tc-fx:after{opacity:.75;transform:scale(1.7);transform-origin:0 0;animation:tc-drift2 15s linear infinite}
-/* Supernova: a star going off behind him, and the frame is foil. */
-.tc.tier-supernova{background:#1a0d1c}.tc.tier-supernova.missing{background:radial-gradient(circle at 50% 38%,#ffe08a 10%,#ff7a3e 34%,#d92b7d 54%,#4a1c86 76%,#170a26 94%)}.tc.tier-supernova:before{box-shadow:inset 0 0 0 2.4cqw #fff0b0,inset 0 0 0 3.4cqw #ff5fa877}
-.tier-supernova>.tc-fx{background:radial-gradient(circle at 50% 38%,#fff 0,#ffe08a 17%,#ff7a3e 34%,#d92b7d 52%,#4a1c86 72%,#170a26 92%)}
-.tier-supernova>.tc-fx:before{content:'';left:-75%;right:-75%;top:-51%;aspect-ratio:1;background:repeating-conic-gradient(#ffffff75 0 2deg,transparent 2deg 9deg,#ffe98a66 9deg 12deg,transparent 12deg 21deg);-webkit-mask:radial-gradient(circle,transparent 12%,#000 20%,transparent 60%);mask:radial-gradient(circle,transparent 12%,#000 20%,transparent 60%);animation:tc-turn 34s linear infinite}
-.tier-supernova>.tc-fx:after{content:'';left:-10%;right:-10%;top:-5%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.4cqw #fffbe2,inset 0 0 12cqw #ffb35c;animation:tc-ring 3.2s ease-out infinite}
-.tc.tier-supernova .tc-edition{background:linear-gradient(90deg,#fff0b0,#ff9ac9,#8fe9ff)}.tc.tier-supernova .tc-back{display:none}
-@keyframes tc-turn{to{transform:rotate(360deg)}}@keyframes tc-pulse{from{opacity:.28}to{opacity:.8}}@keyframes tc-swell{to{transform:translateY(-14cqw)}}@keyframes tc-rise{to{transform:translateY(-50%)}}@keyframes tc-rise2{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-50%)}}
-@keyframes tc-glint{0%,58%{transform:translateX(-62%)}100%{transform:translateX(62%)}}@keyframes tc-drift{to{transform:translateX(-50%)}}@keyframes tc-drift2{from{transform:scale(1.7)}to{transform:scale(1.7) translateX(-29.4%)}}@keyframes tc-ring{0%{transform:scale(.1);opacity:1}70%,100%{transform:scale(1.25);opacity:0}}
-/* In a list only Diamond and up keep moving. */
-.compact.tier-gold>.tc-fx:before,.compact.tier-emerald>.tc-fx:after,.compact.tier-sapphire>.tc-fx:before,.compact.tier-ruby>.tc-fx:before,.compact.tier-ruby>.tc-fx:after,.compact.tier-amethyst>.tc-fx:after{animation:none}.compact.tier-amethyst>.tc-fx:after,.compact.tier-ruby>.tc-fx:after{display:none}
-
 /* Foils: a second metal on top of the rarity. */
 .series-frostbite{--foil:#a9e6ff}.series-deeprange{--foil:#ffb36b}.series-rimrattler{--foil:#ff8b6e}.series-clamps{--foil:#8fe0b4}.series-general{--foil:#ffe27a}.series-glass{--foil:#d5dcff}.series-burner{--foil:#ff9df0}
 .tc.foil .tc-edition{background:linear-gradient(100deg,var(--foil),#fff 34%,var(--foil) 62%,#fff)}.tc.foil:before{box-shadow:inset 0 0 0 2.4cqw var(--tier),inset 0 0 0 4cqw var(--foil),inset 0 0 14cqw color-mix(in srgb,var(--foil) 60%,transparent)}
 .tc.foil .tc-rating b{color:var(--foil)}
 li[class^=series-] b{color:var(--foil)}
-
 /* -- Packs ------------------------------------------------------------------------------------------ */
 .pk{--a:#8a3fbf;--b:#1b0d29;--c:#e6c0ff;position:relative;isolation:isolate;display:block;width:168px;aspect-ratio:5/7.4;overflow:hidden;border-radius:3px;color:var(--c);container-type:inline-size;background:linear-gradient(165deg,color-mix(in srgb,var(--a) 84%,#fff),var(--a) 38%,var(--b) 92%);box-shadow:0 10px 24px #0008}.pk.small{width:96px}
 .pk-bg{position:absolute;z-index:0;inset:0;overflow:hidden}.pk-bg:before,.pk-bg:after{content:'';position:absolute}
@@ -71,7 +30,6 @@ li[class^=series-] b{color:var(--foil)}
 .pk-shine{position:absolute;z-index:4;inset:0;background:linear-gradient(100deg,transparent 7%,#ffffff40 12%,transparent 19% 74%,#0000004d 94%)}
 .pk-title{position:absolute;z-index:3;left:0;right:0;bottom:12.5%;padding:20cqw 5% 1cqw;text-align:center;text-transform:uppercase;background:linear-gradient(transparent,color-mix(in srgb,var(--b) 92%,transparent) 46%)}.pk-title b{display:block;font:italic 800 23cqw/.88 var(--display);color:#fff;white-space:nowrap}
 .pk-count{position:absolute;z-index:3;left:0;right:0;bottom:0;height:12.6%;padding-top:.6cqw;background:var(--b);text-align:center;font:700 8.6cqw/1 var(--display);color:var(--c)}
-
 .lk-team{--b:#0b0b10}
 .lk-team .pk-bg:before{inset:0;background:linear-gradient(118deg,transparent 58%,var(--c) 58.4% 63%,transparent 63.4% 66%,var(--c) 66.4% 68%,transparent 68.4%);opacity:.8}
 .lk-snow{--a:#7cc9f0;--b:#0a2743;--c:#e4f7ff}.lk-snow .pk-bg:before{inset:0;background:radial-gradient(circle,#fff 0 1cqw,transparent 1.5cqw) 0 0/21cqw 27cqw,radial-gradient(circle,#ffffffb0 0 1.8cqw,transparent 2.6cqw) 11cqw 15cqw/41cqw 47cqw}.lk-snow .pk-bg:after{inset:0;background:linear-gradient(118deg,transparent 38%,#ffffff6b 39% 43%,transparent 44% 60%,#ffffff40 61% 66%,transparent 67%)}
@@ -102,44 +60,15 @@ li[class^=series-] b{color:var(--foil)}
 .lk-vault{--a:#4fbcc6;--b:#04191d;--c:#dffcff}.lk-vault .pk-bg:before{left:50%;top:8%;width:94cqw;height:94cqw;margin-left:-47cqw;border-radius:50%;background:repeating-conic-gradient(#dffcff 0 4deg,transparent 4deg 30deg);-webkit-mask:radial-gradient(circle,transparent 59%,#000 60% 70%,transparent 71%);mask:radial-gradient(circle,transparent 59%,#000 60% 70%,transparent 71%)}.lk-vault .pk-bg:after{left:50%;top:14%;width:76cqw;height:76cqw;margin-left:-38cqw;border-radius:50%;box-shadow:inset 0 0 0 2cqw #dffcffb3,inset 0 0 0 7cqw #0a4a5480}
 .lk-galaxy{--a:#8a3fd0;--b:#12082a;--c:#ffd3f3;background:radial-gradient(circle at 18% 14%,#5b8cff,transparent 46%),radial-gradient(circle at 86% 32%,#ff5fc4,transparent 50%),linear-gradient(165deg,#6a35b8,#12082a 84%)}.lk-galaxy .pk-bg:before{inset:0;background:radial-gradient(circle,#fff 0 .6cqw,transparent 1cqw) 4cqw 9cqw/23cqw 31cqw,radial-gradient(circle,#ffd0f2 0 1cqw,transparent 1.5cqw) 13cqw 3cqw/47cqw 53cqw}
 .lk-nova{--a:#ff7a3e;--b:#1f0a26;--c:#fff0b0;background:radial-gradient(circle at 50% 36%,#fff,#ffe08a 18%,#ff7a3e 36%,#d92b7d 54%,#3a1470 78%,#1f0a26)}.lk-nova .pk-bg:before{inset:-40%;background:repeating-conic-gradient(at 50% 44%,#fff9 0 2deg,transparent 2deg 10deg);-webkit-mask:radial-gradient(circle at 50% 44%,transparent 8%,#000 14%,transparent 52%);mask:radial-gradient(circle at 50% 44%,transparent 8%,#000 14%,transparent 52%)}
-
 /* -- Every version of a player, on his card ------------------------------------------------------- */
-.mt-versions{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}.mt-versions button{display:grid;gap:3px;justify-items:center;min-height:66px;padding:8px 2px 7px;border:0;border-radius:10px;background:linear-gradient(color-mix(in srgb,var(--tier) 26%,#15151a),#15151a);color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff14}.mt-versions b{font:800 24px/.9 var(--display);color:var(--tier)}.mt-versions small{font-size:11.5px}.mt-versions em{font:700 12px/1 var(--display);color:var(--soft)}
-.mt-versions .active{box-shadow:inset 0 0 0 2px var(--tier)}.mt-versions .have small:after{content:' ✓';color:var(--tier)}
-.mt-kind b{color:var(--tier)}
-
-/* -- Turning a card over: one entrance and one landing per rarity --------------------------------- */
-.po-screen.tier-bronze .po-card{transition-duration:.35s;animation:in-slide .32s ease-out}.po-screen.tier-silver .po-card{transition-duration:.4s;animation:in-spin .38s cubic-bezier(.2,.8,.3,1)}
-.po-screen.tier-gold .po-card:not(.is-up),.po-screen.tier-emerald .po-card:not(.is-up){animation:in-drop .42s cubic-bezier(.3,1.4,.5,1)}
-@keyframes in-slide{from{opacity:0;translate:0 70px}}@keyframes in-spin{from{opacity:0;translate:120% -30px;rotate:70deg}}@keyframes in-drop{from{opacity:0;translate:0 -60vh;scale:1.2}}
-.po-screen.tier-gold .is-up{animation:po-pop .5s ease-out}
-.po-screen.tier-emerald .is-up{animation:up-stamp .5s cubic-bezier(.2,1.2,.4,1)}@keyframes up-stamp{0%{scale:1.6;opacity:.2}55%{scale:.94}}
-.po-screen.tier-sapphire .is-up{animation:up-surf .9s cubic-bezier(.2,1,.4,1)}@keyframes up-surf{0%{translate:0 46vh;scale:.8}55%{translate:0 -26px;scale:1.05}78%{translate:0 9px}}
-.po-screen.tier-ruby .is-up{animation:up-heat .62s cubic-bezier(.2,1.3,.4,1)}@keyframes up-heat{0%{scale:.6;filter:brightness(4) saturate(.3)}45%{scale:1.18;filter:brightness(1.7)}}
-.po-screen.tier-amethyst .is-up{animation:up-crystal .8s cubic-bezier(.2,1.3,.4,1)}@keyframes up-crystal{0%{scale:.2;rotate:-24deg}50%{scale:1.16;rotate:5deg}}
-.po-screen.tier-diamond .is-up{animation:po-slam .62s cubic-bezier(.2,1.4,.4,1)}
-.po-screen.tier-galaxy .is-up{animation:po-slam .7s cubic-bezier(.2,1.5,.4,1),po-hover 3s 1s ease-in-out infinite}
-.po-screen.tier-supernova .is-up{animation:po-slam .85s cubic-bezier(.2,1.7,.4,1),po-hover 2.4s 1s ease-in-out infinite}
-.po-screen.tier-ruby.flipped .po-reveal{animation:po-quake .3s linear}.po-screen.tier-diamond.flipped .po-reveal{animation:po-quake .4s linear}.po-screen.tier-galaxy.flipped .po-reveal{animation:po-quake .65s linear}.po-screen.tier-supernova.flipped .po-reveal{animation:po-quake 1.1s linear}
-.flipped.tier-gold .po-rays{opacity:.45}.flipped.tier-amethyst .po-rays{opacity:.5}.flipped.tier-diamond .po-rays{opacity:.8;animation:po-spin 26s linear infinite}.flipped.tier-galaxy .po-rays{opacity:1;animation:po-spin 26s linear infinite}
-.flipped.tier-supernova .po-rays{opacity:1;background:repeating-conic-gradient(#fff1a866 0 5deg,transparent 5deg 10deg);animation:po-spin 9s linear infinite}
-.po-screen.tier-galaxy.flipped{background:radial-gradient(circle at 50% 44%,#8a2f8f,#2b1263 45%,#07040d 78%)}.po-screen.tier-supernova.flipped{background:radial-gradient(circle at 50% 46%,#ffb35c,#d92b7d 26%,#4a1c86 52%,#100518 86%)}
-.po-screen.tier-supernova.flipped .po-card{margin-top:clamp(70px,19vw,130px);--w:min(60vw,37dvh,290px)}
 .po-card .tc.compact,.po-grid .tc{--w:100%}
 @keyframes tc-foil{to{background-position:300% 0}}
-.mt-find{display:grid;grid-template-columns:repeat(3,1fr)}.mt-find label{grid-column:1/-1;min-height:48px}.mt-find select{width:100%;max-width:none;min-width:0}@media(min-width:760px){.mt-find{grid-template-columns:1fr auto auto auto}.mt-find label{grid-column:auto}}
-.mt-find input:focus,.mt-find input:focus-visible{outline:none;box-shadow:none}.mt-find label:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
 .dp-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.dp-pair select,.dp-wallet select{min-width:0;min-height:46px;padding:0 10px;border:0;border-radius:11px;background:var(--raised);color:var(--ink);font-size:16px}.dp-big{margin:14px 0 4px!important;font:800 44px/1 var(--display)!important;color:var(--ink)!important}.dp-top{margin:10px 0 0;padding:0;list-style:none}.dp-top li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--edge);font-size:14px}.dp-top span{color:var(--soft)}
 .dp-odds table{width:100%;margin:14px 0;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.dp-odds th,.dp-odds td{padding:8px 0;border-top:1px solid var(--edge);text-align:left}.dp-odds thead th{border:0;color:var(--soft);font-weight:500}.dp-odds tbody th{color:var(--tier)}.dp-wallet{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dp-wallet>*{flex:1 1 150px}
 .dev-fps{position:fixed;z-index:2147483000;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:5px 9px;border-radius:7px;background:#000c;color:#8dff9a;font:700 12px/1.3 ui-monospace,monospace;pointer-events:none}
 .po-summary{max-height:100%}
-
 /* == 0.18.1: Court Time, Running Mates, Trade-Up, Sets, pick packs ================== */
-.mt-off{display:block;margin-top:7px;font:700 13px/1 var(--body,inherit);font-style:normal;color:#7ff0b4;text-align:center}.mt-many{margin-top:8px}
 .ui-seg .dot{position:relative}.ui-seg .dot:after{content:'';position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#ffd35c}
-.vh-track .hot{box-shadow:inset 0 0 0 2px #ffd35c}.vh-track button:nth-child(n+3) b{margin-bottom:0;font-size:21px}
-.vl-boards{margin:0 0 12px}.vl-boards button{flex:1}
-.vm{margin-top:14px}.vm h2{display:flex;align-items:center;gap:8px}.vm ul{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.vm li{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}.vm li small{grid-column:2;color:var(--soft);font-size:13px}.vm-faces{grid-row:span 2;display:flex}.vm-faces .tc-photo{width:46px;height:46px;overflow:hidden;border-radius:50%;background:var(--raised);box-shadow:0 0 0 2px var(--card)}.vm-faces .tc-photo+.tc-photo{margin-left:-12px}.vm-rule{color:var(--soft);font-size:13.5px}
 .ct{margin:18px 0}.ct h3{display:flex;justify-content:space-between;margin:0 0 9px}.ct h3 em{font-style:normal;color:#ffd35c}.ct>p{margin:9px 0 12px;color:var(--soft);font-size:13.5px;line-height:1.45}.ct-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.ct-row>small{grid-column:1/-1;color:var(--soft);font-size:12.5px;font-weight:700}.ct-row button{display:grid;gap:3px;min-height:56px;padding:9px 11px;border:0;border-radius:10px;background:var(--raised);color:var(--ink);text-align:left}.ct-row button b{font-size:14.5px}.ct-row button span{color:var(--soft);font-size:12.5px}.ct-row button.active{box-shadow:inset 0 0 0 2px #ffd35c}.ct-row.locked{opacity:.5}.ct-row.last p{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14.5px}
 .ct-gains{width:min(520px,100%);margin:14px auto}.ct-gains h3{margin:0 0 9px}.ct-gains ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}.ct-gains li{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:11px;text-align:left}.ct-gains .tc-photo{width:42px;height:42px;overflow:hidden;border-radius:50%;background:#2a2434}.ct-gains li b{display:block;margin-bottom:6px;font-size:14.5px}.ct-gains strong{min-width:58px;text-align:right;color:var(--soft)}.ct-gains .up{display:flex;align-items:center;gap:4px;color:#ffd35c}
 .tr{display:grid;gap:24px}.tr-clock{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:14px}.tr-deals{display:grid;gap:11px;margin-top:11px}.tr-deals article{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:12px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--tier) 24%,var(--card)),var(--card) 62%)}.tr-deals .tc{--w:118px}.tr-deals h3{margin:3px 0 0;font:800 23px/1 var(--display)}.tr-deals p{margin:5px 0 9px;color:var(--soft);font-size:13.5px}.tr-deals ul{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}.tr-deals li{display:flex;justify-content:space-between;gap:9px;color:var(--soft);font-size:13.5px}.tr-deals li.ok{color:#7ff0b4}.tr-deals .ui-btn{width:100%;font-size:17px}
@@ -149,7 +78,7 @@ li[class^=series-] b{color:var(--foil)}
 .p1{background:radial-gradient(ellipse at 50% 28%,#4c2170,#08070b 74%)}.p1-in{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:100%;padding:calc(20px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow:auto;text-align:center;color:#fff}.p1 h2{margin:auto 0 0;font:italic 800 42px/.95 var(--display);text-transform:uppercase}.p1-in>p{margin:0 0 10px;color:#d9cbe6}
 .p1-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;max-width:860px}.p1-cards>div{display:grid;gap:7px;justify-items:center;transition:opacity .2s,transform .2s;animation:p1-in .5s calc(var(--i)*90ms) cubic-bezier(.2,1.2,.4,1) backwards}.p1-cards .tc{--w:min(150px,29vw)}.p1-cards.n3 .tc,.p1-cards.n4 .tc{--w:min(180px,40vw)}.p1-cards small{color:#d9cbe6;font-size:13px}.p1-cards .off{opacity:.42}.p1-cards .on{transform:translateY(-6px) scale(1.04)}@keyframes p1-in{from{opacity:0;transform:translateY(46px) rotateY(80deg)}}
 .p1 footer{display:grid;gap:9px;width:min(420px,100%);margin:12px 0 auto}.p1 footer p{margin:0;min-height:22px}
-@media(min-width:760px){.vh-track{grid-template-columns:repeat(4,1fr);grid-column:1/-1}.tr-deals{grid-template-columns:repeat(3,1fr)}.tr-deals article{align-content:start;grid-template-columns:1fr}.tr-deals .tc{--w:150px;margin:0 auto}.tr-list{grid-template-columns:1fr 1fr}.st{grid-template-columns:repeat(3,1fr);align-items:start}.st .open{grid-column:1/-1}}
+@media(min-width:760px){.tr-deals{grid-template-columns:repeat(3,1fr)}.tr-deals article{align-content:start;grid-template-columns:1fr}.tr-deals .tc{--w:150px;margin:0 auto}.tr-list{grid-template-columns:1fr 1fr}.st{grid-template-columns:repeat(3,1fr);align-items:start}.st .open{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.p1-cards>div{animation:none}}
 .lk-board{--a:#23304a;--b:#0a0f1a;--c:#ffd97a}.lk-board .pk-bg:before{inset:9% 7% 30%;background:repeating-linear-gradient(#ffffff24 0 7cqw,transparent 7cqw 10cqw)}
 .lk-lottery{--a:#efe9dc;--b:#171c3a;--c:#ffd97a}.lk-lottery .pk-bg:before{inset:0;background:radial-gradient(circle at 34% 34%,#fff 0 4cqw,#e23b4d 4.4cqw 12cqw,transparent 12.4cqw) 0 0/31cqw 31cqw,radial-gradient(circle at 34% 34%,#fff 0 4cqw,#2f6bff 4.4cqw 12cqw,transparent 12.4cqw) 16cqw 16cqw/31cqw 31cqw}
@@ -160,6 +89,8 @@ li[class^=series-] b{color:var(--foil)}
 .lk-star{--a:#1d3fae;--b:#0a0f33;--c:#fff}.lk-star .pk-bg:before{left:-8%;width:116%;top:3%;aspect-ratio:1;background:#e23b4d;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .lk-orbit{--a:#0f8a8a;--b:#04191c;--c:#c9fff4}.lk-orbit .pk-bg:before{left:-5%;width:110%;top:8%;aspect-ratio:1;border-radius:50%;border:1.6cqw solid #c9fff4a0;transform:scaleY(.42) rotate(24deg)}.lk-orbit .pk-bg:after{left:-5%;width:110%;top:8%;aspect-ratio:1;border-radius:50%;border:1.6cqw solid #ffd35ca0;transform:rotate(-34deg) scaleY(.36)}
 .lk-burst{--a:#ff5a36;--b:#2b0a12;--c:#ffe6a8}.lk-burst .pk-bg:before{inset:-20%;background:#ffd35c;clip-path:polygon(50% 8%,57% 30%,76% 16%,69% 38%,94% 38%,72% 50%,90% 68%,66% 62%,64% 86%,50% 66%,35% 86%,35% 62%,10% 68%,28% 50%,6% 38%,31% 38%,24% 16%,43% 30%)}
-
 /* The photo shows him in another team's jersey: the card's own colors come up over it, and his face stays clear. */
 .tc.other-jersey .tc-photo:after{content:'';position:absolute;inset:56% 0 -2%;background:linear-gradient(transparent,color-mix(in srgb,var(--club) 78%,transparent) 34%,var(--club) 58%)}
+/* An in-game photo of him on the card's own team fills the card. */
+.tc.has-shot .tc-photo{left:0;right:0;top:0;bottom:0;aspect-ratio:auto}.tc.has-shot .tc-photo img{object-fit:cover;object-position:50% 0}.tc.has-shot .tc-fx{z-index:1;opacity:.24}.tc.has-shot .tc-back{display:none}.tc.has-shot .tc-photo:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,#0009,transparent 38%)}
+.mt-credit{margin:8px 0;color:var(--soft);font-size:12.5px}.mt-credit a{color:inherit;text-decoration:underline}

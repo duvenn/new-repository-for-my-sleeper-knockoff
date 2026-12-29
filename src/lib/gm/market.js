@@ -100,20 +100,19 @@ export function settlePicks(state,first,year){
   else{for(const y of [year+1,year+2]){const second=pickId(y,2,team);if(!pickOwners[second]||pickOwners[second]===team)pickOwners[second]=owed;}stories.push({team,owed,text:'The '+nick(team)+' keep pick '+(i+1)+'. The '+nick(owed)+' get two second-round picks instead.'});}});
  return {pickOwners,pickTerms,stories};
 }
-// Everything teams would give you for one player right now.
-export function findOffers(state,id,limit=6){
- const me=state.franchise,player=state.people[id];if(!player||player.team!==me)return [];const offers=[];
- for(const code of CODES){if(code===me)continue;const roster=rosterOf(state,code),want=direction(state,code,roster),worthIt=playerValue(player,capYear(state),want),options=[];
-  const near=roster.filter(p=>playerValue(p,capYear(state),want)<worthIt*1.05+.6);
-  for(let i=0;i<near.length;i++){options.push([near[i]]);for(let j=i+1;j<near.length;j++)options.push([near[i],near[j]]);}
-  const picks=picksOf(state,code).filter(x=>x.split('-')[1]==='1').slice(0,3);let best=null;
-  for(const set of options){const value=set.reduce((s,p)=>s+playerValue(p,capYear(state),want),0);if(value>worthIt*.96)continue;
-   for(const extra of [[],...picks.map(p=>[p]),picks.length>1?picks.slice(0,2):null].filter(Boolean)){const total=value+extra.reduce((s,p)=>s+pickValue(state,p,want),0);if(total>worthIt*.96||(best&&total<=best.total))continue;
-    const take={players:set.map(p=>p.id),picks:extra},give={players:[id],picks:[]};if(judgeTrade(state,me,code,give,take).ok)best={code,give,take,total,mine:set.reduce((s,p)=>s+playerValue(p,capYear(state),.5),0)+extra.reduce((s,p)=>s+pickValue(state,p,.5),0)};}}
-  if(best)offers.push(best);
- }
- return offers.sort((x,y)=>y.mine-x.mine).slice(0,limit);
+// The best thing one team would give you for one player right now.
+export function offerFrom(state,id,code){
+ const me=state.franchise,player=state.people[id];if(!player||player.team!==me||code===me)return null;
+ const roster=rosterOf(state,code),want=direction(state,code,roster),year=capYear(state),worthIt=playerValue(player,year,want),near=roster.filter(p=>playerValue(p,year,want)<worthIt*1.05+.6),options=[];let best=null;
+ for(let i=0;i<near.length;i++){options.push([near[i]]);for(let j=i+1;j<near.length;j++)options.push([near[i],near[j]]);}
+ const picks=picksOf(state,code).filter(x=>x.split('-')[1]==='1').slice(0,3);
+ for(const set of options){const value=set.reduce((s,p)=>s+playerValue(p,year,want),0);if(value>worthIt*.96)continue;
+  for(const extra of [[],...picks.map(p=>[p]),picks.length>1?picks.slice(0,2):null].filter(Boolean)){const total=value+extra.reduce((s,p)=>s+pickValue(state,p,want),0);if(total>worthIt*.96||(best&&total<=best.total))continue;
+   const take={players:set.map(p=>p.id),picks:extra},give={players:[id],picks:[]};if(judgeTrade(state,me,code,give,take).ok)best={code,give,take,total,mine:set.reduce((s,p)=>s+playerValue(p,year,.5),0)+extra.reduce((s,p)=>s+pickValue(state,p,.5),0)};}}
+ return best;
 }
+// And what everyone would, best first.
+export const findOffers=(state,id,limit=6)=>CODES.map(code=>offerFrom(state,id,code)).filter(Boolean).sort((x,y)=>y.mine-x.mine).slice(0,limit);
 // Other front offices make deals with each other too.
 export function cpuTrade(state,random){
  const codes=CODES.filter(code=>code!==state.franchise),map=rosters(state),pick=list=>list[Math.floor(random()*list.length)];

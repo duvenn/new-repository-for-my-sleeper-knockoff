@@ -14,7 +14,7 @@ export function teamFrom(cards,{key,name,code,season}){
 }
 export function seasonTeams(library){
  if(!library)return new Map();if(known.has(library))return known.get(library);
- const groups=new Map(),out=new Map();for(const card of library.list){const key=card.player.team+'-'+card.player.season;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(card);}
+ const groups=new Map(),out=new Map();for(const card of library.list){if(card.night)continue;const key=card.player.team+'-'+card.player.season;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(card);}
  for(const [key,cards] of groups){if(cards.length<6)continue;const {team,season}=cards[0].player;out.set(key,teamFrom(cards,{key,code:team,season,name:teamName(team)}));}
  known.set(library,out);return out;
 }

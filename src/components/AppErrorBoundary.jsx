@@ -1,4 +1,5 @@
 import React from 'react';
+import {noteCrash} from '../lib/crash.js';
 
 export default class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -11,6 +12,7 @@ export default class AppErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
+    noteCrash(error);
     console.error('Courtside screen error:', error, info?.componentStack || '');
   }
 

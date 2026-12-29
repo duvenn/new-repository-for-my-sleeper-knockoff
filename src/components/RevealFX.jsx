@@ -2,19 +2,25 @@ import React,{useEffect,useRef} from 'react';
 import {drawGlow,isCalm,runCanvas} from '../lib/motion.js';
 
 const TAU=Math.PI*2;
-// What flies when the card turns over. Bigger as the rarity goes up, and never the same twice:
-// grinder sparks, a silver ring, gold confetti, cut stones, water, embers, crystal, lightning, warp speed, and all of it.
+// What flies when the card turns over. Bigger as the rarity goes up, and never the same twice: grinder sparks, a steel
+// ring, confetti, cut stones, water, embers, crystal, neon, ice, petals, sky light, a corona, glass, and then all of it.
 const LEVELS=[
- {colors:['#cf9468','#ffd9bd'],sparks:26,rings:1,power:.45},
- {colors:['#c5cedb','#ffffff'],sparks:16,rings:3,power:.6},
- {colors:['#f2c75c','#fff3c4','#ff9d2e'],sparks:80,rings:1,power:.8,confetti:60,glow:.4},
- {colors:['#3fdc8d','#d8ffe9','#1b8a55'],sparks:60,rings:1,power:.85,stones:54,glow:.4},
- {colors:['#5a97ff','#dcebff','#2f6bff'],sparks:30,rings:7,power:1,drops:150,glow:.45},
- {colors:['#ff4d6a','#ffb14a','#fff0b0'],sparks:110,rings:1,power:1,rise:90,glow:.6},
- {colors:['#b48cff','#efe4ff','#7a4fd0'],sparks:70,rings:2,power:1.05,shards:90,glow:.6},
- {colors:['#62dfe8','#ffffff','#2f8bff'],sparks:150,rings:3,power:1.15,shards:40,bolts:6,glow:.65},
- {colors:['#ff77d6','#d18bff','#6a8dff','#ffffff'],sparks:200,rings:4,power:1.35,confetti:50,bolts:3,warp:150,glow:.8,again:[.8]},
- {colors:['#fff0b0','#ffffff','#ff7a3e','#ff5fa8','#66e7ff'],sparks:260,rings:6,power:1.65,confetti:130,shards:46,bolts:7,warp:180,rise:60,glow:1,again:[.55,1.1,1.7,2.4]},
+ {colors:['#b98d6d','#ffd9bd'],sparks:22,rings:1,power:.42},
+ {colors:['#c5cedb','#ffffff'],sparks:16,rings:3,power:.55},
+ {colors:['#e8b84c','#fff3c4','#ff9d2e'],sparks:70,rings:1,power:.75,confetti:50,glow:.35},
+ {colors:['#3fdc8d','#d8ffe9','#1b8a55'],sparks:50,rings:1,power:.8,stones:48,glow:.4},
+ {colors:['#5a97ff','#dcebff','#2f6bff'],sparks:30,rings:6,power:.9,drops:130,glow:.42},
+ {colors:['#ff4d6a','#ffb14a','#fff0b0'],sparks:100,rings:1,power:.95,rise:80,glow:.5},
+ {colors:['#b48cff','#efe4ff','#7a4fd0'],sparks:70,rings:2,power:1,shards:80,glow:.55},
+ {colors:['#8ea6ff','#ff6fae','#ffd35c','#ffffff'],sparks:80,rings:2,power:1,bolts:9,glow:.55},
+ {colors:['#62dfe8','#ffffff','#2f8bff'],sparks:110,rings:3,power:1.1,shards:95,bolts:2,glow:.6},
+ {colors:['#ff8fb9','#ffd6e6','#ff4d8d'],sparks:50,rings:2,power:1.05,petals:120,glow:.65,again:[.7]},
+ {colors:['#7dffc8','#c79bff','#38f0ff','#ffffff'],sparks:120,rings:3,power:1.2,rise:140,warp:70,glow:.75},
+ {colors:['#ffa53a','#fff0c0','#ff5a1e'],sparks:240,rings:7,power:1.3,rise:70,bolts:3,glow:.85,again:[.6]},
+ {colors:['#ff4a3d','#ffffff','#ffd0c9'],sparks:220,rings:4,power:1.4,shards:150,confetti:60,glow:.85,again:[.6,1.2]},
+ {colors:['#fff1c9','#ffd35c','#ffffff'],sparks:200,rings:5,power:1.45,confetti:190,warp:60,glow:.9,again:[.5,1,1.6]},
+ {colors:['#ff6be8','#66e7ff','#ffffff','#a06bff'],sparks:280,rings:6,power:1.6,bolts:12,warp:190,shards:40,glow:1,again:[.45,.9,1.4,2]},
+ {colors:['#ffd54a','#fff6d8','#ff9d2e','#ffffff'],sparks:300,rings:8,power:1.75,confetti:240,rise:90,bolts:5,warp:150,glow:1,again:[.4,.8,1.3,1.9,2.6,3.4]},
 ];
 const SHARE=[.4,.7,1];
 export default function RevealFX({level=0,phase='charge',seed=0}){
@@ -33,6 +39,7 @@ export default function RevealFX({level=0,phase='charge',seed=0}){
     for(let i=0;i<(cfg.stones||0)*scale;i++){const a=Math.random()*TAU,v=(.25+Math.random())*unit*.95;bits.push({kind:3,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-unit*.25,life:1.1+Math.random(),age:0,r:7+Math.random()*13,spin:Math.random()*TAU,vs:(Math.random()-.5)*7,color:pick()});}
     for(let i=0;i<(cfg.drops||0)*scale;i++){const a=-Math.PI/2+(Math.random()-.5)*2.3,v=(.5+Math.random())*unit*1.25;bits.push({kind:4,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1.4+Math.random()*.6,age:0,r:1.4+Math.random()*3,color:pick()});}
     for(let i=0;i<(cfg.confetti||0)*scale;i++)bits.push({kind:2,x:Math.random()*w,y:-20-Math.random()*h*.4,vx:(Math.random()-.5)*70,vy:130+Math.random()*190,life:4,age:0,r:4+Math.random()*6,spin:Math.random()*TAU,vs:(Math.random()-.5)*10,color:pick()});
+    for(let i=0;i<(cfg.petals||0)*scale;i++)bits.push({kind:6,x:Math.random()*w,y:-20-Math.random()*h*.5,vx:(Math.random()-.5)*60,vy:70+Math.random()*110,life:5,age:0,r:6+Math.random()*9,spin:Math.random()*TAU,vs:(Math.random()-.5)*5,color:pick()});
     for(let i=0;i<Math.max(1,cfg.rings*scale);i++)rings.push({x,y,age:-i*.11,color:cfg.colors[i%cfg.colors.length]});
     const room=Math.round(620*share);if(bits.length>room)bits=bits.slice(-room);
    };
@@ -58,10 +65,11 @@ export default function RevealFX({level=0,phase='charge',seed=0}){
    const drag=1-2.3*dt;let alive=0;
    for(const b of bits){
     b.age+=dt;if(b.age>b.life||b.y>h+40)continue;
-    if((b.kind<2||b.kind===3)&&!b.pull){b.vx*=drag;b.vy=b.vy*drag+260*dt;}else if(b.kind===4){b.vx*=1-.7*dt;b.vy+=980*dt;}else if(b.kind===5)b.vx+=Math.sin(b.age*5+b.r*9)*60*dt;
-    b.x+=b.vx*dt;b.y+=b.vy*dt;c.globalAlpha=b.kind===2?1:1-b.age/b.life;c.fillStyle=b.color;
+    if((b.kind<2||b.kind===3)&&!b.pull){b.vx*=drag;b.vy=b.vy*drag+260*dt;}else if(b.kind===4){b.vx*=1-.7*dt;b.vy+=980*dt;}else if(b.kind===5)b.vx+=Math.sin(b.age*5+b.r*9)*60*dt;else if(b.kind===6)b.vx+=Math.sin(b.age*2.4+b.r)*90*dt;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;c.globalAlpha=b.kind===2||b.kind===6?1:1-b.age/b.life;c.fillStyle=b.color;
     if(b.kind===0||b.kind===5){const s=b.r*1.8;c.fillRect(b.x-s/2,b.y-s/2,s,s);}
     else if(b.kind===4){const s=b.r;c.beginPath();c.moveTo(b.x-b.vx*.028,b.y-b.vy*.028);c.lineTo(b.x-s,b.y);c.arc(b.x,b.y,s,Math.PI,0,true);c.fill();}
+    else if(b.kind===6){b.spin+=b.vs*dt;c.save();c.translate(b.x,b.y);c.rotate(b.spin);c.scale(1,.35+.6*Math.abs(Math.sin(b.spin*1.3)));c.beginPath();c.moveTo(0,-b.r);c.bezierCurveTo(b.r*1.1,-b.r*.7,b.r*.8,b.r*.7,0,b.r);c.bezierCurveTo(-b.r*.8,b.r*.7,-b.r*1.1,-b.r*.7,0,-b.r);c.fill();c.restore();}
     else if(b.kind===3){b.spin+=b.vs*dt;const cos=Math.cos(b.spin),sin=Math.sin(b.spin),r=b.r,q=r*.62,k=r*.3,at=(x,y)=>[b.x+x*cos-y*sin,b.y+x*sin+y*cos],pts=[[-q+k,-r],[q-k,-r],[q,-r+k],[q,r-k],[q-k,r],[-q+k,r],[-q,r-k],[-q,-r+k]];c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(...at(x,y)):c.moveTo(...at(x,y)));c.fill();c.globalAlpha*=.8;c.strokeStyle='#fff';c.lineWidth=1.2;c.stroke();}
     else{b.spin+=b.vs*dt;const cos=Math.cos(b.spin),sin=Math.sin(b.spin),r=b.r;c.beginPath();
      if(b.kind===1){c.moveTo(b.x+sin*r,b.y-cos*r);c.lineTo(b.x+cos*r*.45-sin*r*.6,b.y+sin*r*.45+cos*r*.6);c.lineTo(b.x-cos*r*.5-sin*r*.35,b.y-sin*r*.5+cos*r*.35);}

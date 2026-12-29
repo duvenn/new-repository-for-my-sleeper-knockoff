@@ -4,27 +4,27 @@
 // Nothing here knows about the network or the screen: `send` takes a message, and `receive` is handed one.
 import {FULL,facing,jumperFrom,resumeCourt,stepCourt,topOf} from './court.js';
 const {min,max,hypot,exp}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,round=v=>Math.round(v*100)/100;
-const SIDES=['you','cpu'],PHASES=['check','inbound','live','dead','over'],BALL=['held','pass','shot','loose','net'],SHOTS=['jump','layup','dunk'],TIMING=['perfect','good','ok','bad'],TAPS=['pass','move','steal','jump','swap','passTo'];
+const SIDES=['you','cpu'],PHASES=['check','inbound','live','dead','over','ft','tip'],BALL=['held','pass','shot','loose','net','toss'],SHOTS=['jump','layup','dunk','fade','free','euro','floater'],METERED=['jump','fade','free'],TIMING=['perfect','good','ok','bad'],TAPS=['pass','move','steal','jump','swap','passTo','screen','heat'];
 export const SEND_EVERY=1/12,QUIET=2.5,DELAY=.11;
 
 // ---- one picture of the game, small enough to send ----
 export function pack(s,extra={}){
  const recent=[];let first=s.events.length;while(first>0&&s.events[first-1].at>s.t-.45)first--;for(const {id,...event} of s.events.slice(first))recent.push(event);
  const b=s.ball;return {k:'s',t:round(s.t),sd:SIDES.indexOf(s.side),ph:PHASES.indexOf(s.phase),pa:round(s.pause),c:round(s.clock),sc:[s.score.you,s.score.cpu],ct:[s.ctrl,s.ctrl2],po:s.poss,
-  p:s.P.map(p=>[p.x,p.y,p.vx,p.vy,p.fx,p.fy,p.en,p.air,p.airMax,p.stun,p.hot,p.shot?SHOTS.indexOf(p.shot.kind):-1,p.shot?.t||0,p.shot?.dur||0,p.shot?SIDES.indexOf(p.shot.by):-1].map(round)),
+  p:s.P.map(p=>[p.x,p.y,p.vx,p.vy,p.fx,p.fy,p.en,p.air,p.airMax,p.stun,p.hot,p.shot?SHOTS.indexOf(p.shot.kind):-1,p.shot?.t||0,p.shot?.dur||0,p.shot?SIDES.indexOf(p.shot.by):-1,p.heat,p.fire].map(round)),
   b:[BALL.indexOf(b.s),b.h??-1,round(b.x),round(b.y),round(b.z??3),round(b.t||0),round(b.dur||0),b.from?[b.from.x,b.from.y,b.from.z??4].map(round):0,round(b.arc||0),TIMING.indexOf(b.timing)],
-  ei:first,e:recent,...(s.over?{o:s.over.winner,st:statRows(s)}:{}),m:[...s.mods],...extra};
+  ei:first,e:recent,...(s.ft?{ft:[s.ft.p,s.ft.left,s.ft.of,round(max(0,s.ft.wait))]}:{}),...(s.fouls?{fo:[s.fouls.you,s.fouls.cpu]}:{}),...(s.over?{o:s.over.winner,st:statRows(s)}:{}),m:[...s.mods],...extra};
 }
-const STAT=['pts','made','shots','threes','reb','ast','stl','blk','tov'];
+const STAT=['pts','made','shots','threes','reb','ast','stl','blk','tov','ftm','fta','pf'];
 export const statRows=s=>s.stats.map(row=>STAT.map(key=>row[key]||0));
 const putStats=(s,rows)=>rows?.forEach((row,i)=>STAT.forEach((key,j)=>{if(s.stats[i])s.stats[i][key]=row[j];}));
 const turnedRow=r=>[50-r[0],FULL-r[1],-r[2],-r[3],-r[4],-r[5],...r.slice(6)];
 // Writes a picture into a game. With a second one it fills in the movement between the two.
 export function unpack(s,a,next=null,u=0,since=0){
- const side=SIDES[a.sd]||'you';s.side=side;s.phase=PHASES[a.ph];s.pause=a.pa;s.clock=s.phase==='live'?max(0,a.c-since):a.c;s.score.you=a.sc[0];s.score.cpu=a.sc[1];s.ctrl=a.ct[0];s.ctrl2=a.ct[1];s.poss=a.po;s.clear=false;s.t=a.t+since;
+ const side=SIDES[a.sd]||'you';s.side=side;s.phase=PHASES[a.ph];s.pause=a.pa;s.clock=s.phase==='live'?max(0,a.c-since):a.c;s.score.you=a.sc[0];s.score.cpu=a.sc[1];s.ctrl=a.ct[0];s.ctrl2=a.ct[1];s.poss=a.po;s.clear=false;s.t=a.t+since;s.ft=a.ft?{p:a.ft[0],left:a.ft[1],of:a.ft[2],wait:max(0,a.ft[3]-since),t:0}:null;if(a.fo)s.fouls={you:a.fo[0],cpu:a.fo[1]};
  const flip=next&&next.sd!==a.sd;
  s.P.forEach((p,i)=>{const r=a.p[i],raw=next?.p[i],q=raw&&flip?turnedRow(raw):raw,k=q?u:0,glide=q?0:min(since,.16);
-  p.x=q?lerp(r[0],q[0],k):r[0]+r[2]*glide;p.y=q?lerp(r[1],q[1],k):r[1]+r[3]*glide;p.vx=q?lerp(r[2],q[2],k):r[2];p.vy=q?lerp(r[3],q[3],k):r[3];p.fx=r[4];p.fy=r[5];p.en=r[6];p.air=max(0,r[7]-since);p.airMax=r[8];p.stun=max(0,r[9]-since);p.hot=r[10];
+  p.x=q?lerp(r[0],q[0],k):r[0]+r[2]*glide;p.y=q?lerp(r[1],q[1],k):r[1]+r[3]*glide;p.vx=q?lerp(r[2],q[2],k):r[2];p.vy=q?lerp(r[3],q[3],k):r[3];p.fx=r[4];p.fy=r[5];p.en=r[6];p.air=max(0,r[7]-since);p.airMax=r[8];p.stun=max(0,r[9]-since);p.hot=r[10];p.heat=r[15]||0;p.fire=max(0,(r[16]||0)-since);
   p.shot=r[11]<0?null:{kind:SHOTS[r[11]],t:r[12]+since,dur:r[13],by:SIDES[r[14]]||'ai'};});
  const b=a.b,n=next?.b,at=n?flip?[50-n[2],FULL-n[3],n[4]]:[n[2],n[3],n[4]]:null,k=at?u:0,from=b[7]?{x:b[7][0],y:b[7][1],z:b[7][2]}:null;
  s.ball={s:BALL[b[0]],h:b[1]<0?undefined:b[1],x:at?lerp(b[2],at[0],k):b[2],y:at?lerp(b[3],at[1],k):b[3],z:at?lerp(b[4],at[2],k):b[4],t:min(b[6]||9,b[5]+since),dur:b[6],from,arc:b[8],timing:TIMING[b[9]]};
@@ -36,13 +36,13 @@ export function unpack(s,a,next=null,u=0,since=0){
 // Running the game would be an unfair edge, because your own moves would land instantly. So this device plays by the same
 // rules as the other one: `sim` is the real game, `game` is what you see, and your controls and picture are held back
 // by the same delay the other player has (never more than a sixth of a second).
-const blank=()=>({x:0,y:0,shoot:false,sprint:false,fill:-1,remote:true});
+const blank=()=>({x:0,y:0,shoot:false,sprint:false,guard:false,fill:-1,remote:true});
 export function hostGame({sim,game,send,lead=3}){
  const seats={you:{in:blank(),queue:[],ack:0},cpu:{in:blank(),queue:[],ack:0}},id=Math.random().toString(36).slice(2,8),wire=[],sentAt=new Map();
  let clock=0,heard=-99,sent=-9,started=false,wait=lead,done=0,lag=.05,n=0;
  const near=joinGame({game,seat:'you',send:m=>{if(m.k==='i')wire.push({at:clock+lag,m});}});
  const here=()=>clock-heard<QUIET,rest=()=>{for(const seat of Object.values(seats)){seat.queue.length=0;Object.assign(seat.in,blank());}};
- const take=(far,m)=>{far.x=clamp(Number(m.x)||0,-1,1);far.y=clamp(Number(m.y)||0,-1,1);far.sprint=Boolean(m.r);if(m.h&&!far.shoot)far.fill=-1;if(!m.h&&far.shoot&&m.f>=0)far.fill=clamp(Number(m.f),0,1.28);far.shoot=Boolean(m.h);for(const [key,value] of Array.isArray(m.a)?m.a:[])if(TAPS.includes(key))far[key]=value;};
+ const take=(far,m)=>{far.x=clamp(Number(m.x)||0,-1,1);far.y=clamp(Number(m.y)||0,-1,1);far.sprint=Boolean(m.r);far.guard=Boolean(m.g);if(m.h&&!far.shoot)far.fill=-1;if(!m.h&&far.shoot&&m.f>=0)far.fill=clamp(Number(m.f),0,1.28);far.shoot=Boolean(m.h);for(const [key,value] of Array.isArray(m.a)?m.a:[])if(TAPS.includes(key))far[key]=value;};
  return {
   host:true,lead:near.lead,get lag(){return lag;},
   get status(){return sim.phase==='over'?{kind:'over'}:started&&here()?{kind:'live'}:here()?{kind:'count',n:Math.ceil(wait)}:{kind:'wait',seconds:clock-max(0,heard)};},
@@ -69,8 +69,8 @@ export function hostGame({sim,game,send,lead=3}){
 // ---- the other player, and anyone watching ----
 export function joinGame({game:s,send,seat='cpu',watch=false}){
  const buffer=[],waiting=[],lead={x:0,y:0,old:null},path=[],spoke=new Map(),ctrl=seat==='you'?'ctrl':'ctrl2';
- let clock=0,play=null,from=null,next=0,last=-99,said=-9,hello=-9,newest=null,offering=false,offers=0,was={x:0,y:0,h:0,r:0},taps=[],meter=null,held=false,me=null,w=-1,seq=0,acked=0,answer=null,late=.24,trust=1,pv={x:0,y:0};
- const speak=(input,fill)=>{const m={k:'i',f0:'guest',s:++seq,x:round(input.x||0),y:round(input.y||0),h:held?1:0,r:input.sprint?1:0,n:newest?.n,q:round(clock-last)};if(fill!==undefined)m.f=round(fill);if(taps.length)m.a=taps;taps=[];was=m;said=clock;spoke.set(seq,clock);spoke.delete(seq-40);send(m);};
+ let clock=0,play=null,from=null,next=0,last=-99,said=-9,hello=-9,newest=null,offering=false,offers=0,was={x:0,y:0,h:0,r:0,g:0},taps=[],meter=null,held=false,me=null,w=-1,seq=0,acked=0,answer=null,late=.24,trust=1,pv={x:0,y:0};
+ const speak=(input,fill)=>{const m={k:'i',f0:'guest',s:++seq,x:round(input.x||0),y:round(input.y||0),h:held?1:0,r:input.sprint?1:0,g:input.guard?1:0,n:newest?.n,q:round(clock-last)};if(fill!==undefined)m.f=round(fill);if(taps.length)m.a=taps;taps=[];was=m;said=clock;spoke.set(seq,clock);spoke.delete(seq-40);send(m);};
  return {
   host:false,lead:watch?null:lead,
   get status(){return s.phase==='over'?{kind:'over'}:clock-last>1.6?{kind:'wait',seconds:clock-max(0,last)}:w>0?{kind:'count',n:Math.ceil(w)}:w<0?{kind:'hold'}:{kind:'live'};},
@@ -100,14 +100,14 @@ export function joinGame({game:s,send,seat='cpu',watch=false}){
    for(const key of TAPS)if(input[key]){taps.push([key,input[key]]);input[key]=false;}
    // Shooting: the meter you see is the one that counts.
    const pressed=Boolean(input.shoot);let fill;
-   if(pressed&&!held){held=true;const dur=s.phase==='live'&&w===0?jumperFrom(s,p):0;meter=dur?{p,t:0,dur,after:0}:null;speak(input);}
+   if(pressed&&!held){held=true;const dur=['live','ft'].includes(s.phase)&&w===0?jumperFrom(s,p):0;meter=dur?{p,t:0,dur,after:0}:null;speak(input);}
    else if(meter&&!meter.free){meter.t+=dt;fill=meter.t/meter.dur;if(!pressed||fill>=1.28){held=false;meter.free=true;speak(input,min(1.28,fill));}}
    else if(!pressed&&held){held=false;speak(input);}
    if(!pressed&&held===false&&meter?.free){meter.after+=dt;if(meter.after>.9||s.ball.s!=='held'||s.ball.h!==meter.p.id)meter=null;}
    else if(meter&&!meter.free&&meter.t>.7&&(s.ball.s!=='held'||s.ball.h!==meter.p.id))meter=null;
-   if(meter)meter.p.shot={kind:'jump',t:meter.t,dur:meter.dur,by:seat};
-   else if(p.shot?.kind==='jump'&&p.shot.by===seat)p.shot=null;
-   if(clock-said>.4||taps.length||((Math.abs(was.x-(input.x||0))+Math.abs(was.y-(input.y||0))>.08||was.r!==(input.sprint?1:0))&&clock-said>.065))speak(input);
+   if(meter)meter.p.shot={kind:s.phase==='ft'?'free':'jump',t:meter.t,dur:meter.dur,by:seat};
+   else if(METERED.includes(p.shot?.kind)&&p.shot.by===seat)p.shot=null;
+   if(clock-said>.4||taps.length||((Math.abs(was.x-(input.x||0))+Math.abs(was.y-(input.y||0))>.08||was.r!==(input.sprint?1:0)||was.g!==(input.guard?1:0))&&clock-said>.065))speak(input);
    // Your own player moves the moment you push the stick and stops the moment you let go. The picture shows what you did
    // `late` seconds ago (measured, not guessed), so the only thing to add is what you have done since. When a defender
    // is holding you up the picture moves less than you asked for, and `trust` takes that much off.

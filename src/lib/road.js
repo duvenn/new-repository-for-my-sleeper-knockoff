@@ -1,6 +1,7 @@
 // Road to the Ring: one player's career. Pure functions; each returns a new save.
 import {MYCAREER_HEIGHTS,MYCAREER_SKILL_GROUPS,getMyCareerOverall} from './mycareerBuild.js';
 import {NBA_TEAMS,EAST_TEAMS,WEST_TEAMS,teamInfo} from './mynba.js';
+import {afterGame,answerMail,cleanLife,crewLevel,goalsFor,matchupFor} from './roadLife.js';
 
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 export const SKILLS=MYCAREER_SKILL_GROUPS.flatMap(group=>group.skills.map(skill=>({...skill,group:group.id})));
@@ -30,10 +31,13 @@ const USUAL={PG:['6\'3"',190],SG:['6\'5"',200],SF:['6\'7"',215],PF:['6\'9"',235]
 const HEIGHTS={PG:['5\'10"','6\'8"'],SG:['6\'2"','6\'9"'],SF:['6\'4"','6\'10"'],PF:['6\'7"','7\'0"'],C:['6\'9"','7\'3"']};
 const inches=text=>{const m=String(text).match(/(\d)'(\d+)/);return m?Number(m[1])*12+Number(m[2]):77;};
 export const heightsFor=position=>{const [a,b]=HEIGHTS[position]||HEIGHTS.SF;return MYCAREER_HEIGHTS.filter(h=>inches(h)>=inches(a)&&inches(h)<=inches(b));};
-export function defaultBuild(position='PG'){const [height,weight]=USUAL[position];return {name:'',number:1,position,height,weight,reach:3,style:stylesFor(position)[0].name,hand:'Right'};}
+// How he looks. Skin and hair are colors, and the sleeve is optional.
+export const SKINS=['#f0c8a6','#dca77d','#c68a5e','#a86f48','#8a5636','#6a3f27','#4d2c1c'],HAIRS=['#17110e','#3a2417','#6b4528','#b98a4a','#d9c7a3','#8d2f1c','#6d6d74'];
+const LOOK={skin:'#a86f48',hair:'#17110e',sleeve:false},hexOr=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(String(value))?String(value).toLowerCase():fallback;
+export function defaultBuild(position='PG'){const [height,weight]=USUAL[position];return {name:'',number:1,position,height,weight,reach:3,style:stylesFor(position)[0].name,hand:'Right',...LOOK};}
 export function normalizeBuild(raw){
  const position=USUAL[raw?.position]?raw.position:'PG',base=defaultBuild(position),heights=heightsFor(position),styles=stylesFor(position);
- return {...base,name:String(raw?.name||'').slice(0,24),number:clamp(Math.round(Number(raw?.number)||0),0,99),height:heights.includes(raw?.height)?raw.height:base.height,weight:clamp(Math.round(Number(raw?.weight)||base.weight),160,300),reach:clamp(Math.round(Number(raw?.reach??3)),0,7),style:styles.some(item=>item.name===raw?.style)?raw.style:base.style,hand:raw?.hand==='Left'?'Left':'Right'};
+ return {...base,name:String(raw?.name||'').slice(0,24),number:clamp(Math.round(Number(raw?.number)||0),0,99),height:heights.includes(raw?.height)?raw.height:base.height,weight:clamp(Math.round(Number(raw?.weight)||base.weight),160,300),reach:clamp(Math.round(Number(raw?.reach??3)),0,7),style:styles.some(item=>item.name===raw?.style)?raw.style:base.style,hand:raw?.hand==='Left'?'Left':'Right',skin:hexOr(raw?.skin,LOOK.skin),hair:hexOr(raw?.hair,LOOK.hair),sleeve:Boolean(raw?.sleeve)};
 }
 export function capsFor(raw){
  const build=normalizeBuild(raw),item=STYLES.find(row=>row.name===build.style),[height,weight]=USUAL[build.position],tall=inches(build.height)-inches(height),heavy=(build.weight-weight)/12,long=build.reach-3;
@@ -56,12 +60,12 @@ export const SEASON_GAMES=20,SHOWCASE_GAMES=3,ROUND_NAMES=['First Round','Confer
 export function startCareer(raw,random=Math.random){
  const build=normalizeBuild(raw);if(!build.name.trim())throw new Error('Give your player a name.');
  const attributes=startingAttributes(build);
- return {version:1,seed:Math.floor(random()*1e9),build,attributes,phase:'showcase',year:0,age:19,team:null,pick:null,stock:50,xp:0,level:1,points:3,energy:100,trust:40,fans:120,contract:null,badges:[],season:zero(),totals:zero(),log:[],schedule:[],playoffs:null,awards:[],rings:0,history:[],offers:[],didActivity:false,record:{wins:0,losses:0},startedAt:new Date().toISOString()};
+ return {version:1,seed:Math.floor(random()*1e9),build,attributes,phase:'showcase',year:0,age:19,team:null,pick:null,stock:50,xp:0,level:1,points:3,energy:100,trust:40,fans:120,contract:null,badges:[],season:zero(),totals:zero(),log:[],schedule:[],playoffs:null,awards:[],rings:0,history:[],offers:[],didActivity:false,record:{wins:0,losses:0},...cleanLife({mail:'scout'}),startedAt:new Date().toISOString()};
 }
 export function normalizeRoad(raw){
  if(!raw||typeof raw!=='object'||raw.version!==1||!raw.build||!raw.attributes)return null;
  const build=normalizeBuild(raw.build),caps=capsFor(build),n=(value,low,high,fallback)=>{const v=Number(value);return Number.isFinite(v)?clamp(v,low,high):fallback;},list=value=>Array.isArray(value)?value:[],sums=value=>Object.fromEntries(Object.keys(zero()).map(key=>[key,n(value?.[key],0,1e7,0)]));
- return {...raw,build,attributes:Object.fromEntries(SKILLS.map(({id})=>[id,Math.round(n(raw.attributes[id],50,caps[id],50))])),phase:['showcase','draft','season','playoffs','offseason','retired'].includes(raw.phase)?raw.phase:'showcase',year:n(raw.year,0,40,0),age:n(raw.age,18,50,19),xp:n(raw.xp,0,1e6,0),level:n(raw.level,1,99,1),points:n(raw.points,0,999,0),energy:n(raw.energy,0,100,100),trust:n(raw.trust,0,100,40),fans:n(raw.fans,0,1e9,1),stock:n(raw.stock,0,100,50),rings:n(raw.rings,0,40,0),badges:list(raw.badges).filter(id=>BADGES.some(b=>b.id===id)),season:sums(raw.season),totals:sums(raw.totals),log:list(raw.log).slice(0,30),schedule:list(raw.schedule).slice(0,SEASON_GAMES),awards:list(raw.awards),history:list(raw.history),offers:list(raw.offers),live:raw.live&&Array.isArray(raw.live.moments)&&raw.live.line&&(raw.live.over||raw.live.moments[raw.live.at])?raw.live:null,record:{wins:n(raw.record?.wins,0,99,0),losses:n(raw.record?.losses,0,99,0)}};
+ return {...raw,...cleanLife(raw),build,attributes:Object.fromEntries(SKILLS.map(({id})=>[id,Math.round(n(raw.attributes[id],50,caps[id],50))])),phase:['showcase','draft','season','playoffs','offseason','retired'].includes(raw.phase)?raw.phase:'showcase',year:n(raw.year,0,40,0),age:n(raw.age,18,50,19),xp:n(raw.xp,0,1e6,0),level:n(raw.level,1,99,1),points:n(raw.points,0,999,0),energy:n(raw.energy,0,100,100),trust:n(raw.trust,0,100,40),fans:n(raw.fans,0,1e9,1),stock:n(raw.stock,0,100,50),rings:n(raw.rings,0,40,0),badges:list(raw.badges).filter(id=>BADGES.some(b=>b.id===id)),season:sums(raw.season),totals:sums(raw.totals),log:list(raw.log).slice(0,30),schedule:list(raw.schedule).slice(0,SEASON_GAMES),awards:list(raw.awards),history:list(raw.history),offers:list(raw.offers),live:raw.live&&Array.isArray(raw.live.moments)&&raw.live.line&&(raw.live.over||raw.live.moments[raw.live.at])?raw.live:null,record:{wins:n(raw.record?.wins,0,99,0),losses:n(raw.record?.losses,0,99,0)}};
 }
 
 // ---- one game --------------------------------------------------------------------------------------
@@ -79,10 +83,10 @@ export const STOPS={
 const TIMING={perfect:.26,good:.12,ok:-.02,bad:-.18};
 const average=(attributes,skills)=>skills.reduce((sum,id)=>sum+attributes[id],0)/skills.length;
 export const roleOf=(save,strength)=>{const gap=overallOf(save.attributes,save.build.position)-strength+save.trust*.12;return gap>12?{name:'Star',moments:10,share:1}:gap>4?{name:'Starter',moments:8,share:.75}:gap>-5?{name:'Sixth man',moments:6,share:.5}:{name:'Bench',moments:6,share:.32};};
-export function createGame(save,random=Math.random){
+export function createGame(save,random=Math.random,pool=null){
  const next=nextGame(save),mine=save.team?teamInfo(save.team)[2]+Math.max(0,overallOf(save.attributes,save.build.position)-76)*.35:78,role=save.phase==='showcase'?{name:'Prospect',moments:8,share:.6}:roleOf(save,mine-10);
  const order=Array.from({length:role.moments},(_,i)=>i%2===0?'offense':'defense');
- return {id:'g'+save.year+'-'+save.totals.games+'-'+save.phase,opponent:next.opponent,home:next.home,label:next.label,big:next.big,strength:next.strength,mine,role,moments:order.map((kind,i)=>({kind,quarter:Math.min(4,1+Math.floor(i/role.moments*4))})),at:0,you:0,them:0,line:{pts:0,reb:0,ast:0,stl:0,blk:0,made:0,shots:0,threes:0,rim:0,mids:0,clutch:0,good:0},log:[],over:false};
+ return {id:'g'+save.year+'-'+save.totals.games+'-'+save.phase,opponent:next.opponent,home:next.home,label:next.label,big:next.big,strength:next.strength,mine,role,moments:order.map((kind,i)=>({kind,quarter:Math.min(4,1+Math.floor(i/role.moments*4))})),at:0,you:0,them:0,line:{pts:0,reb:0,ast:0,stl:0,blk:0,made:0,shots:0,threes:0,rim:0,mids:0,clutch:0,good:0},log:[],over:false,goals:goalsFor(save,role.name),foe:matchupFor(save,next.opponent,pool)};
 }
 export function momentChance(save,game,choice,timing='ok'){
  const moment=game.moments[game.at],item=PLAYS[choice]||STOPS[choice],has=id=>save.badges.includes(id);
@@ -119,8 +123,8 @@ export function gradeOf(line,moments,won){
  const value=line.pts*.9+line.reb*1.1+line.ast*1.5+line.stl*2.5+line.blk*2.5-(line.shots-line.made)*.6+line.good/moments*16+(won?4:0);
  return ['D','C','C+','B-','B','B+','A-','A','A+'][clamp(Math.floor(value/6),0,8)];
 }
-export function simGame(save,random=Math.random){
- let game=createGame(save,random);
+export function simGame(save,random=Math.random,pool=null){
+ let game=createGame(save,random,pool);
  while(!game.over){const options=Object.keys(game.moments[game.at].kind==='offense'?PLAYS:STOPS);let best=options[0];for(const id of options)if(momentChance(save,game,id)*(PLAYS[id]?.points||2)>momentChance(save,game,best)*(PLAYS[best]?.points||2))best=id;game=playMoment(save,game,{choice:best,timing:random()<.45?'good':random()<.6?'ok':'bad'},random);}
  return game;
 }
@@ -129,9 +133,11 @@ export function simGame(save,random=Math.random){
 const mean=(a,...ids)=>ids.reduce((sum,id)=>sum+a[id],0)/ids.length;
 export function courtSkills(a){return {finish:mean(a,'drivingLayup','drivingDunk','closeShot'),mid:a.midRange,three:a.threePoint,handle:mean(a,'ballHandle','ballHandle','speedWithBall'),pass:a.passAccuracy,steal:a.steal,block:a.block,rebound:mean(a,'strength','strength','block'),defense:mean(a,'perimeterDefense','perimeterDefense','agility'),speed:mean(a,'speed','agility')};}
 const asCard=(player,ovr)=>({id:String(player.id),player,ovr:ovr??player.overall,photo:player.headshotUrl});
+// What he wears and looks like, for the 3D side. Your own photo stays on this device and is added there.
+export const lookOf=save=>({skin:save.build.skin,hair:save.build.hair,sleeve:save.build.sleeve,shoe:save.shoe||null});
 // Real rosters: your teammates and the other five are the players on those teams right now.
 export function fivesFor(save,game,pool){
- const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:courtSkills(save.attributes),photo:null,player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
+ const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:courtSkills(save.attributes),photo:null,look:lookOf(save),player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
  const five=(team,skip,taken=[])=>{let list=(pool||[]).filter(p=>!taken.includes(String(p.id))&&(team?p.team===team:p.overall>=62&&p.overall<=73));if(!team){const from=(save.seed+save.totals.games*37+(skip?11:0))%Math.max(1,list.length-12);list=list.slice(from,from+12);}list=[...list].sort((x,y)=>(y.overall||0)-(x.overall||0));const bigs=list.filter(p=>['C','PF'].includes(p.position)).slice(0,1),rest=list.filter(p=>!bigs.includes(p));const out=[...rest.slice(0,5-bigs.length),...bigs];while(out.length<5)out.push({id:'bench-'+(team||'x')+out.length+(skip?'a':'b'),name:'Bench Player',position:['PG','SG','SF','PF','C'][out.length],team:team||null,number:10+out.length,overall:68});return out;};
  const big=['PF','C'].includes(b.position),mates=five(save.team,true),drop=big?mates.length-1:Math.min(3,mates.length-1);mates.splice(drop,1);
  const you=mates.map(p=>asCard(p));you.splice(big?4:0,0,me);
@@ -150,6 +156,12 @@ export function playCourtMoment(save,game,out,random=Math.random){
  const at=game.at+1,next={...game,you,them,line,at,log:[...game.log,{at:game.at,quarter:moment.quarter,kind:moment.kind,good:out.good,text:out.text,you,them}]};
  return at>=game.moments.length?finishGame(save,next,random):next;
 }
+// A full game you really played. Quarters are three minutes, so everything you did counts double toward your season.
+export const FULL_GAME={quarters:4,length:180,times:2};
+export function playedGame(save,game,court,me){
+ const row=court.stats[me],makes=court.events.filter(e=>e.kind==='make'&&e.p===me),threes=row.threes||0,real={pts:row.pts,reb:row.reb,ast:row.ast,stl:row.stl,blk:row.blk,made:row.made,shots:row.shots,threes,rim:makes.filter(e=>e.zone==='rim').length||Math.max(0,Math.round((row.made-threes)*.6)),mids:makes.filter(e=>e.zone==='mid').length,clutch:makes.filter(e=>e.q>=4).length},line=Object.fromEntries(Object.entries(real).map(([key,value])=>[key,value*FULL_GAME.times]));line.good=Math.min(game.moments.length,row.made+row.ast+row.stl+row.blk);
+ const you=court.score.you,them=court.score.cpu,won=you>them,him=game.foe&&court.P.find(p=>p.side==='cpu'&&String(p.card.id)===game.foe.id);return {...game,...(him?{foe:{...game.foe,pts:court.stats[him.id].pts*FULL_GAME.times}}:{}),you,them,line,real,over:true,full:true,won,at:game.moments.length,grade:gradeOf(line,game.moments.length,won)};
+}
 const autoChoice=(save,game)=>{const ids=Object.keys(game.moments[game.at].kind==='offense'?PLAYS:STOPS),value=id=>momentChance(save,game,id)*(PLAYS[id]?.points||2);return ids.reduce((a,b)=>value(b)>value(a)?b:a);};
 export function simRest(save,game,random=Math.random){let next=game;while(!next.over)next=playMoment(save,next,{choice:autoChoice(save,next),timing:'ok'},random);return next;}
 
@@ -167,6 +179,11 @@ export function nextGame(save){
 const XP={'A+':150,A:130,'A-':115,'B+':100,B:88,'B-':76,'C+':64,C:54,D:42};
 export const xpForLevel=level=>150+level*5;
 function gainXp(save,amount){let {xp,level,points}=save;xp+=Math.round(amount);while(xp>=xpForLevel(level)&&level<99){xp-=xpForLevel(level);level++;points+=6;}return {...save,xp,level,points};}
+// Answers the text that is waiting. Returns the save and what happened.
+export function replyTo(save,index){const out=answerMail(save,index);return {save:out.xp?gainXp(out.save,out.xp):out.save,after:out.after,broke:out.broke};}
+// Forty-five seconds alone in the gym. Every make is XP, and it costs a little energy whatever happens.
+export const DRILL_ENERGY=8;
+export function finishDrill(save,makes){if(save.didActivity)return save;return gainXp({...save,didActivity:true,drills:(save.drills||0)+1,energy:clamp(save.energy-DRILL_ENERGY,15,100)},Math.round(Math.min(26,makes)*9*(1+[0,.1,.2,.35][crewLevel(save,'trainer')])));}
 export const upgradeCost=value=>value>=90?3:value>=80?2:1;
 export function upgrade(save,id){
  const value=save.attributes[id],cap=capsFor(save.build)[id];
@@ -189,6 +206,7 @@ export function applyGame(save,game,random=Math.random){
  const won=BADGES.filter(badge=>!next.badges.includes(badge.id)&&badgeProgress(next,badge)>=1).map(badge=>badge.id);
  if(won.length)next={...next,badges:[...next.badges,...won]};
  next.newBadges=won;
+ const life=afterGame(next,game,random);next={...gainXp(life.save,life.xp),newBadges:won,lifeNotes:life.notes};next.log=[{...next.log[0],goals:life.goals,foe:game.foe?{name:game.foe.name,pts:game.foe.pts}:null},...next.log.slice(1)];
  if(save.phase==='showcase'){next.stock=clamp(save.stock+({A:14,B:6,C:-5,D:-12})[game.grade[0]]+(game.won?3:-2),1,99);if(next.log.length>=SHOWCASE_GAMES)next.phase='draft';return next;}
  if(save.phase==='season'){
   next.record={wins:save.record.wins+(game.won?1:0),losses:save.record.losses+(game.won?0:1)};
@@ -211,7 +229,7 @@ export function runDraft(save){
 }
 // ---- between games ---------------------------------------------------------------------------------------------
 export const ACTIVITIES=[
- {id:'train',name:'Train',text:'More XP, costs energy'},{id:'rest',name:'Rest',text:'Get your legs back'},{id:'film',name:'Film room',text:'Coach trusts you more'},{id:'fans',name:'Meet the fans',text:'Grow your following'},
+ {id:'train',name:'Lift',text:'More XP, costs energy'},{id:'rest',name:'Rest',text:'Get your legs back'},{id:'film',name:'Film room',text:'Coach trusts you more'},{id:'fans',name:'Meet the fans',text:'Grow your following'},
 ];
 export function doActivity(save,id){
  if(save.didActivity||!['season','playoffs'].includes(save.phase))return save;

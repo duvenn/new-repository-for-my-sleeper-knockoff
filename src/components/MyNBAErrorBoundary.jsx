@@ -1,4 +1,5 @@
 import React from 'react';
+import {noteCrash} from '../lib/crash.js';
 
 export default class MyNBAErrorBoundary extends React.Component {
   constructor(props) {
@@ -11,6 +12,7 @@ export default class MyNBAErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, info) {
+    noteCrash(error,'mynba');
     console.error('MyNBA screen error. Existing franchise saves were not cleared:', error, info?.componentStack || '');
   }
 

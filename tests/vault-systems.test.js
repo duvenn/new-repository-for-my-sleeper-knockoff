@@ -11,7 +11,7 @@ test('names people know come out of packs far more, and nobody is impossible',()
  assert.ok(top/n>.42,'top '+top/n);assert.ok(deep/n<.13&&deep>0,'deep '+deep/n);
 });
 test('headliners and icons only hold big names',()=>{const random=seeded(2);for(let i=0;i<60;i++){for(const c of R.openVaultPack(library,'headliners',{random}))assert.ok(fameOf(library,c)>=.5);for(const c of R.openVaultPack(library,'icons',{random}))assert.ok(!library.active.has(c.player.id));}});
-test('real teammates share one team and one season',()=>{const random=seeded(8);for(let i=0;i<80;i++){const cards=R.openVaultPack(library,'realteammates',{random});assert.equal(cards.length,3);assert.equal(new Set(cards.map(c=>c.player.team+c.player.season)).size,1);assert.ok(R.rarityRank(cards[0].rarity)>=R.rarityRank('RUBY'));assert.equal(V.matesIn(library,cards).length,3);}});
+test('real teammates share one team and one season',()=>{const random=seeded(8);for(let i=0;i<80;i++){const cards=R.openVaultPack(library,'realteammates',{random});assert.equal(cards.length,3);assert.equal(new Set(cards.map(c=>c.player.team+c.player.season)).size,1);assert.ok(R.rarityRank(cards[0].rarity)>=R.rarityRank('CRIMSON'));assert.equal(V.matesIn(library,cards).length,3);}});
 test('cards level up by playing, and the rating never changes',()=>{
  assert.deepEqual([0,149,150,400,800,1500,9999].map(V.levelFor),[1,1,2,3,4,5,5]);assert.equal(V.levelBar(275).share,.5);assert.equal(V.levelBar(5000).share,1);
  assert.ok(V.xpFor({pts:20,reb:5,ast:5,stl:1,blk:0},true)>V.xpFor({pts:20,reb:5,ast:5,stl:1,blk:0},false));
@@ -24,9 +24,9 @@ test('running mates are real teammates only, and the help is capped',()=>{
  const kerr=best('stevekerr'),line=V.readyLineup(library,[mj,pip,rod,kerr,lbj]);assert.equal(line[0].boosts.three,4,'three mates still give two');assert.equal(line[4].boosts.three,undefined);
 });
 test('a trade never touches lineup, locked or foil cards, and uses duplicates first',()=>{
- const gold=library.list.filter(c=>c.rarity==='GOLD').slice(0,7),cards=own([...gold,gold[3]]);cards[0].series='clamps';const keep=new Set(['c1']),fill=V.fillTrade(cards,[{min:'GOLD',count:5}],{keep});
+ const gold=library.list.filter(c=>c.rarity==='BRASS').slice(0,7),cards=own([...gold,gold[3]]);cards[0].series='clamps';const keep=new Set(['c1']),fill=V.fillTrade(cards,[{min:'BRASS',count:5}],{keep});
  assert.ok(fill.ready);assert.ok(!fill.cards.some(c=>c.id==='c0'||c.id==='c1'));assert.equal(new Set(fill.cards.map(c=>c.id)).size,5);assert.ok(fill.cards.filter(c=>c.v===gold[3].v).length>=1);
- const skipped=V.fillTrade(cards,[{min:'GOLD',count:5}],{keep,skip:new Set([fill.cards[0].id])});assert.ok(!skipped.cards.some(c=>c.id===fill.cards[0].id));assert.equal(V.fillTrade(cards,[{min:'RUBY',count:1}],{keep}).ready,false);
+ const skipped=V.fillTrade(cards,[{min:'BRASS',count:5}],{keep,skip:new Set([fill.cards[0].id])});assert.ok(!skipped.cards.some(c=>c.id===fill.cards[0].id));assert.equal(V.fillTrade(cards,[{min:'CRIMSON',count:1}],{keep}).ready,false);
  for(const trade of V.TRADES){const list=V.tradeChoices(library,trade.gets,{random:seeded(3)});assert.equal(list.length,3);assert.equal(new Set(list.map(c=>c.player.id)).size,3);assert.ok(list.every(c=>c.rarity===trade.gets));}
 });
 test('three deals a week, the same for everyone, and each can be paid',()=>{
@@ -35,7 +35,7 @@ test('three deals a week, the same for everyone, and each can be paid',()=>{
  const monday=Date.UTC(2026,11,28,5);assert.equal(V.weekOf(monday)-V.weekOf(monday-1),1);assert.equal(V.weekEnds(monday),monday+7*864e5);
 });
 test('every set can be finished and only gives packs that exist',()=>{
- const sets=V.setsFor(library,library.list.map(c=>({...c,series:undefined})).concat(Object.keys(R.SERIES).map(series=>({...library.list[0],series}))));assert.equal(sets.length,36);
+ const sets=V.setsFor(library,library.list.map(c=>({...c,series:undefined})).concat(Object.keys(R.SERIES).map(series=>({...library.list[0],series}))));assert.equal(sets.length,37);
  for(const set of sets){assert.ok(set.have>=set.steps.at(-1)[0],set.id+' '+set.have);assert.ok(set.steps.every(([,pack])=>R.PACK_TYPES[pack]),set.id);assert.ok(V.setReady(set,2));assert.ok(!V.setReady(set,3));}
  assert.ok(V.setsFor(library,[]).every(set=>set.have===0&&!V.setReady(set)));for(const set of sets.filter(s=>s.kind==='team'))assert.equal(set.list.length,10);
 });

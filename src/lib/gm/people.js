@@ -114,13 +114,14 @@ export function fromPool(pool,season=2026){
 // Draft classes are fictional. First and last names are mixed, so no class describes real prospects.
 const FIRST='Malik Tyrese Jalen Darius Marcus Isaiah Elijah Caleb Xavier Andre Devin Trey Amari Jaxon Kobe Zion Micah Nasir Quentin Roman Silas Tobias Theo Omari Kendrick Dante Rashad Julian Emmett Cassius Boubacar Luka Matteo Nikola Stefan Ousmane Cheick Idris Kofi Emeka Lamar Terrence Bryce Colby Desmond Everett Felix Gideon Hakim Jabari'.split(' ');
 const LAST='Okafor Whitfield Bellamy Carrington Delacroix Easterling Fontaine Garrison Hollins Ingram Jernigan Kingsley Lattimore Merriweather Nwosu Oduya Pemberton Quarles Ravenell Sheffield Tillman Underwood Vaughn Westbrooks Yarborough Abernathy Blackwood Crowder Drummond Ellington Faulkner Goodwin Hargrove Ibarra Jefferies Kovac Lindqvist Moreau Novak Petrov Ramsey Santiago Traore Diallo Weatherspoon Zimmer Ashford Birdsong Colquitt Dunmore'.split(' ');
+export const madeName=random=>FIRST[Math.floor(random()*FIRST.length)]+' '+LAST[Math.floor(random()*LAST.length)];
 const BUILDS={PG:['Floor general','Shot creator','Speedster'],SG:['Sharpshooter','Slasher','Two-way guard'],SF:['3-and-D wing','Point forward','Athletic wing'],PF:['Stretch four','Bruiser','Versatile big'],C:['Rim protector','Post scorer','Stretch five']};
 const TILT={'Floor general':{4:6,3:3,2:-3},'Shot creator':{1:5,2:3,4:-4},Speedster:{9:7,0:4,2:-5},Sharpshooter:{2:8,1:4,0:-5},Slasher:{0:7,9:4,2:-7},'Two-way guard':{8:6,5:5,3:-4},'3-and-D wing':{2:5,8:6,3:-5},'Point forward':{4:8,3:5,2:-4},'Athletic wing':{0:6,9:6,2:-6},'Stretch four':{2:9,1:3,7:-5},Bruiser:{0:5,7:6,2:-8},'Versatile big':{8:4,4:4,2:1},'Rim protector':{6:8,8:5,1:-6},'Post scorer':{0:6,1:5,6:-5},'Stretch five':{2:14,1:4,7:-4}};
 const TALL={PG:[73,77],SG:[75,79],SF:[78,81],PF:[80,83],C:[82,87]};
 export function invent(id,season,random,{age,overall,potential,position}){
  const pos=position||['PG','SG','SF','PF','C'][Math.floor(random()*5)],style=BUILDS[pos][Math.floor(random()*3)],pick=list=>list[Math.floor(random()*list.length)],[lo,hi]=TALL[pos];
  const skills=skillsFrom(pos,overall).map((v,i)=>round(clamp(v+(TILT[style][i]||0)+(random()-.5)*7,25,97)));
- return {id,name:pick(FIRST)+' '+pick(LAST),position:pos,style,made:true,team:null,overall:round(overall),potential:round(clamp(potential,overall,99)),age,years:0,number:Math.floor(random()*56),headshotUrl:null,skills,load:Number(clamp(.6+(overall-66)*.03+(random()-.5)*.3,.4,1.7).toFixed(2)),height:lo+Math.floor(random()*(hi-lo+1)),fatigue:0,injury:null,contract:null,traits:traitsFor(id,{age,overall}),bird:0};
+ return {id,name:madeName(random),position:pos,style,made:true,team:null,overall:round(overall),potential:round(clamp(potential,overall,99)),age,years:0,number:Math.floor(random()*56),headshotUrl:null,skills,load:Number(clamp(.6+(overall-66)*.03+(random()-.5)*.3,.4,1.7).toFixed(2)),height:lo+Math.floor(random()*(hi-lo+1)),fatigue:0,injury:null,contract:null,traits:traitsFor(id,{age,overall}),bird:0};
 }
 export const feet=inches=>inches?Math.floor(inches/12)+'\''+(inches%12)+'"':'';
 

@@ -79,7 +79,8 @@ function pick(list,weight,random){let total=0;const w=list.map(p=>{const v=max(.
 const clockText=s=>String(floor(s/60)).padStart(2,'0')+':'+String(floor(s%60)).padStart(2,'0');
 // Everything about a player that stays the same all game, looked up once.
 const sheet=p=>({use:rate(p,'use'),lose:rate(p,'lose'),foul:rate(p,'foul'),deep:clamp(rate(p,'deep'),0,.95),three:rate(p,'three'),two:rate(p,'two'),line:clamp(rate(p,'line'),.3,.97),ast:rate(p,'ast'),reb:rate(p,'reb'),stl:rate(p,'stl'),blk:rate(p,'blk'),rim:clamp(.56+(p.skills[0]-p.skills[1])*.011,.15,.95),clutch:has(p,'clutch')});
-// side: {code, roster, rotation, plan, boost}. boost is a small edge from morale, rivalry or difficulty.
+// side: {code, roster, rotation, plan, boost, att, guard}. boost is a small edge at both ends from morale, rivalry or
+// difficulty. att only helps the offense and guard only the defense.
 export function playGame({home,away,random=Math.random,watch=false,playoffs=false,id='game'}){
  const sides=[away,home].map((side,k)=>{const {minutes,starters}=rotationFor(side.roster,side.rotation),line=side.roster.filter(p=>minutes[p.id]>0),plan={...DEFAULT_PLAN,...(side.plan||{})};
   return {...side,plan,k,starters,minutes,line,r:new Map(line.map(p=>[p.id,sheet(p)])),stats:new Map(line.map(p=>[p.id,LINE()])),left:new Map(line.map(p=>[p.id,minutes[p.id]])),played:new Map(line.map(p=>[p.id,0])),score:0,quarters:[],five:[],form:new Map(line.map(p=>[p.id,(random()+random()+random()-1.5)*7])),edge:(side.boost||0)+(k===1?.0045:-.0045),star:[...line].sort((a,b)=>b.load*b.overall-a.load*a.overall)[0]?.id};});
@@ -90,7 +91,7 @@ export function playGame({home,away,random=Math.random,watch=false,playoffs=fals
  let hoop='home',fresh=null;// how the last trip ended, so a steal can turn into a fast break
  const attack=(O,D,quarter,clock)=>{
   const five=O.five,foes=D.five,mean=(list,i)=>list.reduce((s,p)=>s+p.skills[i],0)/list.length,plan=O.plan,guard=D.plan.defense,r=p=>O.r.get(p.id),d=p=>D.r.get(p.id),run=fresh==='steal'&&random()<.5;fresh=null;hoop=O===H?'home':'away';
-  const stop=mean(foes,8)-LEVEL.defense,rimStop=(max(...foes.map(p=>p.skills[6]))-LEVEL.rim)*.3+stop*.8,edge=O.edge-D.edge-clamp((O.score-D.score)*.0017,-.03,.04),tense=quarter>=4&&clock<180&&Math.abs(O.score-D.score)<=8,say=(kind,p,extra={})=>()=>callShot(kind,p,{random,run,quarter,clock,O,D,...extra});
+  const stop=mean(foes,8)-LEVEL.defense,rimStop=(max(...foes.map(p=>p.skills[6]))-LEVEL.rim)*.3+stop*.8,edge=O.edge+(O.att||0)-D.edge-(D.guard||0)-clamp((O.score-D.score)*.0017,-.03,.04),tense=quarter>=4&&clock<180&&Math.abs(O.score-D.score)<=8,say=(kind,p,extra={})=>()=>callShot(kind,p,{random,run,quarter,clock,O,D,...extra});
   for(let chance=0;chance<3;chance++){
    const shooter=pick(five,p=>r(p).use*max(.2,1+lift(p,O)*.012)*(plan.attack==='star'&&p.id===O.star?1.3:1)*(quarter>=4&&clock<180?1+max(0,p.overall-80)*.035:1),random),s=shooter.skills,me=r(shooter),plus=lift(shooter,O)+(tense&&me.clutch?9:0);
    const lose=clamp(me.lose+(mean(foes,5)-LEVEL.steal)*.0012+(guard==='pressure'?.016:0)+(plan.pace==='fast'?.007:0)-edge*.3,.02,.34);

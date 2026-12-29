@@ -6,7 +6,7 @@ export function fameOf(library,card){
  let all=known.get(library);if(!all)known.set(library,all=new Map());
  const id=card.player.id;let value=all.get(id);
  if(value===undefined){
-  const seasons=library.people.get(String(id).slice(2))||[card],best=Math.max(...seasons.map(c=>c.ovr)),last=Math.max(...seasons.map(c=>c.player.season)),today=seasons.find(c=>c.player.season===library.now);
+  const seasons=(library.people.get(String(id).slice(2))||[card]).filter(c=>!c.night),best=Math.max(...seasons.map(c=>c.ovr)),last=Math.max(...seasons.map(c=>c.player.season)),today=seasons.find(c=>c.player.season===library.now);
   const peak=clamp((best-76)/20)**1.2,honors=clamp(seasons.filter(c=>HONORS.has(c.type)).length/5),now=today?clamp((today.ovr-70)/18):0,recent=clamp((last-1965)/45);
   value=clamp((.52*peak+.2*honors+.28*now)*(.45+.55*recent)+.06*recent);all.set(id,value);
  }
