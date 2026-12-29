@@ -2,7 +2,7 @@
 .s3{position:relative;isolation:isolate;overflow:hidden;background:#08060d}.s3>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.s3>canvas:active{cursor:grabbing}
 .s3-tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s;will-change:transform;pointer-events:none}.s3-tag>*{pointer-events:auto}
 /* ---- a mode's own things in the top bar ---- */
-.topbar-slot:empty{display:none}.topbar-slot{margin-left:auto;margin-right:8px;min-width:0}.topbar-slot .ui-wallet{background:#17141c}.topbar-slot .ui-wallet>span{min-height:36px;color:var(--mode,#ff5566)}.topbar-left>b em{font-style:inherit;color:var(--mode,#ff5566)}.topbar:has(+* .mt-mode){--mode:#c57bff}body:has(.mt-mode) .topbar{--mode:#c57bff}
+.topbar-slot:empty{display:none}.topbar-slot{margin-left:auto;margin-right:8px;flex:none}.topbar-slot .ui-wallet{background:#17141c}.topbar-slot .ui-wallet>span{min-height:36px;color:var(--mode,#ff5566)}.topbar-left>b em{font-style:inherit;color:var(--mode,#ff5566)}.topbar:has(+* .mt-mode){--mode:#c57bff}body:has(.mt-mode) .topbar{--mode:#c57bff}
 @media(max-width:560px){.topbar:has(.topbar-slot:not(:empty)) .myleague-back-button span{display:none}.topbar:has(.topbar-slot:not(:empty)) .myleague-back-button{padding:9px}.topbar-slot .ui-wallet>span{padding:0 10px}}
 /* ---- tabs ---- */
 .mt-mode>.ui-tabs i{position:relative}.mt-mode>.ui-tabs u{position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#ffd35c;box-shadow:0 0 0 2px #0b0810}
