@@ -11,7 +11,9 @@ function room(seats,{n=3,target=11,ping=.09,full=true}={}){
  R.watch=make(n,target,full);R.watcher=joinGame({game:R.watch,watch:true,delay:.4,send(){}});
  R.run=(seconds,each)=>{for(const end=R.now+seconds;R.now<end;){R.now+=1/60;while(wire.length&&wire[0].at<=R.now){const {to,text}=wire.shift(),m=JSON.parse(text);R.links.get(to).receive(m);if(to===seats[1])R.watcher.receive(m);}each?.(R);for(const id of seats)if(!R.down.has(id)||id===seats[0])R.links.get(id).step(1/60,R.inputs.get(id));R.watcher.step(1/60,{});}return R;};return R;
 }
-const play=R=>{for(const id of R.seats){const s=R.games.get(id),me=s.P[id],i=R.inputs.get(id),ball=s.phase==='live'&&s.ball.s==='held'&&s.ball.h===id;i.x=0;i.y=ball?s.clear?1:-1:0;i.shoot=ball&&!s.clear&&(me.shot?.kind==='jump'?me.shot.t<me.shot.dur*.8:worldOf(s,me,me.side).y<20);}};
+const play=R=>{for(const id of R.seats){const s=R.games.get(id),me=s.P[id],i=R.inputs.get(id),ball=s.phase==='live'&&s.ball.s==='held'&&s.ball.h===id;i.x=0;i.y=ball?s.clear?1:-1:0;i.shoot=ball&&!s.clear&&(me.shot?.kind==='jump'?me.shot.t<me.shot.dur*.8:worldOf(s,me,me.side).y<20);
+ // Nobody else is going to get it for him.
+ if(s.ball.s==='loose'){const to=s.ball.to||s.ball,b=worldOf(s,to,me.side),m=worldOf(s,me,me.side),d=Math.hypot(b.x-m.x,b.y-m.y)||1;i.x=(b.x-m.x)/d;i.y=(b.y-m.y)/d;}}};
 test('four people and two CPUs finish one game and agree on it',()=>{
  const R=room([0,2,3,5]);R.run(420,r=>{if(r.sim.phase!=='over')play(r);});assert.equal(R.sim.phase,'over');
  for(const s of [...R.games.values(),R.watch]){assert.equal(s.phase,'over');assert.deepEqual(s.score,R.sim.score);assert.deepEqual(s.stats.map(q=>q.pts),R.sim.stats.map(q=>q.pts));}

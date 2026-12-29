@@ -6,6 +6,8 @@ import {buttonName,controlPrefs,keyFor,keyTable} from '../lib/controls.js';
 import {claimPad,padNow,rumble,useInput} from '../lib/gamepad.js';
 import {PadButton} from './Controls.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
+import {plateOf} from '../lib/wear.js';
+import {rankOf} from '../lib/places.js';
 import {createCourtView,replaysOn,floorOf} from '../lib/courtView.js';
 import {crowdBed,crowdLift,sfx} from '../lib/sound.js';
 import {holdMusic} from '../lib/introSong.js';
@@ -15,14 +17,14 @@ const capture=event=>{try{event.currentTarget.setPointerCapture(event.pointerId)
 const WAYS=new Set(['up','down','left','right']),FACE=['west','north','east','south'],buzz=ms=>{if(controlPrefs().rumble)try{navigator.vibrate?.(ms);}catch{/* no motor */}};
 // Runs one live game. The parent owns the game object and hears about what happens through onEvent. A game against
 // someone online also passes `link`, which moves the game instead of this device doing it alone, and the seat you have.
-export default function CourtStage({game,tone='purple',paused=false,onEvent,onOver,mark='COURTSIDE',link=null,seat='you',watch=false,tv=false,speed=1,colors=null,teams=null,coach=null,home=null,venue='arena'}){
+export default function CourtStage({game,tone='purple',paused=false,onEvent,onOver,mark='COURTSIDE',link=null,seat='you',watch=false,tv=false,speed=1,colors=null,teams=null,coach=null,home=null,venue='arena',stage=null,names=null,plate=null}){
  const canvasRef=useRef(null),glRef=useRef(null),input=useRef({x:0,y:0,shoot:false,sprint:false,guard:false,post:false,rhythm:false,flick:0}),keys=useRef({}),stick=useRef(null),knob=useRef(null),ring=useRef(null),pad=useRef(null),flick=useRef(null),viewRef=useRef(null),pausedRef=useRef(paused),speedRef=useRef(speed),watchRef=useRef(watch),hear=useRef({}),device=useInput(),dev=useRef(device),icon=useRef(false),en=useRef(null),heat=useRef(null),gas=useRef(null),push=useRef(null),near=useRef(null);
  const [side,setSide]=useState(game.side===seat?'you':'cpu'),[has,setHas]=useState(true),[clear,setClear]=useState(false),[me,setMe]=useState(null),[hot,setHot]=useState(''),[scene,setScene]=useState(game.phase),[read,setRead]=useState(null),[post,setPost]=useState(null),[call,setCall]=useState(null);
  pausedRef.current=paused;speedRef.current=speed;watchRef.current=watch;hear.current={onEvent,onOver};dev.current=device;
  // The soundtrack steps aside for every game, in every mode.
  useEffect(()=>holdMusic(),[]);
  useEffect(()=>{
-  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:glRef.current,tone:home?floorOf(home,tone):tone,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn(),venue});
+  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:stage?stage.canvas:glRef.current,stage,names,tone:home?floorOf(home,tone):tone,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn()&&!stage?.live,venue});
   let raf=0,last=performance.now(),heard=s.events.length,acc=0,slow=0,done=false,ended=false,uiKey='',step=0,tick=0,caster=null,film=null,anklesAt=null,lastMake=null,rolling=false;
   const look=new ResizeObserver(view.size);look.observe(canvas);view.size();
   // The two people calling it. A caption stays up as long as it takes to read.
@@ -91,7 +93,7 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);
   return()=>{free();caster?.close();window.clearTimeout(callOff);cancelAnimationFrame(raf);look.disconnect();view.close();quiet();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};
  },[game,tv,watch]);
- const line=scene==='ft',tipping=scene==='tip',attack=side==='you'||line,lock=game.lock!==null;
+ const line=scene==='ft',tipping=scene==='tip',attack=side==='you'||line,lock=game.lock!==null||game.crew;
  // What each button does depends on who has the ball.
  const press=(key,on)=>{const i=input.current,mine=game.side===seat||game.phase==='ft';if(on&&viewRef.current?.busy){viewRef.current.skip();return;}
   if(key==='a'){i.shoot=on;if(on&&!mine||on&&game.phase==='tip')i.jump=true;return;}if(key==='d'&&!mine){i.guard=on;return;}if(key==='d'&&(near.current||i.post)){i.post=on;return;}if(!on)return;
@@ -106,10 +108,10 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
  const grab=event=>{event.preventDefault();if(viewRef.current?.busy){viewRef.current.skip();return;}capture(event);const box=event.currentTarget.getBoundingClientRect(),x=Math.max(box.left+70,Math.min(box.right-62,event.clientX)),y=Math.max(box.top+66,Math.min(box.bottom-66,event.clientY));if(ring.current){ring.current.style.left=x-box.left+'px';ring.current.style.top=y-box.top+'px';}pad.current={id:event.pointerId,x,y};event.currentTarget.classList.add('on');aim(event);};
  const drop=event=>{event.currentTarget.classList.remove('far','on');pad.current=null;stick.current=null;if(knob.current)knob.current.style.transform='';};
  const rhythm=controlPrefs().shot==='rhythm',ready=hot.startsWith('ready'),style=ready?FIRE[hot.slice(6)]:null;
- return <><div className={'cg-floor'+(watch?'':' play')} onPointerDown={()=>viewRef.current?.busy&&viewRef.current.skip()}><canvas key="gl" ref={glRef} className="cg-gl"/><canvas ref={canvasRef}/>{clear&&<p className="cg-hint">Take it back past the arc</p>}{coach}</div>
+ return <><div className={'cg-floor'+(watch?'':' play')} onPointerDown={()=>viewRef.current?.busy&&viewRef.current.skip()}>{!stage&&<canvas key="gl" ref={glRef} className="cg-gl"/>}<canvas ref={canvasRef}/>{clear&&<p className="cg-hint">Take it back past the arc</p>}{coach}</div>
   {call&&<p className="cg-call" key={call.id}>{call.text}</p>}
   {read&&<ShotRead key={read.id} read={read} onDone={()=>setRead(null)}/>}
-  {!watch&&me&&<div className={'cg-me'+(hot==='on'?' lit':'')} aria-hidden="true"><CardPhoto url={me.photo} name={me.name} width={200}/><span><b>{me.name}</b><i className="en"><u ref={en}/><s ref={gas}/></i><i className="ht"><u ref={heat}/></i></span></div>}
+  {!watch&&me&&<div className={'cg-me'+(hot==='on'?' lit':'')+(plate?' plated':'')} style={plate?{'--plate':plateOf(plate.info.p)[3]}:undefined} aria-hidden="true">{plate?.shown&&<span className="cg-shown"><CardPhoto url={plate.shown.photo} name={plate.shown.name} width={200}/></span>}<CardPhoto url={me.photo} name={me.name} width={200}/><span>{plate?<><b>{plate.info.n}</b><small><u>{rankOf(plate.info.r||0).level}</u>{me.name}<strong>{plate.info.o}</strong></small></>:<b>{me.name}</b>}<i className="en"><u ref={en}/><s ref={gas}/></i><i className="ht"><u ref={heat}/></i></span></div>}
   {watch?null:device.device==='touch'?<div className={'cg-pad'+(paused?' off':'')} data-sfx="none"><div className="cg-stick" onPointerDown={grab} onPointerMove={aim} onPointerUp={drop} onPointerCancel={drop} role="application" aria-label="Move. Pull past the ring to sprint."><span className="cg-ring" ref={ring}><i ref={knob}/></span></div>
    <div className={'cg-keys '+(attack?'atk':'def')}>
     {ready&&<button type="button" className="heat" {...hold('heat')}><Flame size={22}/><b>Heat up</b><small>{style?.name}</small></button>}

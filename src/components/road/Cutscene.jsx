@@ -20,7 +20,7 @@ export default function Cutscene({id,ctx,onDone}){
  // Lines move on by themselves once there was time to read them. The question waits for you.
  useEffect(()=>{if(asking||picked)return;const calm=isCalm();const timer=window.setTimeout(()=>latest.current.next(),(lineTime(line)+(beat+1===lines.length&&scene.ask?-.8:.4))*1000*(calm?1.4:1));return()=>window.clearTimeout(timer);},[beat,asking,picked]);
  useEffect(()=>{
-  const node=canvas.current,s=live.current,base=toneOf('mycareer'),show=createShow(node,{tone:team?floorOf(team,base):base,mark:team||'PROSPECT',cast:scene.cast,venue:scene.venue,time:scene.time,slowAt:.045});if(!show){setFlat(true);return;}
+  const node=canvas.current,s=live.current,base=toneOf('mycareer'),show=createShow(node,{tone:team?floorOf(team,base):base,mark:team||'PROSPECT',cast:scene.cast,venue:scene.venue,origin:scene.origin,time:scene.time,slowAt:.045});if(!show){setFlat(true);return;}
   for(const [name,list] of Object.entries(scene.props||{}))show.arena.prop(name,list);const calm=isCalm(),c=scene.confetti&&!calm?paper.current.getContext('2d'):null;
   const draw=(now,dt)=>{
    if(document.hidden)return;const step=Math.min(.05,Math.max(0,dt));s.t+=step;s.at+=step;s.dark=Math.max(0,s.dark-step*1.7);const time=calm?1.2:s.t,at=calm?1.2:s.at,b=s.beat,f=scene.view(time,b,at),shot=lines[b].cam(at,at),aspect=show.w/Math.max(1,show.h)||1;

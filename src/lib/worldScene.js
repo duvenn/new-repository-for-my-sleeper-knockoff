@@ -52,7 +52,7 @@ void main(){vec3 d=normalize(ray);float z=max(d.z,0.);vec3 c=mix(low,top,pow(z,.
  o=vec4(c,1.);}`;
 // ---- little lights, and snow ----
 const BULB_V=`#version 300 es
-layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform mat4 m;uniform vec3 org;uniform float time,px;uniform vec2 fogD;out vec3 c;void main(){vec4 q=m*vec4(a.xyz-org,1.);gl_Position=q;float w=max(1.,q.w),tw=.7+.3*sin(time*(1.2+fract(b.w*7.13)*2.6)+b.w*44.);c=b.rgb*tw*(1.-smoothstep(fogD.x,fogD.y*1.1,w)*.8);gl_PointSize=clamp(px*a.w*2.1/w,2.,90.);}`;
+layout(location=0) in vec4 a;layout(location=1) in vec4 b;uniform mat4 m;uniform vec3 org;uniform float time,px,cut;uniform vec2 fogD;out vec3 c;void main(){vec3 p=a.xyz-org;vec4 q=m*vec4(p,1.);gl_Position=cut>0.&&p.y>cut&&p.z>2.?vec4(2.,2.,2.,1.):q;float w=max(1.,q.w),tw=.7+.3*sin(time*(1.2+fract(b.w*7.13)*2.6)+b.w*44.);c=b.rgb*tw*(1.-smoothstep(fogD.x,fogD.y*1.1,w)*.8);gl_PointSize=clamp(px*a.w*2.1/w,2.,90.);}`;
 const BULB_F=`#version 300 es
 precision mediump float;in vec3 c;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p);if(r>1.)discard;float g=1.-r;o=vec4(c*(g*g*.55)+mix(c,vec3(1.),.65)*smoothstep(.34,.16,r),0.);}`;
 const FALL_V=`#version 300 es
@@ -60,14 +60,14 @@ layout(location=0) in vec4 s;uniform mat4 m;uniform vec3 eye;uniform float time,
 const FALL_F=`#version 300 es
 precision mediump float;in float a;uniform vec3 color;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float k=smoothstep(1.,.25,length(p))*a;o=vec4(color*k,k);}`;
 const SIGN_V=`#version 300 es
-layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;uniform vec3 org;out vec2 uv;out float far;void main(){gl_Position=m*vec4(p-org,1.);uv=t;far=gl_Position.w;}`;
+layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;uniform vec3 org;uniform float cut;out vec2 uv;out float far;void main(){vec3 q=p-org;gl_Position=cut>0.&&q.y>cut?vec4(2.,2.,2.,1.):m*vec4(q,1.);uv=t;far=gl_Position.w;}`;
 const SIGN_F=`#version 300 es
 precision mediump float;in vec2 uv;in float far;uniform sampler2D s;${FOG}out vec4 o;void main(){vec4 c=texture(s,uv);if(c.a<.02)discard;float k=smoothstep(fogD.x*1.3,fogD.y*1.3,far);o=vec4(mix(c.rgb,fog,k)*c.a,c.a);}`;
 
 // A list of triangles cut into squares of ground, so the ones behind you are never drawn.
 function chunks(list,cell){
  const out=new Map(),N=30;for(let i=0;i<list.length;i+=N){const x=(list[i]+list[i+10]+list[i+20])/3,y=(list[i+1]+list[i+11]+list[i+21])/3,key=floor(x/cell)+','+floor(y/cell);let q=out.get(key);if(!q)out.set(key,q={at:[],x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z1:0});q.at.push(i);for(const o of [0,10,20]){q.x0=min(q.x0,list[i+o]);q.x1=max(q.x1,list[i+o]);q.y0=min(q.y0,list[i+o+1]);q.y1=max(q.y1,list[i+o+1]);q.z1=max(q.z1,list[i+o+2]);}}
- return [...out.values()].map(q=>{const data=new Float32Array(q.at.length*N);q.at.forEach((at,k)=>{for(let j=0;j<N;j++)data[k*N+j]=list[at+j];});return {data,x:(q.x0+q.x1)/2,y:(q.y0+q.y1)/2,z:q.z1/2,r:hypot(q.x1-q.x0,q.y1-q.y0,q.z1)/2};});
+ return [...out.values()].map(q=>{const data=new Float32Array(q.at.length*N);q.at.forEach((at,k)=>{for(let j=0;j<N;j++)data[k*N+j]=list[at+j];});return {data,y0:q.y0,y1:q.y1,x:(q.x0+q.x1)/2,y:(q.y0+q.y1)/2,z:q.z1/2,r:hypot(q.x1-q.x0,q.y1-q.y0,q.z1)/2};});
 }
 // Where the paths, the ice and the boards are, as a picture: red is paved, green is the second kind of floor, blue is planks.
 function paintMask(place){
@@ -113,15 +113,16 @@ export function createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ
    gl.bindVertexArray(unitQ.vao);const [ax,ay,aw,ah]=place.area,grow=place.room?0:420;gl.uniform1i(u.base,BASES[place.ground.base]);gl.uniform3f(u.org,org[0],org[1],0);gl.uniform4f(u.rect,ax-grow,ay-grow,aw+grow*2,ah+grow*2);gl.drawArrays(gl.TRIANGLES,0,6);
    gl.uniform1i(u.base,9);gl.uniform3f(u.org,org[0],org[1],.04);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-2);for(const q of slabs){if(!seen(cam,q.rect[0]+36,q.rect[1]+q.rect[3]/2,0,q.rect[3]*.62,org))continue;gl.bindTexture(gl.TEXTURE_2D,q.t);gl.uniform4f(u.rect,...q.rect);gl.drawArrays(gl.TRIANGLES,0,6);}gl.disable(gl.POLYGON_OFFSET_FILL);
   },
-  props(cam,{drawProps,time,power,org}){
-   for(const q of parts)if(seen(cam,q.x,q.y,q.z,q.r,org))drawProps(cam,q.mesh,{x:-org[0],y:-org[1],power});
+  // cut: while a game is on, nothing past this line may stand between the camera and the court.
+  props(cam,{drawProps,time,power,org,cut=0}){
+   for(const q of parts)if(seen(cam,q.x,q.y,q.z,q.r,org)){const from=q.y0-org[1],to=q.y1-org[1];if(cut&&from>cut&&q.z>1.4)continue;drawProps(cam,q.mesh,{x:-org[0],y:-org[1],power,cut:cut&&to>cut?cut:0});}
    const t=calm?0:time;for(const q of movers){const p=q.at(t);if(seen(cam,p.x,p.y,p.z,40,org))drawProps(cam,q.mesh,{...p,x:p.x-org[0],y:p.y-org[1],power});}
   },
-  signs(cam,{use,org}){if(!signs)return;const u=use(signP,cam);fogTo(u);gl.uniform3f(u.org,org[0],org[1],0);gl.bindTexture(gl.TEXTURE_2D,signT);gl.bindVertexArray(signs.vao);gl.drawArrays(gl.TRIANGLES,0,signs.n);},
+  signs(cam,{use,org,cut=0}){if(!signs)return;const u=use(signP,cam);gl.uniform1f(u.cut,cut);fogTo(u);gl.uniform3f(u.org,org[0],org[1],0);gl.bindTexture(gl.TEXTURE_2D,signT);gl.bindVertexArray(signs.vao);gl.drawArrays(gl.TRIANGLES,0,signs.n);},
   // Drawn last, on top of everything solid.
-  air(cam,{use,time,org,tall}){
+  air(cam,{use,time,org,tall,cut=0}){
    gl.depthMask(false);gl.enable(gl.BLEND);const px=cam.f*tall/2;
-   if(bulbs){gl.blendFunc(gl.ONE,gl.ONE);const u=use(bulbP,cam);gl.uniform3f(u.org,org[0],org[1],0);gl.uniform1f(u.time,calm?0:time);gl.uniform1f(u.px,px);gl.uniform2f(u.fogD,place.fog[3],place.fog[4]);gl.bindVertexArray(bulbs.vao);gl.drawArrays(gl.POINTS,0,bulbs.n);}
+   if(bulbs){gl.blendFunc(gl.ONE,gl.ONE);const u=use(bulbP,cam);gl.uniform1f(u.cut,cut);gl.uniform3f(u.org,org[0],org[1],0);gl.uniform1f(u.time,calm?0:time);gl.uniform1f(u.px,px);gl.uniform2f(u.fogD,place.fog[3],place.fog[4]);gl.bindVertexArray(bulbs.vao);gl.drawArrays(gl.POINTS,0,bulbs.n);}
    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);if(flakes&&!calm){const u=use(fallP,cam);gl.uniform1f(u.time,time);gl.uniform1f(u.px,px);const k=place.dome.night?.86:1;gl.uniform3f(u.color,k,k,k*1.03);gl.bindVertexArray(flakes.vao);gl.drawArrays(gl.POINTS,0,flakes.n);}
    gl.disable(gl.BLEND);gl.depthMask(true);
   },

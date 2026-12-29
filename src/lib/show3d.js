@@ -7,9 +7,9 @@ import {fxLevel,isCalm} from './motion.js';
 const {sin,cos,min,max,PI,hypot}=Math,clamp=(v,a=0,b=1)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
 const mix3=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 // cast: [{card, kit, as}], with null for an empty spot. `as` is how he's dressed (see looks.js); 'mystery' gives nothing away. Returns null when this device has no WebGL.
-export function createShow(canvas,{tone,mark='COURTSIDE',cast=[],crowd=true,slowAt=.026,venue='arena',time:clock}){
+export function createShow(canvas,{tone,mark='COURTSIDE',cast=[],crowd=true,slowAt=.026,venue='arena',time:clock,origin=null,court=null}){
  const light=fxLevel()===0&&!/iP(hone|ad|od)/.test(navigator.userAgent),arena=createArena(canvas,tone,mark,{calm:isCalm(),light:light||!crowd,people:max(1,cast.length),venue,time:clock});if(!arena)return null;
- const looks=[],turn=[],wear=(i,card,kit,as)=>{const n=turn[i]=(turn[i]||0)+1,l=looks[i]=dress(card,kit,{light,as},x=>{if(turn[i]===n){looks[i]=x;arena.dress(i,x);}});arena.dress(i,l);return l;};cast.forEach((p,i)=>{if(!p){looks[i]=null;return;}wear(i,p.card,p.kit,p.as);});const actors=cast.map(p=>styleActor(createActor(0,1),p?.card));let w=0,h=0,time=0,scale=min(light?1:1.75,globalThis.devicePixelRatio||1),slow=0,frames=0;
+ const looks=[],turn=[],wear=(i,card,kit,as)=>{const n=turn[i]=(turn[i]||0)+1,l=looks[i]=dress(card,kit,{light,as},x=>{if(turn[i]===n){looks[i]=x;arena.dress(i,x);}});arena.dress(i,l);return l;};cast.forEach((p,i)=>{if(!p){looks[i]=null;return;}wear(i,p.card,p.kit,p.as);});const actors=cast.map(p=>styleActor(createActor(0,1),p?.card));if(court)arena.scene?.sharpen(court,true);let w=0,h=0,time=0,scale=min(light?1:1.75,globalThis.devicePixelRatio||1),slow=0,frames=0;
  const size=()=>{const r=canvas.getBoundingClientRect();if(!r.width)return;w=r.width;h=r.height;canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);};size();
  return {arena,actors,looks,size,unmask:null,get w(){return w;},get h(){return h;},redress(i,card,kit,as){if(!card){looks[i]=null;turn[i]=(turn[i]||0)+1;return;}wear(i,card,kit,as);styleActor(actors[i],card);settle(actors[i]);},
   // Gets somebody's face and uniform ready ahead of time, so he can change in a single frame and never stop moving.
@@ -18,7 +18,7 @@ export function createShow(canvas,{tone,mark='COURTSIDE',cast=[],crowd=true,slow
   frame(dt,{eye,look,fov=.7,people=[],marks=[],beams=[],show=0,cheer=.2,flash=0,shade=0,nets=null,hoops=true,ball=null,balls:more=[],props=[]}){
    if(!w)size();if(!w||arena.lost)return null;time+=dt;slow=lerp(slow,dt,.05);if(++frames>60&&slow>slowAt&&scale>.7){scale=max(.7,scale*.8);frames=0;size();}
    const balls=ball?[ball,...more]:[...more];people.forEach((p,i)=>{const a=actors[i];if(!a||!p||!looks[i])return;if(p.cue&&a.cue!==p.cue.id){a.cue=p.cue.id;perform(a,p.cue.kind,p.cue.time||1,p.cue.extra);}moveActor(a,{vx:0,vy:0,air:0,airMax:0,stun:0,guard:0,shot:null,ball:false,hoop:{x:25,y:5.3},look:{x:25,y:94},...p,size:looks[i].size},dt);if(a.ball&&p.ball){const q=time*(p.pose==='spin'?7:0),c=cos(q),s=sin(q);balls.push({x:a.ball[0],y:a.ball[1],z:a.ball[2],...p.ballLook,turn:p.pose==='spin'?new Float32Array([c,s,0,-s,c,0,0,0,1]):undefined});}});
-   const cam=makeCamera(eye,look,fov,w,h);arena.draw(cam,{time,cheer,flash,show,marks,beams,nets,hoops,balls,props,people:people.map((p,i)=>p&&looks[i]?{i,bones:actors[i].bones,sway:actors[i].sway,blink:actors[i].blink,gaze:actors[i].gaze,shade:p.shade??shade,fire:p.fire||0,wet:p.wet??.15}:null).filter(Boolean)});return cam;
+   const cam=makeCamera(eye,look,fov,w,h);arena.draw(cam,{origin,court,time,cheer,flash,show,marks,beams,nets,hoops,balls,props,people:people.map((p,i)=>p&&looks[i]?{i,bones:actors[i].bones,hat:looks[i].hat,sway:actors[i].sway,blink:actors[i].blink,gaze:actors[i].gaze,shade:p.shade??shade,fire:p.fire||0,wet:p.wet??.15}:null).filter(Boolean)});return cam;
   },
   // Changes the colors and the name on the floor without starting over.
   retone:(next,word)=>arena.retone(next,word),close:()=>arena.close()};

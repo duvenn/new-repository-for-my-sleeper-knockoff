@@ -4,6 +4,7 @@ import {AREA,paintFloor} from './courts.js';
 import {arenaVenue,threesVenue} from './venues.js';
 import {WORLDS,lightAt} from './worldVenues.js';
 import {createWorldScene} from './worldScene.js';
+import {hatShape} from './hats.js';
 import {paint,shapes} from './shapes.js';
 // Every scene in 3D, drawn with WebGL: the building or the place, the hoops, the ball and every player. Names, the shot
 // meter and other text go on a second canvas on top with the same camera, so both layers always line up.
@@ -22,7 +23,7 @@ const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.heig
 const hex=(h,a=1)=>paint(h,a),dimmed=(c,k)=>c.slice(0,3).map(v=>v*k+.02);
 const FOG='uniform vec3 fog;uniform vec2 fogD;';
 const FLAT_V=`#version 300 es
-layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;uniform vec3 org;out vec2 uv;out float far;out vec3 w;void main(){w=p-org;gl_Position=m*vec4(w,1.);uv=t;far=gl_Position.w;}`;
+layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;uniform vec3 org;uniform float cut;out vec2 uv;out float far;out vec3 w;void main(){w=p-org;gl_Position=cut>0.&&w.y>cut?vec4(2.,2.,2.,1.):m*vec4(w,1.);uv=t;far=gl_Position.w;}`;
 const FLOOR_F=`#version 300 es
 precision highp float;in vec2 uv;in float far;in vec3 w;uniform sampler2D s;uniform vec3 glow,eye,sun,sky;uniform float flash,time,show,gloss;${FOG}out vec4 o;uniform highp sampler2DShadow shadowMap;uniform mat4 shadowM;uniform float shadowOn;
 float dark(){vec4 q=shadowM*vec4(w,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996)return 0.;float a=0.,t=1./1024.;p.z-=.0008;for(int i=0;i<9;i++){vec2 k=vec2(float(i%3)-1.,float(i/3)-1.)*t*1.5;a+=texture(shadowMap,vec3(p.xy+k,p.z));}float e=max(abs(q.x),abs(q.y));return (1.-a/9.)*smoothstep(1.,.86,e);}
@@ -43,12 +44,15 @@ precision highp float;in vec3 N,Q,W;uniform vec3 eye,skin,seam,sun,sky;uniform f
 // ---- shapes that aren't people ----
 const PROP_V=`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;uniform mat4 m;uniform vec4 spot;uniform float pull,roll;out vec3 N,W;out vec4 col;out float far;void main(){vec3 q=p;if(roll!=0.){float g=cos(roll),k=sin(roll);q=vec3(q.x*g-q.z*k,q.y,q.x*k+q.z*g);}q.z-=max(0.,q.y-4.55)*pull*step(c.a,2.5)*step(1.5,c.a);float a=cos(spot.w),b=sin(spot.w);q=vec3(q.x*a-q.y*b,q.x*b+q.y*a,q.z)+spot.xyz;N=vec3(n.x*a-n.y*b,n.x*b+n.y*a,n.z);W=q;col=c;gl_Position=m*vec4(q,1.);far=gl_Position.w;}`;
-const PROP_F=`#version 300 es
-precision highp float;in vec3 N,W;in vec4 col;in float far;uniform vec3 eye,sun,sky;uniform float fade,lit,snow,power,lampK;uniform sampler2D glowT;uniform vec4 area;uniform vec2 org;${FOG}out vec4 o;void main(){vec3 n=normalize(N),v=normalize(eye-W);float f=smoothstep(fogD.x,fogD.y,far);
+const PROP_F=cut=>`#version 300 es
+precision highp float;in vec3 N,W;in vec4 col;in float far;${cut?'uniform float cut;':''}uniform vec3 eye,sun,sky;uniform float fade,lit,snow,power,lampK;uniform sampler2D glowT;uniform vec4 area;uniform vec2 org;${FOG}out vec4 o;void main(){${cut?'if(W.y>cut&&W.z>1.6)discard;':''}vec3 n=normalize(N),v=normalize(eye-W);float f=smoothstep(fogD.x,fogD.y,far);
  if(col.a>2.5){o=vec4(mix(col.rgb*power,fog,f*.6)*fade,fade);return;}
  if(dot(n,v)<0.)n=-n;float d=max(0.,dot(n,normalize(vec3(.32,.42,.85)))*.6+.4),a=min(1.,col.a)*fade;vec3 base=col.rgb;if(snow>0.&&col.a>.5&&col.a<1.1)base=mix(base,vec3(.93,.96,1.),smoothstep(.35,.75,n.z)*snow*.86);
  if(col.a>1.25&&col.a<1.5&&far<170.){vec2 g=vec2(abs(n.x)>abs(n.y)?W.y+org.y:W.x+org.x,W.z);float k=smoothstep(170.,40.,far);if(col.a<1.35){float r=g.y/1.05,e=abs(fract(r)-.5);base*=mix(1.,(.84+.3*fract(sin(floor(r)*12.99)*43758.5))*mix(1.,.5,smoothstep(.36,.5,e))*(.94+.12*sin(g.x*1.7+floor(r)*4.)),k);}else{vec2 b=g/vec2(2.,.72);b.x+=.5*mod(floor(b.y),2.);vec2 e=abs(fract(b)-.5)*vec2(2.,.72);base*=mix(1.,(.78+.4*fract(sin(dot(floor(b),vec2(12.99,78.2)))*43758.5))*mix(1.,.55,step(min(1.-e.x,.36-e.y),.045)),k);}}
  vec3 c=base*(sky*(.62+.38*n.z)+sun*(.74*d*d+.08));if(lampK>0.)c+=base*texture(glowT,(W.xy+org-area.xy)/area.zw).rgb*lampK*(.5+.3*max(n.z,-.4)+.2*d)*exp(-max(0.,W.z-9.)*.045);if(col.a<.5)c=col.rgb+pow(1.-abs(dot(n,v)),3.)*.5;c+=lit*step(1.5,col.a)*vec3(1.,.4,.1);c=mix(c,fog,f);o=vec4(c*a,a);}`;
+// Something worn on the head goes wherever the head goes.
+const HAT_V=`#version 300 es
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;uniform mat4 m;uniform vec4 B[3];out vec3 N,W;out vec4 col;out float far;void main(){vec4 q=vec4(p,1.);W=vec3(dot(B[0],q),dot(B[1],q),dot(B[2],q));N=vec3(dot(B[0].xyz,n),dot(B[1].xyz,n),dot(B[2].xyz,n));col=c;gl_Position=m*vec4(W,1.);far=gl_Position.w;}`;
 const NET_V=`#version 300 es
 layout(location=0) in vec2 q;uniform mat4 m;uniform vec2 at;uniform vec4 move;out vec2 uv;void main(){float a=q.x*6.28318,v=q.y,r=mix(.8,.46,pow(v,.7))*(1.+move.z*.42*sin(v*3.14159)),drop=move.w*(sin(a)*.8+.75)*(1.-v*.6);vec3 p=vec3(at+vec2(cos(a),sin(a))*r+move.xy*v*v,10.-v*1.6*(1.-move.z*.38*v)-drop);uv=q;gl_Position=m*vec4(p,1.);}`;
 const NET_F=`#version 300 es
@@ -102,7 +106,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
  const solidOf=(data,parts)=>{const vao=gl.createVertexArray(),size=parts.reduce((a,b)=>a+b,0),list=data instanceof Float32Array?data:new Float32Array(data);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,list,gl.STATIC_DRAW);let at=0;parts.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,size*4,at*4);at+=n;});gl.bindVertexArray(null);return {vao,n:list.length/size};};
  const mesh=quads=>{const data=[];for(const q of quads){const [a,b,c,d,u=1,v=1]=q;for(const [p,t] of [[a,[0,0]],[b,[u,0]],[c,[u,v]],[a,[0,0]],[c,[u,v]],[d,[0,v]]])data.push(...p,...t);}return solidOf(data,[3,2]);};
  try{
-  const place=(VENUES[venue]||arenaVenue)(tone,{light,tv,...(clock?{time:clock}:{}),...(word?{word}:{}),...(colors?{colors}:{})}),kind=VENUES[venue]?venue:'arena',wide=Boolean(place.world),floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F),netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[ax,ay,aw,ah]=AREA[kind]||AREA.arena;
+  const place=(VENUES[venue]||arenaVenue)(tone,{light,tv,...(clock?{time:clock}:{}),...(word?{word}:{}),...(colors?{colors}:{})}),kind=VENUES[venue]?venue:'arena',wide=Boolean(place.world),floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F(false)),propC=wide?make(PROP_V,PROP_F(true)):null,netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[ax,ay,aw,ah]=AREA[kind]||AREA.arena;
   const grid=kind==='threes'?light?8:13:light?9:15,art=(t,word)=>paintFloor(t,word,grid,{tv,venue:kind}),floorT=wide?null:texture(art(tone,mark)),adT=texture(ribbon(tone,mark),{repeat:true}),screenT=texture(null),wireT=place.fence?.length?texture(wire(),{repeat:'both'}):null;
   const floor=wide?null:mesh([[[ax,ay,0],[ax+aw,ay,0],[ax+aw,ay+ah,0],[ax,ay+ah,0]]]);
   const solid=wide?null:solidOf(place.solid,[3,3,4]),near=place.near.length?solidOf(place.near,[3,3,4]):null,roof=place.roof.length?solidOf(place.roof,[3,3,4]):null,ads=place.ads.length?mesh(place.ads):null,nearAds=place.nearAds.length?mesh(place.nearAds):null,board=place.board.length?mesh(place.board):null,fence=place.fence?.length?mesh(place.fence):null;
@@ -132,8 +136,10 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
   const drawFloor=(cam,flash,time,show,M=null)=>{const u=use(floorP,cam);shadowTo(u,M,.46);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
   // mode 0 is the player himself, 1 his shadow, 2 his reflection in the floor.
   const drawPeople=(cam,list,mode,alpha,time,M=null)=>{if(!list.length)return;shadowOn(M);folk.draw(cam,list,mode,{use,alpha,time,glow:glow.slice(0,3),shadow:M,tall:canvas.height});};
+  const hats=new Map();let hatP=null;
+  const drawHats=(cam,list)=>{const on=list.filter(q=>q.hat&&hypot(q.bones[3]-cam.eye[0],q.bones[7]-cam.eye[1])<150);if(!on.length)return;hatP??=make(HAT_V,PROP_F(false));const u=use(hatP,cam);gl.uniform1f(u.fade,1);gl.uniform1f(u.lit,0);gl.uniform1f(u.snow,0);gl.uniform1f(u.power,1);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else gl.uniform1f(u.lampK,0);for(const q of on){const key=q.hat.id+q.hat.color;if(!hats.has(key)){const list1=hatShape(q.hat.id,q.hat.color);hats.set(key,list1&&solidOf(list1,[3,3,4]));}const h=hats.get(key);if(!h)continue;gl.uniform4fv(u.B,q.bones.subarray(48,60));gl.bindVertexArray(h.vao);gl.drawArrays(gl.TRIANGLES,0,h.n);}};
   const drawBalls=(cam,list,mode,alpha)=>{if(!list.length)return;const u=use(ballP,cam);gl.uniform1i(u.mode,mode);gl.bindVertexArray(ballM.vao);for(const b1 of list){gl.uniform1f(u.alpha,alpha*(b1.alpha??1));gl.uniform1f(u.glow,b1.glow||0);gl.uniform3fv(u.skin,b1.skin||[.86,.4,.13]);gl.uniform3fv(u.seam,b1.seam||[.1,.05,.03]);gl.uniform4f(u.at,b1.x,b1.y,b1.z,b1.r||.4);gl.uniformMatrix3fv(u.turn,false,b1.turn||flatM);gl.drawArrays(gl.TRIANGLES,0,ballM.n);}};
-  const drawProps=(cam,part,{x=0,y=0,z=0,turn=0,roll=0,fade=1,pull=0,lit=0,power=1}={})=>{const u=use(propP,cam);gl.uniform4f(u.spot,x,y,z,turn);gl.uniform1f(u.roll,roll);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else gl.uniform1f(u.lampK,0);gl.uniform1f(u.fade,fade);gl.uniform1f(u.pull,pull);gl.uniform1f(u.lit,lit);gl.uniform1f(u.snow,place.snow||0);gl.uniform1f(u.power,power);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
+  const drawProps=(cam,part,{x=0,y=0,z=0,turn=0,roll=0,fade=1,pull=0,lit=0,power=1,cut=0}={})=>{const u=use(cut?propC:propP,cam);if(cut)gl.uniform1f(u.cut,cut);gl.uniform4f(u.spot,x,y,z,turn);gl.uniform1f(u.roll,roll);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else gl.uniform1f(u.lampK,0);gl.uniform1f(u.fade,fade);gl.uniform1f(u.pull,pull);gl.uniform1f(u.lit,lit);gl.uniform1f(u.snow,place.snow||0);gl.uniform1f(u.power,power);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
   const seatColor=dimmed(hex(tone.fans||tone.paint),.34),drawFans=(cam,list,time,cheer,lit)=>crowd.draw(cam,list,{use,time,cheer,lit,pal,seat:seatColor,light,flashes:true,tall:canvas.height});
   let screened=false;const drawAds=(cam,part,time,screen=false)=>{const u=use(plain,cam);gl.uniform4f(u.color,1,1,1,1);gl.uniform1f(u.slide,calm||screen?0:time*.014);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,screen?screenT:adT);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
   // Where each basket is, as a turn and a place. "far" and "near" are the two in a full game.
@@ -149,13 +155,13 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
    prop(name,list){if(!lost)extras.set(name,solidOf(list,[3,3,4]));},
    // The same building in another mode's colors, with its name on the floor.
    retone(next,word){if(lost||wide)return;texture(art(next,word),{into:floorT});texture(ribbon(next,word),{repeat:true,into:adT});hex(next.glow).forEach((v,i)=>{glow[i]=v;});hex(next.fans||next.you).slice(0,3).forEach((v,i)=>{pal[i]=v;});dimmed(hex(next.fans||next.paint),.34).forEach((v,i)=>{seatColor[i]=v;});},
-   draw(cam,{time=0,cheer=0,flash=0,people:list=[],balls=[],marks=[],beams=[],props=[],nets=null,show=0,hoops=true,origin=null,court=null}={}){
+   draw(cam,{time=0,cheer=0,flash=0,people:list=[],balls=[],marks=[],beams=[],props=[],nets=null,show=0,hoops=true,origin=null,court=null,cut=0}={}){
     if(lost)return;org=origin||[0,0];const main=list.filter(p=>!p.low),M=main.length?lightUp(cam,main,list.filter(p=>!p.low||p.cast)):lightUp(cam,list),{eye,d,r,u,f}=cam,a=cam.w/cam.h,near0=.6,far=place.far,A=(far+near0)/(far-near0),B=-2*far*near0/(far-near0),ex=-dot(eye,r),ey=-dot(eye,u),ez=-dot(eye,d);
     for(let i=0;i<3;i++){m[i*4]=r[i]*f/a;m[i*4+1]=u[i]*f;m[i*4+2]=d[i]*A;m[i*4+3]=d[i];}m[12]=ex*f/a;m[13]=ey*f;m[14]=ez*A+B;m[15]=ez;
     const behind=kind==='arena'?eye[1]<104:kind==='threes'?eye[1]<100:false,above=roof&&(eye[2]<26||kind==='threes'),dim=1-show*.62,loud=calm?0:min(1,cheer);
     gl.viewport(0,0,canvas.width,canvas.height);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clearColor(place.fog[0],place.fog[1],place.fog[2],1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);
     const power=dim+flash*.6;
-    if(scene){scene.sky(cam,time,a);scene.props(cam,{drawProps,time,power,org});scene.floor(cam,{use,time,flash,org,M,shadowTo});}
+    if(scene){scene.sky(cam,time,a);scene.props(cam,{drawProps,time,power,org,cut});scene.floor(cam,{use,time,flash,org,M,shadowTo});}
     else{
      drawProps(cam,solid,{power});if(above)drawProps(cam,roof,{power:power*(1-show*.5)});if(behind&&near)drawProps(cam,near,{power});
      if(ads)drawAds(cam,ads,time);if(behind&&nearAds)drawAds(cam,nearAds,time);if(board&&eye[2]<26)drawAds(cam,board,time,screened);
@@ -173,14 +179,14 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
     if(list.length||balls.length){gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);const deep=scene?.36:.34;if(!M)drawPeople(cam,list,1,deep,time);drawBalls(cam,balls.filter(q=>(q.alpha??1)>.9),1,.4);gl.disable(gl.STENCIL_TEST);}
     gl.depthMask(true);gl.disable(gl.BLEND);
     // Out in the world, only the baskets close enough to matter. The court being played on answers to "far" and "near".
-    const ends=!hoops?[]:scene?spots.filter(q=>{const x=q.rim[0]-org[0]-eye[0],y=q.rim[1]-org[1]-eye[1];return hypot(x,y)<230&&x*d[0]+y*d[1]>-14;}).map(q=>({...q,x:q.x-org[0],y:q.y-org[1],rim:[q.rim[0]-org[0],q.rim[1]-org[1]]})):spots,state=q=>nets?.[court&&q.court===court?q.end:q.key]||{},fadeOf=q=>state(q).fade??1;
+    const ends=!hoops?[]:scene?spots.filter(q=>{const x=q.rim[0]-org[0]-eye[0],y=q.rim[1]-org[1]-eye[1];return hypot(x,y)<230&&x*d[0]+y*d[1]>-14&&!(cut&&q.court!==court&&q.rim[1]-org[1]>cut);}).map(q=>({...q,x:q.x-org[0],y:q.y-org[1],rim:[q.rim[0]-org[0],q.rim[1]-org[1]]})):spots,state=q=>nets?.[court&&q.court===court?q.end:q.key]||{},fadeOf=q=>state(q).fade??1;
     for(const q of ends)if(fadeOf(q)>=1){drawProps(cam,frame,q);drawProps(cam,rimM,{...q,pull:state(q).pull||0,lit:state(q).lit||0});}
     if(scene)for(const q of list){const x=q.bones[3],y=q.bones[7];q.light=lightAt(place,x+org[0],y+org[1]);}
-    drawPeople(cam,list,0,1,time,M);gl.enable(gl.BLEND);if(scene)scene.signs(cam,{use,org});drawBalls(cam,balls,0,1);
-    if(fence){gl.depthMask(false);const p=use(plain,cam),[c1,c2,c3,c4]=place.fenceColor||[.7,.74,.8,.5];gl.uniform3f(p.org,org[0],org[1],0);gl.uniform4f(p.color,c1*c4,c2*c4,c3*c4,c4);gl.uniform1f(p.slide,0);gl.bindTexture(gl.TEXTURE_2D,wireT);gl.bindVertexArray(fence.vao);gl.drawArrays(gl.TRIANGLES,0,fence.n);gl.depthMask(true);}
+    drawPeople(cam,list,0,1,time,M);drawHats(cam,list);gl.enable(gl.BLEND);if(scene)scene.signs(cam,{use,org,cut});drawBalls(cam,balls,0,1);
+    if(fence){gl.depthMask(false);const p=use(plain,cam),[c1,c2,c3,c4]=place.fenceColor||[.7,.74,.8,.5];gl.uniform3f(p.org,org[0],org[1],0);gl.uniform1f(p.cut,cut);gl.uniform4f(p.color,c1*c4,c2*c4,c3*c4,c4);gl.uniform1f(p.slide,0);gl.bindTexture(gl.TEXTURE_2D,wireT);gl.bindVertexArray(fence.vao);gl.drawArrays(gl.TRIANGLES,0,fence.n);gl.uniform1f(p.cut,0);gl.depthMask(true);}
     for(const q of ends){const see=fadeOf(q),s=state(q);if(see<=0)continue;gl.depthMask(false);if(see<1){drawProps(cam,frame,{...q,fade:see});drawProps(cam,rimM,{...q,fade:min(1,see*1.4)});}if(glass)drawProps(cam,glass,{...q,fade:see});const n=use(netP,cam);gl.uniform2f(n.at,...q.rim);gl.uniform4f(n.move,s.x||0,s.y||0,s.flick||0,s.pull||0);gl.uniform1f(n.fade,see<1?see*1.3:.95);gl.uniform3f(n.cord,...(place.stand==='street'?[.66,.68,.72]:[.97,.97,.97]));gl.bindVertexArray(net.vao);gl.drawArrays(gl.TRIANGLES,0,net.n);gl.depthMask(true);}
     if(beams.length){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);const p=use(beamP,cam);gl.bindVertexArray(unitQ.vao);for(const q of beams){const c=hex(q.color||'#ffffff'),k=q.power??.3;gl.uniform3f(p.from,...q.from);gl.uniform3f(p.to,...q.to);gl.uniform2f(p.wide,q.top??.35,q.wide??4);gl.uniform3f(p.color,c[0]*k,c[1]*k,c[2]*k);gl.drawArrays(gl.TRIANGLES,0,6);}gl.depthMask(true);gl.disable(gl.BLEND);}
-    if(scene)scene.air(cam,{use,time,org,tall:canvas.height});
+    if(scene)scene.air(cam,{use,time,org,tall:canvas.height,cut});
     gl.bindVertexArray(null);
    },
    // Hands the graphics memory straight back once the screen is gone.

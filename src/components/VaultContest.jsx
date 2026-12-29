@@ -15,8 +15,9 @@ import {holdMusic} from '../lib/introSong.js';
 import {claimPad,padNow} from '../lib/gamepad.js';
 import {isCalm} from '../lib/motion.js';
 import {casterFor} from '../lib/commentary.js';
+import {courtOf} from '../lib/places.js';
 
-const TONE={paint:'#3d1c5e',you:'#c57bff',cpu:'#ffb37a',glow:'#a04be8',ink:'#120a1b',fans:'#7a2fa8',fans2:'#ffffff'},last=name=>String(name).split(' ').slice(1).join(' ')||name;
+const OUT=courtOf('park','cocoa'),TONE={paint:'#3d1c5e',you:'#c57bff',cpu:'#ffb37a',glow:'#a04be8',ink:'#120a1b',fans:'#7a2fa8',fans2:'#ffffff'},last=name=>String(name).split(' ').slice(1).join(' ')||name;
 const FACING=STATIONS.map(s=>Math.atan2(5.3-s.y,25-s.x)),SKIN={money:{skin:[.93,.9,.84],seam:[.48,.18,.75]},deep:{skin:[.42,.95,.5],seam:[.05,.2,.08]},plain:{}};
 // The racks: a frame on wheels beside each spot. The balls on them are drawn one by one, so they run out.
 const rackAt=i=>{const s=STATIONS[i],a=FACING[i],side=s.x<25?-1:1,back=s.deep?0:2.1;return s.deep?{x:s.x-Math.cos(a)*.4+side*1.9,y:s.y+.8,turn:0,deep:true}:{x:s.x+Math.sin(a)*back*(s.x===25||Math.abs(s.x-25)<1?1:side),y:s.y-Math.cos(a)*back*(s.x===25||Math.abs(s.x-25)<1?1:side),turn:a};};
@@ -24,7 +25,7 @@ const rackBall=(i,b)=>{const r=rackAt(i),off=(b-2)*.86;return r.deep?[r.x,r.y,3.
 function rackMesh(){const s=shapes(),steel=[.62,.63,.68,1],dark=[.12,.11,.15,1];for(const x of [-2.2,2.2])s.box(x-.09,x+.09,-.5,.5,0,2.86,dark);for(const y of [-.32,.32])s.box(-2.3,2.3,y-.05,y+.05,2.82,2.94,steel);s.box(-2.3,2.3,-.42,.42,1.2,1.3,steel);s.box(-2.3,2.3,.44,.47,1.45,2.6,[.5,.25,.78,1]);return s.list;}
 function standMesh(){const s=shapes();s.post([0,0,0],[0,0,2.86],.16,.12,[.15,.15,.18,1],8).post([0,0,0],[0,0,.16],.9,.8,[.15,.15,.18,1],10).post([0,0,2.8],[0,0,2.98],.3,.36,[.36,.95,.45,1],10);return s.list;}
 
-export default function VaultContest({card,library,photoFor,kit='OWN',onFinish,onClose,credit=1}){
+export default function VaultContest({card,library,photoFor,kit='OWN',onFinish,onClose,credit=1,outside=false}){
  const field=useMemo(()=>fieldFor(library,card).map(row=>({card:row,name:row.player.name,photo:row.player.headshotUrl,skill:skillFor(row),rounds:[]})),[]),me=useMemo(()=>({card,name:card.player.name,photo:photoFor(card),skill:skillFor(card),you:true,rounds:[]}),[]);
  const [stage,setStage]=useState('pick'),[money,setMoney]=useState('top'),[final,setFinal]=useState(false),[ui,setUi]=useState({score:0,left:ROUND_TIME,station:0,ball:0,phase:'ready',streak:0}),[word,setWord]=useState(null),[paused,setPaused]=useState(false),[result,setResult]=useState(null),[board,setBoard]=useState([]),[flat,setFlat]=useState(false);
  const gl=useRef(null),bar=useRef(null),round=useRef(null),held=useRef(false),pausedRef=useRef(false),stageRef=useRef(stage),paid=useRef(false),caster=useRef(null);pausedRef.current=paused;stageRef.current=stage;
@@ -33,7 +34,7 @@ export default function VaultContest({card,library,photoFor,kit='OWN',onFinish,o
  const down=()=>{const r=round.current;if(!r||pausedRef.current||held.current)return;held.current=true;press(r);},up=()=>{const r=round.current;if(!held.current)return;held.current=false;if(r)land(letGo(r));};
  const land=shot=>{if(!shot)return;sfx('pass',0,.7);setWord({id:shot.id,when:timingOf(shot.off,shot.win),worth:shot.worth,made:null});const r=round.current;r.air=(r.air||[]).concat({...shot,t:0,dur:.74+(shot.deep?.12:0)});};
  useEffect(()=>{
-  if(stage!=='live')return;const r=round.current,quiet=crowdBed(),people=[{card,kit:kitFor(kit,card)}],show=createShow(gl.current,{tone:TONE,mark:'3-POINT',cast:people,slowAt:.03});let raf=0,past=performance.now(),t=0,cam=null,nets={far:{flick:0,pull:0,lit:0,x:0,y:0}},shotStyle=null,was={},ended=0,cheer=.25,ui2='';
+  if(stage!=='live')return;const r=round.current,quiet=crowdBed(),people=[{card,kit:kitFor(kit,card)}],show=createShow(gl.current,{tone:TONE,mark:'3-POINT',cast:people,slowAt:.03,...(outside?{venue:'park',origin:[OUT.x,OUT.y],court:OUT.id}:{})});let raf=0,past=performance.now(),t=0,cam=null,nets={far:{flick:0,pull:0,lit:0,x:0,y:0}},shotStyle=null,was={},ended=0,cheer=.25,ui2='';
   if(show){show.arena.prop('rack',rackMesh());show.arena.prop('stand',standMesh());}else setFlat(true);
   const free=claimPad(()=>!pausedRef.current),fit=new ResizeObserver(()=>show?.size());fit.observe(gl.current);
   const loop=now=>{

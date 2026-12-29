@@ -1,0 +1,20 @@
+import React from 'react';
+import {X} from 'lucide-react';
+import {PLACES,WIDE,besideOf,lengthOf} from '../../lib/places.js';
+
+// The whole place from above. Tap a court or a door and you're standing next to it.
+const SKIN={park:{ground:'#dfe8f5',path:'#8a7468',ink:'#17151c',courts:{main:'#8c1c2c',pine:'#1f5a42',candy:'#c9253c',frost:'#1b6d86',cocoa:'#5b3a29',two:'#33548f',pole:'#1c2140',sleigh:'#7a2f73'}},pier:{ground:'#e3bf8c',path:'#7a5338',ink:'#17151c',courts:{main:'#e8734a',tide:'#1fa3a3',palm:'#d9567a',solo:'#dc4b4b'}},rec:{ground:'#c98f4e',path:'#2a3038',ink:'#17151c',courts:{one:'#1f4f8f',two:'#a5342e'}},home:{ground:'#5a5656',path:'#3a3636',ink:'#fff',courts:{home:'#5b2a86'}}};
+export default function WorldMap({place,status,walker,others,onGo,onClose}){
+ const P=PLACES[place],k=SKIN[place],[x0,y0,x1,y1]=P.bounds,pad=14,face=walker?Math.atan2(walker.fy,walker.fx)*180/Math.PI+90:0,go=(spot,yaw)=>onGo({...spot,yaw}),key=run=>event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();run();}};
+ const facing=c=>c.gate==='south'?0:c.gate==='north'?Math.PI:c.gate==='east'?Math.PI/2:-Math.PI/2;
+ return <section className="wmap" role="dialog" aria-label={'Map of '+P.name}><header><h2>{P.name}</h2><button type="button" className="ui-close" onClick={onClose} aria-label="Close the map"><X size={18}/></button></header>
+  <svg viewBox={[x0-pad,y0-pad,x1-x0+pad*2,y1-y0+pad*2].join(' ')} role="group" aria-label="Courts"><rect x={x0-pad} y={y0-pad} width={x1-x0+pad*2} height={y1-y0+pad*2} rx="16" fill={k.ground}/>
+   {place==='park'&&<><g fill="none" stroke={k.path} strokeWidth="12" strokeLinecap="round"><path d="M-150-70H150M-150 70H150M-72-70V70M72-70V70M0-88V88M-140 0H140"/></g><circle r="58" fill={k.path}/><circle r="19" fill="#1f5a42"/><circle r="4" fill="#ffd35c"/><ellipse cx="-176" cy="118" rx="31" ry="44" fill="#9ed2ea"/></>}
+   {place==='pier'&&<><rect x={x0-pad} y={y0-pad} width={x1-x0+pad*2} height={-152-y0+pad+8} fill="#3f7fa0"/><path d="M-176-30H176M-86 26H86M-90 92H90" stroke={k.path} strokeWidth="17"/><circle cy="26" r="34" fill="#f2e2c4"/><circle cy="26" r="7" fill="#e8734a"/><rect x="-156" y="-2" width="60" height="72" rx="4" fill="#7d3a30"/><rect x="96" y="2" width="56" height="64" rx="4" fill="#4a5468"/></>}
+   {P.courts.map(c=>{const h=lengthOf(c),s=status[c.id]||{},run=()=>go(besideOf(c),facing(c));return <g key={c.id} role="button" tabIndex={0} aria-label={'Go to '+c.name} onClick={run} onKeyDown={key(run)} className="wmap-court"><rect x={c.x} y={c.y} width={WIDE} height={h} rx="3" fill={k.courts[c.id]||'#333'} stroke={s.on?'#ff5247':s.n?'#ffd35c':'#fff'} strokeWidth={s.on||s.n?4:2}/><path d={`M${c.x} ${c.y+h/2}h${c.half?0:WIDE}M${c.x+17} ${c.y}v19h16v-19`+(c.half?'':`M${c.x+17} ${c.y+h}v-19h16v19`)} fill="none" stroke="#fff9" strokeWidth="1.4"/><text x={c.x+25} y={c.y+h/2-3} textAnchor="middle">{c.name}</text><text x={c.x+25} y={c.y+h/2+10} textAnchor="middle" className="sub">{s.on?s.score.join('–'):s.n?s.n+' waiting':c.contest?'Contest':c.any?'Any size':c.each+' on '+c.each}</text></g>;})}
+   {(P.doors||[]).map(d=>{const run=()=>go({x:d.x+(d.x<-20?6:d.x>20?-6:0),y:d.y+(Math.abs(d.x)<20?-6:0)},d.x<-20?Math.PI/2:d.x>20?-Math.PI/2:Math.PI);return <g key={d.id} role="button" tabIndex={0} aria-label={'Go to '+d.name} className="wmap-court" onClick={run} onKeyDown={key(run)}><circle cx={d.x} cy={d.y} r="9" fill="#fff"/><text x={d.x} y={d.y+22} textAnchor="middle" style={{fill:k.ink}}>{d.name}</text></g>;})}
+   {(P.extras||[]).map(d=><g key={d.id} role="button" tabIndex={0} aria-label={'Go to '+d.name} className="wmap-court" onClick={()=>go({x:d.x,y:d.y+7},0)} onKeyDown={key(()=>go({x:d.x,y:d.y+7},0))}><circle cx={d.x} cy={d.y} r="7" fill="#c9253c" stroke="#fff" strokeWidth="2"/></g>)}
+   {others.filter(o=>o.x!==null).map(o=><circle key={o.id} cx={o.x} cy={o.y} r="4.5" fill="#2f7dff" stroke="#fff" strokeWidth="1.5"/>)}
+   {walker&&<path d="M0-9L7 7L0 3L-7 7Z" fill="#111" stroke="#fff" strokeWidth="2" transform={`translate(${walker.x} ${walker.y}) rotate(${face})`}/>}
+  </svg><p>Tap a court to go there.</p></section>;
+}

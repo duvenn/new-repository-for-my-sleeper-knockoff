@@ -51,6 +51,17 @@ export function crowdBed(){
  const mine=crowd={lift(level=1){if(!b)return;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(.09+.17*level,now,.18);g.gain.setTargetAtTime(.09,now+1.1,1);},duck(seconds){if(!b)return;const now=ctx.currentTime;g.gain.setTargetAtTime(.05,now,.12);g.gain.setTargetAtTime(.09,now+seconds,.4);},stop(){gone=true;const now=ctx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.25);try{b?.stop(now+1.6);}catch{}}};
  return()=>{if(crowd===mine)stopCrowd();else mine.stop();};
 }
+// What a place sounds like when nobody's shouting: wind over snow, waves, or a big empty gym. Returns how to stop it.
+export function ambience(kind){
+ if(!soundPrefs().on||!unlockSound())return()=>{};const a=ctx,n=a.sampleRate*4,buffer=a.createBuffer(1,n,a.sampleRate),d=buffer.getChannelData(0);let low=0;for(let i=0;i<n;i++){low=low*.985+(Math.random()*2-1)*.015;d[i]=low*9;}for(let i=0;i<4000;i++){const k=i/4000;d[n-4000+i]=d[n-4000+i]*(1-k)+d[i]*k;}
+ const b=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),sway=a.createOscillator(),deep=a.createGain();b.buffer=buffer;b.loop=true;b.loopStart=4000/a.sampleRate;const [type,freq,q,level,rate,much]={sea:['lowpass',620,.4,.16,.11,.10],snow:['bandpass',420,.7,.13,.07,.07],gym:['lowpass',160,.5,.07,.05,.01]}[kind]||['lowpass',300,.5,.08,.06,.03];
+ f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=0;g.gain.linearRampToValueAtTime(level,a.currentTime+2.4);sway.frequency.value=rate;deep.gain.value=much;sway.connect(deep).connect(g.gain);b.connect(f).connect(g).connect(out);b.start();sway.start();
+ return()=>{const t=a.currentTime;try{deep.gain.setTargetAtTime(0,t,.2);g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.3);b.stop(t+1.8);sway.stop(t+1.8);}catch{/* already quiet */}};
+}
+// A handful of sleigh bells, shaken once. How loud says how close they are.
+export function bells(level=1){
+ if(!soundPrefs().on||!ctx||ctx.state!=='running'||level<.02)return;const t=ctx.currentTime+.01,g=ctx.createGain();g.gain.setValueAtTime(.03*level,t);g.gain.exponentialRampToValueAtTime(.0001,t+.34);g.connect(out);for(const f of [4180,5230,6120,7040]){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=f*(1+(Math.random()-.5)*.02);o.connect(g);o.start(t);o.stop(t+.36);}
+}
 export const crowdLift=level=>{try{crowd?.lift(level);}catch{}};
 function stopCrowd(){try{crowd?.stop();}catch{}crowd=null;}
 

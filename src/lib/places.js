@@ -15,7 +15,8 @@ export const PLACES={
   {id:'cocoa',name:'Cocoa Corner',x:140,y:-23.5,each:0,to:0,half:true,gate:'west',contest:true,text:'The three-point contest. Five racks, two deep balls.'},
   {id:'two',name:'Snowplow',x:-137,y:86,each:2,to:11,gate:'north',text:'Two on two, full court.'},
   {id:'pole',name:'North Pole',x:-25,y:86,each:5,to:21,gate:'north',text:'Five on five. Bring people.'},
-  {id:'sleigh',name:'Sleigh Bells',x:87,y:86,each:3,to:15,gate:'north',text:'Three on three, full court.'}]},
+  {id:'sleigh',name:'Sleigh Bells',x:87,y:86,each:3,to:15,gate:'north',text:'Three on three, full court.'}],
+  extras:[{id:'gift',kind:'gift',name:'Santa',x:9,y:30,r:6.5}]},
  // Road to the Ring: the ocean at sunset, four courts on the sand, the rec on one side and your own place on the other.
  pier:{name:'The Boardwalk',spawn:[0,64],bounds:[-176,-150,176,104],plaza:34,courts:[
   {id:'main',name:'Sunset Court',x:-56,y:-140,each:3,to:21,gate:'south',stay:true,text:'Winner stays on. Every win in a row pays more.'},

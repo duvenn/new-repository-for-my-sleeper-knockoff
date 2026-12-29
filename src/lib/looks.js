@@ -1,6 +1,7 @@
 // What each player on the court looks like: his face, built from his recipe (see faceRecipe.js), his uniform, his build
 // and what he wears with it. people3d.js draws what comes out of `dress`.
 import {faceUrl} from './faces.js';
+import {outfitOf} from './wear.js';
 import {TEAM_COLORS} from './teamColors.js';
 import {cleanName,teamName} from './cardLibrary.js';
 import {layOut,paintFace,readPixels} from './faceScan.js';
@@ -58,16 +59,20 @@ const WHITE='#f4f2ee',BLACK='#17151c',done=new Map();
 // Everything the 3D court needs to draw one player. `ready` runs again when his face arrives.
 // as: 'game', 'bench' (a shooting shirt over the shorts), 'warm' (a hoodie and pants) or 'mystery', which is somebody with
 // no face, name, number or team yet.
-export function dress(card,kit,{light=false,hd=false,as='game'}={},ready){
+// wear: his own clothes, hat and shoes for walking around in (see wear.js).
+export function dress(card,kit,{light=false,hd=false,as='game',wear=card.wear||null}={},ready){
  const p=card.player||{},own=card.look,key=cleanName(p.name||''),n=hash(p.id||p.name),S=light?256:hd?1024:512,FS=light?256:512;
  if(as==='mystery'){const plain=cloth({main:'#2b2733',trim:'#3a3546',shorts:'#2b2733',ink:'#2b2733',word:''},null);return {...bodyOf({},plain,0),face:{},body:{},faceArt:paintFace({skin:'#5a3a2a',brows:0,seed:3},128),kitArt:paintKit(plain,{plain:true},128),colors:colorsOf(plain,{skin:'#5a3a2a',hair:'#17110e',eye:'#17110e'}),mane:cutOf('buzz'),beard:[0,0],line:0,size:1,dress:'game'};}
- const known=recipeFor(p.name,p.season),pick=own?madeRecipe(own):known||cleanRecipe({skin:p.skin||NEUTRAL[n%NEUTRAL.length],cut:['fade','short','buzz','waves','twists'][n%5],beard:[0,1,3,2,0][n>>3&3]}),store=[p.id||key,JSON.stringify(kit),S,as,own?JSON.stringify({...own,face:0}):known?JSON.stringify(known).length:'n'].join('|'),had=done.get(store);if(had&&!own?.face){ready&&Promise.resolve().then(()=>{if(had.scanned)ready(had);});if(had.scanned||own)return had;}
+ const known=recipeFor(p.name,p.season),pick=own?madeRecipe(own):known||cleanRecipe({skin:p.skin||NEUTRAL[n%NEUTRAL.length],cut:['fade','short','buzz','waves','twists'][n%5],beard:[0,1,3,2,0][n>>3&3]}),store=[p.id||key,JSON.stringify(kit),S,as,own?JSON.stringify({...own,face:0}):known?JSON.stringify(known).length:'n',wear?JSON.stringify(wear):''].join('|'),had=done.get(store);if(had&&!own?.face){ready&&Promise.resolve().then(()=>{if(had.scanned)ready(had);});if(had.scanned||own)return had;}
  const out={...bodyOf(p,kit,n,own,key),dress:'game',size:own?.tall||sizeOf(p),body:own&&own.build?own.build:own?{muscle:.3,...(own.wide?{heavy:own.wide*14}:{})}:buildOf(p),kitArt:paintKit(kit,{name:p.name,number:numberOf(p)},S)};
+ const change=()=>{if(!wear)return;const o=outfitOf(wear);if(o)putOn(out,o);if(wear.shoe){out.colors.shoe=wear.shoe;out.colors.accent=bright(wear.shoe)>150?BLACK:WHITE;}if(wear.sleeve)out.gear[0]=1;if(wear.band&&wear.fit!=='suit'){out.style[3]=1;out.colors.band=wear.trim;}if(wear.socks)out.gear[3]=1.5;out.hat=wear.hat&&wear.hat!=='none'?{id:wear.hat,color:wear.hatColor}:null;
+  // Hair goes under a hat, and shorts that don't belong to a uniform are one plain color.
+  if(['santa','elf','beanie'].includes(wear.hat))out.mane=[Math.min(out.mane[0],.012),Math.min(out.mane[1],.03),out.mane[2],out.mane[3]];if(o?.shorts)out.kitArt=paintKit({main:wear.bottom,shorts:wear.bottom,trim:wear.trim,ink:wear.trim,collar:'round',side:'none',pattern:'none',letters:'block',word:''},{plain:true},128);};
  const wearFace=(r,sure)=>{
   // What everybody remembers beats what a small photo says.
-  const cut=!own&&HAIR[key],long=!own&&BEARD[key],use={...r,...(cut?{cut,up:null,side:null}:{}),...(long?{beard:long[0],long:long[1]}:{})},b=buildFace(use);Object.assign(out,{face:{...b.face},mane:b.mane,beard:b.beard,line:b.line,colors:colorsOf(kit,{...b,own,n,key}),faceArt:paintFace({...b.paint,seed:n%97+1},FS),scanned:sure});return out;};
+  const cut=!own&&HAIR[key],long=!own&&BEARD[key],use={...r,...(cut?{cut,up:null,side:null}:{}),...(long?{beard:long[0],long:long[1]}:{})},b=buildFace(use);Object.assign(out,{face:{...b.face},mane:b.mane,beard:b.beard,line:b.line,colors:colorsOf(kit,{...b,own,n,key}),faceArt:paintFace({...b.paint,seed:n%97+1},FS),scanned:sure});change();return out;};
  wearFace(pick,Boolean(own||known));
- if(own?.outfit)putOn(out,own.outfit);else if(as==='bench'){Object.assign(out,{dress:'court',wear:[1,.92,0,0]});out.colors.top=kit.main;out.colors.topTrim=kit.trim;}else if(as==='warm'){Object.assign(out,{dress:'casual',wear:[2,1.95,2,0]});out.colors.top=kit.main;out.colors.topTrim=kit.trim;out.colors.pants=mixColor(kit.main,'#101014',.35);}
+ if(wear&&wear.fit!=='kit')change();else if(own?.outfit)putOn(out,own.outfit);else if(as==='bench'){Object.assign(out,{dress:'court',wear:[1,.92,0,0]});out.colors.top=kit.main;out.colors.topTrim=kit.trim;}else if(as==='warm'){Object.assign(out,{dress:'casual',wear:[2,1.95,2,0]});out.colors.top=kit.main;out.colors.topTrim=kit.trim;out.colors.pants=mixColor(kit.main,'#101014',.35);}
  if(done.size>90)done.delete(done.keys().next().value);if(!own?.face)done.set(store,out);
  if(own?.face)ownFace(own.face).then(found=>{if(found){out.faceArt=found.face;if(found.shape)out.face={...out.face,...shapeFrom(found.shape)};ready?.(out);}});
  else if(!own&&!known)scanHeadshot(card.photo||p.headshotUrl).then(found=>{if(found)wearFace(found,true);else out.scanned=true;ready?.(out);});

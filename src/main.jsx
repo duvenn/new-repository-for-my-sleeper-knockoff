@@ -18,7 +18,7 @@ import './court-ui.css';
 import './scorebug.css';
 import './game.css';
 import './contest.css';
-import './park.css';
+import './world.css';
 import './seasons.css';
 import './cutscene.css';
 import { initMotion } from './lib/motion.js';

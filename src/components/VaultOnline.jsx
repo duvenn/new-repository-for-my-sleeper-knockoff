@@ -35,7 +35,7 @@ export function LiveGames({supabase,userId,onOpen}){
 export default function OnlineGame({supabase,userId,id,mods=[],onWin,onClose}){
  const {match,lost,reload}=useVaultMatch(supabase,id),{library,failed}=useLibrary(),ready=Boolean(library||failed),asCard=toCard(library),[error,setError]=useState(''),[menu,setMenu]=useState(false),[state,setState]=useState({kind:'wait',seconds:0}),[score,setScore]=useState({you:0,cpu:0}),[over,setOver]=useState(false);
  const me=match?sideOf(match,userId):null,watching=Boolean(match&&!me),seat=me==='guest'?'cpu':'you',view=me||'host',foe=view==='host'?'guest':'host',live=match?.status==='live',paid=useRef(false),beat=useRef({at:0,score:''}),claimed=useRef(0),game=useRef(null),link=useRef(null),said=useRef(null);
- const line=useGameLine(supabase,id,Boolean(match?.guest_cards)&&live&&ready,message=>link.current?.receive(message));said.current=line.send;
+ const line=useGameLine(supabase,id,Boolean(match?.guest_cards)&&live&&ready,message=>link.current?.receive(message),{me:me?userId:null,host:match?.host,guest:match?.guest});said.current=line.send;
  if(match?.guest_cards&&ready&&!game.current){
   const make=()=>createCourt({you:match.host_cards.map(asCard),cpu:match.guest_cards.map(asCard),target:match.target,sharp:.62,mateSharp:.62,full:true,pvp:true,mods}),send=message=>said.current(message);game.current=make();
   if(me==='host'){const sim=make();sim.score={you:match.host_score,cpu:match.guest_score};link.current=hostGame({sim,game:game.current,send});}else link.current=joinGame({game:game.current,send,seat,watch:!me});

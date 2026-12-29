@@ -41,13 +41,14 @@ export function unpack(s,a,next=null,u=0,since=0){
 const blank=()=>({x:0,y:0,shoot:false,sprint:false,guard:false,post:false,rhythm:false,flick:0,fill:-1,remote:true});
 export function hostGame({sim,game,send,lead=3,crew=null}){
  // crew: {me, seats}, both by where a player is in the game. Without one it's you against one other person.
- const mine=crew?crew.me:'you',keys=crew?crew.seats:['you','cpu'],far=keys.filter(k=>k!==mine),seats={};for(const k of keys)seats[k]={in:blank(),queue:[],ack:0,heard:-99,lag:.05};
+ const mine=crew?crew.me:'you',keys=crew?crew.seats:['you','cpu'],far=keys.filter(k=>k!==mine),seats={};for(const k of keys)seats[k]={in:blank(),queue:[],ack:0,last:0,heard:-99,lag:.05};
  const id=Math.random().toString(36).slice(2,8),wire=[],sentAt=new Map();
  let clock=0,sent=-9,started=false,wait=lead,done=0,lag=far.length?.05:0,n=0;
  const near=joinGame({game,seat:crew?sim.P[mine].side:'you',you:crew?mine:null,send:m=>{if(m.k==='i')wire.push({at:clock+lag,m});}});
  const on=k=>clock-seats[k].heard<QUIET,heard=()=>max(...far.map(k=>seats[k].heard)),here=()=>crew?far.every(on)||started||clock>PATIENCE:on('cpu'),rest=()=>{for(const seat of Object.values(seats)){seat.queue.length=0;Object.assign(seat.in,blank());}};
  const take=(way,m)=>{way.x=clamp(Number(m.x)||0,-1,1);way.y=clamp(Number(m.y)||0,-1,1);way.sprint=Boolean(m.r);way.guard=Boolean(m.g);way.post=Boolean(m.po);way.rhythm=Boolean(m.y1);if(m.fl!==undefined)way.flick=clamp(Number(m.fl)||0,0,2);if(m.h&&!way.shoot)way.fill=-1;if(!m.h&&way.shoot&&m.f>=0)way.fill=clamp(Number(m.f),0,1.28);way.shoot=Boolean(m.h);for(const [key,value] of Array.isArray(m.a)?m.a:[])if(TAPS.includes(key))way[key]=value;};
- const drain=seat=>{const next=()=>{const m=seat.queue.shift();take(seat.in,m);seat.ack=[m.s,round(sim.t)];};if(seat.queue.length)next();while(seat.queue.length>5)next();};
+ // Two roads lead here (see gameLine.js), so now and then something old shows up late. Its taps still count, the rest doesn't.
+ const drain=seat=>{const next=()=>{const m=seat.queue.shift();if(m.s<seat.last&&seat.last-m.s<40){take(seat.in,{...m,x:seat.in.x,y:seat.in.y,r:seat.in.sprint,g:seat.in.guard,po:seat.in.post,y1:seat.in.rhythm,h:seat.in.shoot});return;}seat.last=m.s;take(seat.in,m);seat.ack=[m.s,round(sim.t)];};if(seat.queue.length)next();while(seat.queue.length>5)next();};
  return {
   host:true,lead:near.lead,get lag(){return lag;},
   // Who's really on their device right now, by seat. Everybody else's man is on his own.
@@ -73,6 +74,9 @@ export function hostGame({sim,game,send,lead=3,crew=null}){
   },
  };
 }
+
+// Nobody else in it: no waiting, no delay. Anybody watching from the sideline still gets their pictures.
+export function soloGame({game,me,send=null}){let sent=0,n=0;const ctrl=game.P[me].side==='you'?'ctrl':'ctrl2';game[ctrl]=me;return {host:true,lead:null,present:[me],get status(){return game.phase==='over'?{kind:'over'}:{kind:'live'};},receive(){},step(dt,input){stepCourt(game,dt,[{id:me,in:input}]);game[ctrl]=me;if(send&&(sent+=dt)>SEND_EVERY){sent=0;send({...pack(game,{g:'solo',n:++n,w:0,...(n%24===0?{st:statRows(game)}:{})}),f0:'host'});}}};}
 
 // ---- the other player, and anyone watching ----
 // `you` is your one player in a crew game. Somebody only watching sits a little further behind, so fewer pictures will do.

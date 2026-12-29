@@ -25,12 +25,13 @@ export const cameraPref=()=>{try{const v=localStorage.getItem(CAM_KEY);return CA
 export const setCameraPref=v=>{try{localStorage.setItem(CAM_KEY,v);}catch{/* private mode */}};
 const REPLAY_KEY='courtside-replays';export const replaysOn=()=>{try{return localStorage.getItem(REPLAY_KEY)!=='off';}catch{return true;}};export const setReplays=on=>{try{localStorage.setItem(REPLAY_KEY,on?'on':'off');}catch{/* private mode */}};
 
-export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COURTSIDE',seat='you',buttonName,watch=false,tv=false,colors=null,teams=null,inset=0,replays=false,venue='arena'}){
+export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COURTSIDE',seat='you',buttonName,watch=false,tv=false,colors=null,teams=null,inset=0,replays=false,venue='arena',stage=null,names=null}){
  const c=canvas.getContext('2d'),look=typeof tone==='string'?TONES[tone]:tone,calm=isCalm(),key=seat==='you'?'ctrl':'ctrl2',slowDevice=!/iP(hone|ad|od)/.test(navigator.userAgent)&&fxLevel()===0,N=s.P.length,size1=s.mods.has('tiny')?.62:1;
- const crewed=venue==='arena'&&s.full,arena=createArena(glCanvas,look,mark,{calm,light:slowDevice,tv,people:N+(crewed?crewSize(slowDevice):0),venue});glCanvas.hidden=!arena;
+ // stage: a game out in the world, on a court that's already there (see World.jsx). It's drawn with everything around it.
+ const crewed=venue==='arena'&&s.full&&!stage,arena=stage?stage.arena:createArena(glCanvas,look,mark,{calm,light:slowDevice,tv,people:N+(crewed?crewSize(slowDevice):0),venue}),SLOT=stage?.first||0,CUT=(s.full?FULL:47)+(stage?3.4:0),around=stage?{origin:stage.origin,court:stage.court,cut:CUT}:null;if(!stage)glCanvas.hidden=!arena;
  const [kitA,kitB]=kitsFor(teams?.you||{colors:[look.paint,'#ffffff'],word:'HOME'},teams?.cpu||{colors:['#d2541f','#ffffff'],word:'AWAY'}),kitOf=side=>side==='you'?kitA:kitB;
  // Everyone who dressed, so a substitute already has his jersey and his face when he checks in.
- const looks=new Map(),worn=s.P.map(()=>null),wear=(card,side)=>{if(!looks.has(card))looks.set(card,dress(card,kitOf(side),{light:slowDevice},l=>{s.P.forEach((p,i)=>{if(p.card===card)arena?.dress(i,l);});}));return looks.get(card);};
+ const looks=new Map(),worn=s.P.map(()=>null),wear=(card,side)=>{if(!looks.has(card))looks.set(card,dress(card,kitOf(side),{light:slowDevice},l=>{s.P.forEach((p,i)=>{if(p.card===card)arena?.dress(SLOT+i,l);});}));return looks.get(card);};
  if(arena){for(const p of s.P)wear(p.card,p.side);for(const side of ['you','cpu'])for(const b of s.bench[side])wear(b.card,side);}
  const sideline=arena&&crewed?createSideline({arena,game:s,seat,kitOf,first:N,light:slowDevice}):null;let crew=[];
  const flatArt=new Map(),token=p=>{if(!flatArt.has(p.card))flatArt.set(p.card,makeSprite(p.card,TEAM_COLORS[p.card.player.team]||['#3b3b4a','#ffffff'],p.side===seat?'#ffffff':'#16121c'));return flatArt.get(p.card);};
@@ -52,7 +53,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   const h0=holder(s),spot=h0?W(h0):b,going=mine(s.side)||!s.full,line=s.phase==='ft',ballY=lerp(b.y,spot.y,.5),deep=line?going?20:FULL-20:ballY,y=s.full?going?clamp(deep-5-deep*.12,tall?15:16,70):clamp(deep+3+(94-deep)*.1,24,75):tall?15:16,x=25+((line?25:b.x)-25)*(tall?.76:.42);
   if(!at||at.k!==undefined)at={x:at?.x??x,y:at?.y??y};const quick=min(1,dt*(s.phase==='inbound'||s.phase==='dead'?2.1:3.2));at.x=lerp(at.x,x,quick);at.y=lerp(at.y,y,quick);
   const fov=(tall?.84:.66)*(1-.1*punch),wide=(tall?31:clamp(54-ratio*4,42,50))*zoom*(line?.84:1),span=wide/2/(Math.tan((tall?.84:.66)/2)*ratio),dist=tall?span:max(span,36),rise=tall?.6:.43,low=inset/h;
-  const eye=[at.x+jx,at.y+dist*cos(rise)+2,dist*sin(rise)+jz+2],lift=(tall?-3.4:-6)+low*dist*.42,seeAt=()=>[at.x+(25-at.x)*.12,at.y+lift,1.5+(at.up||0)];cam=makeCamera(eye,seeAt(),fov,w,h);
+  const eye=[at.x+jx,at.y+dist*cos(rise)+2,min(stage?.room?stage.room[4]-1:99,dist*sin(rise)+jz+2)],lift=(tall?-3.4:-6)+low*dist*.42,seeAt=()=>[at.x+(25-at.x)*.12,at.y+lift,1.5+(at.up||0)];cam=makeCamera(eye,seeAt(),fov,w,h);
   // Tilt up just enough that the basket you're attacking never hides behind the scoreboard.
   if(going&&s.phase!=='inbound'&&deep<46){const top=cam.to(25,4,13.4).y,room=tall?118:86,need=clamp((room-top)/cam.to(25,at.y,0).k*1.15,0,14);at.up=lerp(at.up||0,(at.up||0)+need-(top>room+14?(top-room-14)/cam.to(25,at.y,0).k:0),min(1,dt*4));at.up=clamp(at.up,0,16);cam=makeCamera(eye,seeAt(),fov,w,h);}else at.up=lerp(at.up||0,0,min(1,dt*2));
   // At the line the camera stands behind whoever is shooting and looks at the basket he's really shooting at. Your own
@@ -112,8 +113,8 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
  };
  const drawReplay=dt=>{
   const q=show1;q.t+=dt*q.rate;const now=q.from+q.t,u=clamp((now-q.from)/(q.to-q.from),0,1);let i=reel.findIndex(r=>r.t>=now);if(i<1)i=reel.length-1;const a=reel[max(0,i-1)],b=reel[i],k=clamp((now-a.t)/max(.001,b.t-a.t),0,1);cam=replayCam(q,b,u);
-  const list=actors.map((x,j)=>{const bones=x.reel??=new Float32Array(BONE_FLOATS);for(let n=0;n<BONE_FLOATS;n++)bones[n]=lerp(a.bones[j*BONE_FLOATS+n],b.bones[j*BONE_FLOATS+n],k);return {i:j,bones,fire:b.fire[j]};}),ball=b.ball&&a.ball?a.ball.map((v,n)=>lerp(v,b.ball[n],k)):b.ball;
-  arena.draw(cam,{time,cheer:.9,flash:0,people:list,balls:ball?[{x:ball[0],y:ball[1],z:ball[2]}]:[],nets:{far:{flick:b.nets[0],pull:b.nets[1],fade:1},near:{flick:b.nets[2],pull:b.nets[3],fade:1}}});
+  const list=actors.map((x,j)=>{const bones=x.reel??=new Float32Array(BONE_FLOATS);for(let n=0;n<BONE_FLOATS;n++)bones[n]=lerp(a.bones[j*BONE_FLOATS+n],b.bones[j*BONE_FLOATS+n],k);return {i:SLOT+j,bones,fire:b.fire[j],hat:looks.get(s.P[j].card)?.hat};}),ball=b.ball&&a.ball?a.ball.map((v,n)=>lerp(v,b.ball[n],k)):b.ball;
+  arena.draw(cam,{...around,time,cheer:.9,flash:0,people:list,balls:ball?[{x:ball[0],y:ball[1],z:ball[2]}]:[],nets:{far:{flick:b.nets[0],pull:b.nets[1],fade:1},near:{flick:b.nets[2],pull:b.nets[3],fade:1}}});
   const bar=h*.075;c.fillStyle='#050407';c.fillRect(0,0,w,bar);c.fillRect(0,h-bar,w,bar);c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.font=font(22,'italic ');c.fillText('REPLAY',18,bar+24);c.textAlign='right';c.font='700 13px "Space Grotesk",sans-serif';c.fillStyle='#ffffffb8';c.fillText('Tap to skip',w-18,bar+24);c.textBaseline='alphabetic';
   if(now>=q.to){show1=null;cam=null;}
  };
@@ -133,12 +134,12 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   s.P.forEach((p,i)=>{
    const a=actors[i],q=spot(p),own=p.side===s.side,rim=hoopFor(p.side),man=!own&&s.marks[p.id]!==undefined?s.P[s.marks[p.id]]:null,ballNear=hypot(bw.x-q.x,bw.y-q.y),onBall=man&&h0===man;
    const guard=s.phase==='live'&&!own?p.sliding?1:onBall?.95:man&&hypot(W(man).x-q.x,W(man).y-q.y)<11&&(s.full?W(h0||man).y*(rim.end==='far'?1:-1)<200:true)?.35:0:0;
-   const bump=p.shot?.bump,shot=p.shot?{kind:p.shot.kind,t:p.shot.t,dur:p.shot.dur,turn:p.shot.turn,way:bump&&bump.power>.5&&a.way!=='reverse'?'power':a.way,style:p.shot.kind==='dunk'?a.dunk||'one':null,hit:bump?-bump.side*bump.power*(s.full&&false?-1:1):0}:null,inAir=b.s==='pass'&&!b.wild&&b.target===p.id,foe=h0===p?s.P.reduce((m,d)=>d.side!==p.side&&(!m||hypot(d.x-p.x,d.y-p.y)<hypot(m.x-p.x,m.y-p.y))?d:m,null):null,foeAt=foe&&W(foe),tight=foe?clamp(1-(hypot(foe.x-p.x,foe.y-p.y)-2.7)/3.4,0,1):0,armSide=onBall&&h0?((bw.x-q.x)*-a.fy+(bw.y-q.y)*a.fx>0?1:-1):0;
+   const bump=p.shot?.bump,shot=p.shot?{kind:p.shot.kind,t:p.shot.t,dur:p.shot.dur,turn:p.shot.turn,way:bump&&bump.power>.5&&a.way!=='reverse'?'power':a.way,style:p.shot.kind==='dunk'?a.dunk||'one':null,hit:bump?-bump.side*bump.power:0}:null,inAir=b.s==='pass'&&!b.wild&&b.target===p.id,foe=h0===p?s.P.reduce((m,d)=>d.side!==p.side&&(!m||hypot(d.x-p.x,d.y-p.y)<hypot(m.x-p.x,m.y-p.y))?d:m,null):null,foeAt=foe&&W(foe),tight=foe?clamp(1-(hypot(foe.x-p.x,foe.y-p.y)-2.7)/3.4,0,1):0,armSide=onBall&&h0?((bw.x-q.x)*-a.fy+(bw.y-q.y)*a.fx>0?1:-1):0;
    // The ball goes in the hand that's further from the defender.
    if(foe&&tight>.45&&!a.act&&!p.shot&&!p.post&&time-(a.swapped||0)>1.5){const at=(foeAt.x-q.x)*-a.fy+(foeAt.y-q.y)*a.fx;if(abs(at)>1.1&&(at>0?1:-1)===a.hand){a.swapped=time;perform(a,'cross',.36,{way:hypot(p.vx,p.vy)>6?'front':'legs'});}}
    const lookAt=inAir?{x:bw.x,y:bw.y,z:b.z}:foul?{x:25,y:atkHoop.y}:onBall?W(man):b.s==='loose'||b.s==='shot'?atkHoop:{x:bw.x,y:bw.y,z:b.s==='held'?4.5:b.z};
    if(step)moveActor(a,{x:q.x,y:q.y,vx:p.vx*face,vy:p.vy*face,size:(looks.get(p.card)?.size||1)*size1,hoop:rim,look:ballNear<1.5&&!onBall?rim:lookAt,ball:h0===p,shot,air:p.air,airMax:p.airMax,stun:p.stun,guard:guard*(p.air>0?0:1),handsUp:guard>.2&&onBall&&h0?.shot&&ballNear<6,side:armSide,tight,catching:inAir&&b.dur-b.t<.5?[bw.x,bw.y,b.z]:null,reach:b.s==='loose'||b.s==='shot'||h0&&h0!==p?[bw.x,bw.y,b.s==='held'?h0?.shot?8.6:3.2:b.z]:null,block:Boolean(h0?.shot||b.s==='shot'&&!b.free&&b.t<.3)&&p.side!==s.side,inbound:s.phase==='inbound'&&h0===p,moon:s.mods.has('moon'),tired:p.en<22,lob:p.lob,post:p.post&&h0===p?p.post.side:0,bodyUp:Boolean(onBall&&man?.post),happy:s.phase!=='dead'||s.side!==p.side,mood:s.phase==='dead'||s.phase==='over'||s.phase==='ft'?'dead':wants.has(p.id)?'call':null},step);
-   if(arena&&worn[i]!==p.card){if(worn[i])styleActor(a,p.card);worn[i]=p.card;arena.dress(i,wear(p.card,p.side));}
+   if(arena&&worn[i]!==p.card){if(worn[i])styleActor(a,p.card);worn[i]=p.card;arena.dress(SLOT+i,wear(p.card,p.side));}
   });
   // ---- the ball ----
   let ball=null;const spinBall=(vx,vy)=>{const v=hypot(vx,vy);if(v<.2||!step)return;const ax=-vy/v,ay=vx/v,an=v*step*1.6,cs=cos(an),sn=sin(an),t=1-cs,m=[t*ax*ax+cs,t*ax*ay,sn*ay,t*ax*ay,t*ay*ay+cs,-sn*ax,-sn*ay,sn*ax,cs],o=turnM.slice();for(let i=0;i<3;i++)for(let j=0;j<3;j++)turnM[i*3+j]=o[i*3]*m[j]+o[i*3+1]*m[3+j]+o[i*3+2]*m[6+j];};
@@ -161,9 +162,9 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   if(slowDevice||!arena)for(const p of s.P)marks.push({...spot(p),r:1.6,kind:4});
   if(step&&!skipGl)screenUp(step);
   if(sideline&&step&&!skipGl)crew=sideline.step(step,{ball:ball||{x:bw.x,y:bw.y,z:b.z??3},time});
-  const people=s.P.map((p,i)=>({i,bones:actors[i].bones,sway:actors[i].sway,blink:actors[i].blink,gaze:actors[i].gaze,wet:.15+.75*(1-(p.wind??100)/100)+.35*(1-p.en/100),fire:p.fire>0?1:0})).concat(crew),balls=[];
+  const more=stage?.extra?.(step,cam),people=s.P.map((p,i)=>({i:SLOT+i,bones:actors[i].bones,hat:looks.get(p.card)?.hat,sway:actors[i].sway,blink:actors[i].blink,gaze:actors[i].gaze,wet:.15+.75*(1-(p.wind??100)/100)+.35*(1-p.en/100),fire:p.fire>0?1:0})).concat(crew,more?.people||[]),balls=[...(more?.balls||[])];
   if(ball){if(b.s==='shot'&&b.from&&!calm){const from=W(b.from);for(let i=1;i<6;i++){const u=b.t/b.dur-i*.04;if(u>0)balls.push({x:lerp(from.x,atkHoop.x,u),y:lerp(from.y,atkHoop.y,u),z:lerp(b.from.z,10.3,u)+sin(u*PI)*b.arc,r:.36-i*.042,alpha:.32-.05*i,skin:b.timing==='perfect'?[.45,1,.55]:[1,.62,.3],seam:b.timing==='perfect'?[.45,1,.55]:[1,.62,.3]});}}balls.push({...ball,r:.41,turn:turnM,glow:h0?.fire>0?.6:0});}
-  if(skipGl){/* only a test runs the game without drawing it */}else if(arena&&!arena.lost){arena.draw(cam,{time,cheer:.08+cheer,flash,people,balls,marks,nets,show});if(step)keep(ball);}
+  if(skipGl){/* only a test runs the game without drawing it */}else if(arena&&!arena.lost){arena.draw(cam,{...around,time,cheer:.08+cheer,flash,people,balls,marks,nets:more?.nets?{...more.nets,...nets}:nets,show});if(step)keep(ball);}
   else flat(ball,spot);
   overlay(now,step,{paused,keys,icon,icons,mates,target,lobTo,spot,live1});
  };
@@ -188,6 +189,8 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   if(s.full&&s.phase!=='over'&&!tv){const p=cam.to(25,4,14.6),k=p.k,low=s.clock<5&&s.phase==='live',off=s.time&&s.time.left<s.clock;if(p.y>-20&&p.y<h){const hh=k*2,ww=k*2.9;c.fillStyle='#0b0910';c.beginPath();c.roundRect(p.x-ww/2,p.y-hh/2,ww,hh,k*.3);c.fill();if(!off){c.fillStyle=low?'#ff5247':'#ffb347';c.textAlign='center';c.textBaseline='middle';c.font=font(k*1.9);c.fillText(max(0,Math.ceil(s.clock)),p.x,p.y+k*.1);c.textBaseline='alphabetic';}}}
   if(s.clear&&mine(s.side)){c.strokeStyle=look.you;c.lineWidth=4;c.globalAlpha=.55+.4*sin(now*.009);c.setLineDash([12,9]);c.lineDashOffset=-now*.03;c.beginPath();for(let i=0;i<=40;i++){const a=.16+(PI-.32)*i/40,p=cam.to(25+cos(a)*ARC,5.3+sin(a)*ARC);if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y);}c.stroke();c.setLineDash([]);c.globalAlpha=1;}
   if(!watch&&live&&s.phase!=='ft'){const p=headOf(me0),y=p.y-7+sin(now*.008)*2;c.fillStyle=look.you;c.strokeStyle='#0a0810';c.lineWidth=2;c.beginPath();c.moveTo(p.x-8,y-9);c.lineTo(p.x+8,y-9);c.lineTo(p.x,y);c.closePath();c.stroke();c.fill();const g=spot(me0),f=cam.to(g.x,g.y,0);label(last(me0.card.player.name).toUpperCase(),f.x,f.y+f.k*1.55+13,14,'#fff');}
+  // The people who are really here have their names over them.
+  if(names&&s.phase!=='over')s.P.forEach((p,i)=>{if(!names[i]||p===me0&&!watch)return;const q=headOf(p);if(q.x<-40||q.x>w+40)return;label(names[i],q.x,q.y-(mates.includes(i)?30:6),13,mine(p.side)?look.you:look.cpu);});
   mates.forEach((id,n)=>{const p=headOf(s.P[id]),name=FACE[n],text=icon?buttonName(icons,name):String(n+1),r=icon?13:10,y=p.y-r-2;c.fillStyle='#0b0910ee';c.beginPath();c.arc(p.x,y,r,0,TAU);c.fill();c.strokeStyle=id===target?'#fff':'#ffffff66';c.lineWidth=id===target?3:1.5;c.stroke();c.fillStyle=icon?FACE_COLORS[icons]?.[name]||'#fff':'#fff';c.textAlign='center';c.textBaseline='middle';c.font=font(icon?16:14);c.fillText(text,p.x,y+1);c.textBaseline='alphabetic';});
   if(lobTo){const p=headOf(lobTo);label('LOB',p.x,p.y-(mates.length?30:8),19+sin(now*.012)*1.5,'#ffe07a','italic ');}
   // The shot meter.
@@ -200,5 +203,5 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   if(banner){banner.t+=dt;const t=banner.t,size=min(w*.17,92)*(banner.small?.62:1),y=h>w?h*.3:h*.33,into=smooth(t/.16),out=smooth((t-1.25)/.3);if(t>1.55)banner=null;else{c.save();c.globalAlpha=into*(1-out);c.translate(w/2+(1-into)*-w*.35+out*w*.3,y);c.transform(1,0,-.16,1,0,0);c.font=font(size);c.textAlign='center';c.lineJoin='round';c.strokeStyle='#07060acc';c.lineWidth=size*.16;c.strokeText(banner.text.toUpperCase(),0,0);c.fillStyle='#fff';c.fillText(banner.text.toUpperCase(),0,0);c.globalCompositeOperation='source-atop';c.restore();c.save();c.globalAlpha=into*(1-out);c.fillStyle=banner.color;c.transform(1,0,-.16,1,0,0);const bw1=min(w*.62,size*4.4)*smooth(t/.4);c.fillRect(w/2-bw1/2+y*.16,y+size*.16,bw1,size*.08);c.restore();}}
   c.globalAlpha=1;if(paused){c.fillStyle='#08070bb0';c.fillRect(0,0,w,h);}
  };
- return {size,draw,listen,flat:!arena,get busy(){return Boolean(show1);},skip(){show1=null;cam=null;},get sinceReplay(){return time-lastReplay;},roll,spotlight(v){show=v;},close:()=>arena?.close()};
+ return {size,draw,listen,flat:!arena,get busy(){return Boolean(show1);},skip(){show1=null;cam=null;},get sinceReplay(){return time-lastReplay;},roll,spotlight(v){show=v;},close:()=>stage?stage.done?.():arena?.close()};
 }
