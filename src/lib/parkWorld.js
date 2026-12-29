@@ -26,7 +26,8 @@ export const nextSpot=c=>c.turn?{x:25+c.x,y:42+c.y}:{x:25+c.x,y:51.5+c.y};
 export const CART={x:44,y:88.5};
 export function createWorld({cards=[],random=Math.random,solids=[]}={}){
  const people=Array.from({length:7},(_,i)=>{const p={x:-60+random()*180,y:58+random()*9,vx:0,vy:0,wait:random()*3,to:null,pose:null};p.to=aimFor(random,i);return p;});
- return {me:{x:PARK.spawn[0],y:PARK.spawn[1],vx:0,vy:0,fx:0,fy:-1},people,games:new Map(),cards,random,solids,near:null,t:0};
+ // Not everybody walks in on the same square foot.
+ return {me:{x:PARK.spawn[0]+(random()-.5)*13,y:PARK.spawn[1]+random()*6,vx:0,vy:0,fx:0,fy:-1},people,games:new Map(),cards,random,solids,near:null,t:0};
 }
 const aimFor=random=>{const r=random();return r<.62?{x:-86+random()*224,y:56+random()*12}:r<.82?{x:20+random()*8,y:62+random()*76}:{x:14+random()*20,y:64+random()*16};};
 const blocked=(x,y)=>PARK.courts.some(c=>{const y0=c.turn?47+c.y:c.y,x0=c.x;return x>x0-3.5&&x<x0+53.5&&y>y0-4&&y<y0+(c.turn?47:47);});
