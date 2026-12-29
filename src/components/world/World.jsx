@@ -4,6 +4,8 @@ import Overlay from '../Overlay.jsx';
 import PlayerPlate from './PlayerPlate.jsx';
 import WorldMap from './WorldMap.jsx';
 import WorldMatch from './WorldMatch.jsx';
+import DirectAsk from '../DirectAsk.jsx';
+import {directAsked,hasDirect} from '../../lib/rtc.js';
 import {createArena,makeCamera} from '../../lib/arena.js';
 import {createActor,moveActor,perform,settle as snap,styleActor} from '../../lib/actors.js';
 import {createCourt} from '../../lib/court.js';
@@ -26,12 +28,12 @@ const TONES={park:{paint:'#24545e',you:'#ffd35c',cpu:'#ff7a4d',glow:'#4a5a72',in
 const AIR={park:'snow',pier:'sea',rec:'gym',home:'gym'},NONE={vx:0,vy:0,air:0,airMax:0,stun:0,guard:0,shot:null,ball:false};
 // Who is drawn where: you, the man by the tree, everybody around you, a game you're watching, and a game you're in.
 const ME=0,HOST=1,FOLK=2,MANY=14,WATCH=16,PLAY=26,SLOTS=36,AUTO=6,say2=n=>n===1?'1 on 1':n===2?'2 on 2':n===3?'3 on 3':n===4?'4 on 4':'5 on 5';
-const SANTA={id:'santa',ovr:99,look:{skin:'#c99b75',hair:'#f2f2f4',cut:'short',beard:3,long:.085,brows:2,build:{heavy:1.5,muscle:.2},tall:.95,shape:[1.05,1.02,1.05,1],age:1,outfit:{kind:'warm',top:'#b3121d',bottom:'#a80f1a',shirt:'#f4f2ee',shoe:'#17151c'}},wear:null,player:{id:'santa',name:'Santa',position:'C',number:''}};
+const SANTA={id:'santa',ovr:99,look:{skin:'#c99b75',hair:'#f2f2f4',cut:'short',beard:3,long:.115,brows:2,build:{heavy:1.6},tall:.95,shape:[1.12,1.06,1.05,1],age:1,outfit:{kind:'santa',top:'#b3121d',bottom:'#a80f1a',shirt:'#f4f2ee'}},wear:null,player:{id:'santa',name:'Santa',position:'C',number:''}};
 // A real place with real people in it. Everybody you see is somebody on another device. Stand on a spot to get in a game,
 // and play it right there on that court.
 export default function World({place,room:code,me,info,streak=0,supabase,userId,cardOf,teamOf,shownOf,fill,emotes=[9,1,5,11],each=null,options=null,word,colors,gift=null,onGift,onDoor,onContest,onSettle,onInvite,menu,extra=null,start=null,doorExtra=null,onClose}){
  const gl=useRef(null),sky=useRef(null),stick=useRef(null),keys=useRef({}),knob=useRef(null),ring=useRef(null),pad=useRef(null),turn=useRef(null),yaw=useRef(0),tags=useRef([]),names=useRef([]),emote=useRef(null),walker=useRef(null),nearRef=useRef(null),goRef=useRef(null),roomRef=useRef(null),arenaRef=useRef(null),matchRef=useRef(null),busyRef=useRef(false),stageRef=useRef(null),live=useRef({}),jump=useRef(null);
- const [near,setNear]=useState(null),[flat,setFlat]=useState(false),[here,setHere]=useState(0),[claims,setClaims]=useState(null),[match,setMatch]=useState(null),[open,setOpen]=useState(null),[tray,setTray]=useState(false),[who,setWho]=useState(null),[ask,setAsk]=useState(null),[count,setCount]=useState(null),[got,setGot]=useState(null),[status,setStatus]=useState({}),device=useInput(),time=useMemo(()=>worldTime(),[]),P=PLACES[place],rank=rankOf(info.r),[owner,setOwner]=useState(null),size=each||owner?.hs?.[0]||null;
+ const [near,setNear]=useState(null),[flat,setFlat]=useState(false),[here,setHere]=useState(0),[claims,setClaims]=useState(null),[match,setMatch]=useState(null),[open,setOpen]=useState(null),[tray,setTray]=useState(false),[who,setWho]=useState(null),[ask,setAsk]=useState(null),[count,setCount]=useState(null),[got,setGot]=useState(null),[status,setStatus]=useState({}),device=useInput(),time=useMemo(()=>worldTime(),[]),P=PLACES[place],rank=rankOf(info.r),[owner,setOwner]=useState(null),[straight,setStraight]=useState(()=>directAsked()||!hasDirect()),size=each||owner?.hs?.[0]||null;
  live.current={cardOf,info,me,size,streak,fill,teamOf};matchRef.current=match;busyRef.current=Boolean(open||tray||who);
  // Your card, your clothes or your plate changed in the menu.
  useEffect(()=>{roomRef.current?.update(info);},[JSON.stringify(info)]);
@@ -129,6 +131,7 @@ export default function World({place,room:code,me,info,streak=0,supabase,userId,
   {busyGame?.on&&!open&&<section className="prk-card small"><h2>{busyGame.score.join(' – ')}</h2><p>{courtHere.name}, first to {toHere}. You’re up next.</p></section>}
   {door&&!open&&<section className="prk-card"><h2>{door.name}</h2><p>{door.text}</p><button type="button" className="ui-btn" onClick={go}><DoorOpen size={18}/> {door.id==='out'?'Go outside':'Go in'}</button>{doorExtra?.(door.id)}</section>}
   {near?.kind==='gift'&&!open&&<section className="prk-card"><h2>{time.festive?'Santa':'The cart'}</h2>{gift?.ready?<><p>{time.festive?'One for you. Come back tomorrow for another.':'Something hot, and something for the road.'}</p><button type="button" className="ui-btn" onClick={go}><Gift size={18}/> Open it</button></>:<p>You already got today’s. Come back tomorrow.</p>}</section>}
+  {!straight&&here>0&&!open&&!who&&!ask&&<DirectAsk compact onPick={()=>setStraight(true)}/>}
   {got&&<p className="prk-got" role="status"><Gift size={18}/> {got}</p>}
   {ask&&<section className="prk-ask" role="alertdialog" aria-label="Invite"><PlayerPlate info={ask.from.info} shown={shownOf(ask.from.info)} note={ask.kind==='home'?'Come to my court':'Let’s run'}/><div><button type="button" className="ui-btn" onClick={()=>{const q=ask;setAsk(null);if(q.kind==='home')onDoor?.('join',q.code);else jump.current={x:q.from.x+3,y:q.from.y+3};}}>Join</button><button type="button" className="ui-btn ghost" onClick={()=>setAsk(null)}>Not now</button></div></section>}
   {person&&<section className="prk-who" aria-label={person.info.n}><PlayerPlate big info={person.info} shown={shownOf(person.info)}/><div>{onInvite&&<button type="button" className="ui-btn" onClick={()=>{const home=onInvite();roomRef.current.ask(person.id,home?'home':'come',home||'');setWho(null);setGot('Invited '+person.info.n+'.');}}><UserPlus size={17}/> {place==='pier'?'Invite to your court':'Ask to play'}</button>}{person.info.b&&place==='pier'&&<button type="button" className="ui-btn ghost" onClick={()=>onDoor?.('join',person.info.b)}><DoorOpen size={17}/> Go to their court</button>}<button type="button" className="ui-btn ghost" onClick={()=>setWho(null)}>Close</button></div></section>}

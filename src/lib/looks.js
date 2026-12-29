@@ -90,8 +90,8 @@ function colorsOf(kit,{skin,hair,eye,own=null,n=0,key=''}){
 }
 // Dressed for something other than a game: {kind: 'suit', 'street', 'hoodie', 'ref' or 'warm', top, bottom, shirt, tie}.
 export function putOn(out,o){
- const kind=o.kind,top={suit:3,street:o.long?2:1,hoodie:2,tee:1,ref:4,warm:2}[kind]||1;out.dress=o.shorts?'court':'casual';out.wear=[top,top===1?.92:top===4?.9:1.95,o.shorts?0:kind==='suit'||kind==='ref'?1:2,0];out.gear=[0,0,0,.4];out.style=[0,0,0,o.cap?1:0];
- Object.assign(out.colors,{top:kind==='ref'?'#8a8a90':o.top||'#2b2f3a',topTrim:o.shirt||WHITE,pants:kind==='ref'?'#17161a':o.bottom||'#23262e',band:kind==='suit'?o.tie||'#7a1522':out.colors.band,...(kind==='suit'?{shoe:'#1d1613',accent:'#2a201b',sole:'#120e0c'}:kind==='ref'?{shoe:'#141317',accent:'#2a2830',sole:'#141317'}:{}),...(o.shoe?{shoe:o.shoe}:{})});if(o.shorts)Object.assign(out.colors,{shorts:o.bottom||'#23262e',shortsTrim:o.shirt||o.bottom||'#23262e'});return out;
+ const kind=o.kind,top={suit:3,street:o.long?2:1,hoodie:2,tee:1,ref:4,warm:2,santa:5}[kind]||1;out.dress=o.shorts?'court':'casual';out.wear=[top,top===1?.92:top===4?.9:1.95,o.shorts?0:kind==='santa'?3:kind==='suit'||kind==='ref'?1:2,0];out.gear=[0,0,0,.4];out.style=[0,0,0,o.cap?1:0];
+ Object.assign(out.colors,{top:kind==='ref'?'#8a8a90':o.top||'#2b2f3a',topTrim:o.shirt||WHITE,pants:kind==='ref'?'#17161a':o.bottom||'#23262e',band:kind==='suit'?o.tie||'#7a1522':out.colors.band,...(kind==='suit'?{shoe:'#1d1613',accent:'#2a201b',sole:'#120e0c'}:kind==='ref'||kind==='santa'?{shoe:'#141317',accent:'#2a2830',sole:'#141317'}:{}),...(o.shoe?{shoe:o.shoe}:{})});if(o.shorts)Object.assign(out.colors,{shorts:o.bottom||'#23262e',shortsTrim:o.shirt||o.bottom||'#23262e'});return out;
 }
 // Somebody who isn't a player: a coach, a referee, a man with a camera.
 export function somebody(n,o,{light=false}={}){

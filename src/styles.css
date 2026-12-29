@@ -15,7 +15,7 @@
 .auction-high-bid small{font-size:12px;color:var(--muted)}
 .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* Cross-device and accessibility finishing layer */
-:root{color-scheme:dark;scrollbar-gutter:stable}
+:root{color-scheme:dark;scrollbar-gutter:stable}:root.ui-locked:has(.ui-overlay:not(.ui-sheet-layer)){scrollbar-gutter:auto}
 html,body,#root{width:100%;min-height:100%;margin:0}
 body{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #e9747e;outline-offset:2px}

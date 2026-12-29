@@ -36,6 +36,9 @@ void main(){
  // Under clothes the skin is pulled in a little, and what is worn on the skin sits on top of it.
  if(mat==0){if(arm){if(wear.x>.5&&limb<wear.y+.12)q-=n*.03;else if(gear.x>.5&&r.x>0.&&limb>.28&&limb<1.86)q+=n*.010;else if(gear.y>.5&&r.x<0.&&limb>1.72&&limb<1.93)q+=n*.016;}
   else if(r.z<2.6&&r.z>.2){if(wear.z>.5)q-=n*.02;else if(r.z<gear.w)q+=n*.012*smoothstep(.0,.03,gear.w-r.z);else if(gear.z>.5&&(r.x>0.||gear.z>1.5)&&r.z<2.75&&r.z>1.45)q+=n*.011;}}
+ // The one man here with a belly like that.
+ if(mat==7&&wear.x>4.5){if(!arm){float b=exp(-pow((r.z-4.08)/.52,2.)),side=smoothstep(-.25,.35,r.y);q.y+=.46*b*side;q.x*=1.+.20*b;q.xy+=n.xy*.05*smoothstep(3.74,3.62,r.z);}else if(limb>1.66&&limb<1.93)q+=n*.045;}
+ if(mat==8&&wear.z>2.5&&r.z<1.62)q+=n*(r.z>1.44?.055:.012);
  ivec4 b=ivec4(bi*255.+.5);mat4x3 M=bone(b.x)*bw.x+bone(b.y)*bw.y+bone(b.z)*bw.z+bone(b.w)*bw.w;vec3 P=M*vec4(q,1.);N=mat3(M)*n;
  // Loose cloth trails behind him and flaps a little.
  if(mat==4){float hem=smoothstep(3.35,2.42,r.z);hem*=hem;P.xy-=sway.xy*hem*(1.+.35*sin(time*13.+r.y*7.+r.x*5.));P.z+=length(sway.xy)*hem*.22;}
@@ -97,8 +100,10 @@ void main(){
   if(k<1.5){if(neck<.05&&R.z>5.3)c=C[13];if(arm&&limb>wear.y-.05)c=mix(c,c*.8,.7);}
   else if(k<2.5){if(neck<.09&&R.z>5.3)c*=.72;if(front&&x<.36&&R.z<4.32&&R.z>3.86)c*=x>.335||R.z>4.30?.6:.93;if(front&&abs(x-.07)<.010&&R.z>4.95&&R.z<5.5)c=vec3(.92);if(arm&&limb>1.86||R.z<3.72)c*=.84;}
   else if(k<3.5){if(front){float open=(R.z-4.45)*.27;if(R.z>4.45&&x<open){c=C[13];float knot=.026+.026*smoothstep(5.4,4.6,R.z);if(x<knot)c=C[10];if(R.z>5.42)c=C[13]*.95;}else if(R.z>4.45&&x<open+.10-.02*step(5.05,R.z)*step(R.z,5.1))c=C[12]*1.4+.01;else if(x<.012&&R.z<4.45)c=C[12]*.4;if(R.z<4.45&&abs(R.z-4.3)<.018&&x<.03)c=C[12]*.3;if(R.x<-.2&&R.x>-.36&&abs(R.z-5.0)<.012)c=C[13];}if(arm&&limb>1.93)c=C[13];}
+  // Red wool, white fur, a black belt and a brass buckle.
+  else if(k>4.5){float fur=.86+.20*ns(R*26.),trim=0.;if(arm)trim=step(1.68,limb);else{trim=max(step(R.z,3.73),step(neck,.10)*step(5.2,R.z));if(front&&x<.075)trim=1.;}c*=.90+.12*ns(R*9.);if(trim>.5){c=C[13]*fur;rough=.9;}if(!arm&&abs(R.z-4.02)<.085){c=vec3(.035);shine=.05;rough=.4;cloth=.1;if(front){float bx=abs(R.x),bz=abs(R.z-4.02);if(bx<.15&&bz<.12&&(bx>.095||bz>.055))c=vec3(.86,.62,.18);}}}
   else{float s=step(.5,fract(R.x*6.2+.25));if(!arm)c=mix(vec3(.06),vec3(.9),s);else c=mix(vec3(.06),vec3(.9),step(.5,fract((R.x*.68-R.z*.73)*6.2)));if(neck<.05&&R.z>5.3)c=vec3(.05);}
- }else{cloth=.85;c=C[14];if(wear.z>1.5){float s=abs(R.y-.06);if(abs(R.x)>.42&&s<.03)c=C[13];if(R.z<.42)c*=.86;}else if(abs(abs(R.x)-mix(.47,.72,smoothstep(3.,.3,R.z)))<.008&&R.y>.15)c*=.75;}
+ }else{cloth=.85;c=C[14];if(wear.z>2.5){if(R.z<1.44){c=vec3(.045);cloth=.1;shine=.05;rough=.45;}else if(R.z<1.62)c=C[13]*(.86+.20*ns(R*26.));}else if(wear.z>1.5){float s=abs(R.y-.06);if(abs(R.x)>.42&&s<.03)c=C[13];if(R.z<.42)c*=.86;}else if(abs(abs(R.x)-mix(.47,.72,smoothstep(3.,.3,R.z)))<.008&&R.y>.15)c*=.75;}
  // Folds in the cloth: long and soft, pulled along the body. They bend the light, not the shape.
  float far=length(eye-W);
  if(cloth>0.){vec3 q=vec3(R.x*4.6+R.y*2.,R.y*4.6-R.x*1.5,R.z*1.55+.35*sin(R.x*5.));if(mat==4||mat==8)q=vec3(R.x*5.4,R.y*5.4,R.z*.95);float e=.16,a=ns(q)*.65+ns(q*2.3+4.)*.35,dx=ns(q+vec3(e,0,0))*.65+ns((q+vec3(e,0,0))*2.3+4.)*.35-a,dz=ns(q+vec3(0,0,e))*.65+ns((q+vec3(0,0,e))*2.3+4.)*.35-a;vec3 side=normalize(cross(n,vec3(0.,0.,1.)+vec3(.001)));n=normalize(n-cloth*(side*dx*1.5+vec3(0,0,1)*dz*.8));ao*=.9+.16*a;sheen=.10*cloth;rough=.85;
@@ -146,8 +151,8 @@ void main(){bool head=beard.x<.5;float ragged=(ns(R*70.)-.5)*.014,G=head?hairAt(
   else if(cut<7.5){float lump=ns(Q*26.)*.7+ns(Q*60.)*.3;k=.30+lump*.95;}
   else k=.4+ns(q*vec3(60.,22.,9.))*.6;
   k*=mix(.35,1.,edge);if(k<T)discard;}
- vec3 n=normalize(N+(vec3(ns(q*46.),ns(q*46.+9.),ns(q*46.+17.))-.5)*1.1),v=normalize(eye-W);vec3 c=C[9]*(.40+.75*T)*(.8+.35*k);float lit=lightAt(W,n),d=max(0.,dot(n,KEY)*.62+.38)*mix(.35,1.,lit),rim=pow(1.-max(0.,dot(n,v)),3.);
- vec3 h=normalize(KEY+v);vec3 col=c*(around(n)*mix(.35,1.,T)*mix(.5,1.,ao)+sun*d*d*.95)+(sun*.10+C[9]*.4)*pow(max(0.,dot(n,h)),14.)*.5*T+(glow*.16+sky*.06)*rim;
+ vec3 n=normalize(N+(vec3(ns(q*46.),ns(q*46.+9.),ns(q*46.+17.))-.5)*1.1),v=normalize(eye-W);float pale=smoothstep(.45,.85,dot(C[9],vec3(.333)));vec3 c=C[9]*mix(.40+.75*T,.86+.22*T,pale)*(.8+.35*k);float lit=lightAt(W,n),d=max(0.,dot(n,KEY)*.62+.38)*mix(.35,1.,lit),rim=pow(1.-max(0.,dot(n,v)),3.);
+ vec3 h=normalize(KEY+v);vec3 col=c*(around(n)*mix(.35,1.,max(T,pale*.85))*mix(mix(.5,.9,pale),1.,ao)+sun*d*d*.95)+(sun*.10+C[9]*.4)*pow(max(0.,dot(n,h)),14.)*.5*T+(glow*.16+sky*.06)*rim;
  if(fire>0.)col+=vec3(1.,.42,.06)*fire*rim*1.2;if(shade>0.)col=mix(col,glow*rim*2.2+vec3(1.)*rim*rim*.6,shade);float a=alpha;if(mode==2)a*=clamp(1.+W.z/6.5,0.,1.);o=vec4(col*a,a);}`;
 // Only how far things are from the lamp. Shadows are read off this.
 export const DEPTH_V=`#version 300 es

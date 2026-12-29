@@ -1,10 +1,13 @@
 // A straight line between the devices in one game, so a move doesn't have to stop at a server on the way. They find each
 // other over the game's own private channel. If a network won't allow it, the game keeps going over that channel instead.
-// Your device's internet address is visible to the other player's device while it's on, so it's a switch in Settings.
+// Your device's internet address is visible to the other player's device while it's on, so nothing does this until you've
+// said yes once (DirectAsk.jsx), and it's a switch in Settings.
 const KEY='courtside-direct',SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],TRIES=6;
-export const directOn=()=>{try{return localStorage.getItem(KEY)!=='off';}catch{return true;}};
+export const directAsked=()=>{try{return ['on','off'].includes(localStorage.getItem(KEY));}catch{return true;}};
+export const directOn=()=>{try{return localStorage.getItem(KEY)==='on';}catch{return false;}};
 export const setDirect=on=>{try{localStorage.setItem(KEY,on?'on':'off');}catch{/* private mode */}};
-export const canDirect=()=>typeof RTCPeerConnection!=='undefined'&&directOn();
+export const hasDirect=()=>typeof RTCPeerConnection!=='undefined';
+export const canDirect=()=>hasDirect()&&directOn();
 // host: this device runs the game and talks to everybody. A guest only ever talks to `host` (an id).
 // say(message) reaches everybody on the channel. Messages between two devices carry who they're for.
 export function createLinks({me,host,say,onMessage,Peer=globalThis.RTCPeerConnection}){

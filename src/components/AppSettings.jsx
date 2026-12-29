@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Camera,ChevronRight,Clapperboard,Eye,Film,Gamepad2,Gauge,GraduationCap,Hand,Megaphone,Mic,MousePointerClick,Music,Snowflake,Sparkles,Target,UserPlus,Vibrate,Volume2} from 'lucide-react';
+import {Camera,ChevronRight,Clapperboard,Eye,Film,Gamepad2,Gauge,GraduationCap,Hand,Megaphone,Mic,MousePointerClick,Music,Snowflake,Sparkles,Target,UserPlus,Vibrate,Volume2,Zap} from 'lucide-react';
 import {readPrefs,writePrefs} from '../lib/season.js';
 import {initMotion} from '../lib/motion.js';
 import {openMusic} from './MusicPlayer.jsx';
@@ -11,12 +11,13 @@ import {resetGuides} from './Guide.jsx';
 import {CAMERAS,cameraPref,replaysOn,setCameraPref,setReplays} from '../lib/courtView.js';
 import {setSoundPrefs,sfx,soundPrefs} from '../lib/sound.js';
 import {APP_VERSION} from '../lib/release.js';
+import {directOn,setDirect} from '../lib/rtc.js';
 import {COMMENTARY,commentaryPref,setCommentary} from '../lib/commentary.js';
 
 const Row=({icon:Icon,name,text,children,onClick,on})=>onClick?<button type="button" className="as-row" role={on===undefined?undefined:'switch'} aria-checked={on} onClick={onClick}><Icon size={20}/><span><b>{name}</b>{text&&<small>{text}</small>}</span>{on===undefined?children||<ChevronRight size={20}/>:<i className={'as-switch'+(on?' on':'')}/>}</button>:<div className="as-row"><Icon size={20}/><span><b>{name}</b>{text&&<small>{text}</small>}</span>{children}</div>;
 const Pick=({icon,name,text,value,items,onPick})=><div className="as-pick"><Row icon={icon} name={name} text={text}/><div className="ui-seg" role="group" aria-label={name}>{items.map(([id,label])=><button type="button" key={id} className={value===id?'active':''} aria-pressed={value===id} onClick={()=>onPick(id)}>{label}</button>)}</div></div>;
 export default function AppSettings({onUpdates}){
- const [prefs,setPrefs]=useState(()=>({reducedMotion:false,winter:'auto',effects:'auto',openings:'auto',...readPrefs()})),[sound,setSound]=useState(soundPrefs),[camera,setCamera]=useState(cameraPref),[replays,setReplay]=useState(replaysOn),[rumble,setRumble]=useState(()=>controlPrefs().rumble),[creating,setCreating]=useState(false),[play,setPlay]=useState(controlPrefs),[talk,setTalk]=useState(commentaryPref),tune=change=>{setControlPrefs(change);setPlay(controlPrefs());},[controls,setControls]=useState(false),[again,setAgain]=useState(false),input=useInput();
+ const [prefs,setPrefs]=useState(()=>({reducedMotion:false,winter:'auto',effects:'auto',openings:'auto',...readPrefs()})),[sound,setSound]=useState(soundPrefs),[camera,setCamera]=useState(cameraPref),[replays,setReplay]=useState(replaysOn),[rumble,setRumble]=useState(()=>controlPrefs().rumble),[creating,setCreating]=useState(false),[play,setPlay]=useState(controlPrefs),[talk,setTalk]=useState(commentaryPref),tune=change=>{setControlPrefs(change);setPlay(controlPrefs());},[controls,setControls]=useState(false),[again,setAgain]=useState(false),input=useInput(),[direct,setStraight]=useState(directOn);
  const change=value=>setSound({...setSoundPrefs(value)}),put=(key,value)=>setPrefs(old=>({...old,[key]:value}));
  useEffect(()=>{writePrefs(prefs);initMotion();},[prefs]);
  return <main className="as ui-mode">
@@ -26,6 +27,7 @@ export default function AppSettings({onUpdates}){
    <Pick icon={Target} name="Shot feedback" text="How open you were, how far out, and your timing" value={play.feedback} items={[['mine','My shots'],['all','Everybody'],['off','Off']]} onPick={feedback=>tune({feedback})}/>
    <Pick icon={Hand} name="Shooting" text={play.shot==='rhythm'?'Pull down to load, push up to let it go. The speed of the push counts too':'Hold to load, let go at the top'} value={play.shot} items={[['button','Button'],['rhythm','Rhythm']]} onPick={shot=>tune({shot})}/>
    <Row icon={Vibrate} name="Vibration" text="On dunks, blocks and steals" on={rumble} onClick={()=>{setControlPrefs({rumble:!rumble});setRumble(!rumble);}}/>
+   <Row icon={Zap} name="Connect straight to other players" text="Less lag online. While you play, their devices can see your internet address" on={direct} onClick={()=>{setDirect(!direct);setStraight(!direct);}}/>
    <Row icon={Gamepad2} name="Controls" text={input.pad?input.pad.name+' connected':'Keyboard: '+LAYOUTS[input.layout].name+'. Controllers work too'} onClick={()=>setControls(true)}/></section>
   <section><h2>Sound</h2>
    <Row icon={Volume2} name="Sound effects" text="Games, packs and openings" on={sound.on} onClick={()=>change({on:!sound.on})}/>
