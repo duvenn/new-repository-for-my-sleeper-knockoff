@@ -2,7 +2,7 @@
 // painted per player and handed to the 3D court. If a photo can't be used he still gets a head, just without a face.
 import {faceUrl} from './faces.js';
 import {TEAM_COLORS} from './teamColors.js';
-import {cleanName} from './cardLibrary.js';
+import {cleanName,teamName} from './cardLibrary.js';
 const {min,max,abs,round}=Math;
 const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const NEUTRAL={skin:'#a47350',hair:'#231a16'};
@@ -29,9 +29,9 @@ function paintShirt(p,kit,k){
 // Two teams that can always be told apart: if the colors are close, the visitors wear white.
 export function kitsFor(home,away){
  const kit=([main,trim],word)=>{const ink=apart(main,trim)<150?bright(main)>140?'#15131a':'#ffffff':trim;return {main,trim:apart(main,trim)<60?ink:trim,shorts:main,ink:bright(main)>150&&bright(ink)>150?'#15131a':ink,edge:null,word};};
- const a=kit(home.colors||TEAM_COLORS[home.code]||['#7a2fa8','#ffffff'],home.word??home.code),pair=away.colors||TEAM_COLORS[away.code]||['#c8501f','#ffffff'];
- if(apart(a.main,pair[0])>=130&&!(bright(a.main)<60&&bright(pair[0])<60))return [a,kit(pair,away.word??away.code)];
- return [a,{main:'#f3f1ec',trim:pair[0],shorts:'#f3f1ec',ink:bright(pair[0])>170?'#15131a':pair[0],edge:null,word:away.word??away.code}];
+ const a=kit(home.colors||TEAM_COLORS[home.code]||['#7a2fa8','#ffffff'],home.word??(home.code?teamName(home.code):'')),pair=away.colors||TEAM_COLORS[away.code]||['#c8501f','#ffffff'];
+ if(apart(a.main,pair[0])>=130&&!(bright(a.main)<60&&bright(pair[0])<60))return [a,kit(pair,away.word??(away.code?teamName(away.code):''))];
+ return [a,{main:'#f3f1ec',trim:pair[0],shorts:'#f3f1ec',ink:bright(pair[0])>170?'#15131a':pair[0],edge:null,word:away.word??(away.code?teamName(away.code):'')}];
 }
 // ---- build ----
 const TALL={PG:.925,G:.94,SG:.955,SF:1,F:1.01,PF:1.035,C:1.075},KNOWN={victorwembanyama:1.13,yaoming:1.15,shaquilleoneal:1.09,manutebol:1.17,muggsybogues:.8,spudwebb:.84,earlboykins:.82,alleniverson:.9,isaiahthomas:.86,boban:1.13,bobanmarjanovic:1.13,magicjohnson:1.02,lukadoncic:1,lebronjames:1.02,kevindurant:1.06,giannisantetokounmpo:1.055,kristapsporzingis:1.1,rudygobert:1.09,shawnbradley:1.16,markeaton:1.13,wiltchamberlain:1.09,kareemabduljabbar:1.1,chriskaman:1.06,nateRobinson:.85,natrobinson:.85,natearchibald:.9,chrispaul:.9},WIDE={shaquilleoneal:.055,zionwilliamson:.045,charlesbarkley:.05,lebronjames:.025,karlmalone:.03,nikolajokic:.04,joelembiid:.03,wiltchamberlain:.02,dwighthoward:.03,lukadoncic:.025,glendavis:.06};

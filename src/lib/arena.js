@@ -92,6 +92,11 @@ void main(){float r=length(u),a=atan(u.x,u.y)/6.28318+.5,k=0.;vec3 c=color;
  else if(kind==5){k=smoothstep(1.,0.,r);o=vec4(color*k*amount,0.);return;}
  else{k=ring(r,.8,.93)*amount+smoothstep(.93,.2,r)*.16*amount;}
  if(k<.01)discard;o=vec4(c*k,k);}`;
+// ---- light you can see in the air: a soft cone from a lamp to the floor, always turned toward the camera ----
+const BEAM_V=`#version 300 es
+layout(location=0) in vec2 q;uniform mat4 m;uniform vec3 eye,from,to;uniform vec2 wide;out vec2 u;void main(){float t=q.y*.5+.5;vec3 p=mix(from,to,t);p+=normalize(cross(to-from,eye-p))*q.x*mix(wide.x,wide.y,t);u=vec2(q.x,t);gl_Position=m*vec4(p,1.);}`;
+const BEAM_F=`#version 300 es
+precision highp float;in vec2 u;uniform vec3 color;out vec4 o;void main(){float side=1.-abs(u.x),k=side*side*(3.-2.*side)*(1.-u.y*.86)*smoothstep(0.,.05,u.y);o=vec4(color*k,0.);}`;
 // Four people-shaped stamps. White areas take the shirt color, the rest is skin and hair.
 function stampSheet(){const c=canvasOf(256,128),g=c.getContext('2d');[['#6b4630','#1c1512'],['#c99b75','#3a2417'],['#8d5b3c','#0f0c0b'],['#e0b793','#6b4a2a']].forEach(([skin,hair],i)=>{g.save();g.translate(i*64,0);g.fillStyle='#ffffff';g.beginPath();g.roundRect(8,62,48,70,[20,20,0,0]);g.fill();g.fillStyle=skin;g.beginPath();g.ellipse(32,38,14,17,0,0,TAU);g.fill();g.fillRect(26,50,12,14);if(i%2){g.save();g.lineWidth=9;g.lineCap='round';g.strokeStyle=skin;g.beginPath();g.moveTo(11,70);g.lineTo(5,34);g.moveTo(53,70);g.lineTo(59,34);g.stroke();g.restore();}g.fillStyle=hair;g.beginPath();g.ellipse(32,29,15,12,0,PI,TAU);g.fill();g.restore();});return c;}
 function ribbon(tone,mark){const c=canvasOf(1024,64),g=c.getContext('2d');g.fillStyle='#07060b';g.fillRect(0,0,1024,64);g.font='italic 800 46px "Barlow Condensed","Arial Narrow",sans-serif';g.textBaseline='middle';g.textAlign='center';[['COURTSIDE','#ffffff'],[mark,tone.you],['MAKE SOME NOISE','#ffffff'],[mark,tone.you]].forEach(([text,color],i)=>{g.fillStyle=color;g.fillText(text,128+i*256,34,236);});return c;}
@@ -121,7 +126,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
  const solidOf=(data,parts)=>{const vao=gl.createVertexArray(),size=parts.reduce((a,b)=>a+b,0),list=data instanceof Float32Array?data:new Float32Array(data);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,list,gl.STATIC_DRAW);let at=0;parts.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,size*4,at*4);at+=n;});gl.bindVertexArray(null);return {vao,n:list.length/size};};
  const mesh=quads=>{const data=[];for(const q of quads){const [a,b,c,d,u=1,v=1]=q;for(const [p,t] of [[a,[0,0]],[b,[u,0]],[c,[u,v]],[a,[0,0]],[c,[u,v]],[d,[0,v]]])data.push(...p,...t);}return solidOf(data,[3,2]);};
  try{
-  const floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),crowdP=make(CROWD_V,CROWD_F),bodyP=make(BODY_V,BODY_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F),netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),[fx,fy,fw,fh]=FLOOR;
+  const floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),crowdP=make(CROWD_V,CROWD_F),bodyP=make(BODY_V,BODY_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F),netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[fx,fy,fw,fh]=FLOOR;
   const floorT=texture(paintCourt(tone,mark,light?9:14,tv)),crowdT=texture(stampSheet()),adT=texture(ribbon(tone,mark),{repeat:true});
   const floor=mesh([[[fx,fy,0],[fx+fw,fy,0],[fx+fw,fy+fh,0],[fx,fy+fh,0]]]);
   // Stands on both sides and behind the far basket. The near end is where the camera lives. On TV the camera lives on
@@ -151,7 +156,9 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
    get lost(){return lost;},
    // Puts a player's colors, jersey and face on. Called again when his photo arrives or somebody checks in for him.
    dress(i,look){const w=wear[i];if(!w||lost)return;texture(look.shirt,{into:w.shirt});if(look.face)texture(look.face,{into:w.face});w.has=look.face?1:0;w.bulk=look.bulk||0;[look.skin,look.main,look.shorts,look.shoe,look.sock,look.hair,look.trim,look.sleeve||look.skin].forEach((color,k)=>w.colors.set(hex(color).slice(0,3),k*3));},
-   draw(cam,{time=0,cheer=0,flash=0,people:list=[],balls=[],marks=[],nets=null,show=0,hoops=true}={}){
+   // The same building in another mode's colors, with its name on the floor.
+   retone(next,word){if(lost)return;texture(paintCourt(next,word,light?9:14,tv),{into:floorT});texture(ribbon(next,word),{repeat:true,into:adT});hex(next.glow).forEach((v,i)=>{glow[i]=v;});hex(next.you).slice(0,3).forEach((v,i)=>{pal[i]=v;});},
+   draw(cam,{time=0,cheer=0,flash=0,people:list=[],balls=[],marks=[],beams=[],nets=null,show=0,hoops=true}={}){
     if(lost)return;const {eye,d,r,u,f}=cam,a=cam.w/cam.h,near=.6,far=260,A=(far+near)/(far-near),B=-2*far*near/(far-near),ex=-dot(eye,r),ey=-dot(eye,u),ez=-dot(eye,d);
     for(let i=0;i<3;i++){m[i*4]=r[i]*f/a;m[i*4+1]=u[i]*f;m[i*4+2]=d[i]*A;m[i*4+3]=d[i];}m[12]=ex*f/a;m[13]=ey*f;m[14]=ez*A+B;m[15]=ez;
     gl.viewport(0,0,canvas.width,canvas.height);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clearColor(.03,.026,.045,1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);
@@ -172,6 +179,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
     for(const [end,k] of ends)if(hoopFade(end)>=1){props(frame,end,k,1);props(rimM,end,k,1);}
     drawPeople(cam,list,0,1,time);gl.enable(gl.BLEND);drawBalls(cam,balls,0,1);
     for(const [end,k] of ends){const see=hoopFade(end),q=nets?.[end]||{};if(see<=0)continue;if(see<1){gl.depthMask(false);props(frame,end,k,see);props(rimM,end,k,see*1.4>1?1:see*1.4);}gl.depthMask(false);props(glass,end,k,see);flat(netP,cam);gl.uniform2f(netP.u.at,25,k?88.7:5.3);gl.uniform4f(netP.u.move,q.x||0,q.y||0,q.flick||0,k?0:q.pull||0);gl.uniform1f(netP.u.fade,see<1?see*1.3:.95);gl.bindVertexArray(net.vao);gl.drawArrays(gl.TRIANGLES,0,net.n);gl.depthMask(true);}
+    if(beams.length){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);flat(beamP,cam);gl.bindVertexArray(unitQ.vao);for(const q of beams){const c=hex(q.color||'#ffffff'),k=q.power??.3;gl.uniform3f(beamP.u.from,...q.from);gl.uniform3f(beamP.u.to,...q.to);gl.uniform2f(beamP.u.wide,q.top??.35,q.wide??4);gl.uniform3f(beamP.u.color,c[0]*k,c[1]*k,c[2]*k);gl.drawArrays(gl.TRIANGLES,0,6);}gl.depthMask(true);gl.disable(gl.BLEND);}
     gl.bindVertexArray(null);
    },
    // Hands the graphics memory straight back once the screen is gone.

@@ -11,6 +11,18 @@ export const perform=(a,kind,time,extra={})=>{if(kind==='cross'||kind==='spin')a
 const DUNKS=['one','two','windmill','reverse','tomahawk'];
 export const dunkStyle=(a,finish=80,n=0)=>{const list=finish>=92?DUNKS:finish>=86?DUNKS.slice(0,4):DUNKS.slice(0,2);return list[(a.style+n*7)%list.length];};
 
+// How somebody stands when nothing is going on: menus, lineups, openings. Each one sets the arms and shifts the weight.
+const POSES={
+ easy:(g,arms)=>{arms(-.92,.14,2.95,.92,.2,2.98);},
+ hips:(g,arms)=>{arms(-.6,.2,3.66,.6,.2,3.66);g[K.elL]=g[K.elR]=1.25;},
+ crossed:(g,arms)=>{arms(.36,.62,4.36,-.36,.7,4.2);g[K.elL]=g[K.elR]=.85;g[K.lean]-=.05;},
+ hold:(g,arms)=>{arms(-.36,.98,3.72,.36,.98,3.72);g[K.elL]=g[K.elR]=.55;return 'two';},
+ hip:(g,arms)=>{arms(-.6,.2,3.66,1.28,.44,3.2);g[K.elL]=1.25;g[K.elR]=.35;return 'hip';},
+ spin:(g,arms,a)=>{arms(-.62,.2,3.62,.86,.86,5.05+sin(a.breath*1.7)*.05);g[K.elL]=1.25;g[K.elR]=.2;g[K.look]=-.18;g[K.nod]-=.06;return 'finger';},
+ point:(g,arms)=>{arms(-.6,.2,3.66,.42,1.62,5.35);g[K.elL]=1.25;g[K.twist]=-.18;},
+ palms:(g,arms)=>{arms(-1.2,.72,3.9,1.2,.72,3.9);g[K.lean]-=.06;},
+};
+export const POSE_NAMES=Object.keys(POSES);
 // w: x, y, vx, vy, size, hoop {x,y}, look {x,y}, ball (he has it), shot {kind,t,dur}, air, airMax, stun, guard (0-1, how
 // hard he is defending), inbound, moon, tired, finish, calm.
 export function moveActor(a,w,dt){
@@ -18,7 +30,7 @@ export function moveActor(a,w,dt){
  a.breath+=dt;if(act){act.t+=dt/act.time;if(act.t>=1)a.act=null;}
  // ---- which way he faces ----
  const hang=act?.kind==='hang',busy=shot||act&&['follow','hang','flush'].includes(act.kind);
- let [wx,wy]=busy?toHoop:w.guard>.2?toLook:w.ball?speed>7?[w.vx,w.vy]:toHoop:speed>8?[w.vx,w.vy]:toLook;const l=hypot(wx,wy);
+ let [wx,wy]=busy?toHoop:w.pose||w.guard>.2?toLook:w.ball?speed>7?[w.vx,w.vy]:toHoop:speed>8?[w.vx,w.vy]:toLook;const l=hypot(wx,wy);
  if(l>.4&&act?.kind!=='fall'){wx/=l;wy/=l;const now=atan2(a.fy,a.fx);let turn=atan2(wy,wx)-now;if(turn>PI)turn-=TAU;if(turn<-PI)turn+=TAU;const most=(busy?17:w.guard>.2?10:8.5)*dt,next=now+clamp(turn*min(1,dt*13),-most,most);a.fx=cos(next);a.fy=sin(next);}
  const vf=w.vx*a.fx+w.vy*a.fy,vr=-w.vx*a.fy+w.vy*a.fx,run=clamp((speed-4)/9,0,1),low=max(w.guard*.9,w.ball?.5:0)*(w.tired?.8:1);
  stand(g,sin(a.breath*2.1));
@@ -82,6 +94,7 @@ export function moveActor(a,w,dt){
   else if(k==='down'){const p=bump(t);g[K.nod]+=.45*p;g[K.lean]+=.1*p;}
   else if(k==='screen'){arms(-.3,.55,3.35,.3,.55,3.35);g[K.flx]=-.72;g[K.frx]=.72;g[K.pz]=-.3;}
  }
+ if(w.pose&&!shot&&!act&&speed<1&&POSES[w.pose]){own=POSES[w.pose](g,arms,a)||false;ball=null;rate=7;const lean=w.lean??.07;g[K.px]=lean;g[K.side]=-lean*.7;g[K.flx]=-.44;g[K.frx]=.5;g[K.fly]=lean>0?.02:.2;g[K.fry]=lean>0?.22:.02;}
  if(act?.kind==='spin'){g[K.spin]=TAU*ease(act.t)*(act.way||1);a.pose[K.spin]=g[K.spin];}
  else if(!(shot?.style==='reverse')){g[K.spin]=0;if(abs(a.pose[K.spin])>PI)a.pose[K.spin]-=TAU*Math.sign(a.pose[K.spin]);}
  // Off the ground without a shot: a block, a board, or a lob on its way.
@@ -95,7 +108,7 @@ export function moveActor(a,w,dt){
  const at=solve(a.bones,p,{x:w.x,y:w.y,z:a.z,fx:a.fx,fy:a.fy,size:w.size||1});a.hands=at.hands;a.head=at.head;
  // ---- where the ball is, when it's his ----
  a.ball=null;
- if(w.ball){const s=w.size||1;if(own){const [L,R]=at.hands;a.ball=own==='two'?[(L[0]+R[0])/2,(L[1]+R[1])/2,(L[2]+R[2])/2+.12]:own==='right'?[R[0],R[1],R[2]+.42]:[L[0],L[1],L[2]+.42];if(own==='two'&&a.z+p[K.rz]>6){a.ball[2]+=.32;}}
+ if(w.ball){const s=w.size||1;if(own){const [L,R]=at.hands;a.ball=own==='two'?[(L[0]+R[0])/2,(L[1]+R[1])/2,(L[2]+R[2])/2+.12]:own==='right'?[R[0],R[1],R[2]+.42]:own==='finger'?[R[0],R[1],R[2]+.52]:own==='hip'?[R[0]+a.fy*.36*s,R[1]-a.fx*.36*s,R[2]+.18]:[L[0],L[1],L[2]+.42];if(own==='two'&&a.z+p[K.rz]>6){a.ball[2]+=.32;}}
   else if(ball)a.ball=[w.x+(-a.fy*ball[0]+a.fx*ball[1])*s,w.y+(a.fx*ball[0]+a.fy*ball[1])*s,ball[2]];}
  return a;
 }

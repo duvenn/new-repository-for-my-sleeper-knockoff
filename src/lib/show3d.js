@@ -6,19 +6,22 @@ import {dress} from './looks.js';
 import {fxLevel,isCalm} from './motion.js';
 const {sin,cos,min,max,PI,hypot}=Math,clamp=(v,a=0,b=1)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
 const mix3=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
-// cast: [{card, kit}]. Returns null when this device has no WebGL.
-export function createShow(canvas,{tone,mark='COURTSIDE',cast=[],crowd=true}){
+// In a game heads are drawn big so you can tell who is who from far away. Up close they go back to a normal size.
+const smaller=(bones,k)=>{const at=24,neck=[0,.03,5.5];for(let r=0;r<3;r++){const i=at+r*4;let move=0;for(let c=0;c<3;c++){move+=bones[i+c]*neck[c]*(1-k);bones[i+c]*=k;}bones[i+3]+=move;}};
+// cast: [{card, kit}], with null for an empty spot. Returns null when this device has no WebGL.
+export function createShow(canvas,{tone,mark='COURTSIDE',cast=[],crowd=true,slowAt=.026}){
  const light=fxLevel()===0&&!/iP(hone|ad|od)/.test(navigator.userAgent),arena=createArena(canvas,tone,mark,{calm:isCalm(),light:light||!crowd,people:max(1,cast.length)});if(!arena)return null;
- const looks=cast.map((p,i)=>{const l=dress(p.card,p.kit,{light},x=>arena.dress(i,x));arena.dress(i,l);return l;}),actors=cast.map(()=>createActor(0,1));let w=0,h=0,time=0,scale=min(light?1:1.75,globalThis.devicePixelRatio||1),slow=0,frames=0;
+ const looks=cast.map((p,i)=>{if(!p)return null;const l=dress(p.card,p.kit,{light},x=>{if(looks[i]===l)arena.dress(i,x);});arena.dress(i,l);return l;}),actors=cast.map(()=>createActor(0,1));let w=0,h=0,time=0,scale=min(light?1:1.75,globalThis.devicePixelRatio||1),slow=0,frames=0;
  const size=()=>{const r=canvas.getBoundingClientRect();if(!r.width)return;w=r.width;h=r.height;canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);};size();
- return {arena,actors,looks,size,get w(){return w;},get h(){return h;},redress(i,card,kit){const l=looks[i]=dress(card,kit,{light},x=>{if(looks[i]===l)arena.dress(i,x);});arena.dress(i,l);},
+ return {arena,actors,looks,size,get w(){return w;},get h(){return h;},redress(i,card,kit){if(!card){looks[i]=null;return;}const l=looks[i]=dress(card,kit,{light},x=>{if(looks[i]===l)arena.dress(i,x);});arena.dress(i,l);},
   // people: what each one is doing right now, in the words actors.js understands. eye, look and fov place the camera.
-  frame(dt,{eye,look,fov=.7,people=[],marks=[],show=0,cheer=.2,flash=0,shade=0,nets=null,hoops=true,ball=null}){
-   if(!w)size();if(!w||arena.lost)return null;time+=dt;slow=lerp(slow,dt,.05);if(++frames>60&&slow>.026&&scale>.7){scale=max(.7,scale*.8);frames=0;size();}
-   const balls=ball?[ball]:[];people.forEach((p,i)=>{const a=actors[i];if(!a||!p)return;moveActor(a,{vx:0,vy:0,air:0,airMax:0,stun:0,guard:0,shot:null,ball:false,hoop:{x:25,y:5.3},look:{x:25,y:94},...p,size:(looks[i]?.size||1)},dt);if(a.ball&&p.ball)balls.push({x:a.ball[0],y:a.ball[1],z:a.ball[2]});});
-   const cam=makeCamera(eye,look,fov,w,h);arena.draw(cam,{time,cheer,flash,show,marks,nets,hoops,balls,people:people.map((p,i)=>p?{i,bones:actors[i].bones,shade:p.shade??shade,fire:p.fire||0}:null).filter(Boolean)});return cam;
+  frame(dt,{eye,look,fov=.7,people=[],marks=[],beams=[],show=0,cheer=.2,flash=0,shade=0,nets=null,hoops=true,ball=null}){
+   if(!w)size();if(!w||arena.lost)return null;time+=dt;slow=lerp(slow,dt,.05);if(++frames>60&&slow>slowAt&&scale>.7){scale=max(.7,scale*.8);frames=0;size();}
+   const balls=ball?[ball]:[];people.forEach((p,i)=>{const a=actors[i];if(!a||!p||!looks[i])return;moveActor(a,{vx:0,vy:0,air:0,airMax:0,stun:0,guard:0,shot:null,ball:false,hoop:{x:25,y:5.3},look:{x:25,y:94},...p,size:looks[i].size},dt);smaller(a.bones,.86);if(a.ball&&p.ball){const q=time*(p.pose==='spin'?7:0),c=cos(q),s=sin(q);balls.push({x:a.ball[0],y:a.ball[1],z:a.ball[2],turn:p.pose==='spin'?new Float32Array([c,s,0,-s,c,0,0,0,1]):undefined});}});
+   const cam=makeCamera(eye,look,fov,w,h);arena.draw(cam,{time,cheer,flash,show,marks,beams,nets,hoops,balls,people:people.map((p,i)=>p&&looks[i]?{i,bones:actors[i].bones,shade:p.shade??shade,fire:p.fire||0}:null).filter(Boolean)});return cam;
   },
-  close:()=>arena.close()};
+  // Changes the colors and the name on the floor without starting over.
+  retone:(next,word)=>arena.retone(next,word),close:()=>arena.close()};
 }
 // ---- the walkouts ----
 // Each one is a clock: given the time, move the player, place the camera, and say how bright it is.

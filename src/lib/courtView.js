@@ -125,6 +125,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   const live1=!paused&&s.phase==='live',mates=!watch&&live1&&h0?.id===s[key]&&(keys||icon)?matesOf(s):[],target=!watch&&live1&&s.lock===null?passTarget(s,key):null,lobTo=!watch&&live1&&h0?.id===s[key]?s.P.find(p=>p!==h0&&p.side===seat&&canLob(s,p)):null;
   // ---- marks on the floor ----
   const marks=[];if(!watch&&!foul)marks.push({...spot(me0),r:2.15,kind:0,color:look.you,amount:p_en(me0)});
+  if(s.spot)marks.push({...W(s.spot),r:2.6,kind:1,color:look.you},{...W(s.spot),r:3.2,kind:5,color:look.you,amount:.5});
   for(const p of s.P)if(p.fire>0)marks.push({...spot(p),r:3,kind:2,amount:min(1,p.fire/3)});
   if(!watch&&target!==null&&target!==undefined)marks.push({...spot(s.P[target]),r:1.9,kind:1,color:'#ffffff'});
   if(b.s==='loose'&&b.to&&s.phase==='live')marks.push({...W(b.to),r:2.2,kind:3,color:'#ffb45c'});

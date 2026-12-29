@@ -80,6 +80,9 @@ function setUp(s){
  s.ctrl=s.lock??(s.side==='you'?lead.id:D.find(d=>s.marks[d.id]===lead.id).id);if(s.pvp)s.ctrl2=s.side==='cpu'?lead.id:D.find(d=>s.marks[d.id]===lead.id).id;
  say(s,'check',{side:s.side});
 }
+// The practice court. Puts the ball in one side's hands up top, whatever was going on. `drill` is what the other team
+// does: 'open' stands back and lets you work, 'soft' plays a little, null is a real game.
+export function giveBall(s,side,drill=s.drill){on(s);s.over=null;s.ft=null;s.drill=drill;swapSides(s,side);for(const p of s.P){p.vx=p.vy=0;p.en=100;}s.run={side:null,pts:0};s.top=true;s.clock=30;setUp(s);s.clock=30;return s;}
 // The opening tip: the two best jumpers in the circle and the ball in the air. Press jump as it comes down.
 function tipOff(s){
  s.phase='tip';s.pause=2.1;s.tip={t:0,at:{you:null,cpu:null}};s.ball={s:'toss',x:25,y:47,z:6,t:0};const seat={};
@@ -172,7 +175,7 @@ function startShot(s,p,by){
 }
 export const gradeOf=(p,fill,contest=0)=>{const off=abs(fill-METER),w=windowOf(p,contest);return off<=w?'perfect':off<=.1+w*.4?'good':off<=.2?'ok':'bad';};
 function release(s,p,timing){
- const contest=contestOn(s,p),at={x:p.x,y:p.y},zone=zoneOf(at),{kind,poster,oop,hit}=p.shot,pts=pointsAt(s,at),st=s.stats[p.id];p.shot=null;
+ const contest=contestOn(s,p),at={x:p.x,y:p.y},zone=zoneOf(at),early=p.shot.t/p.shot.dur<METER,{kind,poster,oop,hit}=p.shot,pts=pointsAt(s,at),st=s.stats[p.id];p.shot=null;
  if(kind==='free'){freeShot(s,p,timing);return;}p.cool=.35;p.air=max(p.air,.3);p.airMax=max(p.airMax,.3);
  // A jumper in the way can get a hand on it.
  for(const d of s.P){if(d.side===p.side||d.air<=0||d.stun>0)continue;const gap=dist(d,p),ahead=fromHoop(d)<fromHoop(p)+1.2,reach=(zone==='rim'?4.6:3.6)*(s.mods.has('moon')?1.3:1);
@@ -182,7 +185,7 @@ function release(s,p,timing){
  }
  const foul=hit!==undefined?s.P[hit]:fouledBy(s,p,zone,kind),chance=makeChance(s,p,{timing,contest,at,kind})+(kind==='dunk'?oop?.2:.16:0)-(foul?.13:0),far=fromHoop(at),slam=kind==='dunk',soft=slam?.18:zone==='rim'&&kind!=='fade'?kind==='floater'?.56:.42:0;
  st.shots++;s.ball={s:'shot',x:p.x,y:p.y,z:8,from:{x:p.x,y:p.y,z:slam?10:8.6},t:0,dur:(soft||.62+far*.018)*(s.mods.has('moon')?1.5:1),arc:slam?.5:(kind==='floater'?6.5:soft?3:7+far*.16)*(s.mods.has('moon')?1.6:1),made:s.random()<chance,shooter:p.id,pts,zone,kind,timing,contest,chance,...(foul?{foul:foul.id}:{}),...(poster?{poster}:{}),...(oop?{oop}:{})};
- const said=say(s,'shot',{p:p.id,zone,shot:kind,timing,contest,pts,chance,who:p.card.player?.name,...(poster?{poster}:{}),...(oop?{oop}:{})});if(foul){s.ball.said=said.id;whistle(s,foul,p,'shot');}
+ const said=say(s,'shot',{p:p.id,zone,shot:kind,timing,contest,pts,chance,early,who:p.card.player?.name,...(poster?{poster}:{}),...(oop?{oop}:{})});if(foul){s.ball.said=said.id;whistle(s,foul,p,'shot');}
 }
 // ---- fouls and free throws ----
 // A hand that comes in late catches the shooter. Jumping into somebody at the rim is how most of them happen.
@@ -340,6 +343,7 @@ export const bonusOn=(s,side)=>Boolean(s.fouls&&s.fouls[other(side)]>=(s.time?5:
 function handCheck(s,d,h){whistle(s,d,h,'reach');if(bonusOn(s,h.side)){toTheLine(s,h,2);return;}s.ball={s:'net',x:h.x,y:h.y,z:1,t:0};s.top=true;h.shot=null;dead(s,1.15);}
 const jump=(s,d)=>{if(d.air>0||d.stun>0||d.cool>0)return;d.air=d.airMax=s.mods.has('moon')?.85:.56;d.cool=.95;d.en=max(0,d.en-5);say(s,'jump',{p:d.id});};
 function defend(s,d,dt){
+ if(s.drill==='open'&&d.side==='cpu'){const spot=[[7,14],[43,14],[25,8],[9,6],[41,6]][d.i%5];d.goal={x:spot[0],y:spot[1]};return;}
  const b=s.brains[d.side],m=s.P[s.marks[d.id]]||teamOf(s,s.side)[0],h=holder(s),k=clamp(dt/b.react,0,1);
  d.seen.x+=(m.x+m.vx*.06-d.seen.x)*k;d.seen.y+=(m.y+m.vy*.06-d.seen.y)*k;
  const onBall=h===m,far=fromHoop(d.seen);let goal;
@@ -445,7 +449,7 @@ export function stepCourt(s,dt,input=null,input2=null){
  move(s,dt);
  if(s.ball.s==='held'){const p=s.P[s.ball.h];s.ball.x=p.x+p.fx*1.3;s.ball.y=p.y+p.fy*1.3;s.ball.z=p.shot?7+p.shot.t*4:2.4;
   if(s.clear&&fromHoop(p)>=ARC){s.clear=false;s.clock=clockOf(s)-2;say(s,'cleared',{side:s.side});place(s,p);}
-  s.clock-=dt*(s.time?.rate||1);if(s.clock<=0&&!p.shot)turnover(s,p,'clock');}
+  if(!s.drill)s.clock-=dt*(s.time?.rate||1);if(s.clock<=0&&!p.shot)turnover(s,p,'clock');}
  else if(s.ball.s==='pass')s.clock=max(.4,s.clock-dt*(s.time?.rate||1));
  if(s.time){const gone=min(s.time.left,dt*s.time.rate);s.time.left-=gone;for(const p of s.P)p.mins+=gone;for(const side of ['you','cpu'])for(const b of s.bench[side])b.en=min(100,b.en+dt*6);}
  flight(s,dt);clockOut(s);
