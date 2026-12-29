@@ -45,7 +45,7 @@ export function teamRating(roster,saved){
  for(const [id,m] of Object.entries(minutes)){const p=by.get(id);if(!p||!m)continue;const w=m*(.7+p.load*.3);sum+=p.overall*w;total+=w;const sk=p.skills;off+=(sk[0]*1.1+sk[1]*.7+sk[2]*1.1+sk[3]*.6+sk[4]*.7)/4.2*w;def+=(sk[8]*1.6+sk[5]*.4+sk[6]*.7+sk[7]*.7)/3.4*w;}
  if(!total)return {overall:60,offense:60,defense:60};
  // Spread out so the best team sits in the mid 90s and the worst in the high 60s, like a 2K team rating.
- const out={overall:round(clamp(80+(sum/total-79.9)*3.4,55,99)),offense:round(clamp(80+(off/total-80.4)*3,55,99)),defense:round(clamp(80+(def/total-76)*3.2,55,99))};if(!saved||saved.auto!==false)ratings.set(roster,out);return out;
+ const out={overall:round(clamp(82+(sum/total-81.4)*3.9,58,99)),offense:round(clamp(82+(off/total-81.5)*3.2,58,99)),defense:round(clamp(82+(def/total-75.9)*3.4,58,99))};if(!saved||saved.auto!==false)ratings.set(roster,out);return out;
 }
 export const winChance=(mine,theirs,home)=>clamp(1/(1+Math.exp(-((mine-theirs)*.105+(home?.22:-.22)))),.04,.96);
 
@@ -62,13 +62,20 @@ function nextFive(side,quarter,slot,slots,timeLeft,margin){
 // Usage only means something next to the four men beside you. This walks through a normal night's lineups and nudges
 // each player until his share of the plays gives him what he really averages.
 const PLAYS=113;
+// Nobody runs every play, however thin the team around him is. Whatever goes past his limit is shared by the other four.
+const most=p=>clamp(.275+(p.overall-78)*.0056,.24,.385);
+function sharesOf(five,weight){
+ const lids=five.map(most);let w=five.map(p=>max(.0005,weight(p)));const all=w.reduce((a,b)=>a+b,0);w=w.map(v=>v/all);
+ for(let pass=0;pass<3;pass++){let extra=0,open=0;for(let i=0;i<w.length;i++)if(w[i]>=lids[i]){extra+=w[i]-lids[i];w[i]=lids[i];}else open+=w[i];if(extra<.001||!open)break;for(let i=0;i<w.length;i++)if(w[i]<lids[i])w[i]*=1+extra/open;}
+ return w;
+}
 export function tuneTeam(list){
  const {minutes,starters}=rotationFor(list,null),line=list.filter(p=>minutes[p.id]>0);if(line.length<5)return;
  const side={line,minutes,starters,left:new Map(line.map(p=>[p.id,minutes[p.id]])),five:[]},fives=[];
  for(let n=0;n<24;n++){nextFive(side,floor(n/6)+1,n%6,6,48-n*2,8);fives.push(side.five);for(const p of side.five)side.left.set(p.id,side.left.get(p.id)-2);}
  const floorTime=new Map(line.map(p=>[p.id,fives.filter(f=>f.includes(p)).length*2])),use=new Map(line.map(p=>[p.id,rate(p,'use')])),start=new Map(use);
  const goal=new Map(line.map(p=>{const m=floorTime.get(p.id);return [p.id,p.fit?.use&&p.mins&&m?rate(p,'use')*p.mins*clamp(m/p.mins,.6,1.2)**.15:0];}));
- for(let pass=0;pass<60;pass++){const got=new Map(line.map(p=>[p.id,0]));for(const five of fives){let total=0;for(const p of five)total+=use.get(p.id);for(const p of five)got.set(p.id,got.get(p.id)+PLAYS/24*use.get(p.id)/total);}
+ for(let pass=0;pass<60;pass++){const got=new Map(line.map(p=>[p.id,0]));for(const five of fives){const part=sharesOf(five,p=>use.get(p.id));five.forEach((p,i)=>got.set(p.id,got.get(p.id)+PLAYS/24*part[i]));}
   for(const p of line){const want=goal.get(p.id);if(want)use.set(p.id,clamp(use.get(p.id)*(want/max(.3,got.get(p.id)))**(.5*clamp((want/22)**2,.04,1)),start.get(p.id)*.5,start.get(p.id)*2.2));}}
  for(const p of line)if(goal.get(p.id))p.fit={...p.fit,use:Number((p.fit.use*use.get(p.id)/start.get(p.id)).toFixed(3))};
 }
@@ -93,7 +100,7 @@ export function playGame({home,away,random=Math.random,watch=false,playoffs=fals
   const five=O.five,foes=D.five,mean=(list,i)=>list.reduce((s,p)=>s+p.skills[i],0)/list.length,plan=O.plan,guard=D.plan.defense,r=p=>O.r.get(p.id),d=p=>D.r.get(p.id),run=fresh==='steal'&&random()<.5;fresh=null;hoop=O===H?'home':'away';
   const stop=mean(foes,8)-LEVEL.defense,rimStop=(max(...foes.map(p=>p.skills[6]))-LEVEL.rim)*.3+stop*.8,edge=O.edge+(O.att||0)-D.edge-(D.guard||0)-clamp((O.score-D.score)*.0017,-.03,.04),tense=quarter>=4&&clock<180&&Math.abs(O.score-D.score)<=8,say=(kind,p,extra={})=>()=>callShot(kind,p,{random,run,quarter,clock,O,D,...extra});
   for(let chance=0;chance<3;chance++){
-   const shooter=pick(five,p=>r(p).use*max(.2,1+lift(p,O)*.012)*(plan.attack==='star'&&p.id===O.star?1.3:1)*(quarter>=4&&clock<180?1+max(0,p.overall-80)*.035:1),random),s=shooter.skills,me=r(shooter),plus=lift(shooter,O)+(tense&&me.clutch?9:0);
+   const part=sharesOf(five,p=>r(p).use*max(.2,1+lift(p,O)*.012)*(plan.attack==='star'&&p.id===O.star?1.3:1)*(quarter>=4&&clock<180?1+max(0,p.overall-82)*.035:1)),shooter=pick(five,p=>part[five.indexOf(p)],random),s=shooter.skills,me=r(shooter),plus=lift(shooter,O)+(tense&&me.clutch?9:0);
    const lose=clamp(me.lose+(mean(foes,5)-LEVEL.steal)*.0012+(guard==='pressure'?.016:0)+(plan.pace==='fast'?.007:0)-edge*.3,.02,.34);
    if(random()<lose){const thief=random()<clamp(foes.reduce((n,p)=>n+d(p).stl,0)*48/13.8,.3,.82)?pick(foes,p=>d(p).stl,random):null;
     if(thief){emit(D,quarter,clock,thief,say('steal',thief,{from:shooter}),0,[[shooter.id,'tov',1],[thief.id,'stl',1]],{k:'steal'});fresh='steal';}else emit(O,quarter,clock,shooter,say('turnover',shooter),0,[[shooter.id,'tov',1]],{k:'tov'});return;}

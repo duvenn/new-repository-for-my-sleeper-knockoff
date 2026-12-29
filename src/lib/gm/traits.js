@@ -17,7 +17,7 @@ export const TRAITS={
 const RIVAL={loyal:['business'],business:['loyal','winner'],easygoing:['fiery','gymrat'],fiery:['easygoing'],gymrat:['easygoing'],winner:['business']};
 export const BIG_CITY=new Set(['NYK','BKN','LAL','LAC','CHI','GSW','BOS','MIA','PHI','DAL','HOU','TOR']);
 export function traitsFor(id,{age=25,overall=70}={}){
- const random=seeded('trait'+id),bag=Object.keys(TRAITS).filter(t=>(t!=='mentor'||age>=30)&&(t!=='spotlight'||overall>=78)&&(t!=='leader'||age>=26)),out=[],want=random()<.55?2:1;
+ const random=seeded('trait'+id),bag=Object.keys(TRAITS).filter(t=>(t!=='mentor'||age>=30)&&(t!=='spotlight'||overall>=80)&&(t!=='leader'||age>=26)),out=[],want=random()<.55?2:1;
  while(out.length<want&&bag.length){const t=bag.splice(Math.floor(random()*bag.length),1)[0];if(!out.some(x=>RIVAL[x]?.includes(t)||RIVAL[t]?.includes(x)))out.push(t);}
  return out;
 }

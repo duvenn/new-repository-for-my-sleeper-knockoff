@@ -4,6 +4,7 @@ import {bump,fromPool,healthy,invent,marketPay,retires,rookiePay,summer} from '.
 import {autoRotation,gameScore,playGame,teamRating,tuneTeam,winChance} from './game.js';
 import {ROSTER_MAX,ROSTER_MIN,askingPrice,capYear,cpuTrade,direction,freeAgents,offerChance,payroll,pickId,pickOwner,playerValue,release,rosterLimit,rosterOf,rosters,settlePicks,sign,signLimit} from './market.js';
 import {has,traitsFor} from './traits.js';
+import {fromOldScale} from './form.js';
 import {coolDown,goalStatus,heatUp,heatWith,RIVALRY_AT,ring,setGoals} from './story.js';
 import {CUP_PRIZE,cupGames,cupOn,cupResult,newCup,runCup} from './cup.js';
 import {START_FUND,bringOffer,closeWeek,deskEdge,firstStaff,fundOf,gate,hurtRate,makeGoal,restRate,scoutTrips,servedHere,staffLevel,trainRate} from './desk.js';
@@ -11,13 +12,15 @@ import {moraleAfterGame,moraleEdge,moraleForNewSeason,teamMorale} from '../moral
 
 const {min,max,round}=Math,clamp=(v,a,b)=>max(a,min(b,v));
 export const VERSION=3;
+// Goes up when saves need something changed. Opening an older one brings it up to date, once.
+const BUILD=18;
 const BOOST={rookie:.012,pro:0,allstar:-.007,hof:-.015};
 const note=(state,type,text,mine=false)=>{state.news=[{id:type+'-'+state.season+'-'+state.day+'-'+(state.count=(state.count||0)+1),type,text,mine,season:state.season,day:state.day},...state.news].slice(0,90);};
 const calm=state=>seeded(state.seed+':'+state.season+':'+state.day+':'+(state.stage||'')+(state.count||0));
 
 // ---- a new franchise ----------------------------------------------------------------------------------------
 export function createLeague(pool,franchise='CHA',{season=2026,seed=Math.random().toString(36).slice(2,9),difficulty='pro'}={}){
- const people=fromPool(pool,season);let state={version:VERSION,seed,season,first:season,day:1,phase:'regular',stage:null,franchise,people,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},career:{},history:[],news:[],transactions:[],pickOwners:{},pickTerms:{},dead:{},midUsed:{},rivals:{},calls:[],goals:[],trust:60,morale:{},rotation:{auto:true},plan:{pace:'normal',attack:'balanced',defense:'balanced'},rules:{difficulty,injuries:true,cpuTrades:true,calls:true},playoffs:null,draft:null,createdPlayers:[],gamesSimulated:0,introSeen:false,count:0,build:17,fund:START_FUND,staff:firstStaff(seed),arena:{},cup:newCup(season),practice:null,week:null,offer:null,hype:0,rafters:[],legends:[]};
+ const people=fromPool(pool,season);let state={version:VERSION,seed,season,first:season,day:1,phase:'regular',stage:null,franchise,people,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},career:{},history:[],news:[],transactions:[],pickOwners:{},pickTerms:{},dead:{},midUsed:{},rivals:{},calls:[],goals:[],trust:60,morale:{},rotation:{auto:true},plan:{pace:'normal',attack:'balanced',defense:'balanced'},rules:{difficulty,injuries:true,cpuTrades:true,calls:true},playoffs:null,draft:null,createdPlayers:[],gamesSimulated:0,introSeen:false,count:0,build:BUILD,fund:START_FUND,staff:firstStaff(seed),arena:{},cup:newCup(season),practice:null,week:null,offer:null,hype:0,rafters:[],legends:[]};
  state=trimAll(state,true);for(const list of Object.values(rosters(state)))tuneTeam(list);state.draft=draftClass(state);state=setGoals(state);state.week=makeGoal(state);
  note(state,'league','Welcome to the front office. The '+nick(franchise)+' are yours.',true);return state;
 }
@@ -28,7 +31,7 @@ function trimAll(state,everyone){const next={...state,people:{...state.people}},
 export function draftClass(state){
  const season=state.season+1,random=seeded(state.seed+'class'+season),names=new Set(),deep=.85+random()*.3,list=[];
  for(let i=0;i<72;i++){
-  const spot=i+random()*7,overall=clamp(60+18.5*Math.exp(-spot/17)*deep+(random()-.5)*3.5,56,82),potential=clamp(overall+4+17*Math.exp(-spot/26)*(.35+random()*.95),overall+1,99),age=random()<.55?19:random()<.6?20:random()<.7?21:22;
+  const spot=i+random()*7,overall=clamp(64.5+15*Math.exp(-spot/17)*deep+(random()-.5)*3.2,61,83),potential=clamp(overall+3+16*Math.exp(-spot/26)*(.35+random()*.95),overall+1,99),age=random()<.55?19:random()<.6?20:random()<.7?21:22;
   let p;do p=invent('d'+season+'-'+i,season,random,{age,overall,potential});while(names.has(p.name));names.add(p.name);list.push({...p,prospect:true});
  }
  // Where scouts have them now. The order is roughly right, and sometimes very wrong.
@@ -59,7 +62,7 @@ function settleGame(state,game,map,slot){
   addStats(state.stats,game);if(cupOn(state))cupResult(state.cup,game);
  }else if(state.phase==='playoffs')addStats(state.poStats,game);
  const random=calm(state),care=hurtRate(state);state.count++;
- for(const list of [game.homePlayers,game.awayPlayers])for(const l of list){const p=state.people[l.id];if(!p)continue;p.fatigue=min(100,p.fatigue+l.minutes*(state.phase==='playoffs'?.5:.6)*(has(p,'ironman')?.7:1));if(state.rules.injuries&&random()<(p.team===me?care:1)*(has(p,'ironman')?.0019:.0034)*(l.minutes/30)*(1+p.fatigue/85)*(p.age>=33?1.3:1)){hurt(p,state,random);if(p.team===me)note(state,'injury',p.name+' is out '+(p.injury.days>=14?'about '+round(p.injury.days/7)+' weeks':p.injury.days+' days')+' with a '+p.injury.type.toLowerCase()+'.',true);else if(p.overall>=88&&p.injury.days>=14)note(state,'injury',p.name+' ('+p.team+') will miss about '+round(p.injury.days/7)+' weeks.');}}
+ for(const list of [game.homePlayers,game.awayPlayers])for(const l of list){const p=state.people[l.id];if(!p)continue;p.fatigue=min(100,p.fatigue+l.minutes*(state.phase==='playoffs'?.5:.6)*(has(p,'ironman')?.7:1));if(state.rules.injuries&&random()<(p.team===me?care:1)*(has(p,'ironman')?.0019:.0034)*(l.minutes/30)*(1+p.fatigue/85)*(p.age>=33?1.3:1)){hurt(p,state,random);if(p.team===me)note(state,'injury',p.name+' is out '+(p.injury.days>=14?'about '+round(p.injury.days/7)+' weeks':p.injury.days+' days')+' with a '+p.injury.type.toLowerCase()+'.',true);else if(p.overall>=89&&p.injury.days>=14)note(state,'injury',p.name+' ('+p.team+') will miss about '+round(p.injury.days/7)+' weeks.');}}
  const top=[...game.homePlayers,...game.awayPlayers].sort((a,b)=>gameScore(b)-gameScore(a))[0];
  if(mine){
   const foe=winner===me?loser:winner,won=winner===me,rating=code=>teamRating(map[code],code===me?state.rotation:null).overall,expected=winChance(rating(me),rating(foe),game.home===me),margin=Math.abs(game.homeScore-game.awayScore),heat=heatWith(state,foe),rival=heat>=RIVALRY_AT;
@@ -201,7 +204,7 @@ function beginOffseason(state){
  state.draft={...state.draft,order:line,at:0,picks:[],lottery:top};note(state,'draft','The '+nick(first[0])+' win the lottery.',first[0]===state.franchise);for(const x of settled.stories)note(state,'draft',x.text,[x.team,x.owed].includes(state.franchise));
 }
 const available=draft=>draft.class.filter(p=>!draft.picks.some(x=>x.id===p.id));
-function choose(state,random){const slot=state.draft.order[state.draft.at],list=rosterOf(state,slot.owner),count=pos=>list.filter(p=>p.position===pos&&p.overall>=74).length;return available(state.draft).slice(0,14).map(p=>({p,v:p.overall*.42+p.potential*.58-p.mock*.09-count(p.position)*.35+(random()-.5)*2.2})).sort((a,b)=>b.v-a.v)[0].p.id;}
+function choose(state,random){const slot=state.draft.order[state.draft.at],list=rosterOf(state,slot.owner),count=pos=>list.filter(p=>p.position===pos&&p.overall>=76).length;return available(state.draft).slice(0,14).map(p=>({p,v:p.overall*.42+p.potential*.58-p.mock*.09-count(p.position)*.35+(random()-.5)*2.2})).sort((a,b)=>b.v-a.v)[0].p.id;}
 function take(state,id){
  const d=state.draft,slot=d.order[d.at],p=d.class.find(x=>x.id===id),{prospect,mock,...body}=p,player={...body,team:slot.owner,years:0,drafted:{season:d.season,pick:slot.n,team:slot.owner},contract:{pay:rookiePay(slot.n,d.season),years:slot.round===1?4:2,rookie:true},bird:0};
  return {...state,people:{...state.people,[id]:player},draft:{...d,at:d.at+1,picks:[...d.picks,{...slot,id,name:p.name,position:p.position,mock:p.mock}]}};
@@ -225,21 +228,21 @@ export function offerContract(state,id,pay,years,random=Math.random){
  const chance=offerChance(state,p,code,pay,years);if(random()<=chance){const next=sign(state,id,code,pay,years);next.news=[...state.news];note(next,'sign',p.name+(own?' re-signs':' signs')+' with you for '+years+(years===1?' year.':' years.'),true);return {state:next,ok:true,text:p.name+' is in.'};}
  const cold=(p.no||0)+1;return {state:{...state,people:{...state.people,[id]:{...p,no:cold,askedOut:cold>=2?state.season-1:p.askedOut}}},ok:false,text:cold>=2?p.name+' is insulted. He wants more now.':p.name+' says no. Come back with a better number.'};
 }
-function cpuKeeps(state,random){let next=state;for(const p of Object.values(state.people).filter(x=>!x.team&&x.lastTeam&&x.lastTeam!==state.franchise).sort((a,b)=>b.overall-a.overall)){const code=p.lastTeam,list=rosterOf(next,code),want=direction(next,code,list),cap=capFor(capYear({...state,stage:'contracts'}));if(list.length>=ROSTER_MAX||p.age>=38)continue;const ask=askingPrice(next,p,code),lid=signLimit(next,code,p),after=payroll(next,code,list)+ask.pay;if(p.overall<71||after>(want>.7||p.overall>=88?cap.apron2:cap.tax*1.03)||(p.age>=31&&want<.35)||random()>(p.overall>=86?.86:p.overall>=78?.66:.42))continue;next=sign(next,p.id,code,min(lid.limit,ask.pay*(.96+random()*.1)),min(ask.years,lid.years));}return next;}
+function cpuKeeps(state,random){let next=state;for(const p of Object.values(state.people).filter(x=>!x.team&&x.lastTeam&&x.lastTeam!==state.franchise).sort((a,b)=>b.overall-a.overall)){const code=p.lastTeam,list=rosterOf(next,code),want=direction(next,code,list),cap=capFor(capYear({...state,stage:'contracts'}));if(list.length>=ROSTER_MAX||p.age>=38)continue;const ask=askingPrice(next,p,code),lid=signLimit(next,code,p),after=payroll(next,code,list)+ask.pay;if(p.overall<73||after>(want>.7||p.overall>=89?cap.apron2:cap.tax*1.03)||(p.age>=31&&want<.35)||random()>(p.overall>=87?.86:p.overall>=80?.66:.42))continue;next=sign(next,p.id,code,min(lid.limit,ask.pay*(.96+random()*.1)),min(ask.years,lid.years));}return next;}
 export function marketDay(state,random=calm(state)){
  let next=state;const day=state.marketDay||1,signed=[];
  for(const p of freeAgents(state).slice(0,60)){
-  if(day<=2&&p.overall<80&&random()<.45||day<=1&&p.overall<76)continue;let best=null;
+  if(day<=2&&p.overall<82&&random()<.45||day<=1&&p.overall<78)continue;let best=null;
   for(const code of CODES){if(code===state.franchise)continue;const list=rosterOf(next,code);if(list.length>=ROSTER_MAX)continue;const lid=signLimit(next,code,p),ask=askingPrice(next,p,code),heavy=payroll(next,code,list)>capFor(capYear(next)).tax&&direction(next,code,list)<.75;if(heavy&&ask.pay>lid.least*1.3)continue;const need=list.filter(x=>x.position===p.position&&x.overall>=p.overall-3).length,pay=min(lid.limit,ask.pay*(.95+random()*.12));if(offerChance(next,p,code,pay,ask.years)<.5&&!(day>=5&&pay>=lid.least))continue;const pull=pay/1e6+direction(next,code,list)*(has(p,'winner')?20:has(p,'business')?2:9)+(p.lastTeam===code?has(p,'loyal')?14:4:0)-need*4+random()*7;if(!best||pull>best.pull)best={pull,code,pay,years:ask.years};}
-  if(!best||(p.lastTeam===state.franchise&&day<3&&random()<.7))continue;if(random()<(day>=6?.95:p.overall>=80?.5+day*.08:.3+day*.1)){next=sign(next,p.id,best.code,best.pay,day>=5?1:best.years);signed.push({id:p.id,name:p.name,overall:p.overall,code:best.code,pay:best.pay,years:best.years});}
+  if(!best||(p.lastTeam===state.franchise&&day<3&&random()<.7))continue;if(random()<(day>=6?.95:p.overall>=82?.5+day*.08:.3+day*.1)){next=sign(next,p.id,best.code,best.pay,day>=5?1:best.years);signed.push({id:p.id,name:p.name,overall:p.overall,code:best.code,pay:best.pay,years:best.years});}
  }
- next={...next,news:[...next.news],marketDay:day+1,marketNews:signed};for(const s of signed.filter(x=>x.overall>=82).reverse())note(next,'sign',s.name+' signs with the '+nick(s.code)+'.');return next;
+ next={...next,news:[...next.news],marketDay:day+1,marketNews:signed};for(const s of signed.filter(x=>x.overall>=84).reverse())note(next,'sign',s.name+' signs with the '+nick(s.code)+'.');return next;
 }
 function camp(state){
  const next=open(state),random=calm(state),changes=[],gone=[];next.season++;
  for(const id of Object.keys(next.people)){const p=next.people[id];if(!p.drafted||p.drafted.season!==next.season||p.years>0||p.team===null){const s=state.stats[id],m=s?.gp?s.min/s.gp:0;if(retires(p,random)){gone.push(p);const years=servedHere(state,id);if(years>=4)next.legends=[...(next.legends||[]),{id,name:p.name,number:p.number,seasons:years}].slice(-40);delete next.people[id];continue;}const by=summer(p,m,random);if(p.team===state.franchise)changes.push({id,name:p.name,by,overall:p.overall});if(p.no)delete p.no;delete p.lastTeam;delete p.was;if(!p.team)p.bird=0;}else{p.fatigue=0;}}
  for(const p of Object.values(next.people))if(p.team===state.franchise&&p.drafted?.season===next.season&&!changes.some(c=>c.id===p.id))changes.push({id:p.id,name:p.name,by:0,overall:p.overall,rookie:true});
- for(const p of gone.filter(x=>x.overall>=78||x.team===state.franchise))note(next,'retire',p.name+' retires at '+p.age+'.',p.team===state.franchise);
+ for(const p of gone.filter(x=>x.overall>=80||x.team===state.franchise))note(next,'retire',p.name+' retires at '+p.age+'.',p.team===state.franchise);
  // The bottom of the free agent pool goes overseas, so the save stays small.
  for(const p of freeAgents(next).slice(90))delete next.people[p.id];
  const trimmed=trimAll(next,false);next.people=trimmed.people;const spare=[...freeAgents(next)];void spare;fillRosters(next);
@@ -280,15 +283,22 @@ export function train(state,id,focus){
 // Brings a save from an earlier version up to date. Real averages, real salaries and personalities come from the
 // live player pool, and anything you signed, traded or trained yourself is left alone.
 export function refresh(state,pool){
- if(!state?.people)return state;const first=state.season===2026&&state.first===2026,old=state.build!==17,needsPay=first&&Object.values(state.people).some(p=>p.contract&&!p.contract.real&&!p.contract.up);
- if(!old&&!needsPay)return state;
- const fresh=fromPool(pool||[],2026),signed=new Set((state.transactions||[]).filter(t=>t.type==='sign'||t.type==='cut').map(t=>t.id.split('-').slice(3).join('-'))),people={};let changed=old;
- for(const [id,p] of Object.entries(state.people)){const f=fresh[id],next={...p};
-  if(old){next.traits=p.traits||traitsFor(id,p);next.bird=p.bird??(p.team?f?.bird||1:0);if(f?.fit&&!p.fit){next.fit=f.fit;next.mins=f.mins;}}
+ if(!state?.people)return state;const from=state.build||0,first=state.season===2026&&state.first===2026,old=from<17,rescale=from<18,needsPay=first&&Object.values(state.people).some(p=>p.contract&&!p.contract.real&&!p.contract.up);
+ if(!rescale&&!needsPay)return state;
+ const fresh=fromPool(pool||[],2026),known=Object.keys(fresh).length>100,signed=new Set((state.transactions||[]).filter(t=>t.type==='sign'||t.type==='cut').map(t=>t.id.split('-').slice(3).join('-'))),people={};let changed=rescale;
+ for(const [id,p] of Object.entries(state.people)){const f=fresh[id];let next={...p};
+  if(old){next.traits=p.traits||traitsFor(id,p);next.bird=p.bird??(p.team?f?.bird||1:0);}
+  // 0.3 moved everyone to a fairer rating scale. In a first season players get their new rating outright, plus whatever
+  // you trained into them. Later on the whole league is moved over together, so nobody passes anybody.
+  if(rescale&&!p.created)next=first&&known&&f?rerate(next,f,state.training?.[id]?.count||0):rescaled(next);
+  if(old&&f?.fit&&!p.fit){next.fit=f.fit;next.mins=f.mins;}
   // Opening-year deals switch to the player's real one as soon as the league data has it.
   if(first&&f&&p.contract&&!p.contract.real&&!signed.has(id)&&(f.contract?.real||old)){next.contract=f.contract;next.years=f.years;changed=true;}
   people[id]=next;}
- if(!changed)return state;const next={...state,people,build:17,pickTerms:state.pickTerms||{},rules:{calls:true,...state.rules}};
- if(old&&state.phase==='regular')for(const list of Object.values(rosters(next)))tuneTeam(list);return next;
+ if(!changed)return state;const next={...state,people,build:BUILD,pickTerms:state.pickTerms||{},rules:{calls:true,...state.rules}};
+ if(rescale&&state.draft?.class)next.draft={...state.draft,class:state.draft.class.map(rescaled)};
+ if(rescale&&state.phase==='regular')for(const list of Object.values(rosters(next)))tuneTeam(list);return next;
 }
+function rerate(p,f,trained){const lift=min(6,round(trained*.35)),skills=f.skills.map((v,i)=>min(99,max(v,p.skills?.[i]>v&&trained?v+min(3,p.skills[i]-v):v))),overall=min(99,f.overall+(p.team&&trained?lift:0));return {...p,overall,potential:max(overall,f.potential,p.potential>p.overall?overall+min(12,p.potential-p.overall)*.8|0:0),skills,load:f.load,...(f.fit?{fit:f.fit,mins:f.mins}:{})};}
+function rescaled(p){const overall=round(fromOldScale(p.overall)),by=overall-p.overall;return {...p,overall,potential:max(overall,round(fromOldScale(p.potential))),skills:(p.skills||[]).map(v=>clamp(v+round(by*.8),25,99))};}
 export {autoRotation,marketPay};

@@ -1,6 +1,7 @@
 // Players as the franchise mode sees them: ratings on a 2K-style scale, skills, age, contract and health.
 import {capFor,seeded} from './league.js';
 import {has,traitsFor} from './traits.js';
+import {blend,curve,pastLevel} from './form.js';
 
 const {min,max,round,abs}=Math,clamp=(v,a,b)=>max(a,min(b,v)),num=(v,d=0)=>Number.isFinite(Number(v))&&v!==null&&v!==''?Number(v):d;
 export const SKILLS=['finish','mid','three','handle','pass','steal','block','rebound','defense','speed'];
@@ -9,16 +10,14 @@ const SHAPE={PG:[-1,1,4,7,7,3,-18,-14,-1,6],SG:[1,3,5,3,1,3,-14,-10,1,4],SF:[2,2
 const WEIGHT={PG:[1,1,1.5,1.6,1.7,.6,.1,.2,1,1],SG:[1.2,1.2,1.7,1.1,.8,.7,.2,.3,1.1,.9],SF:[1.3,1.1,1.4,.8,.7,.7,.5,.7,1.3,.7],PF:[1.6,.9,1,.5,.6,.4,1,1.4,1.3,.5],C:[1.9,.6,.4,.3,.6,.3,1.6,1.8,1.6,.3]};
 
 // ---- first ratings, worked out from real season averages ------------------------------------------------
-// Production first, with minutes and efficiency, then spread onto a 2K-style curve so one superstar
-// is 97 or so, starters sit in the high 70s and the end of the bench is in the 60s.
+// Production first, with minutes and efficiency. That ranks everyone's season so far, his last three seasons steady it,
+// and the final order is spread onto a 2K-style curve: a few 97s, solid starters around 82, the end of the bench in the 60s.
 function impact(s){
  const minutes=num(s.minutes),games=num(s.gamesPlayed);if(!minutes||!games)return null;
  const eff=clamp(num(s.trueShooting,.565)/.575,.78,1.2);
  const value=num(s.ppg)*(.35+.65*eff)*.95+num(s.rpg)*.5+num(s.apg)*1.05+num(s.spg)*1.7+num(s.bpg)*1.4-num(s.topg)*.9+minutes*.17;
  return value*(games>=12?1:.72+games*.0233);
 }
-const CURVE=[[0,98],[1,96.5],[3,95],[6,93],[12,90],[20,87.5],[35,85],[60,82],[95,79.5],[150,76.5],[210,74],[280,71.5],[360,69],[440,66.5],[520,64],[620,61]];
-const curve=rank=>{for(let i=1;i<CURVE.length;i++)if(rank<=CURVE[i][0]){const [a,x]=CURVE[i-1],[b,y]=CURVE[i];return x+(y-x)*(rank-a)/(b-a);}return 60;};
 export function slotFor(player){
  const s=player.stats||{},given=String(player.position||'').toUpperCase(),tall=num(s.height)||0,guardish=num(s.apg)*1.3-num(s.rpg)*.5;
  if(['PG','SG','SF','PF','C'].includes(given))return given;
@@ -41,7 +40,7 @@ export function skillsFrom(position,overall,s={}){
 export const skill=(player,name)=>player.skills[SKILLS.indexOf(name)];
 export function overallFrom(position,skills){const w=WEIGHT[position]||WEIGHT.SF,shape=SHAPE[position]||SHAPE.SF;let sum=0,total=0;skills.forEach((v,i)=>{sum+=(v-shape[i])*w[i];total+=w[i];});return sum/total;}
 // How much of the offense runs through him.
-const loadFrom=(overall,s={})=>{const m=num(s.minutes),used=num(s.fga)+num(s.fta)*.44+num(s.topg)*.6;return m>=8&&used?clamp(used*34/max(14,m)/15.5,.35,2.4):clamp(.55+(overall-68)*.034,.35,2);};
+const loadFrom=(overall,s={})=>{const m=num(s.minutes),used=num(s.fga)+num(s.fta)*.44+num(s.topg)*.6;return m>=8&&used?clamp(used*34/max(14,m)/15.5,.35,2.4):clamp(.55+(overall-70)*.036,.35,2);};
 export function potentialFrom(overall,age,random){
  const room=age<=19?17:age<=20?15:age<=21?12.5:age<=22?10:age<=23?8:age<=24?6:age<=25?4.5:age<=26?3:age<=27?2:age<=28?1:0;
  return round(clamp(overall+room*(.25+random()*.95),overall,overall>=95?99:98));
@@ -55,14 +54,14 @@ export const maxPay=(player,season)=>round(capFor(season).cap*topShare(player.ye
 export const leastPay=(player,season)=>round(capFor(season).min*(player.years>=10?2.75:player.years>=7?2.3:player.years>=4?1.95:player.years>=2?1.7:player.years===1?1.55:1)/1e4)*1e4;
 // What the open market would pay, as a share of the cap. Lined up with what the league really pays:
 // stars get the max, good starters 15 to 25 million, rotation players 5 to 12, the end of the bench the minimum.
-const PRICE=[[68,.0125],[70,.019],[72,.031],[74,.05],[76,.075],[78,.105],[80,.14],[82,.18],[84,.225],[86,.27],[88,.31],[90,.35]];
-const share=o=>{if(o<68)return 0;for(let i=1;i<PRICE.length;i++)if(o<=PRICE[i][0]){const [a,x]=PRICE[i-1],[b,y]=PRICE[i];return x+(y-x)*(o-a)/(b-a);}return .35;};
+const PRICE=[[70.5,.0125],[72,.0165],[74.4,.029],[76.7,.05],[78.7,.08],[81,.128],[83.2,.18],[85.8,.245],[88.6,.29],[92,.35]];
+const share=o=>{if(o<PRICE[0][0])return 0;for(let i=1;i<PRICE.length;i++)if(o<=PRICE[i][0]){const [a,x]=PRICE[i-1],[b,y]=PRICE[i];return x+(y-x)*(o-a)/(b-a);}return .35;};
 export function marketPay(player,season){
  const cap=capFor(season),o=player.overall+(player.age<=24?max(0,(player.potential-player.overall)*.32):0)-(player.age>=33?(player.age-32)*1.15:0);
  return round(clamp(cap.cap*share(o),leastPay(player,season),maxPay(player,season))/1e4)*1e4;
 }
 // Players still on their first deal are paid by draft slot, not by how good they turned out to be.
-const firstDeal=(player,season,random)=>{const slot=clamp(round((84-player.overall)*2.1+random()*8-4),1,34);return {pay:rookiePay(slot,season-player.years),years:max(1,4-player.years),rookie:true};};
+const firstDeal=(player,season,random)=>{const slot=clamp(round((86-player.overall)*2.1+random()*8-4),1,34);return {pay:rookiePay(slot,season-player.years),years:max(1,4-player.years),rookie:true};};
 export const rookiePay=(pick,season)=>round((pick<=30?13.8e6*Math.exp(-(pick-1)*.058)+.6e6:1.45e6)*capFor(season).k/1e4)*1e4;
 
 // Opening night starts with everyone healthy: today's injuries say nothing about October.
@@ -95,11 +94,10 @@ export function fitTo(p,s){
 
 // ---- building the league from the live NBA pool ------------------------------------------------------------
 export function fromPool(pool,season=2026){
- const ranked=pool.map(row=>({row,score:impact(row.stats||{})})).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score),place=new Map(ranked.map((x,i)=>[x.row.id,i])),people={};
+ const ages=row=>clamp(round(num(row.age??row.stats?.age,24)),18,46),ranked=pool.map(row=>({row,score:impact(row.stats||{})})).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score),now=new Map(ranked.map((x,i)=>[x.row.id,curve(i)])),people={};
+ const levels=pool.map(row=>[row.id,blend(now.get(row.id),num(row.stats?.gamesPlayed),pastLevel(row.name),ages(row))+seeded('person'+row.id)()*.01]).sort((a,b)=>b[1]-a[1]),place=new Map(levels.map(([id],i)=>[id,i]));
  for(const row of pool){
-  const s=row.stats||{},random=seeded('person'+row.id),rank=place.get(row.id),age=clamp(round(num(row.age??s.age,24)),18,46);
-  // No NBA minutes yet: judged as the young bench player he is.
-  const overall=round(rank===undefined?clamp(60+(24-age)*.9+random()*5,58,68):curve(rank)),position=slotFor(row),years=Number.isFinite(Number(s.experience))&&s.experience!==null?Number(s.experience):max(0,age-19);
+  const s=row.stats||{},random=seeded('person'+row.id),age=ages(row),overall=round(curve(place.get(row.id))),position=slotFor(row),years=Number.isFinite(Number(s.experience))&&s.experience!==null?Number(s.experience):max(0,age-19);
   const player={id:String(row.id),name:row.name,position,team:row.team&&row.team!=='FA'?row.team:null,overall,potential:potentialFrom(overall,age,random),age,years,number:s.jersey??null,headshotUrl:row.headshotUrl||null,skills:skillsFrom(position,overall,s),load:Number(loadFrom(overall,s).toFixed(2)),height:s.height||null,fatigue:0,injury:null};
   const real=num(s.salary),left=num(s.contractYears);
   player.contract=real>0?{pay:round(real),years:clamp(left||1,1,5),real:true}:years<=3&&age<=24?firstDeal(player,season,random):{pay:marketPay(player,season),years:1+Math.floor(random()*(age>=33?2:4))};
@@ -121,7 +119,7 @@ const TALL={PG:[73,77],SG:[75,79],SF:[78,81],PF:[80,83],C:[82,87]};
 export function invent(id,season,random,{age,overall,potential,position}){
  const pos=position||['PG','SG','SF','PF','C'][Math.floor(random()*5)],style=BUILDS[pos][Math.floor(random()*3)],pick=list=>list[Math.floor(random()*list.length)],[lo,hi]=TALL[pos];
  const skills=skillsFrom(pos,overall).map((v,i)=>round(clamp(v+(TILT[style][i]||0)+(random()-.5)*7,25,97)));
- return {id,name:madeName(random),position:pos,style,made:true,team:null,overall:round(overall),potential:round(clamp(potential,overall,99)),age,years:0,number:Math.floor(random()*56),headshotUrl:null,skills,load:Number(clamp(.6+(overall-66)*.03+(random()-.5)*.3,.4,1.7).toFixed(2)),height:lo+Math.floor(random()*(hi-lo+1)),fatigue:0,injury:null,contract:null,traits:traitsFor(id,{age,overall}),bird:0};
+ return {id,name:madeName(random),position:pos,style,made:true,team:null,overall:round(overall),potential:round(clamp(potential,overall,99)),age,years:0,number:Math.floor(random()*56),headshotUrl:null,skills,load:Number(clamp(.6+(overall-68.5)*.03+(random()-.5)*.3,.4,1.7).toFixed(2)),height:lo+Math.floor(random()*(hi-lo+1)),fatigue:0,injury:null,contract:null,traits:traitsFor(id,{age,overall}),bird:0};
 }
 export const feet=inches=>inches?Math.floor(inches/12)+'\''+(inches%12)+'"':'';
 
@@ -141,9 +139,9 @@ export function summer(player,minutes,random){
  else change=-1.2-random()*2.8;
  bump(player,round(change));if(player.age>=29)player.potential=player.overall;else if(player.age>=24)player.potential=max(player.overall,round(player.potential-(player.potential-player.overall)*.14));
  // Next year's role follows how good he is now, not how much he used to play.
- if(player.mins)player.mins=Number(clamp(player.mins*.5+clamp(12+(player.overall-68)*1.35,6,35)*.5,4,37).toFixed(1));
+ if(player.mins)player.mins=Number(clamp(player.mins*.5+clamp(12+(player.overall-70.4)*1.42,6,35)*.5,4,37).toFixed(1));
  player.fatigue=0;player.injury=null;return player.overall-before;
 }
-export const retires=(player,random)=>player.age>=43||(player.age>=39&&player.overall<78&&random()<.75)||(player.age>=36&&player.overall<71&&random()<.6)||(player.age>=33&&player.overall<66&&random()<.45);
+export const retires=(player,random)=>player.age>=43||(player.age>=39&&player.overall<80&&random()<.75)||(player.age>=36&&player.overall<74&&random()<.6)||(player.age>=33&&player.overall<69&&random()<.45);
 export const healthy=player=>!player.injury||player.injury.days<=0;
 export {clamp,num};
