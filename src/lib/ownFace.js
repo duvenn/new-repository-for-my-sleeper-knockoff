@@ -36,7 +36,7 @@ export function scanPhoto(canvas){const [W,H]=CROP,c=document.createElement('can
 const soften=(a,W,H)=>{const s=a.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;a[i]=(s[i]*4+(s[i-1]+s[i+1]+s[i-W]+s[i+W])*2+s[i-W-1]+s[i-W+1]+s[i+W-1]+s[i+W+1])/16;}};
 export function readFeatures(d,W,H){
  const light=new Float32Array(W*H);for(let i=0;i<light.length;i++)light[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;for(let n=0;n<2;n++)soften(light,W,H);const base={cx:W*.5,half:W*.36,eye:H*.44,nose:H*.62,mouth:H*.715,chin:H*.9,top:H*.08},side=sidesOf(d,W,H,base.cx,base.eye,base.mouth);if(side)Object.assign(base,side);
- const f=findFeatures(light,W,H,{cx:base.cx,half:base.half*1.09,top:Math.max(0,H*.9-base.half*3.3),low:H*.96});return f&&f.sure>.05?{...base,eye:f.eye,nose:f.nose,mouth:f.mouth,chin:f.chin,top:Math.max(2,f.eye-(f.chin-f.eye)*1.02)}:base;
+ const f=findFeatures(light,W,H,{cx:base.cx,half:base.half*1.09,top:Math.max(0,H*.9-base.half*3.3),low:H*.91});return f&&f.sure>.05?{...base,eye:f.eye,nose:f.nose,mouth:f.mouth,chin:f.chin,top:Math.max(2,f.eye-(f.chin-f.eye)*1.02)}:base;
 }
 // Skin color from the cheeks and nose, so his neck and arms match. Only pixels that could be skin count.
 export function skinFrom(canvas,p){
