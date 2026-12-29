@@ -36,7 +36,7 @@ const FLOOR_F=`#version 300 es
 precision highp float;in vec2 uv;in float far;in vec3 w;uniform sampler2D s;uniform vec3 glow,eye;uniform float flash,time,show;out vec4 o;
 void main(){vec3 c=texture(s,uv).rgb;vec3 v=normalize(eye-w);float shine=pow(1.-max(v.z,0.),2.6);
  float lamps=0.;for(int i=0;i<4;i++){vec2 a=vec2(i<2?12.:38.,(i==0||i==2)?24.:70.);vec2 r=w.xy+reflect(-v,vec3(0,0,1)).xy/max(.12,v.z)*30.*v.z;lamps+=exp(-dot(r-a,r-a)*.012);}
- float edge=smoothstep(70.,16.,distance(w.xy,vec2(25.,eye.y-34.)));c*=.66+.48*edge;c+=glow*shine*.42+vec3(1.,.96,.88)*lamps*.15;c+=flash*.35;
+ float edge=smoothstep(70.,16.,distance(w.xy,vec2(25.,eye.y-34.)));c*=.76+.42*edge;c+=glow*shine*.42+vec3(1.,.96,.88)*lamps*.15;c+=flash*.35;
  if(show>0.){float spots=0.;for(int i=0;i<3;i++){float k=float(i)*2.1+time*.7;vec2 a=vec2(25.+sin(k)*20.,47.+cos(k*.8)*30.);spots+=exp(-dot(w.xy-a,w.xy-a)*.02);}c=mix(c,c*.32+glow*spots*.8+c*spots*.7,show);}
  c=mix(c,${DARK},smoothstep(70.,150.,far));o=vec4(c,1.);}`;
 const PLAIN_F=`#version 300 es
@@ -127,9 +127,9 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
   // the near sideline instead, so that side is open and both ends have fans.
   const ROWS=light?7:12,rise=1.75,run=2.7,side=11,back=13,NY=94+13,steps=[];
   for(let i=0;i<ROWS;i++){const z=i*rise+1.6,x0=-side-i*run,x1=50+side+i*run,y0=-back-i*run;const y2=NY+i*run;steps.push([[x0-run,-back,z],[x0,-back,z],[x0,tv?NY:112,z],[x0-run,tv?NY:112,z]],...(tv?[[[-side,y2,z],[50+side,y2,z],[50+side,y2+run,z],[-side,y2+run,z]]]:[[[x1,-back,z],[x1+run,-back,z],[x1+run,112,z],[x1,112,z]]]),[[-side,y0-run,z],[50+side,y0-run,z],[50+side,y0,z],[-side,y0,z]]);}
-  const stands=mesh(steps),ads=mesh([[[-side+.2,tv?NY:112,2.6],[-side+.2,-back,2.6],[-side+.2,-back,0],[-side+.2,tv?NY:112,0],6,1],tv?[[50+side,NY-.2,2.6],[-side,NY-.2,2.6],[-side,NY-.2,0],[50+side,NY-.2,0],3,1]:[[50+side-.2,-back,2.6],[50+side-.2,112,2.6],[50+side-.2,112,0],[50+side-.2,-back,0],6,1],[[-side,-back+.2,2.6],[50+side,-back+.2,2.6],[50+side,-back+.2,0],[-side,-back+.2,0],3,1],
-   // The board over center court, seen when the camera looks up.
-   ...[[[14,40,40],[36,40,40],[36,40,31],[14,40,31]],[[36,54,40],[14,54,40],[14,54,31],[36,54,31]],[[36,40,40],[36,54,40],[36,54,31],[36,40,31]],[[14,54,40],[14,40,40],[14,40,31],[14,54,31]]].map(q=>[...q,.5,1])]);
+  const stands=mesh(steps),ads=mesh([[[-side+.2,tv?NY:112,2.6],[-side+.2,-back,2.6],[-side+.2,-back,0],[-side+.2,tv?NY:112,0],6,1],tv?[[50+side,NY-.2,2.6],[-side,NY-.2,2.6],[-side,NY-.2,0],[50+side,NY-.2,0],3,1]:[[50+side-.2,-back,2.6],[50+side-.2,112,2.6],[50+side-.2,112,0],[50+side-.2,-back,0],6,1],[[-side,-back+.2,2.6],[50+side,-back+.2,2.6],[50+side,-back+.2,0],[-side,-back+.2,0],3,1]]),
+   // The board over center court. Only drawn when the camera is low enough to look up at it.
+   board=mesh([...[[[14,40,40],[36,40,40],[36,40,31],[14,40,31]],[[36,54,40],[14,54,40],[14,54,31],[36,54,31]],[[36,40,40],[36,54,40],[36,54,31],[36,40,31]],[[14,54,40],[14,40,40],[14,40,31],[14,54,31]]].map(q=>[...q,.5,1])]);
   const seats=[],pal=[tone.you,'#e8e2d6','#3a3345','#4a4159','#2f2939','#574c69','#6e2230','#20405e'].flatMap(h=>hex(h).slice(0,3)),shirt=()=>{const r=Math.random();return r<.2?0:r<.32?1:2+Math.floor(Math.random()*6);};
   const seat=(x,y,z)=>{if(Math.random()<.04)return;seats.push(x,y,z,Math.random(),Math.random(),shirt(),Math.floor(Math.random()*4)+.01);};
   for(let i=0;i<ROWS;i++){const z=i*rise+1.6;for(let y=-back;y<(tv?NY:112);y+=light?2.6:1.55){seat(-side-i*run-run*.5,y+(i%2)*.7,z);if(!tv)seat(50+side+i*run+run*.5,y+(i%2)*.7,z);}for(let x=-side;x<50+side;x+=light?2.6:1.55){seat(x+(i%2)*.7,-back-i*run-run*.5,z);if(tv)seat(x+(i%2)*.7,NY+i*run+run*.5,z);}}
@@ -146,6 +146,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
    for(const who of list){const w=wear[who.i];gl.uniform4fv(u.B,who.bones);gl.uniform1f(u.bulk,w.bulk);if(mode!==1){gl.uniform3fv(u.C,w.colors);gl.uniform1f(u.hasFace,w.has);gl.uniform1f(u.fire,who.fire||0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,w.shirt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,w.face);}gl.drawElements(gl.TRIANGLES,man.index.length,gl.UNSIGNED_SHORT,0);}};
   const drawBalls=(cam,list,mode,alpha)=>{if(!list.length)return;flat(ballP,cam);const u=ballP.u;gl.uniform1i(u.mode,mode);gl.bindVertexArray(ballM.vao);for(const b1 of list){gl.uniform1f(u.alpha,alpha*(b1.alpha??1));gl.uniform1f(u.glow,b1.glow||0);gl.uniform3fv(u.skin,b1.skin||[.86,.4,.13]);gl.uniform3fv(u.seam,b1.seam||[.1,.05,.03]);gl.uniform4f(u.at,b1.x,b1.y,b1.z,b1.r||.46);gl.uniformMatrix3fv(u.turn,false,b1.turn||still);gl.drawArrays(gl.TRIANGLES,0,ballM.n);}};
   return {
+   shine:!light,
    get lost(){return lost;},
    // Puts a player's colors, jersey and face on. Called again when his photo arrives or somebody checks in for him.
    dress(i,look){const w=wear[i];if(!w||lost)return;texture(look.shirt,{into:w.shirt});if(look.face)texture(look.face,{into:w.face});w.has=look.face?1:0;w.bulk=look.bulk||0;[look.skin,look.main,look.shorts,look.shoe,look.sock,look.hair,look.trim,look.sleeve||look.skin].forEach((color,k)=>w.colors.set(hex(color).slice(0,3),k*3));},
@@ -154,11 +155,11 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
     for(let i=0;i<3;i++){m[i*4]=r[i]*f/a;m[i*4+1]=u[i]*f;m[i*4+2]=d[i]*A;m[i*4+3]=d[i];}m[12]=ex*f/a;m[13]=ey*f;m[14]=ez*A+B;m[15]=ez;
     gl.viewport(0,0,canvas.width,canvas.height);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clearColor(.03,.026,.045,1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);
     const dim=1-show*.6;flat(plain,cam);gl.uniform1f(plain.u.use,0);gl.uniform1f(plain.u.slide,0);gl.uniform4f(plain.u.color,(glow[0]*.2+.035)*dim,(glow[1]*.2+.03)*dim,(glow[2]*.2+.05)*dim,1);gl.bindVertexArray(stands.vao);gl.drawArrays(gl.TRIANGLES,0,stands.n);
-    gl.uniform1f(plain.u.use,1);gl.uniform4f(plain.u.color,1,1,1,1);gl.uniform1f(plain.u.slide,calm?0:time*.02);gl.bindTexture(gl.TEXTURE_2D,adT);gl.bindVertexArray(ads.vao);gl.drawArrays(gl.TRIANGLES,0,ads.n);
+    gl.uniform1f(plain.u.use,1);gl.uniform4f(plain.u.color,1,1,1,1);gl.uniform1f(plain.u.slide,calm?0:time*.02);gl.bindTexture(gl.TEXTURE_2D,adT);gl.bindVertexArray(ads.vao);gl.drawArrays(gl.TRIANGLES,0,ads.n);if(eye[2]<14){gl.bindVertexArray(board.vao);gl.drawArrays(gl.TRIANGLES,0,board.n);}
     flat(crowdP,cam);gl.uniform3f(crowdP.u.right,...r);gl.uniform1f(crowdP.u.time,time);gl.uniform1f(crowdP.u.cheer,calm?0:cheer);gl.uniform1f(crowdP.u.lit,min(1,cheer+flash)-show*.8);gl.uniform3fv(crowdP.u.pal,pal);gl.bindTexture(gl.TEXTURE_2D,crowdT);gl.bindVertexArray(crowd);gl.drawArraysInstanced(gl.TRIANGLES,0,6,n);
     drawFloor(cam,flash,time,show);
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    if(!light&&(list.length||balls.length)){
+    if(this.shine&&(list.length||balls.length)){
      // The polish on the floor: everyone upside down under it, faintly.
      gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);drawPeople(cam,list,2,.17,time);drawBalls(cam,balls,2,.17);gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(false,false,false,false);gl.disable(gl.BLEND);drawFloor(cam,0,time,0);gl.colorMask(true,true,true,true);
     }

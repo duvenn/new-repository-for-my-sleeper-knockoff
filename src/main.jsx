@@ -8,6 +8,7 @@ import './styles.css';
 import './ui.css';
 import './vault-cards.css';
 import './court-ui.css';
+import './game.css';
 import { initMotion } from './lib/motion.js';
 import { initSound } from './lib/sound.js';
 import { initControls } from './lib/gamepad.js';

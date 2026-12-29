@@ -7,7 +7,7 @@ export const RIM_Z=10,GRAVITY=32;
 let seed=1;const dice=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
 export function createActor(fx=0,fy=-1){return {fx,fy,phase:dice(),bounce:0,hand:dice()<.8?1:-1,z:0,vz:0,act:null,pose:newPose(),goal:newPose(),bones:new Float32Array(156),hands:null,head:null,ball:null,breath:dice()*9,style:floor(dice()*1e6),look:0,held:0};}
 // Something he does once: a pass, a crossover, a swat, a celebration.
-export const perform=(a,kind,time,extra={})=>{a.act={kind,t:0,time,...extra};};
+export const perform=(a,kind,time,extra={})=>{if(kind==='cross'||kind==='spin')a.hand=-a.hand;a.act={kind,t:0,time,...extra};};
 const DUNKS=['one','two','windmill','reverse','tomahawk'];
 export const dunkStyle=(a,finish=80,n=0)=>{const list=finish>=92?DUNKS:finish>=86?DUNKS.slice(0,4):DUNKS.slice(0,2);return list[(a.style+n*7)%list.length];};
 

@@ -41,6 +41,6 @@ test('team photos only go on that team, exist, and carry a full credit',()=>{
  const used=new Set(library.list.map(card=>teamPhoto(card.player)).filter(Boolean));assert.equal(used.size,Object.keys(TEAM_PHOTOS).length,'each one belongs to a real card');
  for(const url of used)assert.ok(existsSync('public'+url),url);assert.equal(readdirSync('public/assets/card-photos').length,used.size);
  for(const credit of Object.values(TEAM_PHOTOS))assert.ok(credit.by&&credit.license&&/^https:/.test(credit.licenseUrl)&&/^https:/.test(credit.source));
- for(const card of library.people.get('lukadoncic'))assert.equal(Boolean(teamPhoto(card.player)),card.player.team==='DAL',card.v);
+ for(const card of library.people.get('lukadoncic'))assert.equal(Boolean(teamPhoto(card.player)),['DAL','LAL'].includes(card.player.team),card.v);
  for(const card of library.people.get('kevindurant'))assert.equal(Boolean(teamPhoto(card.player)),card.player.team==='OKC',card.v);
 });
