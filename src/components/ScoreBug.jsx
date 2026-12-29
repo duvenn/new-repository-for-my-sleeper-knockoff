@@ -16,9 +16,9 @@ function Side({team,score,ball,outs,out,right,bonus,fouls,run}){
  useEffect(()=>{const gain=score-old.current;old.current=score;if(gain<=0||gain>4)return;setUp({gain,at:Date.now()});const timer=window.setTimeout(()=>setUp(null),1500);return()=>window.clearTimeout(timer);},[score]);
  return <div className={'sb-side'+(right?' right':'')+(team.code||String(team.name).length<5?'':' named')+(ball?' ball':'')+(up?' scored':'')} style={{'--main':team.color,'--trim':team.trim}}>
   <span className="sb-logo" aria-hidden="true">{team.logo?<img src={team.logo} alt="" onError={event=>{event.currentTarget.style.visibility='hidden';}}/>:<CardPhoto url={team.face} name={team.who||team.name}/>}</span>
-  <span className="sb-name"><b className="long">{team.name}</b><b className={'short'+(team.code?'':' two')}>{team.code||team.name}</b>
+  <span className="sb-name"><b className={'long'+(String(team.name).length>8?' wrap':'')}>{team.name}</b><b className={'short'+(team.code?'':' two')}>{team.code||team.name}</b>
    <small>{bonus?<q>Bonus</q>:run>=8?<q className="run">{run}–0 run</q>:fouls!==null&&fouls!==undefined?<span aria-label={fouls+' fouls'}>Fouls {fouls}</span>:null}{outs!==undefined&&<i aria-label={out+' timeouts left'}>{Array.from({length:outs},(_,i)=><u key={i} className={i<out?'on':''}/>)}</i>}</small></span>
-  <strong key={score}>{score}</strong>{up&&<em key={up.at}>+{up.gain}</em>}{ball&&<span className="sb-has" role="img" aria-label="Has the ball"/>}</div>;
+  <strong key={score} className={score>99?'k3':undefined}>{score}</strong>{up&&<em key={up.at}>+{up.gain}</em>}{ball&&<span className="sb-has" role="img" aria-label="Has the ball"/>}</div>;
 }
 const PLAY={dunk:'Slam',layup:'Layup',euro:'Euro step',floater:'Floater',hook:'Hook shot',turn:'Turnaround',fade:'Fadeaway',step:'Up and under'};
 // The last thing worth putting a name on, for a few seconds after it happens.

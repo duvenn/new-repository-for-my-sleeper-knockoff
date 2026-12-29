@@ -33,6 +33,8 @@ export function createSideline({arena,game:s,seat,kitOf,first,light=false}){
    else if(k==='sub')fill();
    else if(k==='timeout'||k==='quarter')for(const c of Object.values(coach))perform(c.a,'cheer',1.6,{n:9});
   },
+  // It's over, and they won it.
+  party(side){for(const row of benches[side]){row.up=4;row.clap=0;row.want={at:Math.random()*.5,n:[2,0,9,10,6][Math.floor(Math.random()*5)]};}perform(coach[side].a,'cheer',2.4,{n:0});},
   step(dt,{ball,time}){
    fill();turn++;const far=s.full?s.side===seat:true,end=far?0:FULL,sg=far?1:-1,b=ball,depth=abs(b.y-end),ft=s.phase==='ft',look={x:b.x,y:b.y,z:b.z??4};
    // Where the three of them should be for this trip down the floor. Whoever is closest takes each job.
