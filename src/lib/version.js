@@ -6,13 +6,15 @@ export function compareVersions(a,b){
  }
  return 0;
 }
-export const isNewer=(deployed,loaded)=>/^\d+(\.\d+)*$/.test(String(deployed||''))&&compareVersions(deployed,loaded)>0;
+// The name of a version can start over (0.18.2 was followed by 0.1), so what decides is the step behind it.
+export const isNewer=(live,step)=>Number.isInteger(live?.step)&&live.step>step;
 
-// Notes can be stored before their version is live. Only show what this build contains.
-export function groupReleases(rows,loadedVersion){
+// Notes can be stored before their version is live. Only show what this build contains. Updates from before the numbering
+// started over are kept apart: `older` asks for those instead.
+export function groupReleases(rows,loadedVersion,older=false){
  const groups=new Map();
  for(const row of rows||[]){
-  if(compareVersions(row.version,loadedVersion)>0)continue;
+  if(Boolean(row.archived)!==older||(!older&&compareVersions(row.version,loadedVersion)>0))continue;
   if(!groups.has(row.version))groups.set(row.version,{version:row.version,date:row.released_on,entries:[]});
   groups.get(row.version).entries.push(row);
  }

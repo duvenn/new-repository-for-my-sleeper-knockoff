@@ -13,13 +13,16 @@ import './intro.css';
 import './menu.css';
 import './road.css';
 import './franchise.css';
+import './dev.css';
 import './court-ui.css';
 import './game.css';
 import { initMotion } from './lib/motion.js';
 import { initSound } from './lib/sound.js';
 import { initControls } from './lib/gamepad.js';
 import { PadToast } from './components/Controls.jsx';
+import { watchCrashes } from './lib/crash.js';
 
+watchCrashes();
 initMotion();
 initSound();
 initControls();

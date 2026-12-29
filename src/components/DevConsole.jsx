@@ -1,11 +1,28 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {Activity,ClipboardList,Database,FlaskConical,Inbox,ListOrdered,Megaphone,PartyPopper,Play,RefreshCw,Save,Search,Server,Trash2} from 'lucide-react';
+import {Activity,ArrowLeft,Bug,CalendarRange,ChevronRight,ClipboardList,Clapperboard,Database,Dices,FlaskConical,Gamepad2,Inbox,Layers,ListOrdered,Megaphone,Music,PackageOpen,PartyPopper,PersonStanding,RefreshCw,Save,Search,Server,SlidersHorizontal,Volume2} from 'lucide-react';
 import AdminEvents from './AdminEvents.jsx';
-import DevPlayground,{FeedbackInbox} from './DevPlayground.jsx';
+import MusicLab from './MusicLab.jsx';
+import {CardLab,FeedbackInbox,OddsLab,Party,Sandbox,SimLab,Soundboard,Switches,Theater} from './DevPlayground.jsx';
+import CrashLog,{groupCrashes} from './dev/CrashLog.jsx';
+import ModelLab from './dev/ModelLab.jsx';
+import SeasonLab from './dev/SeasonLab.jsx';
 import {ReleaseList} from './UpdateLog.jsx';
-import {APP_BUILD,APP_VERSION,fetchDeployedRelease} from '../lib/release.js';
-import {compareVersions} from '../lib/version.js';
+import {isLive} from '../lib/liveEvents.js';
+import {useLibrary} from '../lib/useLibrary.js';
+import {APP_BUILD,APP_STEP,APP_VERSION,fetchDeployedRelease} from '../lib/release.js';
 
+// Every tool, in the order it shows up. `needs` is what has to load first.
+const GROUPS=[
+ ['For everyone','Reaches everybody who’s signed in. Always two taps to send.',[
+  ['party','Party board','Screen effects, game twists and the chaos button',PartyPopper],['wheel','Drop wheel','Spin for something to give everyone',Dices],['events','Events','Odds, packs, credits and messages',Megaphone],['music','Soundtrack','Add, rename and remove songs',Music]]],
+ ['Try things out','Only on your screen. Nothing is saved unless it says so.',[
+  ['sandbox','Sandbox game','Any matchup, with dials for the whole engine',Gamepad2,'library'],['models','Player viewer','Anyone, any season, any uniform, in 3D',PersonStanding,'library'],['season','Season lab','Play whole NBA seasons in seconds',CalendarRange],['games','Game lab','Two great teams, up to 82 times',FlaskConical,'library'],['packs','Pack lab','Open a thousand and check the odds',PackageOpen,'library'],['cards','Card lab','Make a card and put it in your collection',Layers,'library'],['films','Openings','Watch every opening',Clapperboard],['sounds','Soundboard','Hear every sound',Volume2]]],
+ ['What people run into','',[
+  ['inbox','Tester notes','Bugs, ideas and nice words',Inbox],['crashes','Crash reports','What broke, where, and on what',Bug]]],
+ ['Under the hood','',[
+  ['status','Checks','Is everything working?',Activity],['saves','Saves','Who has what, and if it’s healthy',Save],['database','Database','Tables, rows and columns',Database],['functions','Functions','Server functions and their errors',Server],['updates','Update log','Everything, your private notes too',ListOrdered],['switches','Switches','See it as a tester, test league, frame counter',SlidersHorizontal]]],
+];
+const TOOLS=Object.fromEntries(GROUPS.flatMap(([,,list])=>list).map(([id,name,text,Icon,needs])=>[id,{id,name,text,Icon,needs}]));
 const WORDS={ok:'Working',warn:'Check this',fail:'Problem',unknown:'Unknown',checking:'Checking'};
 const size=bytes=>bytes==null?'–':bytes>=1048576?(bytes/1048576).toFixed(1)+' MB':Math.max(1,Math.round(bytes/1024)).toLocaleString()+' KB';
 const when=value=>value?new Date(value).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'–';
@@ -37,7 +54,7 @@ function testRealtime(supabase){
 }
 async function testRelease(notes){
  try{
-  const live=await fetchDeployedRelease(),order=compareVersions(live.version,APP_VERSION);
+  const live=await fetchDeployedRelease(),order=live.step-APP_STEP;
   const names='Live '+live.version+(live.build?' ('+live.build+')':'')+', this page '+APP_VERSION+' ('+APP_BUILD+'). ';
   if(order>0)return {status:'warn',detail:names+'This page is outdated.'};
   if(order<0)return {status:'warn',detail:names+'This page is newer than the live version.'};
@@ -47,9 +64,16 @@ async function testRelease(notes){
  }catch(error){return {status:'fail',detail:error.message};}
 }
 
-export default function DevConsole({supabase,live,userId,startTab='play',onLaunchTestLeague}){
+// How many of something are waiting, for the little numbers on the tiles. Null means it couldn't be read.
+function useWaiting(supabase){
+ const [counts,setCounts]=useState({inbox:null,crashes:null});
+ useEffect(()=>{if(!supabase)return;let gone=false;Promise.all([supabase.from('tester_feedback').select('id',{count:'exact',head:true}).eq('status','new'),supabase.from('crash_reports').select('id,created_at,name,message,place,version,device').eq('fixed',false).limit(200)]).then(([notes,broken])=>{if(!gone)setCounts({inbox:notes.error?null:notes.count||0,crashes:broken.error?null:groupCrashes(broken.data).length});}).catch(()=>{});return()=>{gone=true;};},[supabase]);
+ return counts;
+}
+export default function DevConsole({supabase,live,userId,startTab='home',onLaunchTestLeague,onTester}){
  const [data,setData]=useState(null),[error,setError]=useState(null),[loading,setLoading]=useState(true),[local,setLocal]=useState({}),[checkedAt,setCheckedAt]=useState(null);
- const [tab,setTab]=useState(startTab),[query,setQuery]=useState(''),[open,setOpen]=useState(''),[launching,setLaunching]=useState(false),[note,setNote]=useState('');
+ const [tab,setTabRaw]=useState(TOOLS[startTab]?startTab:'home'),[find,setFind]=useState(''),[query,setQuery]=useState(''),[open,setOpen]=useState(''),[launching,setLaunching]=useState(false),[note,setNote]=useState('');
+ const {library,failed}=useLibrary(),waiting=useWaiting(supabase),setTab=id=>{setTabRaw(id);window.scrollTo?.(0,0);},tool=TOOLS[tab];
  const run=useRef(0);
  const load=useCallback(async()=>{
   const id=++run.current;
@@ -79,26 +103,29 @@ export default function DevConsole({supabase,live,userId,startTab='play',onLaunc
   const lines=['Courtside diagnostics · '+(checkedAt||new Date()).toISOString(),'Page '+APP_VERSION+' ('+APP_BUILD+')','',...checks.map(check=>'['+WORDS[check.status]+'] '+check.label+': '+check.detail),'',...functions.map(fn=>fn.name+': '+(fn.http??'no answer')+', '+fn.ms+' ms'+(fn.missing?.length?', missing '+fn.missing.join(', '):'')),'',...(data?.functionErrors||[]).slice(0,10).map(item=>item.created_at+' '+item.function_name+' '+(item.status??'network')+' '+item.message)];
   try{await navigator.clipboard.writeText(lines.join('\n'));setNote('Report copied.');}catch{setNote('Copying was blocked by the browser.');}
  };
- const clearPlayers=()=>{try{Object.keys(localStorage).filter(key=>key.startsWith('courtside-mynba-player-pool')).forEach(key=>localStorage.removeItem(key));setNote('Stored player list cleared on this device. Saves were not touched.');}catch{setNote('Device storage is blocked.');}};
  const launch=async()=>{setLaunching(true);try{await onLaunchTestLeague();}finally{setLaunching(false);}};
  const Missing=()=><div className="ui-empty"><b>{loading?'Checking…':'No data'}</b><p>{loading?'Waiting for the diagnostics service.':error?.message||'The diagnostics service did not return this.'}</p></div>;
 
- return <main className="dv ui-mode">
-  <header className="ui-modebar"><h1 className="ui-wordmark">Dev<em>Menu</em></h1><button type="button" className="ui-btn" onClick={load} disabled={loading}><RefreshCw size={17} className={loading?'cs-spin':''}/>{loading?'Checking':'Run checks'}</button></header>
-  <nav className="ui-tabs" aria-label="Developer Tools">{[['play','Play',PartyPopper],['inbox','Inbox',Inbox],['events','Events',Megaphone],['status','Status',Activity],['saves','Saves',Save],['database','Database',Database],['functions','Functions',Server],['updates','Updates',ListOrdered]].map(([id,label,Icon])=><button type="button" key={id} className={tab===id?'active':''} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><i><Icon size={17}/></i>{label}</button>)}</nav>
+ const running=live.events.filter(event=>isLive(event,live.now)).length,wanted=find.trim().toLowerCase(),badge={inbox:waiting.inbox,crashes:waiting.crashes,events:running,status:problems||null},state=loading?'checking':problems?'fail':warnings?'warn':'ok';
+ const Tile=({id})=>{const {name,text,Icon}=TOOLS[id];return <button type="button" className={'dc-tile '+id} data-sfx="open" onClick={()=>setTab(id)}><i><Icon size={22}/></i><span><b>{name}</b><small>{text}</small></span>{badge[id]>0&&<em>{badge[id]}</em>}<ChevronRight size={18}/></button>;};
+ const lib=view=>library?view():<section className="ui-panel dp"><p role="status">{failed?'The card library didn’t load. Reload to try again.':'Loading the card library…'}</p></section>;
+ return <main className="dv ui-mode dc">
+  {tab==='home'?<>
+   <button type="button" className={'dc-status '+state} onClick={()=>setTab('status')}><i aria-hidden="true"/><span><b>{loading?'Checking everything…':problems?problems+(problems===1?' thing is broken':' things are broken'):warnings?warnings+(warnings===1?' thing to look at':' things to look at'):'Everything’s working'}</b><small>{'You’re on '+APP_VERSION+' ('+APP_BUILD+')'+(checkedAt&&!loading?', checked at '+checkedAt.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'')}</small></span><ChevronRight size={22}/></button>
+   <label className="dv-search dc-find"><Search size={19}/><input value={find} onChange={event=>setFind(event.target.value)} placeholder="Find a tool" aria-label="Find a tool"/></label>
+   {!wanted&&<section className="dc-group"><h2>Quick</h2><Party supabase={supabase} live={live} only="quick"/></section>}
+   {GROUPS.map(([name,text,list])=>{const shown=list.filter(([,n,t])=>!wanted||(n+' '+t+' '+name).toLowerCase().includes(wanted));return shown.length>0&&<section className="dc-group" key={name}><h2>{name}</h2>{text&&!wanted&&<p>{text}</p>}<div className="dc-tiles">{shown.map(([id])=><Tile key={id} id={id}/>)}</div></section>;})}
+   {wanted&&!GROUPS.some(([name,,list])=>list.some(([,n,t])=>(n+' '+t+' '+name).toLowerCase().includes(wanted)))&&<div className="ui-empty"><b>Nothing called that</b><p>Try “packs”, “crash” or “saves”.</p></div>}</>
+  :<header className="dc-head"><button type="button" onClick={()=>setTab('home')} aria-label="Back to the dev menu"><ArrowLeft size={20}/></button><tool.Icon size={26}/><h1>{tool.name}</h1>{['status','saves','database','functions'].includes(tab)&&<button type="button" className="ui-btn" onClick={load} disabled={loading}><RefreshCw size={17} className={loading?'cs-spin':''}/>{loading?'Checking':'Check again'}</button>}</header>}
 
   {tab==='status'&&<>
-   <section className={'dv-summary '+(loading?'checking':problems?'fail':warnings?'warn':'ok')} role="status"><b>{loading?'Running checks…':problems?problems+(problems===1?' problem found':' problems found'):warnings?'No failures, '+warnings+' to look at':'Every check passed'}</b><span>{checkedAt&&!loading?'Checked at '+checkedAt.toLocaleTimeString():'Results appear as each check answers.'}</span></section>
+   <section className={'dv-summary '+state} role="status"><b>{loading?'Running checks…':problems?problems+(problems===1?' problem found':' problems found'):warnings?'No failures, '+warnings+' to look at':'Every check passed'}</b><span>{checkedAt&&!loading?'Checked at '+checkedAt.toLocaleTimeString():'Results appear as each check answers.'}</span></section>
    <ul className="dv-checks">{checks.map(check=><li key={check.id} className={check.status}><div><b>{check.label}</b><p>{check.detail}</p></div><Pill status={check.status}/></li>)}</ul>
-   <section className="ui-panel dv-tools"><h2>Tools</h2>
-    <button type="button" onClick={launch} disabled={launching}><FlaskConical size={20}/><span><b>{launching?'Loading players…':'Open a test league'}</b><small>Eight sample teams. Nothing is saved, and it disappears when you leave.</small></span><Play size={16}/></button>
-    <button type="button" onClick={copyReport} disabled={loading}><ClipboardList size={20}/><span><b>Copy diagnostics report</b><small>Every check and recent error as text.</small></span></button>
-    <button type="button" onClick={clearPlayers}><Trash2 size={20}/><span><b>Clear stored player list</b><small>Only on this device. It downloads again next time.</small></span></button>
-   </section></>}
+   <section className="ui-panel dv-tools"><button type="button" onClick={copyReport} disabled={loading}><ClipboardList size={20}/><span><b>Copy a report</b><small>Every check and recent error as text.</small></span></button></section></>}
 
-  {tab==='play'&&<DevPlayground supabase={supabase} live={live} userId={userId}/>}
-  {tab==='inbox'&&<FeedbackInbox supabase={supabase}/>}
-  {tab==='events'&&<AdminEvents supabase={supabase} live={live}/>}
+  <div className="dp-all">{tab==='party'&&<Party supabase={supabase} live={live} only="board"/>}{tab==='wheel'&&<Party supabase={supabase} live={live} only="wheel"/>}{tab==='events'&&<AdminEvents supabase={supabase} live={live}/>}{tab==='music'&&supabase&&<MusicLab supabase={supabase}/>}
+   {tab==='sandbox'&&lib(()=><Sandbox library={library}/>)}{tab==='models'&&lib(()=><ModelLab library={library}/>)}{tab==='season'&&<SeasonLab/>}{tab==='games'&&lib(()=><SimLab library={library}/>)}{tab==='packs'&&lib(()=><OddsLab library={library}/>)}{tab==='cards'&&lib(()=><CardLab supabase={supabase} userId={userId} library={library}/>)}{tab==='films'&&<Theater/>}{tab==='sounds'&&<Soundboard/>}
+   {tab==='inbox'&&<FeedbackInbox supabase={supabase}/>}{tab==='crashes'&&<CrashLog supabase={supabase}/>}{tab==='switches'&&<Switches onTester={onTester} onTestLeague={launch} launching={launching}/>}</div>
 
   {tab==='saves'&&(data?<>
    <section className="ui-panel"><header className="ui-head"><h2>MyFranchise</h2><span>{data.mynbaSaves?.length??0}</span></header>{data.mynbaSaves?.length?<ul className="dv-rows">{data.mynbaSaves.map(save=><li key={save.id}><div><b>{save.owner||save.user_id.slice(0,8)}</b><p>{save.franchise}, season {save.season}, day {save.day}, {num(save.games_simulated)} games simulated</p><small>{size(save.bytes)} · saved {when(save.updated_at)}</small>{save.problems.map(text=><em key={text}>{text}</em>)}</div><Pill status={save.problems.length?'warn':'ok'}/></li>)}</ul>:<p>{data.mynbaSaves?'No MyFranchise saves yet.':'MyFranchise saves could not be read.'}</p>}</section>

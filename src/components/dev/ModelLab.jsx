@@ -7,7 +7,7 @@ import {groupShot,portraitShot} from '../../lib/sets.js';
 import {TEAM_COLORS} from '../../lib/teamColors.js';
 import {cleanName,seasonLabel,teamName} from '../../lib/cardLibrary.js';
 import {kitFor} from '../../lib/vaultKit.js';
-import {rarityOf} from '../../lib/myteamRules.js';
+import {RARITIES,rarityOf} from '../../lib/myteamRules.js';
 
 const best=list=>[...list].sort((a,b)=>b.ovr-a.ovr)[0];
 // Any player from any season in 3D, in any uniform and pose. Swipe to walk around him.
@@ -21,5 +21,5 @@ export default function ModelLab({library}){
    <div className="dp-pair"><select value={card.v} aria-label="Season" onChange={event=>setV(event.target.value)}>{[...seasons].reverse().map(c=><option key={c.v} value={c.v}>{seasonLabel(c.player.season)} {teamName(c.player.team)}, {c.ovr}</option>)}</select><select value={kit} aria-label="Uniform" onChange={event=>setKit(event.target.value)}><option value="OWN">His own uniform</option><option value="VAULT">Vault purple</option>{Object.keys(TEAM_COLORS).map(code=><option key={code} value={code}>{teamName(code)}</option>)}</select></div>
    <h3>Pose</h3><div className="dp-chips">{POSE_NAMES.map(name=><button type="button" key={name} className={!five&&pose===name?'on':''} aria-pressed={!five&&pose===name} onClick={()=>{setFive(false);setPose(name);}}>{name.charAt(0).toUpperCase()+name.slice(1)}</button>)}</div>
    <h3>Camera</h3><div className="ui-seg" role="group" aria-label="Camera">{[['close','Face'],['full','Whole body'],['five','His team']].map(([id,name])=>{const on=id==='five'?five:!five&&close===(id==='close');return <button type="button" key={id} className={on?'active':''} aria-pressed={on} onClick={()=>{setFive(id==='five');if(id!=='five')setClose(id==='close');}}>{name}</button>;})}</div>
-   <p>{card.player.headshotUrl?'This card has a photo.':'No photo for this card yet, so the face is drawn plain.'} Rarity: {rarityOf(card.ovr)}.</p></section></>;
+   <p>{card.player.headshotUrl?'This card has a photo.':'No photo for this card yet, so the face is drawn plain.'} Rarity: {RARITIES[card.rarity||rarityOf(card.ovr)]?.name}.</p></section></>;
 }

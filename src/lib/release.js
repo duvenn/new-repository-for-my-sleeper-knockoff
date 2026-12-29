@@ -2,6 +2,7 @@
 import release from '../release.json';
 
 export const APP_VERSION=release.version;
+export const APP_STEP=release.step;
 export const APP_DATE=release.date;
 export const APP_BUILD=typeof __APP_BUILD__==='string'?__APP_BUILD__:'local';
 
@@ -9,8 +10,8 @@ export async function fetchDeployedRelease(){
  const response=await fetch('/version.json?check='+Date.now(),{cache:'no-store'});
  if(!response.ok)throw new Error('version.json returned HTTP '+response.status);
  const data=await response.json();
- if(!data?.version)throw new Error('version.json has no version');
- return data;
+ if(!Number.isInteger(data?.step)||!data.name)throw new Error('version.json has no version');
+ return {...data,version:data.name};
 }
 
 const BEFORE_REFRESH='courtside:before-refresh';

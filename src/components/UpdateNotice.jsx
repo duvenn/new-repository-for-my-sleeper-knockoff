@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {RefreshCw,X} from 'lucide-react';
-import {APP_VERSION,fetchDeployedRelease,flushBeforeRefresh,loadLatestBuild} from '../lib/release.js';
+import {APP_STEP,fetchDeployedRelease,flushBeforeRefresh,loadLatestBuild} from '../lib/release.js';
 import {isNewer} from '../lib/version.js';
 
 const TRIED_KEY='courtside-refresh-tried',CHECK_EVERY=60000,QUIET_FOR=10*60000;
@@ -13,8 +13,8 @@ export default function UpdateNotice(){
   if(Date.now()-lastCheck.current<3000)return;
   lastCheck.current=Date.now();
   try{
-   const {version}=await fetchDeployedRelease();
-   if(!isNewer(version,APP_VERSION)){setDeployed(null);try{sessionStorage.removeItem(TRIED_KEY);}catch{}return;}
+   const live=await fetchDeployedRelease(),version='step '+live.step;
+   if(!isNewer(live,APP_STEP)){setDeployed(null);try{sessionStorage.removeItem(TRIED_KEY);}catch{}return;}
    // A refresh that still landed on the old build must not turn into a loop of prompts.
    const tried=readTried();
    if(tried?.version===version&&Date.now()-tried.at<120000)return;
