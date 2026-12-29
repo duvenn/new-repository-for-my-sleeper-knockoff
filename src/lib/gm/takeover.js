@@ -5,7 +5,7 @@ import {SKILLS,healthy,rate} from './people.js';
 import {everyLine} from '../court.js';
 const SHARP={rookie:.22,pro:.48,allstar:.7,hof:.9};
 export const FRANCHISE_RATE=1.6;
-const card=(p,share,mins)=>({id:p.id,ovr:p.overall,photo:p.headshotUrl,share,mins,use:rate(p,'use')*100,skills:Object.fromEntries(SKILLS.map((key,i)=>[key,p.skills[i]])),player:{id:p.id,name:p.name,position:p.position,team:p.team,number:p.number}});
+export const card=(p,share=.6,mins=0)=>({id:p.id,ovr:p.overall,photo:p.headshotUrl,share,mins,use:rate(p,'use')*100,skills:Object.fromEntries(SKILLS.map((key,i)=>[key,p.skills[i]])),player:{id:p.id,name:p.name,position:p.position,team:p.team,number:p.number}});
 export function takeoverSetup(state,game,index){
  const me=state.franchise,home=game.home===me||game.away!==me,box=boxAt(game,index),play=box.play,secs=play?Number(play.clock.slice(0,2))*60+Number(play.clock.slice(3)):720,q=play?.quarter||1,played=q>4?48*60+(q-5)*300+300-secs:(q-1)*720+720-secs,part=Math.min(1,played/(48*60));
  const side=key=>{const lines=(key==='home'?game.homePlayers:game.awayPlayers).filter(l=>l.minutes>0),plan=new Map(lines.map(l=>[l.id,l.minutes])),people=lines.map(l=>state.people[l.id]).filter(p=>p&&healthy(p)),ids=play?.five?.[key==='home'?1:0]||[],on=ids.map(id=>state.people[id]).filter(p=>p&&healthy(p)),five=on.length===5?[...on].sort((a,b)=>['PG','SG','SF','PF','C'].indexOf(a.position)-['PG','SG','SF','PF','C'].indexOf(b.position)):pickStarters(people),make=p=>card(p,Math.min(.88,(plan.get(p.id)||6)/48),(plan.get(p.id)||0)*part*60);return {five:five.map(make),bench:people.filter(p=>!five.includes(p)).map(make),tired:five.map(p=>Math.max(55,100-p.fatigue*.45))};};

@@ -4,7 +4,7 @@ const pool=['BOS','NYK','LAL','MIL'].flatMap((team,t)=>['PG','SG','SF','PF','C',
 const pro=(extra={})=>({...R.runDraft({...R.startCareer({...R.defaultBuild('SG'),name:'Test'},seeded()),phase:'draft',stock:80}),...extra});
 test('every text can be answered, does what it says, and never breaks the save',()=>{
  const ids=new Set();let save=pro({cash:5e6,energy:60,awards:[{name:'MVP',year:1}],brands:['northpaw'],rival:{id:'1',name:'X',you:0,him:1},log:[{grade:'A'},{grade:'A'}]});const random=seeded(3);
- for(let i=0;i<400;i++){const id=L.nextMail({...save,phase:i%3?'season':'showcase',log:i%2?[{grade:'D'}]:save.log,year:1+i%3,energy:i%90},random);if(id)ids.add(id);}assert.ok(ids.size>=17,'texts seen: '+ids.size);
+ for(let i=0;i<400;i++){const id=L.nextMail({...save,mail:null,phase:i%3?'season':'showcase',log:i%2?[{grade:'D'}]:save.log,year:1+i%3,energy:i%90},random);if(id)ids.add(id);}assert.ok(ids.size>=17,'texts seen: '+ids.size);
  for(const id of ids){const mail=L.mailById(id);assert.ok(mail.answers.length>=2,id);mail.answers.forEach((answer,i)=>{const before={...save,mail:id},out=R.replyTo(before,i),after=R.normalizeRoad(JSON.parse(JSON.stringify(out.save)));assert.equal(out.save.mail,null,id);assert.ok(out.after.length>3);assert.ok(after.trust>=0&&after.trust<=100&&after.energy>=0&&after.energy<=100&&after.cash>=0);if(answer.does.cash)assert.equal(out.save.cash,Math.max(0,before.cash+answer.does.cash));});}
  const poor={...save,cash:0,mail:'house'};assert.equal(R.replyTo(poor,0).broke,true);assert.equal(R.replyTo(poor,0).save,poor);
 });

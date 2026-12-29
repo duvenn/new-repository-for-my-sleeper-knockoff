@@ -1,0 +1,4 @@
+// How two cities feel about each other before a single game is played.
+import {confOf,divisionOf} from './league.js';
+const OLD=[['BOS','LAL',62],['BOS','PHI',56],['BOS','NYK',52],['BKN','NYK',50],['LAL','LAC',54],['CHI','DET',50],['CHI','NYK',48],['MIA','NYK',48],['MIA','BOS',54],['GSW','CLE',50],['GSW','LAL',48],['GSW','SAC',46],['DAL','SAS',54],['HOU','SAS',48],['DAL','HOU',48],['LAL','SAS',48],['LAL','PHX',44],['LAL','SAC',46],['DEN','MIN',52],['DEN','LAL',48],['OKC','DEN',46],['OKC','DAL',46],['PHI','NYK',52],['IND','NYK',54],['IND','MIL',48],['MIL','CHI',46],['ATL','MIA',42],['ORL','MIA',46],['TOR','PHI',44],['TOR','BOS',42],['UTA','DEN',42],['POR','LAL',42],['MEM','LAL',42],['MEM','GSW',44],['WAS','CLE',40],['CHA','ATL',38],['NOP','LAL',38]];
+export function baseHeat(a,b){const row=OLD.find(r=>r.includes(a)&&r.includes(b));return row?row[2]:divisionOf(a)===divisionOf(b)?34:confOf(a)===confOf(b)?14:6;}

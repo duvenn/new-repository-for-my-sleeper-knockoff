@@ -1,5 +1,6 @@
 // The parts 2K doesn't have: rivalries that grow, a phone that rings, and an owner who remembers.
-import {ALL_STAR_DAY,DEADLINE_DAY,capFor,confOf,divisionOf,money,nick,standings} from './league.js';
+import {ALL_STAR_DAY,DEADLINE_DAY,capFor,confOf,money,nick,standings} from './league.js';
+import {baseHeat} from './heat.js';
 import {payroll,rosterOf,rosters} from './market.js';
 import {teamRating} from './game.js';
 import {playerMorale} from '../morale.js';
@@ -7,8 +8,6 @@ import {playerMorale} from '../morale.js';
 const {min,max,round}=Math,clamp=(v,a,b)=>max(a,min(b,v));
 
 // ---- rivalries ------------------------------------------------------------------------------------------
-const OLD=[['BOS','LAL',62],['BOS','PHI',56],['BOS','NYK',52],['BKN','NYK',50],['LAL','LAC',54],['CHI','DET',50],['CHI','NYK',48],['MIA','NYK',48],['MIA','BOS',54],['GSW','CLE',50],['GSW','LAL',48],['GSW','SAC',46],['DAL','SAS',54],['HOU','SAS',48],['DAL','HOU',48],['LAL','SAS',48],['LAL','PHX',44],['LAL','SAC',46],['DEN','MIN',52],['DEN','LAL',48],['OKC','DEN',46],['OKC','DAL',46],['PHI','NYK',52],['IND','NYK',54],['IND','MIL',48],['MIL','CHI',46],['ATL','MIA',42],['ORL','MIA',46],['TOR','PHI',44],['TOR','BOS',42],['UTA','DEN',42],['POR','LAL',42],['MEM','LAL',42],['MEM','GSW',44],['WAS','CLE',40],['CHA','ATL',38],['NOP','LAL',38]];
-export function baseHeat(a,b){const row=OLD.find(r=>r.includes(a)&&r.includes(b));return row?row[2]:divisionOf(a)===divisionOf(b)?34:confOf(a)===confOf(b)?14:6;}
 export const heatWith=(state,code)=>Math.round(state.rivals?.[code]??baseHeat(state.franchise,code));
 export const RIVALRY_AT=50;
 export const heatLabel=heat=>heat>=80?'Blood feud':heat>=65?'Heated':heat>=RIVALRY_AT?'Rivals':heat>=30?'Familiar':'Quiet';
@@ -49,6 +48,7 @@ export function roundReached(state,code){const p=state.playoffs;if(!p)return -2;
 // One call a week. Every answer costs something and gives something, and the hints say which.
 const shiftAll=(state,ids,by)=>{const morale=state.morale||{},players={...(morale.players||{})};for(const id of ids)players[id]=clamp((players[id]??70)+by,5,99);return {...state,morale:{...morale,players}};};
 const trust=(state,by)=>({...state,trust:clamp(state.trust+by,0,100)});
+const cash=(state,by)=>({...state,fund:max(0,round((state.fund??12e6)+by))}),buzz=(state,by)=>({...state,hype:clamp((state.hype||0)+by,-.2,.2)}),tire=(state,list,by)=>list.reduce((n,x)=>touch(n,x.id,{fatigue:clamp(x.fatigue+by,0,100)}),state);
 const touch=(state,id,change)=>({...state,people:{...state.people,[id]:{...state.people[id],...change}}});
 const CALLS=[
  {id:'rest',who:'Head trainer',when:(s,r)=>r.slice(0,5).find(p=>p.fatigue>52&&!p.injury),text:(s,p)=>p.name+' is running on fumes. Can we sit him next game?',choices:[['Sit him','He rests, you play without him once',(s,p)=>touch(s,p.id,{fatigue:max(0,p.fatigue-38),injury:{type:'Rest',days:2}})],['He plays','No change, but he stays tired and at risk',(s,p)=>shiftAll(s,[p.id],2)]]},
@@ -63,6 +63,15 @@ const CALLS=[
  {id:'film',who:'Assistant coach',when:(s,r)=>r.length>8?r[2]:null,text:()=>'We gave up too many easy ones. Double film session tomorrow?',choices:[['Double session','+3 owner trust, −2 morale for the team',(s,p,r)=>trust(shiftAll(s,r.map(x=>x.id),-2),3)],['Keep it light','+3 morale for the team',(s,p,r)=>shiftAll(s,r.map(x=>x.id),3)]]},
  {id:'kids',who:'Community team',when:(s,r)=>r[0],text:(s,p)=>'A local school wants '+p.name+' to run a clinic on your day off.',choices:[['Send him','+3 owner trust, a little tired',(s,p)=>trust(touch(s,p.id,{fatigue:min(100,p.fatigue+12)}),3)],['Send the bench','+4 morale for your reserves',(s,p,r)=>shiftAll(s,r.slice(8).map(x=>x.id),4)]]},
  {id:'coach',who:'Head coach',when:(s,r)=>r[5]&&r[4]&&r[4].overall-r[5].overall<=3?r[5]:null,text:(s,p)=>p.name+' has been outplaying a starter in practice. Say something to the group?',choices:[['Praise him in front of everyone','+7 morale for him, −3 for your fifth starter',(s,p,r)=>shiftAll(shiftAll(s,[p.id],7),[r[4].id],-3)],['Keep it private','+3 morale for him',(s,p)=>shiftAll(s,[p.id],3)]]},
+ {id:'patch',who:'A sponsor',when:(s,r)=>r[0],text:()=>'We’d like our logo on your practice shirts. It’s good money. It’s also a cartoon hot dog.',choices:[['Take the money','+$3M for the team fund, −3 morale for the team',(s,p,r)=>cash(shiftAll(s,r.map(x=>x.id),-3),3e6)],['No hot dogs','+3 morale for the team',(s,p,r)=>shiftAll(s,r.map(x=>x.id),3)]]},
+ {id:'wantsout',who:'Agent',when:(s,r)=>r.find(p=>playerMorale(s,p.id)<44),text:(s,p)=>p.name+' isn’t happy. If nothing changes, he’ll want out.',choices:[['Tell him we’ll win','+13 morale for him, but lose the next two and the owner hears about it',(s,p)=>({...shiftAll(s,[p.id],13),vow:{games:2,wins:0}})],['He has a contract','+3 owner trust, −5 morale for him',(s,p)=>trust(shiftAll(s,[p.id],-5),3)]]},
+ {id:'bus',who:'Travel manager',when:(s,r)=>r.length>8?r[0]:null,text:()=>'The bus broke down a mile from the hotel. What do we do?',choices:[['Walk with them','+5 morale for the team, everyone’s a little tired',(s,p,r)=>tire(shiftAll(s,r.map(x=>x.id),5),r,6)],['Send cars','−$400K from the team fund, everyone rests',(s,p,r)=>cash(tire(s,r,-8),-4e5)]]},
+ {id:'mascot',who:'Arena manager',when:(s,r)=>r[0],text:()=>'The mascot wants a trampoline and a fire hoop. Legal says one or the other.',choices:[['Trampoline','−$500K, and more fans at your next games',s=>buzz(cash(s,-5e5),.07)],['Fire hoop','A lot more fans at your next games, −3 owner trust',s=>buzz(trust(s,-3),.13)],['Neither','+1 owner trust',s=>trust(s,1)]]},
+ {id:'letter',who:'Mail room',when:(s,r)=>r[9]||r[7]||null,text:(s,p)=>'A nine-year-old wrote you a letter. It says: “Please play '+p.name+' more. He waved at me.”',choices:[['Read it to the team','+3 morale for the team, +6 for him',(s,p,r)=>shiftAll(shiftAll(s,r.map(x=>x.id),3),[p.id],3)],['Invite the kid to a game','More fans at your next games',s=>buzz(s,.05)]]},
+ {id:'chef',who:'Team chef',when:(s,r)=>r.length>8?r[0]:null,text:()=>'Give me a real budget and I’ll have these guys feeling twenty again.',choices:[['Here’s a million','−$1M, everyone’s a lot fresher',(s,p,r)=>cash(tire(s,r,-20),-1e6)],['We have pizza','+3 morale for the team, a little more tired',(s,p,r)=>tire(shiftAll(s,r.map(x=>x.id),3),r,4)]]},
+ {id:'podcast',who:'Agent',when:(s,r)=>r.slice(0,4).find(p=>p.overall>=80),text:(s,p)=>p.name+' wants to start a podcast. During the season.',choices:[['Go for it','+7 morale for him, more fans, a little tired',(s,p)=>buzz(touch(shiftAll(s,[p.id],7),p.id,{fatigue:min(100,p.fatigue+10)}),.05)],['After the season','+2 owner trust, −4 morale for him',(s,p)=>trust(shiftAll(s,[p.id],-4),2)]]},
+ {id:'radio',who:'Radio host',when:(s,r)=>s.nextRival?{code:s.nextRival}:null,text:(s,x)=>'You’ve got the '+nick(x.code)+' coming up. Give us a prediction.',choices:[['We win by twenty','More fans, and they don’t forget it',(s,x)=>buzz(heatUp(s,x.code,9),.08)],['It’ll be a good game','+2 owner trust',s=>trust(s,2)]]},
+ {id:'retire',who:'Old friend',when:(s,r)=>r.find(p=>p.age>=35),text:(s,p)=>p.name+' told me he’s tired. A day with his kids would do him a world of good.',choices:[['Give him the weekend','+9 morale for him, he misses one game and comes back fresh',(s,p)=>touch(shiftAll(s,[p.id],9),p.id,{fatigue:0,injury:{type:'Rest',days:2}})],['We need him','−4 morale for him',(s,p)=>shiftAll(s,[p.id],-4)]]},
 ];
 export function ring(state,random){
  if(state.phase!=='regular'||state.rules?.calls===false||(state.calls||[]).some(call=>ringing(state,call)))return state;
@@ -79,4 +88,4 @@ export function answerCall(state,id,index){
 // A call nobody picks up goes away after two weeks.
 const ringing=(state,call)=>!call.answer&&call.season===state.season&&state.day-call.day<=14;
 export const openCall=state=>state.rules?.calls===false?null:(state.calls||[]).find(call=>ringing(state,call))||null;
-export {ALL_STAR_DAY,DEADLINE_DAY};
+export {ALL_STAR_DAY,DEADLINE_DAY,baseHeat};

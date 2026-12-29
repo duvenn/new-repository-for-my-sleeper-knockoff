@@ -1,8 +1,9 @@
-import React,{useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {ArrowRight,FastForward,Gamepad2,Tv,ListOrdered,Pause,Play,BarChart3,Trophy,X} from 'lucide-react';
 import Overlay from './Overlay.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
 import {teamInfo,teamLogo} from '../lib/mynba.js';
+import {holdMusic} from '../lib/introSong.js';
 
 const periodLabel=n=>n>4?'OT'+(n>5?n-4:''):'Q'+n;
 const nickname=abbr=>{const name=teamInfo(abbr)[1];return name.endsWith('Trail Blazers')?'Trail Blazers':name.split(' ').pop();};
@@ -47,6 +48,7 @@ function BoxScore({abbr,players,photoFor}){
 
 export default function LiveGame({game,index,playing,speed,records={},photoFor=()=>null,onTogglePlay,onSpeed,onSkip,onClose,onTakeOver,onCourt,when}){
  const plays=game.playByPlay||[],total=plays.length,final=index>=total;
+ useEffect(()=>holdMusic(),[]);
  const [view,setView]=useState('box'),[boxTeam,setBoxTeam]=useState('home');
  const shown=useMemo(()=>plays.slice(0,index),[plays,index]);
  const last=shown[shown.length-1]||null;

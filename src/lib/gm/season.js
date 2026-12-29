@@ -5,6 +5,8 @@ import {autoRotation,gameScore,playGame,teamRating,tuneTeam,winChance} from './g
 import {ROSTER_MAX,ROSTER_MIN,askingPrice,capYear,cpuTrade,direction,freeAgents,offerChance,payroll,pickId,pickOwner,playerValue,release,rosterLimit,rosterOf,rosters,settlePicks,sign,signLimit} from './market.js';
 import {has,traitsFor} from './traits.js';
 import {coolDown,goalStatus,heatUp,heatWith,RIVALRY_AT,ring,setGoals} from './story.js';
+import {CUP_PRIZE,cupGames,cupOn,cupResult,newCup,runCup} from './cup.js';
+import {START_FUND,bringOffer,closeWeek,deskEdge,firstStaff,fundOf,gate,hurtRate,makeGoal,restRate,scoutTrips,servedHere,staffLevel,trainRate} from './desk.js';
 import {moraleAfterGame,moraleEdge,moraleForNewSeason,teamMorale} from '../morale.js';
 
 const {min,max,round}=Math,clamp=(v,a,b)=>max(a,min(b,v));
@@ -15,8 +17,8 @@ const calm=state=>seeded(state.seed+':'+state.season+':'+state.day+':'+(state.st
 
 // ---- a new franchise ----------------------------------------------------------------------------------------
 export function createLeague(pool,franchise='CHA',{season=2026,seed=Math.random().toString(36).slice(2,9),difficulty='pro'}={}){
- const people=fromPool(pool,season);let state={version:VERSION,seed,season,first:season,day:1,phase:'regular',stage:null,franchise,people,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},career:{},history:[],news:[],transactions:[],pickOwners:{},pickTerms:{},dead:{},midUsed:{},rivals:{},calls:[],goals:[],trust:60,morale:{},rotation:{auto:true},plan:{pace:'normal',attack:'balanced',defense:'balanced'},rules:{difficulty,injuries:true,cpuTrades:true,calls:true},playoffs:null,draft:null,createdPlayers:[],gamesSimulated:0,introSeen:false,count:0,build:17};
- state=trimAll(state,true);for(const list of Object.values(rosters(state)))tuneTeam(list);state.draft=draftClass(state);state=setGoals(state);
+ const people=fromPool(pool,season);let state={version:VERSION,seed,season,first:season,day:1,phase:'regular',stage:null,franchise,people,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},career:{},history:[],news:[],transactions:[],pickOwners:{},pickTerms:{},dead:{},midUsed:{},rivals:{},calls:[],goals:[],trust:60,morale:{},rotation:{auto:true},plan:{pace:'normal',attack:'balanced',defense:'balanced'},rules:{difficulty,injuries:true,cpuTrades:true,calls:true},playoffs:null,draft:null,createdPlayers:[],gamesSimulated:0,introSeen:false,count:0,build:17,fund:START_FUND,staff:firstStaff(seed),arena:{},cup:newCup(season),practice:null,week:null,offer:null,hype:0,rafters:[],legends:[]};
+ state=trimAll(state,true);for(const list of Object.values(rosters(state)))tuneTeam(list);state.draft=draftClass(state);state=setGoals(state);state.week=makeGoal(state);
  note(state,'league','Welcome to the front office. The '+nick(franchise)+' are yours.',true);return state;
 }
 // Real training camps carry extra bodies. Only 15 make a franchise roster, and the rest start as free agents.
@@ -30,8 +32,8 @@ export function draftClass(state){
   let p;do p=invent('d'+season+'-'+i,season,random,{age,overall,potential});while(names.has(p.name));names.add(p.name);list.push({...p,prospect:true});
  }
  // Where scouts have them now. The order is roughly right, and sometimes very wrong.
- const guess=list.map(p=>({id:p.id,v:p.overall*.45+p.potential*.55+(random()-.5)*6.5})).sort((a,b)=>b.v-a.v);
- return {season,class:guess.map((g,i)=>({...list.find(p=>p.id===g.id),mock:i+1})),scout:{},points:2,order:null,at:0,picks:[]};
+ const guess=list.map(p=>({id:p.id,v:p.overall*.45+p.potential*.55+(random()-.5)*6.5})).sort((a,b)=>b.v-a.v),known=[0,0,0,6,12][staffLevel(state,'scout')-1];
+ return {season,class:guess.map((g,i)=>({...list.find(p=>p.id===g.id),mock:i+1})),scout:Object.fromEntries(guess.slice(0,known).map(g=>[g.id,1])),points:2,order:null,at:0,picks:[]};
 }
 // What you can see of a prospect. More scouting narrows the ranges until you know exactly what he is.
 export function scoutView(state,p){const level=state.draft?.scout?.[p.id]||0,random=seeded(state.seed+p.id),spread=[7,4,2,0][level],shift=(random()-.5)*spread,at=(v,k)=>[round(clamp(v+shift*k-spread*.6,50,99)),round(clamp(v+shift*k+spread*.6,50,99))];return {level,overall:at(p.overall,.6),potential:at(p.potential,1)};}
@@ -43,21 +45,21 @@ function hurt(player,state,random){let roll=random()*INJURIES.reduce((s,r)=>s+r[
 const emptyRow=(p,team)=>({id:p.id,team,gp:0,gs:0,min:0,pts:0,reb:0,ast:0,stl:0,blk:0,tov:0,fgm:0,fga:0,threes:0,threeAtt:0,ftm:0,fta:0});
 function addStats(book,game){for(const [team,list] of [[game.home,game.homePlayers],[game.away,game.awayPlayers]])list.forEach((l,i)=>{const row=book[l.id]={...(book[l.id]||emptyRow(l,team))};row.team=team;row.gp++;if(i<5)row.gs++;row.min+=l.minutes;for(const key of ['pts','reb','ast','stl','blk','tov','fgm','fga','threes','threeAtt','ftm','fta'])row[key]+=l[key]||0;});}
 export const myBoost=(state,foe,list)=>{const heat=heatWith(state,foe),mood=teamMorale(state,list);return moraleEdge(state,list)*.62+(BOOST[state.rules.difficulty]||0)+(heat>=RIVALRY_AT?(mood>=60?.004:-.003):0);};
-function sideFor(state,code,list,foe){const mine=code===state.franchise;return {code,roster:list,rotation:mine?state.rotation:null,plan:mine?state.plan:cpuPlan(list),boost:mine?myBoost(state,foe,list):0};}
+function sideFor(state,code,list,foe,home){const mine=code===state.franchise,desk=mine?deskEdge(state,home,list):null;return {code,roster:list,rotation:mine?state.rotation:null,plan:mine?state.plan:cpuPlan(list),boost:mine?myBoost(state,foe,list)+desk.lift:0,att:desk?.att||0,guard:desk?.guard||0};}
 function cpuPlan(list){const five=list.slice(0,8),avg=i=>five.reduce((s,p)=>s+p.skills[i],0)/Math.max(1,five.length);return {attack:avg(2)>84?'threes':avg(0)>87?'paint':'balanced',defense:avg(6)>79?'paint':'balanced',pace:avg(9)>76?'fast':'normal'};}
-export function simulate(state,home,away,{random=Math.random,watch=false,id,playoffs=false,map}={}){map??=rosters(state);return playGame({home:sideFor(state,home,map[home],away),away:sideFor(state,away,map[away],home),random,watch,id,playoffs});}
+export function simulate(state,home,away,{random=Math.random,watch=false,id,playoffs=false,map}={}){map??=rosters(state);return playGame({home:sideFor(state,home,map[home],away,true),away:sideFor(state,away,map[away],home,false),random,watch,id,playoffs});}
 const light=game=>({id:game.id,home:game.home,away:game.away,homeScore:game.homeScore,awayScore:game.awayScore,ot:game.quarterScores.home.length-4});
 
-function settleGame(state,game,map){
- const homeWon=game.homeScore>game.awayScore,winner=homeWon?game.home:game.away,loser=homeWon?game.away:game.home,me=state.franchise,mine=[game.home,game.away].includes(me),regular=state.phase==='regular';
+function settleGame(state,game,map,slot){
+ const homeWon=game.homeScore>game.awayScore,winner=homeWon?game.home:game.away,loser=homeWon?game.away:game.home,me=state.franchise,mine=[game.home,game.away].includes(me),regular=state.phase==='regular'&&!slot;
  state.gamesSimulated++;state.slate.push(light(game));
  if(regular){
   state.wins[winner]=(state.wins[winner]||0)+1;state.losses[loser]=(state.losses[loser]||0)+1;if(confOf(winner)===confOf(loser))state.confWins[winner]=(state.confWins[winner]||0)+1;
   for(const [code,own,other] of [[game.home,game.homeScore,game.awayScore],[game.away,game.awayScore,game.homeScore]]){state.pointsFor[code]=(state.pointsFor[code]||0)+own;state.pointsAgainst[code]=(state.pointsAgainst[code]||0)+other;state.form[code]=[code===winner,...(state.form[code]||[])].slice(0,10);}
-  addStats(state.stats,game);
+  addStats(state.stats,game);if(cupOn(state))cupResult(state.cup,game);
  }else if(state.phase==='playoffs')addStats(state.poStats,game);
- const random=calm(state);state.count++;
- for(const list of [game.homePlayers,game.awayPlayers])for(const l of list){const p=state.people[l.id];if(!p)continue;p.fatigue=min(100,p.fatigue+l.minutes*(state.phase==='playoffs'?.5:.6)*(has(p,'ironman')?.7:1));if(state.rules.injuries&&random()<(has(p,'ironman')?.0019:.0034)*(l.minutes/30)*(1+p.fatigue/85)*(p.age>=33?1.3:1)){hurt(p,state,random);if(p.team===me)note(state,'injury',p.name+' is out '+(p.injury.days>=14?'about '+round(p.injury.days/7)+' weeks':p.injury.days+' days')+' with a '+p.injury.type.toLowerCase()+'.',true);else if(p.overall>=88&&p.injury.days>=14)note(state,'injury',p.name+' ('+p.team+') will miss about '+round(p.injury.days/7)+' weeks.');}}
+ const random=calm(state),care=hurtRate(state);state.count++;
+ for(const list of [game.homePlayers,game.awayPlayers])for(const l of list){const p=state.people[l.id];if(!p)continue;p.fatigue=min(100,p.fatigue+l.minutes*(state.phase==='playoffs'?.5:.6)*(has(p,'ironman')?.7:1));if(state.rules.injuries&&random()<(p.team===me?care:1)*(has(p,'ironman')?.0019:.0034)*(l.minutes/30)*(1+p.fatigue/85)*(p.age>=33?1.3:1)){hurt(p,state,random);if(p.team===me)note(state,'injury',p.name+' is out '+(p.injury.days>=14?'about '+round(p.injury.days/7)+' weeks':p.injury.days+' days')+' with a '+p.injury.type.toLowerCase()+'.',true);else if(p.overall>=88&&p.injury.days>=14)note(state,'injury',p.name+' ('+p.team+') will miss about '+round(p.injury.days/7)+' weeks.');}}
  const top=[...game.homePlayers,...game.awayPlayers].sort((a,b)=>gameScore(b)-gameScore(a))[0];
  if(mine){
   const foe=winner===me?loser:winner,won=winner===me,rating=code=>teamRating(map[code],code===me?state.rotation:null).overall,expected=winChance(rating(me),rating(foe),game.home===me),margin=Math.abs(game.homeScore-game.awayScore),heat=heatWith(state,foe),rival=heat>=RIVALRY_AT;
@@ -66,8 +68,10 @@ function settleGame(state,game,map){
   if(rival)for(const p of map[me])state.morale.players[p.id]=clamp((state.morale.players[p.id]??70)+(won?1.4:-1.2),5,99);
   if(margin<=5||state.phase!=='regular')Object.assign(state,{rivals:heatUp(state,foe,state.phase==='playoffs'?3.5:1.6).rivals});
   if(state.vow){const vow={games:state.vow.games-1,wins:state.vow.wins+(won?1:0)};if(vow.games<=0){if(vow.wins===0){state.trust=clamp(state.trust-14,0,100);note(state,'owner','The owner remembers what you promised him.',true);}state.vow=null;}else state.vow=vow;}
-  const {playByPlay,...kept}=game;state.games=[{...kept,season:state.season,day:state.day,phase:state.phase,rival},...state.games].slice(0,110).map((g,i)=>i>=24&&g.homePlayers?thin(g):g);
-  note(state,'game',(won?'Win':'Loss')+(rival?' in a rivalry game':'')+': '+nick(winner)+' '+max(game.homeScore,game.awayScore)+', '+nick(loser)+' '+min(game.homeScore,game.awayScore)+(game.quarterScores.home.length>4?' in overtime':'')+'.',true);
+  if(game.home===me)state.fund=fundOf(state)+gate(state,map[me])*(state.phase==='regular'?1:2);
+  if(slot&&won){state.fund=fundOf(state)+CUP_PRIZE[slot[0]];if(slot[0]==='F'){state.trust=clamp(state.trust+8,0,100);for(const p of map[me])state.morale.players[p.id]=clamp((state.morale.players[p.id]??70)+7,5,99);}}
+  const {playByPlay,...kept}=game;state.games=[{...kept,...(slot?{slot}:{}),season:state.season,day:state.day,phase:state.phase,rival},...state.games].slice(0,110).map((g,i)=>i>=24&&g.homePlayers?thin(g):g);
+  note(state,'game',(won?'Win':'Loss')+(slot?' in the Courtside Cup':rival?' in a rivalry game':'')+': '+nick(winner)+' '+max(game.homeScore,game.awayScore)+', '+nick(loser)+' '+min(game.homeScore,game.awayScore)+(game.quarterScores.home.length>4?' in overtime':'')+'.',true);
  }else if(regular){const gap=teamRating(map[loser]).overall-teamRating(map[winner]).overall;if(gap>=13&&random()<.6)note(state,'upset','Upset: the '+nick(winner)+' beat the '+nick(loser)+' '+max(game.homeScore,game.awayScore)+'–'+min(game.homeScore,game.awayScore)+'.');}
  if(top.pts>=50||(mine&&top.pts>=42))note(state,'player',top.name+' goes for '+top.pts+' against the '+nick([...game.homePlayers].includes(top)?game.away:game.home)+'.',mine);
  return {winner,loser};
@@ -75,19 +79,21 @@ function settleGame(state,game,map){
 // Older games keep the score and your best line, which is all any screen shows of them.
 const thin=({homePlayers,awayPlayers,quarterScores,...g})=>{const best=list=>{const p=[...list].sort((a,b)=>b.pts-a.pts)[0];return {id:p.id,name:p.name,pts:p.pts};};return {...g,ot:quarterScores.home.length-4,tops:{home:best(homePlayers),away:best(awayPlayers)}};};
 // Copies everything a day can touch, so the state React holds is never changed underneath it.
-function open(state){const people={};for(const id in state.people){const p=state.people[id];people[id]={...p,injury:p.injury?{...p.injury}:null};}return {...state,people,wins:{...state.wins},losses:{...state.losses},confWins:{...state.confWins},pointsFor:{...state.pointsFor},pointsAgainst:{...state.pointsAgainst},form:{...state.form},stats:{...state.stats},poStats:{...state.poStats},news:[...state.news],games:[...state.games],morale:{...state.morale,players:{...(state.morale?.players||{})}},rivals:{...state.rivals},playoffs:state.playoffs?structuredClone(state.playoffs):null,draft:state.draft?{...state.draft}:null};}
-function rest(state){for(const id in state.people){const p=state.people[id];p.fatigue=max(0,p.fatigue-11);if(p.injury){p.injury.days--;if(p.injury.days<=0){if(p.team===state.franchise&&p.injury.type!=='Rest')note(state,'injury',p.name+' is back.',true);p.injury=null;}}}}
+function open(state){const people={};for(const id in state.people){const p=state.people[id];people[id]={...p,injury:p.injury?{...p.injury}:null};}return {...state,people,wins:{...state.wins},losses:{...state.losses},confWins:{...state.confWins},pointsFor:{...state.pointsFor},pointsAgainst:{...state.pointsAgainst},form:{...state.form},stats:{...state.stats},poStats:{...state.poStats},news:[...state.news],games:[...state.games],morale:{...state.morale,players:{...(state.morale?.players||{})}},rivals:{...state.rivals},playoffs:state.playoffs?structuredClone(state.playoffs):null,cup:state.cup?structuredClone(state.cup):null,draft:state.draft?{...state.draft}:null};}
+function rest(state){const extra=restRate(state);for(const id in state.people){const p=state.people[id];p.fatigue=max(0,p.fatigue-11-(p.team===state.franchise?extra:0));if(p.injury){p.injury.days--;if(p.injury.days<=0){if(p.team===state.franchise&&p.injury.type!=='Rest')note(state,'injury',p.name+' is back.',true);p.injury=null;}}}}
 
 function dayOfGames(state,list,result,playoffs){
- const map=rosters(state),out=[];for(const g of list){const game=result&&result.home===g.home&&result.away===g.away?{...result,id:g.id}:simulate(state,g.home,g.away,{random:calm({...state,count:g.id}),id:g.id,playoffs,map});out.push([g,game,settleGame(state,game,map)]);}return out;
+ const map=rosters(state),out=[];for(const g of list){const game=result&&result.home===g.home&&result.away===g.away?{...result,id:g.id}:simulate(state,g.home,g.away,{random:calm({...state,count:g.id}),id:g.id,playoffs,map});out.push([g,game,settleGame(state,game,map,g.slot)]);}return out;
 }
 function step(state,result){
  state.slate=[];
  if(state.phase==='regular'){
-  const list=scheduleFor(state.seed,state.season).byDay.get(state.day)||[];dayOfGames(state,list,result,false);rest(state);
+  const list=scheduleFor(state.seed,state.season).byDay.get(state.day)||[];dayOfGames(state,list,result,false);
+  for(const g of cupGames(state,state.day)){const [[,,done]]=dayOfGames(state,[g],result,false);g.winner=done.winner;const score=state.slate[state.slate.length-1];g.homeScore=score.homeScore;g.awayScore=score.awayScore;}
+  runCup(state,(text,mine)=>note(state,'cup',text,mine));rest(state);
   const random=calm(state);
   if(state.rules.cpuTrades&&state.day>12&&state.day<=DEADLINE_DAY&&random()<(state.day>DEADLINE_DAY-9?.75:.1)){const next=cpuTrade(state,random);if(next!==state){Object.assign(state,{people:next.people,pickOwners:next.pickOwners,pickTerms:next.pickTerms,transactions:next.transactions,news:next.news});}}
-  if(state.day%7===0){fillRosters(state);state.draft.points=min(9,state.draft.points+2);Object.assign(state,ring({...state,nextRival:nextFoe(state)},random));}
+  if(state.day%7===0){fillRosters(state);state.draft.points=min(12,state.draft.points+scoutTrips(state));closeWeek(state,(type,text)=>note(state,type,text,true));Object.assign(state,ring({...state,nextRival:nextFoe(state)},random));Object.assign(state,bringOffer(state,random));}
   if(state.day===ALL_STAR_DAY)allStars(state);
   if(state.day===DEADLINE_DAY)note(state,'league','The trade deadline has passed.');
   state.day++;
@@ -105,7 +111,7 @@ function fillRosters(state,all=true){for(const code of CODES){let list=rosterOf(
 // What you would play next, wherever the season is.
 export function nextGame(state){
  const me=state.franchise;
- if(state.phase==='regular'){const g=scheduleFor(state.seed,state.season).byTeam.get(me).find(x=>x.day>=state.day);return g?{...g,foe:g.home===me?g.away:g.home}:null;}
+ if(state.phase==='regular'){const a=scheduleFor(state.seed,state.season).byTeam.get(me).find(x=>x.day>=state.day),c=cupGames(state).find(x=>x.day>=state.day&&(x.home===me||x.away===me)),g=c&&(!a||c.day<=a.day)?c:a;return g?{...g,foe:g.home===me?g.away:g.home}:null;}
  if(state.phase==='playin'){const g=playInGames(state).find(x=>x.home===me||x.away===me);return g?{...g,foe:g.home===me?g.away:g.home}:null;}
  if(state.phase==='playoffs'){const r=state.playoffs.rounds[state.playoffs.roundIndex],s=r?.series.find(x=>x.status!=='complete'&&(x.homeTeam===me||x.awayTeam===me));if(!s)return null;const n=s.games.length+1,atHome=[1,2,5,7].includes(n),home=atHome?s.homeTeam:s.awayTeam,away=atHome?s.awayTeam:s.homeTeam;let day=state.day;while(!plays(state,s,day))day++;return {id:s.id+'-'+n,day,home,away,foe:home===me?away:home,series:s,number:n};}
  return null;
@@ -182,9 +188,10 @@ export const STAGES=[['review','Season review'],['draft','Draft'],['contracts','
 function beginOffseason(state){
  state.stage='review';const table=standings(state),goals=state.goals.map(goal=>({...goal,...goalStatus(state,goal)}));
  let change=0;for(const goal of goals)change+=goal.met?goal.worth:-goal.worth*.7;if(state.playoffs.champion===state.franchise)change+=12;
+ state.fund=fundOf(state)+goals.filter(goal=>goal.met).length*4e6+(state.playoffs.champion===state.franchise?25e6:0);
  state.review={goals,before:round(state.trust),change:round(change)};state.trust=clamp(55+(state.trust-55)*.8+change,5,100);
  const me=table.find(r=>r.team===state.franchise);
- state.history=[{season:state.season,champion:state.playoffs.champion,finalsMvp:state.people[state.playoffs.mvp]?.name||null,mvp:state.people[state.awards?.mvp]?.name||null,wins:me.wins,losses:me.losses,franchise:state.franchise,reached:state.playoffs.champion===state.franchise?4:state.playoffs.rounds.reduce((best,r,i)=>r.series.some(s=>[s.homeTeam,s.awayTeam].includes(state.franchise))?i:best,-1)},...(state.history||[])].slice(0,40);
+ state.history=[{season:state.season,champion:state.playoffs.champion,finalsMvp:state.people[state.playoffs.mvp]?.name||null,mvp:state.people[state.awards?.mvp]?.name||null,wins:me.wins,losses:me.losses,franchise:state.franchise,cup:state.cup?.champion||null,reached:state.playoffs.champion===state.franchise?4:state.playoffs.rounds.reduce((best,r,i)=>r.series.some(s=>[s.homeTeam,s.awayTeam].includes(state.franchise))?i:best,-1)},...(state.history||[])].slice(0,40);
  const career={...(state.career||{})};for(const row of Object.values(state.stats)){if(!state.people[row.id])continue;career[row.id]=[{season:state.season,team:row.team,gp:row.gp,min:+per(row,'min').toFixed(1),pts:+per(row,'pts').toFixed(1),reb:+per(row,'reb').toFixed(1),ast:+per(row,'ast').toFixed(1)},...(career[row.id]||[])].slice(0,12);}state.career=career;
  // The lottery: the 14 teams that missed the playoffs draw for the top four picks.
  const random=calm(state),inside=new Set(state.playoffs.rounds[0].series.flatMap(s=>[s.homeTeam,s.awayTeam])),bottom=[...table].reverse(),missed=bottom.filter(r=>!inside.has(r.team)).map(r=>r.team),made=bottom.filter(r=>inside.has(r.team)).map(r=>r.team),odds=[140,140,140,125,105,90,75,60,45,30,20,15,10,5],left=missed.map((team,i)=>({team,w:odds[i]||5})),top=[];
@@ -230,7 +237,7 @@ export function marketDay(state,random=calm(state)){
 }
 function camp(state){
  const next=open(state),random=calm(state),changes=[],gone=[];next.season++;
- for(const id of Object.keys(next.people)){const p=next.people[id];if(!p.drafted||p.drafted.season!==next.season||p.years>0||p.team===null){const s=state.stats[id],m=s?.gp?s.min/s.gp:0;if(retires(p,random)){gone.push(p);delete next.people[id];continue;}const by=summer(p,m,random);if(p.team===state.franchise)changes.push({id,name:p.name,by,overall:p.overall});if(p.no)delete p.no;delete p.lastTeam;delete p.was;if(!p.team)p.bird=0;}else{p.fatigue=0;}}
+ for(const id of Object.keys(next.people)){const p=next.people[id];if(!p.drafted||p.drafted.season!==next.season||p.years>0||p.team===null){const s=state.stats[id],m=s?.gp?s.min/s.gp:0;if(retires(p,random)){gone.push(p);const years=servedHere(state,id);if(years>=4)next.legends=[...(next.legends||[]),{id,name:p.name,number:p.number,seasons:years}].slice(-40);delete next.people[id];continue;}const by=summer(p,m,random);if(p.team===state.franchise)changes.push({id,name:p.name,by,overall:p.overall});if(p.no)delete p.no;delete p.lastTeam;delete p.was;if(!p.team)p.bird=0;}else{p.fatigue=0;}}
  for(const p of Object.values(next.people))if(p.team===state.franchise&&p.drafted?.season===next.season&&!changes.some(c=>c.id===p.id))changes.push({id:p.id,name:p.name,by:0,overall:p.overall,rookie:true});
  for(const p of gone.filter(x=>x.overall>=78||x.team===state.franchise))note(next,'retire',p.name+' retires at '+p.age+'.',p.team===state.franchise);
  // The bottom of the free agent pool goes overseas, so the save stays small.
@@ -250,11 +257,11 @@ export function nextStage(state){
 export const rosterProblem=state=>{const n=rosterOf(state,state.franchise).length;return n>ROSTER_MAX?'You have '+n+' players. Release or trade '+(n-ROSTER_MAX)+' to get to '+ROSTER_MAX+'.':null;};
 function newSeason(state){
  if(rosterProblem(state))return state;
- let next=coolDown({...state,day:1,phase:'regular',stage:null,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},playoffs:null,awards:null,allStars:null,review:null,camp:null,marketNews:null,marketDay:null,vow:null,midUsed:{},dead:{},news:[...state.news]});
+ let next=coolDown({...state,day:1,phase:'regular',stage:null,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},playoffs:null,awards:null,allStars:null,review:null,camp:null,marketNews:null,marketDay:null,vow:null,midUsed:{},dead:{},cup:newCup(state.season),practice:null,offer:null,hype:0,news:[...state.news]});
  next=moraleForNewSeason(next);const owners={};for(const [id,owner] of Object.entries(next.pickOwners||{}))if(Number(id.split('-')[0])>next.season)owners[id]=owner;next.pickOwners=owners;next.pickTerms=Object.fromEntries(Object.entries(next.pickTerms||{}).filter(([id])=>owners[id]));
  // One more year with the same team, one step closer to full Bird rights.
  next.people=Object.fromEntries(Object.entries(next.people).map(([id,p])=>[id,p.team?{...p,bird:(p.bird||0)+1}:p]));
- next.draft=draftClass(next);next=setGoals(next);next.news=[...next.news];fillRosters(next);note(next,'season','The '+seasonLabel(next.season)+' season is here.',true);return next;
+ next.draft=draftClass(next);next=setGoals(next);next.week=makeGoal(next);next.news=[...next.news];fillRosters(next);note(next,'season','The '+seasonLabel(next.season)+' season is here.',true);return next;
 }
 
 // ---- training ------------------------------------------------------------------------------------------------------------------------------
@@ -266,7 +273,7 @@ export const FOCUS={Shooting:[1,2],Playmaking:[3,4],Defense:[8,5,6],Rebounding:[
 export const trainGain=(p,state)=>p.overall>=p.potential?0:round(clamp((p.potential-p.overall)*.045+(p.age<=22?.16:p.age<=25?.11:p.age<=28?.06:.02),.05,.62)*(has(p,'gymrat')?1.35:has(p,'easygoing')?.85:1)*(p.age<24&&state&&Object.values(state.people).some(q=>q.team===p.team&&q.id!==p.id&&has(q,'mentor'))?1.15:1)*100);
 export function train(state,id,focus){
  const p=state.people[id];if(!p||p.team!==state.franchise||trainedThisWeek(state,id)||!FOCUS[focus]||p.injury&&!healthy(p))return state;
- const gain=trainGain(p,state),row=state.training?.[id]||{},total=(row.progress||0)+gain,next={...p,skills:[...p.skills],fatigue:min(100,p.fatigue+7)},spots=FOCUS[focus],spot=spots[(row.count||0)%spots.length];
+ const gain=round(trainGain(p,state)*trainRate(state)),row=state.training?.[id]||{},total=(row.progress||0)+gain,next={...p,skills:[...p.skills],fatigue:min(100,p.fatigue+7)},spots=FOCUS[focus],spot=spots[(row.count||0)%spots.length];
  next.skills[spot]=min(99,next.skills[spot]+1);let progress=total,up=0;if(total>=100){progress=total-100;up=next.overall<next.potential?1:0;if(up)bump(next,1);}
  const out={...state,people:{...state.people,[id]:next},training:{...(state.training||{}),[id]:{week:weekKey(state),progress,count:(row.count||0)+1,focus}},news:[...state.news]};if(up)note(out,'development',p.name+' is up to '+next.overall+' overall.',true);return out;
 }

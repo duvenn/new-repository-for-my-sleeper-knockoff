@@ -12,6 +12,7 @@ import './vault.css';
 import './intro.css';
 import './menu.css';
 import './road.css';
+import './franchise.css';
 import './court-ui.css';
 import './game.css';
 import { initMotion } from './lib/motion.js';
