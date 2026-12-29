@@ -37,7 +37,7 @@ export function skillsOf(card){
 // How the computer thinks. 0 is a beginner, 1 is as sharp as it gets. It never gets better cards.
 export const brainOf=sharp=>({sharp,react:lerp(.5,.13,sharp),think:lerp(.62,.26,sharp),noise:lerp(.42,.07,sharp),help:lerp(.2,1,sharp),steal:lerp(.03,.12,sharp),jump:lerp(.3,.92,sharp),timing:lerp(.16,.62,sharp),bite:lerp(.75,.22,sharp)});
 
-const SPOTS=[[25,30.5],[7.5,23.5],[42.5,23.5],[2.8,7],[47.2,7],[15.5,7],[34.5,7],[25,17.5]],BIG=new Set([5,6,7]);
+const SPOTS=[[25,30.5],[7.5,23.5],[42.5,23.5],[2.8,7],[47.2,7],[15.5,7],[34.5,7],[31.5,17]],BIG=new Set([5,6,7]);
 const blank=()=>({pts:0,made:0,shots:0,threes:0,ftm:0,fta:0,reb:0,ast:0,stl:0,blk:0,tov:0,pf:0});
 // `real` is for full 48 minute games: fewer gambles on defense, so the box score comes out like an NBA one.
 // Dials for the developer sandbox. A normal game never touches them.
