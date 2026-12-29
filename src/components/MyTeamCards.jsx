@@ -20,8 +20,8 @@ export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,comp
   {!(missing&&compact)&&<span className="tc-fx" aria-hidden="true"/>}<span className="tc-back" aria-hidden="true">{ovr}</span>
   <CardPhoto url={face} name={p.name} width={light?260:480}/>
   <span className="tc-rating"><b>{ovr}</b><small>{p.position}</small></span><span className="tc-team"><b>{p.team}</b>{season>0&&<small>{seasonLabel(season).slice(2)}</small>}</span>
-  <span className="tc-plate"><small>{rest.length?first:'\u00a0'}</small><b style={{fontSize:Math.min(13.4,142/Math.max(1,last.length))+'cqw'}}>{last}</b></span>
-  <span className="tc-edition"><b>{series?series.name:tier}</b><i>{series?tier:kind&&kind!=='SEASON'?kind:teamName(p.team)}</i></span>
+  {card.night&&<span className="tc-night">{card.night.title}</span>}<span className="tc-plate"><small>{rest.length?first:'\u00a0'}</small><b style={{fontSize:Math.min(13.4,142/Math.max(1,last.length))+'cqw'}}>{last}</b></span>
+  <span className="tc-edition"><b>{series?series.name:tier}</b><i>{card.night?card.night.date.split(', ')[1]:series?tier:kind&&kind!=='SEASON'?kind:teamName(p.team)}</i></span>
   {missing&&<span className="tc-shade" aria-hidden="true"/>}
  </Tag>;
 });

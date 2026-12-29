@@ -17,7 +17,7 @@ export const NIGHTS=[
  ['alleniverson',2001,101,'The step over','48 in overtime of Game 1, and the one loss the Lakers took in that whole run.','June 6, 2001',{handle:7,speed:6,mid:4}],
  ['tracymcgrady',2005,101,'Thirteen in thirty-five','13 points in the last 35 seconds to beat the Spurs by one.','December 9, 2004',{three:8,steal:4}],
  ['lebronjames',2012,101,'Boston, Game 6','45, 15 and 5 with the season on the line.','June 7, 2012',{mid:5,finish:5,rebound:4}],
- ['dirknowitzki',2011,101,'Twenty-four for twenty-four','48 points on 15 shots, and every free throw went in.','May 17, 2011',{mid:9,three:4}],
+ ['dirknowitzki',2011,101,'24 for 24','48 points on 15 shots, and every free throw went in.','May 17, 2011',{mid:9,three:4}],
  ['dwyanewade',2006,101,'Game 5','43 in overtime, with the winning free throws at the end.','June 18, 2006',{finish:8,speed:4}],
  ['timduncan',2003,101,'Two blocks short','21, 20, 10 and 8 blocks to finish off the Finals.','June 15, 2003',{block:7,rebound:6,defense:4}],
  ['giannisantetokounmpo',2021,101,'Fifty for the ring','50 in Game 6, and Milwaukee’s first title in 50 years.','July 20, 2021',{finish:7,block:5,speed:3}],

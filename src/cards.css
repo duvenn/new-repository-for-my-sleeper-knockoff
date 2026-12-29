@@ -72,7 +72,7 @@
 .tc.has-shot .tc-fx{z-index:1;opacity:.3;mix-blend-mode:screen}.tc.has-shot:is(.tier-century,.tier-immortal,.tier-untouchable) .tc-fx{opacity:.42}.tc.has-shot.tier-midnight .tc-fx,.tc.has-shot.tier-lastshot .tc-fx{opacity:.36}.tc.has-shot.tier-century :is(.tc-rating,.tc-team){color:#fff;text-shadow:0 2px 8px #000c}
 .tc.has-shot:after{content:'';position:absolute;z-index:1;inset:0;background:linear-gradient(transparent 46%,color-mix(in srgb,var(--tier) 46%,transparent) 88%);pointer-events:none}
 /* One Night cards carry the name of the game. */
-.tc-night{position:absolute;z-index:3;right:0;top:27%;padding:2.2cqw 6cqw 2.2cqw 5cqw;background:var(--frame,var(--tier));color:#130b04;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);font:800 7.4cqw/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.tc-night{position:absolute;z-index:3;right:0;bottom:32%;padding:2.2cqw 6cqw 2.2cqw 5cqw;background:var(--frame,var(--tier));color:#130b04;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);font:800 7.4cqw/1 var(--display);text-transform:uppercase;white-space:nowrap}
 @keyframes tc-turn{to{transform:rotate(360deg)}}@keyframes tc-pulse{from{opacity:.28}to{opacity:.8}}@keyframes tc-swell{to{transform:translateY(-14cqw)}}@keyframes tc-rise{to{transform:translateY(-50%)}}@keyframes tc-glint{0%,58%{transform:translateX(-62%)}100%{transform:translateX(62%)}}
 .compact:is(.tier-brass,.tier-jade,.tier-cobalt,.tier-crimson,.tier-violet,.tier-midnight,.tier-glacier,.tier-rose)>.tc-fx:is(:before,:after){animation:none}.compact:is(.tier-midnight,.tier-glacier)>.tc-fx:after{display:none}
 :root[data-fx=light] .tc>.tc-fx:is(:before,:after){animation:none}

@@ -28,7 +28,7 @@ test('no pack is a money machine, and none is a robbery',()=>{
  const random=seeded(9);for(const pack of Object.values(R.PACK_TYPES)){let back=0;const N=250;for(let i=0;i<N;i++)for(const card of R.openVaultPack(library,pack.id,{random}))back+=R.sellCardValue(card.ovr);const share=back/N/pack.cost;assert.ok(share<.92&&share>.08,pack.id+' '+share.toFixed(2));}
 });
 test('boosted odds raise the top tiers and still add up to 100',()=>{
- for(const pack of Object.values(R.PACK_TYPES))for(const boost of [1,1.5,3,5,99])for(const odds of [pack.odds,pack.guarantee.odds]){const next=R.boostOdds(odds,boost);assert.ok(Math.abs(total(next)-100)<.02,pack.id+' x'+boost);assert.ok(Object.values(next).every(v=>v>=0));for(const name of ['DIAMOND','GALAXY','SUPERNOVA'])assert.ok(next[name]>=odds[name]-1e-9);}
+ for(const pack of Object.values(R.PACK_TYPES))for(const boost of [1,1.5,3,5,99])for(const odds of [pack.odds,pack.guarantee.odds]){const next=R.boostOdds(odds,boost);assert.ok(Math.abs(total(next)-100)<.02,pack.id+' x'+boost);assert.ok(Object.values(next).every(v=>v>=0));for(const name of R.RARITY_ORDER.slice(R.rarityRank('GLACIER')))assert.ok(next[name]>=odds[name]-1e-9);}
 });
 test('duplicates are the same season and the same foil, not just the same player',()=>{
  const first=R.openVaultPack(library,'tipoff',{random:()=>.4}),owned=new Set(first.map(R.cardKey));assert.ok(R.openVaultPack(library,'tipoff',{random:()=>.4,owned}).every(c=>c.isDuplicate));

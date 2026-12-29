@@ -69,7 +69,7 @@ export function tradeChoices(library,rarity,{owned=new Set(),random=Math.random}
 // ---- Sets ------------------------------------------------------------------------------------------------
 const greats=new WeakMap();
 // The ten best players a franchise ever had, by the best season they had there.
-export function greatsOf(library,code){let all=greats.get(library);if(!all){all=new Map();const best=new Map();for(const card of library.list){const key=franchiseOf(card.player.team)+'|'+card.player.id;if(!best.has(key)||best.get(key).ovr<card.ovr)best.set(key,card);}for(const card of best.values()){const club=franchiseOf(card.player.team);if(!all.has(club))all.set(club,[]);all.get(club).push(card);}for(const [club,list] of all)all.set(club,list.sort((a,b)=>b.ovr-a.ovr||fameOf(library,b)-fameOf(library,a)).slice(0,10));greats.set(library,all);}return all.get(code)||[];}
+export function greatsOf(library,code){let all=greats.get(library);if(!all){all=new Map();const best=new Map();for(const card of library.list){if(card.night)continue;const key=franchiseOf(card.player.team)+'|'+card.player.id;if(!best.has(key)||best.get(key).ovr<card.ovr)best.set(key,card);}for(const card of best.values()){const club=franchiseOf(card.player.team);if(!all.has(club))all.set(club,[]);all.get(club).push(card);}for(const [club,list] of all)all.set(club,list.sort((a,b)=>b.ovr-a.ovr||fameOf(library,b)-fameOf(library,a)).slice(0,10));greats.set(library,all);}return all.get(code)||[];}
 const spread=(cards,key)=>new Set(cards.map(key).filter(value=>value!==null&&value!==undefined)).size;
 const THEMES=[
  {id:'rainbow',name:'The rainbow',text:'Own a card of each rarity',steps:[[8,'startingfive'],[11,'headliners'],[14,'franchiseplayer']],count:cards=>spread(cards,c=>c.rarity)},

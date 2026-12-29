@@ -24,7 +24,7 @@ export const SERIES_CHANCE=.12;
 // ---- packs ---------------------------------------------------------------------------------------------
 // Each row is how common the rarities are next to each other, from Blacktop up to Immortal. They're turned into
 // percentages that add up to 100 here, so a row never has to.
-const odds=(...list)=>{const sum=list.reduce((a,b)=>a+b,0)||1;return Object.fromEntries(RARITY_ORDER.map((name,i)=>[name,Math.round((list[i]||0)/sum*100000)/1000]));};
+const odds=(...list)=>{const sum=list.reduce((a,b)=>a+b,0);if(!sum)return Object.fromEntries(RARITY_ORDER.map(name=>[name,0]));const parts=RARITY_ORDER.map((_,i)=>Math.round((list[i]||0)/sum*100000)),big=parts.indexOf(Math.max(...parts));parts[big]+=100000-parts.reduce((a,b)=>a+b,0);return Object.fromEntries(RARITY_ORDER.map((name,i)=>[name,parts[i]/1000]));};
 const from=(rarity,...list)=>odds(...Array(rarityRank(rarity)).fill(0),...list);
 const MIX={
  low:odds(20,25,21,14,8.5,5.5,3,1.5,.8,.4,.2,.08,.02),mid:odds(0,22,24,20,13,9,5.5,3,1.8,.95,.5,.2,.05),high:odds(0,0,17,23,20,15.5,10.5,6.4,3.8,2.1,1.1,.45,.13,.02),chase:odds(0,0,0,0,19,23,20,15,11,6.5,3.4,1.5,.5,.08,.02),
@@ -119,7 +119,7 @@ export function rollRarity(list,roll){let left=clamp(Number(roll)||0,0,.999999)*
 export const cardKey=card=>(card.v||card.id)+(card.series?':'+card.series:'');
 // One star, then his real teammates from that same season, best known first in line.
 function openRoster(library,shelf,sure,config,random,pull){
- const rarity=rollRarity(sure,random()),mates=star=>library.list.filter(card=>card.player.team===star.player.team&&card.player.season===star.player.season&&card.player.id!==star.player.id),pickFrom=list=>{const faces=new Map(list.map(card=>[card.player.id,card]));return faces.get(pickKnown(library,[...faces.keys()],faces,random()));};
+ const rarity=rollRarity(sure,random()),mates=star=>library.list.filter(card=>!card.night&&card.player.team===star.player.team&&card.player.season===star.player.season&&card.player.id!==star.player.id),pickFrom=list=>{const faces=new Map(list.map(card=>[card.player.id,card]));return faces.get(pickKnown(library,[...faces.keys()],faces,random()));};
  let star,crew=[];for(let i=0;i<12&&crew.length<config.count-1;i++){const who=pickFrom(shelf[rarity]),mine=shelf[rarity].filter(card=>card.player.id===who.player.id);star=mine[Math.min(mine.length-1,Math.floor(random()*mine.length))];crew=mates(star);}
  const out=[star];while(out.length<config.count&&crew.length){const next=pickFrom(crew);out.push(next);crew=crew.filter(card=>card!==next);}
  return out.map(pull);
