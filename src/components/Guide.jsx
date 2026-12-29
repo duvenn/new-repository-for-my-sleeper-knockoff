@@ -8,6 +8,7 @@ const KEY='courtside-guides',ASK='courtside:guide';let asked=null;
 const read=()=>{try{const value=JSON.parse(localStorage.getItem(KEY)||'{}');return value&&typeof value==='object'?value:{};}catch{return {};}};
 export const guideSeen=id=>Boolean(read()[id]);
 const finish=id=>{try{localStorage.setItem(KEY,JSON.stringify({...read(),[id]:1}));}catch{/* private mode: it may offer again */}};
+export const resetGuides=()=>{try{localStorage.removeItem(KEY);}catch{/* nothing stored */}};
 // Opens a tour the next time its mode is on screen, or right now if it already is.
 export function askForGuide(id){asked=id;window.dispatchEvent(new CustomEvent(ASK,{detail:id}));}
 export const takeAsk=id=>{if(asked!==id)return false;asked=null;return true;};

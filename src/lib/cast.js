@@ -3,7 +3,7 @@ import {kitFor,oneKit,wordOf} from './vaultKit.js';
 import {TEAM_COLORS} from './teamColors.js';
 import {topFive} from './faces.js';
 import {readCachedMyNBAPlayerPool} from './mynbaPlayerPool.js';
-export const asCard=p=>({v:'p'+(p.id??p.name),ovr:Number(p.overall??p.ovr)||null,player:{id:String(p.id??p.name),name:p.name,position:String(p.position||'SF').split(/[/,-]/)[0].trim(),team:p.team,season:Number(p.season)||2027,number:p.number??p.jersey,headshotUrl:p.headshotUrl||null}});
+export const asCard=p=>({v:'p'+(p.id??p.name),ovr:Number(p.overall??p.ovr)||null,player:{id:String(p.id??p.name),name:p.name,position:String(p.position||'SF').split(/[/,-]/)[0].trim(),team:p.team,season:Number(p.season)||2027,number:p.number??p.jersey,headshotUrl:p.headshotUrl||null},...(p.look?{look:p.look}:{})});
 export const teamKit=code=>TEAM_COLORS[code]?oneKit({code,word:wordOf(code)}):oneKit({colors:['#c41a30','#ffffff'],word:'COURTSIDE'});
 // Everybody in his own team's uniform.
 export const inOwn=people=>people.map(p=>{const card=asCard(p);return {card,kit:teamKit(card.player.team)};});

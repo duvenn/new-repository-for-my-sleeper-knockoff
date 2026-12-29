@@ -61,7 +61,7 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
    if(film&&!pausedRef.current&&!view.busy){film.wait-=dt;if(film.wait<=0){view.roll(film.kind,film.who,film.side);film=null;}}
    if(view.busy!==rolling){rolling=view.busy;canvas.closest('.cg')?.classList.toggle('replaying',rolling);}
    if(!pausedRef.current&&!done&&!view.busy){slow=Math.max(0,slow-dt);acc+=dt*(slow>0?.42:1)*(link?1:speedRef.current);const i=read();while(acc>=1/60){if(link)link.step(1/60,i);else stepCourt(s,1/60,i);acc-=1/60;}
-    const h1=holder(s);if(h1&&s.phase==='live'&&!h1.shot){step+=dt;if(step>(Math.hypot(h1.vx,h1.vy)>3?.21:.35)/Math.min(2,speedRef.current)){step=0;sfx('bounce');}}}
+    const h1=holder(s);if(h1&&s.phase==='live'&&!h1.shot){step+=dt;if(step>(Math.hypot(h1.vx,h1.vy)>3?.21:.35)/Math.min(2,speedRef.current)){step=0;sfx('bounce',0,h1.side===seat?1:.5);}}}
    else if(view.busy&&dev.current.device==='pad'){const p=padNow();if(p&&Object.entries(p.down).some(([k,v])=>v&&!was[k]))view.skip();was=p?.down||{};}
    if(s.events.length-heard>25)heard=s.events.length-1;// somebody skipped ahead
    while(heard<s.events.length)listen(s.events[heard++]);

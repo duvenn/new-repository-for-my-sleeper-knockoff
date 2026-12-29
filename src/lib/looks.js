@@ -66,10 +66,24 @@ export function loadFace(url){
  const load=src=>new Promise(done=>{const img=new Image();img.crossOrigin='anonymous';img.decoding='async';img.onload=()=>{try{done(readFace(img));}catch{done(null);}};img.onerror=()=>done(null);img.src=src;});
  const job=(async()=>{for(const src of tries){const found=await load(src);if(found)return found;}return null;})();faces.set(url,job);return job;
 }
+// ---- a player you made ----
+// The edges of a face melt into the head, so it never looks like a sticker.
+const melt=(f,w=128,h=160)=>{f.globalCompositeOperation='destination-in';f.save();f.translate(w/2,h/2);f.scale(w/2,h/2);const fade=f.createRadialGradient(0,0,.62,0,0,.98);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');f.fillStyle=fade;f.fillRect(-1,-1,2,2);f.restore();f.globalCompositeOperation='source-over';};
+// His own photo, already cropped to a face (see FaceSheet.jsx).
+const ownFace=src=>new Promise(done=>{const img=new Image();img.onload=()=>{const c=sheet(128,160),f=c.getContext('2d');f.drawImage(img,0,0,128,160);melt(f);done(c);};img.onerror=()=>done(null);img.src=src;});
+const shade=(color,k)=>'rgb('+rgb(color).map(v=>round(max(0,min(255,v*k)))).join(',')+')';
+// Without a photo: just light and shadow where eyes, nose and mouth sit, the way a statue reads as a face.
+function softFace(skin,hair){
+ const c=sheet(128,160),f=c.getContext('2d'),dark=shade(skin,.5),deep=shade(skin,.32),lit=shade(skin,1.16),blob=(x,y,rx,ry,color,a)=>{f.save();f.translate(x,y);f.scale(rx,ry);const g=f.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,color);g.addColorStop(1,'#0000');f.globalAlpha=a;f.fillStyle=g;f.fillRect(-1,-1,2,2);f.restore();};
+ f.fillStyle=skin;f.fillRect(0,0,128,160);blob(64,30,58,26,hair,.95);blob(64,12,70,24,hair,1);blob(64,60,40,16,lit,.4);
+ for(const s of [-1,1]){blob(64+s*22,76,17,10,dark,.75);blob(64+s*22,77,8,5,deep,.95);blob(64+s*23,64,16,4.4,hair,.85);blob(64+s*30,100,15,12,lit,.28);}
+ blob(64,92,7,20,lit,.42);blob(64,106,13,5,dark,.55);blob(64,124,18,4.2,deep,.72);blob(64,130,13,4,lit,.3);blob(64,150,34,9,dark,.35);melt(f);return c;
+}
 const hash=text=>{let h=7;for(const c of String(text))h=(h*31+c.charCodeAt(0))>>>0;return h;};
 // Everything the 3D court needs to draw one player. `ready` runs again when his face arrives.
 export function dress(card,kit,{light=false}={},ready){
  const p=card.player||{},n=hash(p.id||p.name),out={main:kit.main,trim:kit.trim,shorts:kit.shorts,skin:NEUTRAL.skin,hair:NEUTRAL.hair,shoe:n%3?bright(kit.main)>170?kit.trim:'#f4f2ee':kit.main,sock:n%4?'#f4f2ee':'#17151c',sleeve:n%5===0?kit.trim:null,shirt:paintShirt(p,kit,light?1:2),face:null,size:sizeOf(p),bulk:bulkOf(p)};
+ const own=card.look;if(own){if(own.skin)out.skin=own.skin;if(own.hair)out.hair=own.hair;out.sleeve=own.sleeve?kit.trim:null;if(own.shoe)out.shoe=own.shoe;const face=own.face?ownFace(own.face):Promise.resolve(softFace(out.skin,out.hair));face.then(found=>{if(found){out.face=found;ready?.(out);}});return out;}
  loadFace(card.photo||p.headshotUrl).then(found=>{if(found){Object.assign(out,found);ready?.(out);}});return out;
 }
 // Fonts can arrive after the first jersey was painted.

@@ -33,6 +33,11 @@ export function soloShot({glow='#ffffff'}){
  return (t,{aspect=1,drag=0,enter=1}={})=>{const [cx,cy]=CENTER,a=drag*.9+sin(t*.2)*.14,d=lerp(13,15,clamp(aspect-.8)),eye=[cx+sin(a)*d+1.2,cy+cos(a)*d,2.5+(1-enter)*6];
   return {eye,look:[cx-.4,cy-3,4.3],fov:.66,people:[{x:cx,y:cy,ball:true,look:{x:25,y:5}}],show:.96,shade:.5,cheer:.08,beams:[{from:[cx,cy-16,36],to:[cx,cy-1,0],top:.6,wide:6,color:glow,power:.42*enter},...[-1,1].map((s,i)=>({from:[25+s*20,-4,30],to:[25+s*(9+sin(t*.4+i)*4),26,0],top:.5,wide:7,color:glow,power:.24*enter}))],marks:[{x:cx,y:cy,r:7,kind:5,color:glow,amount:.5*enter}]};};
 }
+// One player close up, facing you. Dragging walks all the way around him.
+export function portraitShot({glow='#ffffff',pose='hips',far=9.4,aim=3.65,low=3.1,cover=0,side=0}){
+ return (t,{aspect=1,drag=0,enter=1}={})=>{const [cx,cy]=CENTER,a=drag*PI+sin(t*.3)*.12,d=max(far,3.4/(Math.tan(.31)*aspect)),tall=2*d*Math.tan(.31),shift=side*tall*aspect,eye=[cx+sin(a)*d-cos(a)*shift,cy+cos(a)*d+sin(a)*shift,low+(1-enter)*4];
+  return {eye,look:[cx-cos(a)*shift,cy+sin(a)*shift,aim-cover*tall/2],fov:.62,people:[{x:cx,y:cy,pose,ball:pose==='hip'||pose==='hold'||pose==='spin',look:{x:cx,y:cy+40}}],show:.7,cheer:.2,marks:[{x:cx,y:cy,r:3.4,kind:5,color:glow,amount:.6*enter},{x:cx,y:cy,r:1.8,kind:6,color:glow,amount:enter}],beams:[{from:[cx,cy-7,33],to:[cx,cy,0],top:.5,wide:4,color:glow,power:.34*enter},...[-1,1].map((s,i)=>({from:[cx+s*16,cy-24,34],to:[cx+s*(8+sin(t*.4+i)*5),cy-10,0],top:.5,wide:6,color:glow,power:.16*enter}))]};};
+}
 // Which player a tap landed on: the closest body to the finger, or -1.
 export function whoIsAt(cam,people,x,y){let best=-1,near=1;people.forEach((p,i)=>{const foot=cam.to(p.x,p.y,0),head=cam.to(p.x,p.y,6.9),wide=foot.k*1.45,mid=(foot.x+head.x)/2;if(y<head.y-12||y>foot.y+14)return;const off=Math.abs(x-mid)/wide;if(off<near){near=off;best=i;}});return best;}
 export {clamp,lerp,smooth,mix3,perform};

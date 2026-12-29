@@ -548,7 +548,7 @@ function flight(s,dt){
   if(b.made){
    s.score[p.side]+=b.pts;if(s.time)s.time.lines[p.side][s.time.q-1]+=b.pts;s.run=s.run.side===p.side?{side:p.side,pts:s.run.pts+b.pts}:{side:p.side,pts:b.pts};const st=s.stats[p.id];st.made++;st.pts+=b.pts;if(b.pts>=3)st.threes++;p.hot++;warm(p,(b.pts>=3?19:13)+(b.timing==='perfect'?5:0)+(b.kind==='dunk'?6:0)+(b.poster?10:0));
    let helper=null;if(s.last&&s.t-s.last.at<s.help+b.dur&&s.last.by!==p.id&&s.P[s.last.by].side===p.side){helper=s.last.by;s.stats[helper].ast++;warm(s.P[helper],b.oop?15:11);}
-   say(s,'make',{p:p.id,pts:b.pts,shot:b.kind,zone:b.zone,timing:b.timing,helper,...(b.oop?{oop:true}:{}),...(b.poster?{poster:true}:{}),...(b.foul!==undefined?{and1:true}:{})});s.ball={s:'net',x:HOOP.x,y:HOOP.y,z:9,t:0};
+   say(s,'make',{p:p.id,q:s.time?.q,pts:b.pts,shot:b.kind,zone:b.zone,timing:b.timing,helper,...(b.oop?{oop:true}:{}),...(b.poster?{poster:true}:{}),...(b.foul!==undefined?{and1:true}:{})});s.ball={s:'net',x:HOOP.x,y:HOOP.y,z:9,t:0};
    if(s.score[p.side]>=s.target){s.over={winner:p.side};end(s,'score');return;}
    if(s.moment){s.side=other(p.side);end(s,'make');return;}if(b.foul!==undefined){toTheLine(s,p,1);return;}dead(s,s.full?.7:1.25);swapSides(s,other(p.side));
   }else{

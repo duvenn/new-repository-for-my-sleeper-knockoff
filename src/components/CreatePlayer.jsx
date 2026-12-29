@@ -4,7 +4,6 @@ import Overlay from './Overlay.jsx';
 import Jersey from './Jersey.jsx';
 import {MAX_CREATED,PLAYER_TYPES,makeCreated,readCreated,writeCreated} from '../lib/createdPlayers.js';
 
-export const Silhouette=({size=24})=><svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5" fill="#050506"/><path d="M2.5 24c.3-6.6 4-9.6 9.5-9.6s9.2 3 9.5 9.6z" fill="#050506"/></svg>;
 const blank={name:'',number:1,position:'PG',type:'scorer',overall:75,age:21};
 export default function CreatePlayer({onClose}){
  const [list,setList]=useState(readCreated),[form,setForm]=useState(blank),[note,setNote]=useState(''),set=(key,value)=>setForm(old=>({...old,[key]:value}));
