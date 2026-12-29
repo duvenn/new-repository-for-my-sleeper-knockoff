@@ -3,8 +3,9 @@
 import {PAST_TEAMS} from '../data/pastTeams.js';
 import {teamInfo,NBA_TEAMS} from './mynba.js';
 import {rarityOf} from './rarity.js';
+import {NIGHTS} from '../data/nights.js';
 const CODES=new Set(NBA_TEAMS.map(row=>row[0])),POS=['PG','SG','SF','PF','C'];
-export const TYPES={MVP:['MVP','Won MVP that season'],CURRENT:['CURRENT','How he’s playing right now'],PRIME:['PRIME','The best season of his career'],ROOKIE:['ROOKIE','His first season'],DEFENSE:['BEST DEFENDER','Defensive Player of the Year'],SIXTH:['SIXTH MAN','Sixth Man of the Year'],ALLNBA:['ALL-NBA','Made an All-NBA team'],ALLSTAR:['ALL-STAR','Made the All-Star team'],LOCKDOWN:['LOCKDOWN','Made an All-Defensive team'],BREAKOUT:['BREAKOUT','The year he took off'],VETERAN:['VETERAN','35 or older'],SEASON:['SEASON','A regular season']};
+export const TYPES={NIGHT:['ONE NIGHT','One real game, on a card of its own'],MVP:['MVP','Won MVP that season'],CURRENT:['CURRENT','How he’s playing right now'],PRIME:['PRIME','The best season of his career'],ROOKIE:['ROOKIE','His first season'],DEFENSE:['BEST DEFENDER','Defensive Player of the Year'],SIXTH:['SIXTH MAN','Sixth Man of the Year'],ALLNBA:['ALL-NBA','Made an All-NBA team'],ALLSTAR:['ALL-STAR','Made the All-Star team'],LOCKDOWN:['LOCKDOWN','Made an All-Defensive team'],BREAKOUT:['BREAKOUT','The year he took off'],VETERAN:['VETERAN','35 or older'],SEASON:['SEASON','A regular season']};
 export const seasonLabel=season=>(season-1)+'–'+String(season%100).padStart(2,'0');
 export const cleanName=name=>String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 export const teamCode=(code,season)=>code==='CHA'&&season<=2014?'CHB':code;
@@ -25,6 +26,8 @@ export function unpackLibrary(raw){
   const clubs=mine.map(card=>franchiseOf(card.player.team)),now=raw.s[at-1]>=raw.now-1;if(new Set(clubs).size>1)mine.forEach((card,i)=>{if(!now||clubs[i]!==clubs.at(-1))card.player.otherJersey=true;});
   people.set(key,mine);
  });
+ // One Night cards sit on top of the season they happened in.
+ for(const [key,season,ovr,title,text,date,boost] of NIGHTS){const base=byId.get(key+'-'+season);if(!base)continue;const id=key+'-'+season+'-night',card={...base,id,v:id,ovr,rarity:rarityOf(ovr),type:'NIGHT',prime:false,night:{title,text,date,boost},player:{...base.player,type:'NIGHT'}};list.push(card);byId.set(id,card);people.get(key).push(card);}
  return {now:raw.now,list,byId,people,active:new Set(list.filter(card=>card.player.season===raw.now).map(card=>card.player.id))};
 }
 // Everyone's versions, best first, for the "every version" strip on a card.

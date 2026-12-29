@@ -52,7 +52,7 @@ layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in 
 void main(){int a=int(k.x)*3,b=int(k.y)*3;float puff=k.w>4.5&&k.w<5.5?0.:bulk;vec4 q=vec4(p+n*puff,1.),r0=mix(B[a],B[b],k.z),r1=mix(B[a+1],B[b+1],k.z),r2=mix(B[a+2],B[b+2],k.z);vec3 P=vec3(dot(r0,q),dot(r1,q),dot(r2,q));N=vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n));
  if(mode==1){P.xy-=vec2(.34,-.24)*P.z;P.z=.035;}if(mode==2){P.z=-P.z;N.z=-N.z;}W=P;R=p;mat=int(k.w);gl_Position=m*vec4(P,1.);}`;
 const BODY_F=`#version 300 es
-precision highp float;in vec3 N,W,R;flat in highp int mat;uniform vec3 eye,glow,C[8];uniform sampler2D face,shirt;uniform float alpha,fire,time,hasFace;uniform highp int mode;out vec4 o;
+precision highp float;in vec3 N,W,R;flat in highp int mat;uniform vec3 eye,glow,C[8];uniform sampler2D face,shirt;uniform float alpha,fire,time,hasFace,shade;uniform highp int mode;out vec4 o;
 void main(){if(mode==1){o=vec4(0.,0.,0.,alpha);return;}
  vec3 c=C[mat],n=normalize(N),v=normalize(eye-W);float soft=1.,cloth=0.;
  if(mat==5){vec3 q=(R-vec3(0.,.05,6.12))/vec3(.45,.5,.6);float back=1.-smoothstep(-.15,.42,q.y-max(q.z,0.)*.9);float low=mix(-.02,-.62,smoothstep(.12,-.55,q.y));float hair=back*smoothstep(low,low+.24,q.z);c=mix(C[0],C[5],hair);vec4 t=texture(face,vec2(.5-.5*q.x*1.03,.5-.5*q.z));float front=smoothstep(-.02,.3,q.y)*t.a*hasFace;c=mix(c,t.rgb,front);soft=mix(1.,.38,front);}
@@ -62,6 +62,7 @@ void main(){if(mode==1){o=vec4(0.,0.,0.,alpha);return;}
  vec3 L=normalize(vec3(.32,.42,.85));float d=dot(n,L)*.5+.5,sky=.5+.5*n.z,edge=pow(1.-max(dot(n,v),0.),3.);if(cloth>0.){float fold=sin(R.z*13.+R.x*7.)*sin(R.x*17.+R.z*3.)*.035;d+=fold;}
  vec3 lit=c*(.3+.26*sky+.62*d*d+.08);if(mat==0||mat==7)lit+=pow(max(dot(reflect(-L,n),v),0.),16.)*.13;lit+=edge*(glow*.55+.1);vec3 col=mix(c*(.86+.2*d),lit,soft);
  if(fire>0.){float lick=.5+.5*sin(W.z*7.-time*13.+W.x*5.);col+=vec3(1.,.42,.06)*fire*(edge*1.7+.16*lick);}
+ if(shade>0.)col=mix(col,glow*edge*2.6+vec3(1.)*edge*edge*.9+c*.02,shade);
  float a=alpha;if(mode==2)a*=clamp(1.+W.z/6.5,0.,1.);o=vec4(col*a,a);}`;
 // ---- the ball ----
 const BALL_V=`#version 300 es
@@ -143,7 +144,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
   const drawFloor=(cam,flash,time,show)=>{flat(floorP,cam);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(floorP.u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(floorP.u.flash,flash);gl.uniform1f(floorP.u.time,time);gl.uniform1f(floorP.u.show,show);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
   // mode 0 is the player himself, 1 his shadow, 2 his reflection in the floor.
   const drawPeople=(cam,list,mode,alpha,time)=>{if(!list.length)return;flat(bodyP,cam);const u=bodyP.u;gl.uniform1i(u.mode,mode);gl.uniform1f(u.alpha,alpha);gl.uniform1f(u.time,time);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1i(u.face,0);gl.uniform1i(u.shirt,1);gl.bindVertexArray(body.vao);
-   for(const who of list){const w=wear[who.i];gl.uniform4fv(u.B,who.bones);gl.uniform1f(u.bulk,w.bulk);if(mode!==1){gl.uniform3fv(u.C,w.colors);gl.uniform1f(u.hasFace,w.has);gl.uniform1f(u.fire,who.fire||0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,w.shirt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,w.face);}gl.drawElements(gl.TRIANGLES,man.index.length,gl.UNSIGNED_SHORT,0);}};
+   for(const who of list){const w=wear[who.i];gl.uniform4fv(u.B,who.bones);gl.uniform1f(u.bulk,w.bulk);if(mode!==1){gl.uniform3fv(u.C,w.colors);gl.uniform1f(u.hasFace,w.has);gl.uniform1f(u.fire,who.fire||0);gl.uniform1f(u.shade,who.shade||0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,w.shirt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,w.face);}gl.drawElements(gl.TRIANGLES,man.index.length,gl.UNSIGNED_SHORT,0);}};
   const drawBalls=(cam,list,mode,alpha)=>{if(!list.length)return;flat(ballP,cam);const u=ballP.u;gl.uniform1i(u.mode,mode);gl.bindVertexArray(ballM.vao);for(const b1 of list){gl.uniform1f(u.alpha,alpha*(b1.alpha??1));gl.uniform1f(u.glow,b1.glow||0);gl.uniform3fv(u.skin,b1.skin||[.86,.4,.13]);gl.uniform3fv(u.seam,b1.seam||[.1,.05,.03]);gl.uniform4f(u.at,b1.x,b1.y,b1.z,b1.r||.46);gl.uniformMatrix3fv(u.turn,false,b1.turn||still);gl.drawArrays(gl.TRIANGLES,0,ballM.n);}};
   return {
    shine:!light,

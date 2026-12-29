@@ -41,7 +41,7 @@ const DAY=864e5,MONDAY=Date.UTC(2024,0,1,5);
 export const weekOf=now=>Math.floor((Number(now)-MONDAY)/(7*DAY));
 export const weekEnds=now=>MONDAY+(weekOf(now)+1)*7*DAY;
 export const dayOf=now=>Math.floor((Number(now)-Date.UTC(2024,0,1,5))/DAY);
-const SIZES=[{low:90,high:92,needs:[['EMERALD',2],['GOLD',3],['SILVER',3]]},{low:93,high:95,needs:[['RUBY',2],['SAPPHIRE',3],['GOLD',3]]},{low:97,high:99,needs:[['DIAMOND',1],['AMETHYST',2],['RUBY',3],['EMERALD',3]]}];
+const SIZES=[{low:90,high:92,needs:[['COBALT',2],['JADE',3],['BRASS',3]]},{low:93,high:95,needs:[['VIOLET',2],['CRIMSON',3],['JADE',3]]},{low:97,high:99,needs:[['GLACIER',1],['MIDNIGHT',2],['VIOLET',3],['COBALT',3]]}];
 // Three famous cards a week, each for a mix of cards. The last part of the mix has to come from his franchise.
 export function dealsFor(library,now=Date.now()){
  const week=weekOf(now),random=seeded('deals'+week),used=new Set();
@@ -49,7 +49,7 @@ export function dealsFor(library,now=Date.now()){
   const card=faces.get(pickKnown(library,[...faces.keys()],faces,random()));used.add(card.player.id);const club=franchiseOf(card.player.team),real=NBA_TEAMS.some(([code])=>code===club);
   return {id:week+':'+i,card,needs:size.needs.map(([min,count],n)=>({min,count:real&&n===size.needs.length-1?1:count,...(real&&n===size.needs.length-1?{club}:{})}))};});
 }
-export const needText=need=>need.count+' '+(need.club?teamName(need.club)+' ':'')+RARITIES[need.min].name+(need.min==='SUPERNOVA'?'':' or better');
+export const needText=need=>need.count+' '+(need.club?teamName(need.club)+' ':'')+RARITIES[need.min].name+(need.min===RARITY_ORDER.at(-1)?'':' or better');
 // Fills a trade with the cards you'd miss least. Lineup, locked and foil cards are never offered.
 export function fillTrade(cards,needs,{keep=new Set(),skip=new Set()}={}){
  const seen=new Set(),order=[...cards].sort((a,b)=>cardRating(b)-cardRating(a)),spare=new Set();for(const card of order){const key=cardKey(card);if(seen.has(key))spare.add(card.id);seen.add(key);}
@@ -72,7 +72,8 @@ const greats=new WeakMap();
 export function greatsOf(library,code){let all=greats.get(library);if(!all){all=new Map();const best=new Map();for(const card of library.list){const key=franchiseOf(card.player.team)+'|'+card.player.id;if(!best.has(key)||best.get(key).ovr<card.ovr)best.set(key,card);}for(const card of best.values()){const club=franchiseOf(card.player.team);if(!all.has(club))all.set(club,[]);all.get(club).push(card);}for(const [club,list] of all)all.set(club,list.sort((a,b)=>b.ovr-a.ovr||fameOf(library,b)-fameOf(library,a)).slice(0,10));greats.set(library,all);}return all.get(code)||[];}
 const spread=(cards,key)=>new Set(cards.map(key).filter(value=>value!==null&&value!==undefined)).size;
 const THEMES=[
- {id:'rainbow',name:'The rainbow',text:'Own a card of each rarity',steps:[[6,'startingfive'],[8,'headliners'],[10,'franchiseplayer']],count:cards=>spread(cards,c=>c.rarity)},
+ {id:'rainbow',name:'The rainbow',text:'Own a card of each rarity',steps:[[8,'startingfive'],[11,'headliners'],[14,'franchiseplayer']],count:cards=>spread(cards,c=>c.rarity)},
+ {id:'nights',name:'One night only',text:'Own One Night cards, each made from one real game',steps:[[1,'lotterypick'],[3,'eclipse'],[8,'onenight']],count:cards=>spread(cards.filter(c=>c.type==='NIGHT'),c=>c.v)},
  {id:'league',name:'Around the league',text:'Own a card from each franchise',steps:[[10,'startingfive'],[20,'primes'],[30,'lotterypick']],count:cards=>spread(cards,c=>{const code=franchiseOf(c.player.team);return NBA_TEAMS.some(([id])=>id===code)?code:null;})},
  {id:'decades',name:'Every decade',text:'Own a card from each decade since the fifties',steps:[[4,'startingfive'],[6,'icons'],[8,'lotterypick']],count:cards=>spread(cards,c=>Math.floor(c.player.season/10))},
  {id:'mvps',name:'MVP club',text:'Own cards from different MVP seasons',steps:[[1,'headliners'],[3,'lotterypick'],[6,'franchiseplayer']],count:cards=>spread(cards.filter(c=>c.type==='MVP'),c=>c.v)},

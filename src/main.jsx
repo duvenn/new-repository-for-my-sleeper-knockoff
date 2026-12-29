@@ -7,6 +7,7 @@ import MusicPlayer from './components/MusicPlayer.jsx';
 import './styles.css';
 import './ui.css';
 import './vault-cards.css';
+import './cards.css';
 import './court-ui.css';
 import './game.css';
 import { initMotion } from './lib/motion.js';

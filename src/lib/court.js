@@ -28,8 +28,9 @@ export function skillsOf(card){
  if(stats.threes===null&&card.player?.season<1980)out.three-=6;
  if(boost){for(const [key,value] of Object.entries(boost.skill||{}))out[key]+=value;out.finish+=boost.boost.drive||0;out.mid+=boost.boost.mid||0;out.three+=boost.boost.three||0;out.defense+=boost.defense||0;}
  // What the card has earned: Court Time perks and Running Mates.
+ if(card.night?.boost)for(const [key,value] of Object.entries(card.night.boost))if(key in out)out[key]+=value;
  if(card.boosts)for(const [key,value] of Object.entries(card.boosts)){const name=key==='drive'?'finish':key;if(name in out)out[name]+=value;}
- for(const key of KEYS)out[key]=clamp(out[key],35,108);
+ for(const key of KEYS)out[key]=clamp(out[key],35,112);
  return out;
 }
 // How the computer thinks. 0 is a beginner, 1 is as sharp as it gets. It never gets better cards.

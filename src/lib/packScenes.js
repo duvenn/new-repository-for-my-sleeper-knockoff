@@ -3,6 +3,14 @@
 const {sin,cos,abs,min,max,PI,floor,hypot}=Math,TAU=PI*2,clamp=(v,a=0,b=1)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>1-(1-clamp(t))**3,back=t=>{t=clamp(t);return 1+2.4*(t-1)**3+1.4*(t-1)**2;};
 export const SCENES={
+ neon:{end:3.6,beats:[.35,1.25,2.15],sounds:[[.35,'tab'],[1.25,'tab'],[2.15,'tab'],[3.2,'whoosh']]},
+ ice:{end:3.7,beats:[.4,1.35,2.3],sounds:[[.4,'flip'],[1.35,'flip'],[2.3,'flip'],[3.2,'block']]},
+ aurora:{end:4.1,beats:[.5,1.5,2.5],sounds:[[.1,'whoosh'],[1.5,'whoosh'],[2.5,'whoosh'],[3.6,'rare']]},
+ eclipse:{end:4.6,beats:[.5,1.6,2.7],sounds:[[.1,'whoosh'],[2.7,'whoosh'],[3.7,'boom']]},
+ // These three are played out in 3D by a real player on the floor (see Walkout.jsx).
+ dunkout:{end:4.6,beats:[.35,1.35,2.35],show:true,sounds:[[.2,'crowd'],[1.2,'squeak'],[2.4,'bounce'],[3.0,'bounce'],[3.95,'dunk']]},
+ walkout:{end:5.4,beats:[.6,1.9,3.1],show:true,sounds:[[.1,'whoosh'],[.6,'tom'],[1.9,'tom'],[3.1,'tom'],[4.7,'boom']]},
+ throne:{end:6.4,beats:[.7,2.1,3.5],show:true,sounds:[[.1,'whoosh'],[.7,'boom'],[2.1,'boom'],[3.5,'boom'],[5.2,'rare'],[6,'boom']]},
  board:{end:2.5,beats:[.25,.85,1.45],sounds:[[.25,'squeak'],[.85,'squeak'],[1.45,'squeak'],[2.2,'whistle']]},
  flaps:{end:2.75,beats:[.2,.7,1.2],sounds:[[.2,'tab'],[.45,'tab'],[.7,'tab'],[.95,'tab'],[1.2,'tab'],[1.45,'tab'],[2.35,'whoosh']]},
  fire:{end:3.15,beats:[.55,1.25,1.95],sounds:[[.1,'whoosh'],[.55,'bounce'],[1.25,'bounce'],[1.95,'bounce'],[2.45,'whoosh']]},
@@ -13,12 +21,12 @@ export const SCENES={
  lights:{end:6.6,beats:[.9,3.7,4.7],sounds:[[.2,'whoosh'],[3.2,'rare'],[3.7,'boom'],[4.7,'boom'],[5.6,'whoosh']]},
  film:{end:5.4,beats:[.5,2,3.5],sounds:[[.5,'tab'],[2,'tab'],[3.5,'tab'],[4.6,'whoosh']]},
 };
-// Which build-up a card gets. Bronze and Silver are dealt straight to you. Stars from before 1980 get the film.
-const BY_RANK=[null,null,'clock','board','flaps','fire','jumbo','banners','glass','lights'];
-export const sceneFor=(card,rank)=>rank>=6&&rank<9&&card.player?.season<1980?'film':BY_RANK[rank]||null;
+// Which build-up a card gets. Blacktop and Steel are dealt straight to you. Stars from before 1980 get the film.
+const BY_RANK=[null,null,'clock','board','flaps','fire','jumbo','neon','ice','banners','aurora','eclipse','glass','dunkout','walkout','throne'];
+export const sceneFor=(card,rank)=>rank>=7&&rank<11&&card.player?.season<1980?'film':BY_RANK[rank]||null;
 // One scene for each rarity in a pack, on its best card, so a big pack never plays the same one twice in a row.
-// Diamond and up always get theirs. Cards come in worst to best.
-export const scenesFor=(cards,rankOf)=>cards.map((card,i)=>{const rank=rankOf(card);return rank>=7||!cards.slice(i+1).some(other=>rankOf(other)===rank)?sceneFor(card,rank):null;});
+// Aurora and up always get theirs. Cards come in worst to best.
+export const scenesFor=(cards,rankOf)=>cards.map((card,i)=>{const rank=rankOf(card);return rank>=10||!cards.slice(i+1).some(other=>rankOf(other)===rank)?sceneFor(card,rank):null;});
 const type=(size,style='italic ')=>style+'800 '+Math.max(1,size)+'px "Barlow Condensed","Arial Narrow",sans-serif';
 const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return [c,c.getContext('2d')];};
 const fitText=(c,text,size,room,style)=>{c.font=type(size,style);const wide=c.measureText(text).width;if(wide>room)c.font=type(size*room/wide,style);};
@@ -27,6 +35,52 @@ export function createScene(id,info,random=Math.random){
  const words=[String(info.ovr),info.nick.toUpperCase(),info.position],{beats,end}=SCENES[id];
  const at=t=>t<beats[0]?-1:t<beats[1]?0:t<beats[2]?1:2;
  const make={
+  // Midnight: a wet street, a brick wall, and three signs buzzing on one at a time.
+  neon(){
+   const [wall,g]=sheet(480,900);g.fillStyle='#0a0d1f';g.fillRect(0,0,480,900);for(let y=0,r=0;y<900;y+=22,r++)for(let x=r%2?-24:0;x<480;x+=48){const v=random();g.fillStyle=`hsl(${226+v*14} ${30+v*14}% ${9+v*5}%)`;g.fillRect(x+1,y+1,46,20);}
+   const inks=[info.tier,'#ff6fae','#ffd35c'],signs=words.map((word,i)=>{const [s,q]=sheet(720,280);q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';fitText(q,word,i===1?170:230,640);const [o,z]=sheet(720,280);z.textAlign='center';z.textBaseline='middle';z.lineJoin='round';z.font=q.font;z.strokeStyle='#39406b';z.lineWidth=7;z.strokeText(word,360,146);q.strokeStyle=inks[i];for(const [wide,a] of [[54,.05],[38,.08],[24,.16],[14,.34],[8,1]]){q.globalAlpha=a;q.lineWidth=wide;q.strokeText(word,360,146);}q.globalAlpha=1;q.strokeStyle='#fff';q.lineWidth=2.6;q.strokeText(word,360,146);return {on:s,off:o};}),rain=Array.from({length:70},()=>[random(),random(),.5+random()]);
+   return (c,w,h,t)=>{
+    const k=max(w/480,h/900);c.drawImage(wall,w/2-240*k,h/2-450*k,480*k,900*k);const sw=min(w*.98,h*.62),sh=sw*280/720,y0=h*.16,surge=clamp((t-3.15)/.4);
+    beats.forEach((b,i)=>{const y=y0+i*sh*.92,d=t-b,on=d>0&&(d>.42||sin(d*75+i)>-.15),x=w/2-sw/2;c.globalAlpha=.8;c.drawImage(signs[i].off,x,y,sw,sh);if(on){const v=c.createRadialGradient(w/2,y+sh/2,0,w/2,y+sh/2,sw*.62);v.addColorStop(0,inks[i]+'3d');v.addColorStop(1,inks[i]+'00');c.fillStyle=v;c.globalAlpha=1;c.fillRect(0,y-sh,w,sh*3);c.drawImage(signs[i].on,x,y,sw,sh);c.save();c.translate(0,h*1.79-y*.62);c.scale(1,-.55);c.globalAlpha=.2+.05*sin(t*7+i);c.drawImage(signs[i].on,x+sin(t*3)*2,0,sw,sh);c.restore();}});
+    c.globalAlpha=1;const wet=c.createLinearGradient(0,h*.78,0,h);wet.addColorStop(0,'#05071200');wet.addColorStop(1,'#050712d9');c.fillStyle=wet;c.fillRect(0,h*.78,w,h*.22);c.strokeStyle='#b9c6ff';c.lineWidth=1.2;for(const [x,y,v] of rain){const yy=((y+t*1.5*v)%1.1)*h,xx=x*w-yy*.06;c.globalAlpha=.1+.16*v;c.beginPath();c.moveTo(xx,yy);c.lineTo(xx-2,yy+h*.035*v);c.stroke();}
+    c.globalAlpha=surge*surge;c.fillStyle='#dfe6ff';c.fillRect(0,0,w,h);c.globalAlpha=1;};
+  },
+  // Glacier: every clue freezes solid, the ice cracks a little more each time, and then it lets go.
+  ice(){
+   const [frost,g]=sheet(520,900);const bg=g.createRadialGradient(260,380,20,260,430,620);bg.addColorStop(0,'#c9f7ff');bg.addColorStop(.42,'#4cb5c9');bg.addColorStop(1,'#06222c');g.fillStyle=bg;g.fillRect(0,0,520,900);g.strokeStyle='#ffffff';
+   const branch=(x,y,a,l,n)=>{if(n<0||l<5)return;const x2=x+cos(a)*l,y2=y+sin(a)*l;g.globalAlpha=.07+.05*n;g.lineWidth=.6+n*.55;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();branch(x2,y2,a+(random()-.5)*.35,l*.86,n-1);if(random()<.85)branch(x2,y2,a+.75+random()*.3,l*.55,n-1);if(random()<.85)branch(x2,y2,a-.75-random()*.3,l*.55,n-1);};for(let i=0;i<26;i++){const e=random()*4|0,p=random();branch(e%2?(e>2?520:0):p*520,e%2?p*900:e?900:0,random()*TAU,34+random()*36,5);}
+   const ice=words.map((word,i)=>{const [s,q]=sheet(560,250);q.textAlign='center';q.textBaseline='middle';fitText(q,word,i===1?170:232,520);const v=q.createLinearGradient(0,20,0,230);v.addColorStop(0,'#ffffff');v.addColorStop(.48,'#d5fbff');v.addColorStop(.52,'#6fdcef');v.addColorStop(1,'#f4ffff');q.lineJoin='round';q.strokeStyle='#0b3a48';q.lineWidth=15;q.strokeText(word,280,130);q.fillStyle=v;q.fillText(word,280,130);q.globalCompositeOperation='source-atop';q.strokeStyle='#ffffffb8';for(let n=0;n<9;n++){q.lineWidth=1+random()*2;q.beginPath();let x=random()*560,y=random()*250;q.moveTo(x,y);for(let m=0;m<4;m++){x+=(random()-.5)*110;y+=(random()-.5)*90;q.lineTo(x,y);}q.stroke();}return s;});
+   const cracks=beats.map(()=>Array.from({length:7},()=>{const pts=[];let a=random()*TAU,r=0;for(let i=0;i<9;i++){pts.push([cos(a)*r,sin(a)*r]);r+=.05+random()*.1;a+=(random()-.5)*.5;}return pts;})),hits=[[.32,.3],[.7,.5],[.42,.72]];
+   const shards=Array.from({length:15},(_,i)=>{const a=i/15*TAU,b=(i+1)/15*TAU;return {a,b,spin:(random()-.5)*2.6,fall:.5+random()};});
+   return (c,w,h,t)=>{
+    const go=max(0,t-3.18),jolt=beats.reduce((n,b)=>t>=b?max(n,1-(t-b)/.2):n,0)*7,paintAll=()=>{const k=max(w/520,h/900);c.drawImage(frost,w/2-260*k,h/2-450*k,520*k,900*k);const iw=min(w*.96,h*.56),ih=iw*250/560;beats.forEach((b,i)=>{const p=clamp((t-b)/.34);if(!p)return;const y=h*.2+i*ih*.98;c.save();c.globalAlpha=min(1,p*1.6);c.beginPath();c.rect(0,y+ih*(1-ease(p)),w,ih);c.clip();c.drawImage(ice[i],w/2-iw/2,y,iw,ih);c.restore();});
+     c.strokeStyle='#ffffff';c.lineJoin='round';cracks.forEach((set,i)=>{const p=ease((t-beats[i])/.22);if(p<=0)return;const [x,y]=[hits[i][0]*w,hits[i][1]*h],r=max(w,h);for(const pts of set)for(const [wide,al] of [[4.5,.22],[1.6,.9]]){c.globalAlpha=al;c.lineWidth=wide;c.beginPath();pts.slice(0,1+Math.ceil((pts.length-1)*p)).forEach(([a,b],n)=>n?c.lineTo(x+a*r,y+b*r):c.moveTo(x+a*r,y+b*r));c.stroke();}});c.globalAlpha=1;};
+    c.fillStyle='#04141b';c.fillRect(0,0,w,h);c.save();c.translate(sin(t*120)*jolt,cos(t*101)*jolt);
+    if(!go)paintAll();else{const R=hypot(w,h);for(const s of shards){c.save();const m=(s.a+s.b)/2,push=go*go*h*1.5;c.translate(w/2+cos(m)*push*.8,h*.45+sin(m)*push*.5+go*go*h*2.6*s.fall);c.rotate(s.spin*go*2.4);c.translate(-w/2,-h*.45);c.beginPath();c.moveTo(w/2,h*.45);c.lineTo(w/2+cos(s.a)*R,h*.45+sin(s.a)*R);c.lineTo(w/2+cos(s.b)*R,h*.45+sin(s.b)*R);c.clip();paintAll();c.restore();}}
+    c.restore();};
+  },
+  // Aurora: the sky opens up and writes it out in light.
+  aurora(){
+   const strip=(top,low)=>{const [s,q]=sheet(4,256),v=q.createLinearGradient(0,0,0,256);v.addColorStop(0,top+'00');v.addColorStop(.3,top+'88');v.addColorStop(.78,low+'dd');v.addColorStop(.86,'#ffffffaa');v.addColorStop(1,low+'00');q.fillStyle=v;q.fillRect(0,0,4,256);return s;},bands=[strip('#7a4dff','#2bffb0'),strip('#ff5fd0','#38f0ff'),strip('#3a6bff','#a6ff5f')],stars=Array.from({length:120},()=>[random(),random()*.8,random()]),hills=Array.from({length:26},(_,i)=>random()*.05+.045*sin(i*.9)+.09);
+   return (c,w,h,t)=>{
+    const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#050316');sky.addColorStop(.6,'#0a1836');sky.addColorStop(1,'#0e3a44');c.fillStyle=sky;c.fillRect(0,0,w,h);c.fillStyle='#fff';for(const [x,y,v] of stars){c.globalAlpha=(.25+.6*v)*(.6+.4*sin(t*3+v*40));c.fillRect(x*w,y*h,1+v*1.6,1+v*1.6);}
+    const pull=ease((t-3.4)/.7);c.globalCompositeOperation='lighter';bands.forEach((band,n)=>{const cols=46;for(let i=0;i<cols;i++){const u=i/(cols-1),x=lerp(u*w*1.1-w*.05,w/2+(u-.5)*w*.12,pull),wave=sin(u*7+t*(.8+n*.23)+n*2)+.6*sin(u*15-t*1.1+n),tall=h*(.42+.12*sin(u*9+t+n))*(1+pull*.8),y=h*(.06+n*.1)+wave*h*.04;c.globalAlpha=clamp(t*1.4)*(.2+.17*sin(u*22+t*2.6+n*3)+.12)*(1+pull*1.4);c.drawImage(band,x,y,w*1.1/cols+1.5,tall);}});c.globalCompositeOperation='source-over';
+    c.textAlign='center';c.textBaseline='middle';beats.forEach((b,i)=>{const p=clamp((t-b)/.55);if(!p)return;const y=h*(.3+i*.165)-(1-ease(p))*-28,size=min(w*.3,h*.15)*(i===1?.62:1);fitText(c,words[i],size,w*.88);const v=c.createLinearGradient(w*.1,0,w*.9,0),s=.5+.5*sin(t*1.8+i);v.addColorStop(0,'#7dffc8');v.addColorStop(.25+.5*s,'#ffffff');v.addColorStop(1,'#c79bff');c.globalAlpha=p*.24*(1-pull);c.strokeStyle='#7dffc8';c.lineWidth=size*.24;c.lineJoin='round';c.strokeText(words[i],w/2,y);c.globalAlpha=p*(1-pull);c.fillStyle=v;c.fillText(words[i],w/2,y);});
+    c.globalAlpha=1;c.fillStyle='#02060b';c.beginPath();c.moveTo(0,h);hills.forEach((v,i)=>c.lineTo(i/(hills.length-1)*w,h*(1-v)));c.lineTo(w,h);c.fill();c.globalAlpha=ease((t-3.8)/.3);c.fillStyle='#eafff6';c.fillRect(0,0,w,h);c.globalAlpha=1;};
+  },
+  // Eclipse: the moon crosses the sun, the clues come up as the light goes, and then the ring.
+  eclipse(){
+   const rays=Array.from({length:90},()=>[random()*TAU,.25+random()*.9,.3+random()]),stars=Array.from({length:90},()=>[random(),random(),random()]);
+   return (c,w,h,t)=>{
+    const R=min(w*.36,h*.2),x=w/2,y=h*.4,p=ease(t/3.6),mx=x+(1-p)*R*2.6,dark=clamp((t-.6)/2.8),full=clamp((t-3.45)/.25),sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,`rgb(${lerp(196,5,dark)},${lerp(92,4,dark)},${lerp(30,12,dark)})`);sky.addColorStop(1,`rgb(${lerp(255,34,dark)},${lerp(170,12,dark)},${lerp(80,18,dark)})`);c.fillStyle=sky;c.fillRect(0,0,w,h);
+    c.fillStyle='#fff';for(const [a,b,v] of stars){c.globalAlpha=dark*dark*v*.8;c.fillRect(a*w,b*h,1.4,1.4);}c.globalAlpha=1;
+    const glow=c.createRadialGradient(x,y,R*.8,x,y,R*(2.7+full));glow.addColorStop(0,'#ffe2a0');glow.addColorStop(.3,'#ff9a2ea0');glow.addColorStop(1,'#ff5a0000');c.fillStyle=glow;c.globalAlpha=lerp(.95,.55,dark)+full*.45;c.fillRect(0,0,w,h);c.globalAlpha=1;c.fillStyle='#fff3cf';c.beginPath();c.arc(x,y,R,0,TAU);c.fill();
+    if(full){c.save();c.translate(x,y);c.globalCompositeOperation='lighter';for(const [a,l,v] of rays){c.globalAlpha=full*v*.55;c.strokeStyle='#ffc46b';c.lineWidth=1.5+v*3;c.beginPath();c.moveTo(cos(a+t*.05)*R,sin(a+t*.05)*R);c.lineTo(cos(a+t*.05)*R*(1+l*full),sin(a+t*.05)*R*(1+l*full));c.stroke();}c.restore();}
+    c.fillStyle='#07040a';c.beginPath();c.arc(mx,y,R*1.012,0,TAU);c.fill();
+    if(p>.93){const q=clamp((p-.93)/.06),fx=x-R*.72,fy=y-R*.7,f=c.createRadialGradient(fx,fy,0,fx,fy,R*(.5+q));f.addColorStop(0,'#ffffff');f.addColorStop(.25,'#fff0c0aa');f.addColorStop(1,'#ff9a2e00');c.globalAlpha=q*(1-full*.5);c.fillStyle=f;c.fillRect(0,0,w,h);c.globalAlpha=1;}
+    c.textAlign='center';c.textBaseline='middle';beats.forEach((b,i)=>{const q=clamp((t-b)/.4);if(!q)return;const yy=i?y+R*(1.95+(i-1)*.95):y,size=i?R*(i===1?.62:.8):R*1.05;c.globalAlpha=q*(i?1:lerp(1,1,q));fitText(c,words[i],size,w*.9);c.fillStyle=i?'#fff0d0':dark>.55||mx-x<R*1.2?'#ffb54a':'#5b2205';c.fillText(words[i],x,yy+(1-ease(q))*18);});
+    c.globalAlpha=ease((t-4.2)/.35);c.fillStyle='#fff6df';c.fillRect(0,0,w,h);c.globalAlpha=1;};
+  },
   // Emerald: he gets drawn up on the coach's board, in chalk.
   board(){
    const W=600,H=1180,chalk=(draw,rough=.32)=>{const [s,g]=sheet(W,H);g.strokeStyle=g.fillStyle='#eafff2';g.lineCap=g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';draw(g);g.globalCompositeOperation='destination-out';for(let i=0;i<5200;i++){g.globalAlpha=random()*rough+.12;g.fillRect(random()*W,random()*H,1+random()*2.6,1+random()*2.2);}return s;};

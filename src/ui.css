@@ -14,7 +14,6 @@
 }
 .ui-lime,.lg-screen,.ui-toast.lime{--accent:#c7fb62;--accent-ink:#11170a;--accent-wash:#c7fb6220}
 .ui-purple,.po-screen,.ui-toast.purple{--accent:#b56be6;--accent-ink:#fff;--accent-wash:#b56be62b}
-.tier-bronze{--tier:var(--bronze)}.tier-silver{--tier:var(--silver)}.tier-gold{--tier:var(--gold)}.tier-emerald{--tier:var(--emerald)}.tier-sapphire{--tier:var(--sapphire)}.tier-ruby{--tier:var(--ruby)}.tier-amethyst{--tier:var(--amethyst)}.tier-diamond{--tier:var(--diamond)}.tier-galaxy{--tier:var(--galaxy)}.tier-supernova{--tier:var(--supernova)}
 .ui-locked,.ui-locked body{overflow:hidden!important}
 
 /* -- primitives ---------------------------------------------------------- */
@@ -310,7 +309,7 @@ body:has(.cg-floor,.po-reveal,.in) .ui-update{display:none}
 .dv .ui-tabs button{font-size:12px;letter-spacing:-.02em}
 @media(max-width:760px){.hub-tiles:not(:has(.hub-tile:nth-child(4))){grid-template-columns:repeat(3,1fr)}}
 @media(min-width:761px){.hub-tiles:has(.hub-tile:nth-child(5)){grid-template-columns:repeat(5,1fr)}}
-.po-ninety b{font-size:min(33vw,17dvh)}.po-screen.tier-supernova.flipped .po-card{margin-top:min(19vw,13dvh)}
+.po-ninety b{font-size:min(33vw,17dvh)}
 
 /* == console menu ====================================================================== */
 .mm{--t:#f02b40;--d:#3a0912;display:grid;min-width:0;border-radius:20px;overflow:hidden;background:#0b0b0e}
