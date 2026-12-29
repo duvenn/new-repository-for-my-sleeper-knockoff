@@ -1,7 +1,8 @@
-// Every floor in the game, painted once onto a canvas: one for each NBA team, the 3s court, and the blacktop in the park.
+// Every floor in the game, painted once onto a canvas: one for each NBA team, the 3s court, and every court out in the park.
 // Feet: x 0-50, y 0-94 on a full floor. Words only, never a team's logo.
 import {TEAM_COLORS} from './teamColors.js';
 import {teamName} from './cardLibrary.js';
+import {deskOf,spotsOf} from './places.js';
 const {PI,sin,cos,max,min,abs,acos,floor}=Math,TAU=PI*2;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c;};
 const rgb=color=>{const text=String(color),hex=text.match(/^#([0-9a-f]{6})/i);if(hex){const n=parseInt(hex[1],16);return [n>>16&255,n>>8&255,n&255];}const n=text.match(/[\d.]+/g);return n?n.slice(0,3).map(Number):[128,128,128];};
@@ -35,10 +36,10 @@ function lines(g,color,wide=.17,{lane=16,ticks=true}={}){
  const x0=25-lane/2;g.strokeStyle=color;g.lineWidth=wide;g.strokeRect(x0,0,lane,19);g.beginPath();g.arc(25,19,6,0,PI);g.stroke();g.save();g.setLineDash([1.1,1.1]);g.beginPath();g.arc(25,19,6,PI,TAU);g.stroke();g.restore();g.beginPath();g.moveTo(21,4);g.lineTo(21,5.25);g.arc(25,5.25,4,PI,0,true);g.lineTo(29,4);g.stroke();arcPath(g);g.stroke();
  if(ticks){g.fillStyle=color;for(const s of [x0-.7,x0+lane+.05])for(const y of [7,8,11,14])g.fillRect(s,y,.65,y<8.5&&y>7?.18:.18);g.fillRect(x0-.7,7,.65,1);g.fillRect(x0+lane+.05,7,.65,1);for(const s of [0,49.5])g.fillRect(s,28,3,.17);}
 }
-export const AREA={arena:[-12,-14,74,122],threes:[-22,-16,94,96],park:[-7,-7,64,60]};
+export const AREA={arena:[-12,-14,74,122],threes:[-22,-16,94,126]};
 export function paintFloor(tone,mark,k=14,{tv=false,venue='arena'}={}){
  const [ax,ay,aw,ah]=AREA[venue]||AREA.arena,c=canvasOf(aw*k,ah*k),g=c.getContext('2d');g.scale(k,k);g.translate(-ax,-ay);
- if(venue==='threes')return threes(c,g,tone,mark);if(venue==='park')return blacktop(c,g,tone,mark);
+ if(venue==='threes')return threes(c,g,tone,mark);
  const f=tone.floor||{wood:'maple',lay:'strip',arc:'dark',apron:tone.paint,trim:tone.you,word:null},lane=f.lane||tone.paint,word=(f.word||mark||'COURTSIDE').toUpperCase();
  g.fillStyle='#131118';g.fillRect(ax,ay,aw,ah);g.fillStyle=f.apron;g.fillRect(-5.2,-6.4,60.4,106.8);g.strokeStyle=f.trim;g.globalAlpha=.85;g.lineWidth=.22;g.strokeRect(-4.6,-5.8,59.2,105.6);g.globalAlpha=1;
  const wood=canvasOf(50*k,94*k),w=wood.getContext('2d');w.scale(k,k);boards(w,f.lay,f.wood,50,94);g.drawImage(wood,0,0,50,94);
@@ -57,35 +58,49 @@ export function paintFloor(tone,mark,k=14,{tv=false,venue='arena'}={}){
  for(const x of [-2.6,52.6])say(g,f.word?mark+' BASKETBALL':'COURTSIDE',x,47,2.1,40,'#ffffffc4',x<0?-PI/2:PI/2);
  return c;
 }
-// The 3s court: black boards, one basket, light instead of paint.
+// The 3s court: black boards end to end, light instead of paint.
 function threes(c,g,tone,mark){
  const [ax,ay,aw,ah]=AREA.threes,k=c.width/aw,wood=canvasOf(aw*k,ah*k),w=wood.getContext('2d');w.scale(k,k);boards(w,'herring','black',aw,ah);g.drawImage(wood,ax,ay,aw,ah);
- g.fillStyle='#00000066';g.fillRect(ax,ay,aw,ah);const pool=g.createRadialGradient(25,20,4,25,20,46);pool.addColorStop(0,tone.paint);pool.addColorStop(.7,tone.paint+'55');pool.addColorStop(1,'#0000');g.fillStyle=pool;g.fillRect(-10,-10,70,70);
- g.save();g.beginPath();g.rect(0,0,50,47);g.clip();g.globalAlpha=.16;g.strokeStyle=tone.you;g.lineWidth=.9;for(let i=-60;i<110;i+=4.4){g.beginPath();g.moveTo(i,-2);g.lineTo(i+36,50);g.stroke();}g.globalAlpha=1;
- arcPath(g);g.closePath();g.fillStyle='#0b0911c9';g.fill();g.fillStyle=tone.paint;g.fillRect(17,0,16,19);const lane=g.createLinearGradient(0,0,0,19);lane.addColorStop(0,'#0009');lane.addColorStop(1,tone.you+'66');g.fillStyle=lane;g.fillRect(17,0,16,19);g.restore();
- say(g,'3s',25,37.6,15,30,'#ffffff20',0,tone.you+'cc');
- for(const [wide,color] of [[.95,tone.you+'2e'],[.5,tone.you+'66'],[.2,'#ffffff']]){lines(g,color,wide,{ticks:wide<.3});g.strokeRect(0,0,50,47);}
- say(g,'COURTSIDE',25,50.2,2.6,40,'#ffffffb0');for(const x of [-3,53])say(g,mark&&mark!=='COURTSIDE'?mark:'NO DAYS OFF',x,24,2.4,34,tone.you,x<0?-PI/2:PI/2);g.strokeStyle=tone.you;g.lineWidth=.3;g.beginPath();g.arc(25,30,1.6,0,TAU);g.stroke();return c;
+ g.fillStyle='#00000066';g.fillRect(ax,ay,aw,ah);for(const y of [20,74]){const pool=g.createRadialGradient(25,y,4,25,y,46);pool.addColorStop(0,tone.paint);pool.addColorStop(.7,tone.paint+'55');pool.addColorStop(1,'#0000');g.fillStyle=pool;g.fillRect(-10,y<47?-10:47,70,y<47?57:62);}
+ g.save();g.beginPath();g.rect(0,0,50,94);g.clip();g.globalAlpha=.16;g.strokeStyle=tone.you;g.lineWidth=.9;for(let i=-110;i<110;i+=4.4){g.beginPath();g.moveTo(i,-2);g.lineTo(i+72,98);g.stroke();}g.globalAlpha=1;
+ for(const end of [0,1]){g.save();if(end){g.translate(50,94);g.rotate(PI);}arcPath(g);g.closePath();g.fillStyle='#0b0911c9';g.fill();g.fillStyle=tone.paint;g.fillRect(17,0,16,19);const lane=g.createLinearGradient(0,0,0,19);lane.addColorStop(0,'#0009');lane.addColorStop(1,tone.you+'66');g.fillStyle=lane;g.fillRect(17,0,16,19);g.restore();}g.restore();
+ for(const [wide,color] of [[.95,tone.you+'2e'],[.5,tone.you+'66'],[.2,'#ffffff']]){for(const end of [0,1]){g.save();if(end){g.translate(50,94);g.rotate(PI);}lines(g,color,wide,{ticks:wide<.3});g.restore();}g.strokeRect(0,0,50,94);g.beginPath();g.moveTo(0,47);g.lineTo(50,47);g.stroke();g.beginPath();g.arc(25,47,6,0,TAU);g.stroke();}
+ say(g,'3s',25,47.4,17,34,'#ffffff24',0,tone.you+'cc');
+ for(const end of [0,1]){g.save();if(end){g.translate(50,94);g.rotate(PI);}say(g,'COURTSIDE',25,-3.2,2.6,40,'#ffffffb0',PI*end);g.restore();}for(const x of [-3,53])say(g,mark&&mark!=='COURTSIDE'&&mark!=='3s'?mark:'NO DAYS OFF',x,47,2.4,34,tone.you,x<0?-PI/2:PI/2);return c;
 }
-// Blacktop: painted color over asphalt, worn through where everybody stands.
-function blacktop(c,g,tone,mark){
- const [ax,ay,aw,ah]=AREA.park;seed=31;g.fillStyle='#4a4b50';g.fillRect(ax,ay,aw,ah);g.fillStyle=tone.court||'#2f6f7a';g.fillRect(-1.6,-1.6,53.2,50.2);g.save();g.beginPath();g.rect(0,0,50,47);g.clip();
- g.fillStyle=tone.court2||'#e0693a';for(const [x,y,r] of [[-3,49,17],[53,49,17]]){g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}g.fillStyle=tone.court3||'#f0b545';g.beginPath();g.arc(25,56,16,0,TAU);g.fill();
- arcPath(g);g.closePath();g.fillStyle=tone.court4||'#24545e';g.fill();g.fillStyle=tone.court2||'#e0693a';g.fillRect(19,0,12,19);g.beginPath();g.arc(25,19,6,0,PI);g.fillStyle=tone.court3||'#f0b545';g.globalAlpha=.8;g.fill();g.globalAlpha=1;g.restore();
- lines(g,'#f3f0e6',.26,{lane:12,ticks:false});g.lineWidth=.26;g.strokeStyle='#f3f0e6';g.strokeRect(0,0,50,47);say(g,mark||'THE PARK',25,41.6,5.4,34,'#ffffffd8',0,'#00000040');
- // Grit, scuffs and cracks.
- for(let i=0;i<9000;i++){g.globalAlpha=.05+roll()*.13;g.fillStyle=roll()<.62?'#0b0c0f':'#ffffff';g.fillRect(ax+roll()*aw,ay+roll()*ah,.06+roll()*.1,.06+roll()*.1);}
- for(let i=0;i<70;i++){const x=25+(roll()+roll()-1)*22,y=4+roll()*30,r=1.2+roll()*3.6,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#3a3b40');q.addColorStop(1,'#3a3b4000');g.globalAlpha=.16;g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
- g.globalAlpha=.5;g.strokeStyle='#1c1d21';g.lineWidth=.07;for(let i=0;i<9;i++){let x=ax+roll()*aw,y=ay+roll()*ah,a=roll()*TAU;g.beginPath();g.moveTo(x,y);for(let j=0;j<16;j++){a+=(roll()-.5)*1.1;x+=cos(a)*1.3;y+=sin(a)*1.3;g.lineTo(x,y);}g.stroke();}
+// ---- courts out in the world ----
+// What a painted court covers, with room around it for the spots you stand on. [x, y, wide, long] in the place's own feet.
+export const slabRect=c=>[c.x-11,c.y-12,72,(c.half?47:94)+24];
+const ART={
+ flakes(g,h,ink){g.strokeStyle=ink;for(let i=0;i<16;i++){const x=roll()*50,y=roll()*h,r=1.6+roll()*3.4,t=roll();g.lineWidth=.28;g.globalAlpha=.16+roll()*.14;for(let a=0;a<6;a++){const q=t+a*PI/3,u=cos(q),v=sin(q);g.beginPath();g.moveTo(x,y);g.lineTo(x+u*r,y+v*r);for(const k of [.45,.72]){for(const s of [-1,1]){const z=q+s*.9;g.moveTo(x+u*r*k,y+v*r*k);g.lineTo(x+u*r*k+cos(z)*r*.32,y+v*r*k+sin(z)*r*.32);}}g.stroke();}}},
+ pines(g,h,ink){g.fillStyle=ink;for(let i=0;i<26;i++){const x=roll()*50,y=roll()*h,r=2+roll()*3;g.globalAlpha=.09+roll()*.1;for(let k=0;k<3;k++){const w=r*(1-k*.26),t=y-k*r*.62;g.beginPath();g.moveTo(x-w,t);g.lineTo(x+w,t);g.lineTo(x,t-r*1.1);g.fill();}}},
+ stripes(g,h,ink,a){g.globalAlpha=.9;g.strokeStyle=a.zone;g.lineWidth=2.6;for(let i=-h;i<60;i+=7.2){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();}},
+ shards(g,h,ink){for(let i=0;i<46;i++){const x=roll()*50,y=roll()*h,r=2+roll()*7;g.fillStyle=roll()<.5?ink:'#04263a';g.globalAlpha=.05+roll()*.12;g.beginPath();for(let k=0;k<4;k++){const q=k/4*TAU+roll()*1.1;g.lineTo(x+cos(q)*r*(.4+roll()),y+sin(q)*r*(.4+roll()));}g.fill();}},
+ rings(g,h,ink){g.strokeStyle=ink;g.lineWidth=1.5;for(let r=5;r<70;r+=5){g.globalAlpha=.13;g.beginPath();g.arc(25,h/2,r,0,TAU);g.stroke();}},
+ waves(g,h,ink){g.strokeStyle=ink;g.lineWidth=.9;for(let y=-4;y<h+6;y+=4.4){g.globalAlpha=.10+.08*sin(y);g.beginPath();for(let x=0;x<=50;x+=1)g.lineTo(x,y+sin(x*.34+y*.6)*1.5);g.stroke();}},
+ star(g,h,ink){const s=(x,y,r,o)=>{g.globalAlpha=o;g.fillStyle=ink;g.beginPath();for(let k=0;k<10;k++){const q=k/10*TAU-PI/2,d=k%2?r*.42:r;g.lineTo(x+cos(q)*d,y+sin(q)*d);}g.fill();};s(25,h/2,19,.09);for(let i=0;i<34;i++)s(roll()*50,roll()*h,.35+roll()*.9,.2+roll()*.4);},
+ diag(g,h,ink){g.fillStyle=ink;for(let i=-h;i<60;i+=17){g.globalAlpha=.09;g.beginPath();g.moveTo(i,0);g.lineTo(i+8,0);g.lineTo(i+8+h*.6,h);g.lineTo(i+h*.6,h);g.fill();g.globalAlpha=.16;g.beginPath();g.moveTo(i+10,0);g.lineTo(i+11,0);g.lineTo(i+11+h*.6,h);g.lineTo(i+10+h*.6,h);g.fill();}},
+ sun(g,h,ink){g.fillStyle=ink;for(let k=0;k<28;k+=2){g.globalAlpha=.11;g.beginPath();g.moveTo(25,h/2);g.arc(25,h/2,80,k/28*TAU,(k+1)/28*TAU);g.fill();}g.globalAlpha=.16;g.beginPath();g.arc(25,h/2,14,0,TAU);g.fill();},
+ wood(){},
+};
+// One court, painted onto whatever it's on: color, art, lines, its name, and a numbered spot for everybody who can play.
+export function paintSlab(court,k=10,{snow=0,word=''}={}){
+ const a=court.art,h=court.half?47:94,aw=72,ah=h+24,c=canvasOf(aw*k,ah*k),g=c.getContext('2d'),wood=a.art==='wood',ink=a.ink||'#ffffff';g.scale(k,k);g.translate(11,12);seed=31+court.id.length*7+court.id.charCodeAt(0);
+ if(wood){const w=canvasOf(aw*k,ah*k),q=w.getContext('2d');q.scale(k,k);boards(q,'strip','maple',aw,ah);g.drawImage(w,-11,-12,aw,ah);g.fillStyle=a.lane;g.fillRect(-3.4,-3.4,56.8,3.4);g.fillRect(-3.4,h,56.8,3.4);g.fillRect(-3.4,0,3.4,h);g.fillRect(50,0,3.4,h);}
+ else{g.fillStyle='#3b3e46';g.fillRect(-11,-12,aw,ah);g.fillStyle=a.zone;g.fillRect(-2.6,-2.6,55.2,h+5.2);g.fillStyle=a.base;g.fillRect(0,0,50,h);g.save();g.beginPath();g.rect(0,0,50,h);g.clip();(ART[a.art]||ART.waves)(g,h,ink,a);g.restore();g.globalAlpha=1;}
+ for(const end of court.half?[0]:[0,1]){g.save();if(end){g.translate(50,h);g.rotate(PI);}
+  if(!wood){arcPath(g);g.closePath();g.fillStyle=a.zone;g.globalAlpha=.86;g.fill();g.globalAlpha=1;}else{arcPath(g);g.closePath();g.fillStyle='#5a2d0c';g.globalAlpha=.2;g.fill();g.globalAlpha=1;}
+  g.fillStyle=a.lane;g.fillRect(17,0,16,19);if(a.art==='stripes'){g.save();g.beginPath();g.rect(17,0,16,19);g.clip();g.strokeStyle='#c9253c';g.lineWidth=1.9;for(let i=-20;i<40;i+=5.2){g.beginPath();g.moveTo(17+i,0);g.lineTo(17+i+19,19);g.stroke();}g.restore();}
+  g.beginPath();g.arc(25,19,6,0,PI);g.fillStyle=a.lane;g.globalAlpha=.55;g.fill();g.globalAlpha=1;lines(g,a.line,.24,{ticks:wood});g.restore();}
+ g.lineWidth=.24;g.strokeStyle=a.line;g.strokeRect(.12,.12,49.76,h-.24);
+ if(!court.half){g.beginPath();g.moveTo(0,h/2);g.lineTo(50,h/2);g.stroke();g.beginPath();g.arc(25,h/2,6,0,TAU);g.fillStyle=wood?a.lane:a.zone;g.fill();g.stroke();}
+ const name=String(a.word||court.name).toUpperCase(),y=court.half?39.6:h/2+.3,size=court.half?5.4:name.length>11?6.4:8.4;say(g,name,25,y,size,court.half?34:42,ink,0,a.mark||'#0000008c');if(word&&!wood)for(const x of [-1.3,51.3])say(g,word,x,h/2,1.7,30,ink+'c0',x<0?-PI/2:PI/2);
+ // The spots. Yours are filled in, theirs are an outline, and every one has its number.
+ const spots=court.contest?[{...deskOf(court),team:'you',k:-1}]:spotsOf(court);for(const s of spots){const x=s.x-court.x,yy=s.y-court.y,us=s.team==='you';g.fillStyle='#14161dd0';g.beginPath();g.arc(x,yy,2.15,0,TAU);g.fill();g.lineWidth=.34;g.strokeStyle=us?'#ffd35c':'#ffffff';g.beginPath();g.arc(x,yy,1.86,0,TAU);g.stroke();if(us){g.globalAlpha=.3;g.fillStyle='#ffd35c';g.fill();g.globalAlpha=1;}say(g,s.k<0?'3':String(s.k+1),x,yy+.16,2.5,3,us?'#ffd35c':'#ffffff',court.gate==='north'?PI:court.gate==='east'?-PI/2:court.gate==='west'?PI/2:0);}
+ // Years of shoes and weather, and the snow that blows back in.
+ if(!wood){const many=k>8?5200:k>5?2400:700;for(let i=0;i<many;i++){g.globalAlpha=.05+roll()*.12;g.fillStyle=roll()<.62?'#0b0c0f':'#ffffff';const s=.07+roll()*.13;g.fillRect(-11+roll()*aw,-12+roll()*ah,s,s);}
+  for(let i=0;i<60;i++){const x=25+(roll()+roll()-1)*22,yy=(court.half||roll()<.5?0:h-30)+roll()*30,r=1.4+roll()*3.8,q=g.createRadialGradient(x,yy,0,x,yy,r);q.addColorStop(0,'#2b2c31');q.addColorStop(1,'#2b2c3100');g.globalAlpha=.13;g.fillStyle=q;g.fillRect(x-r,yy-r,r*2,r*2);}
+  g.globalAlpha=.42;g.strokeStyle='#17181c';g.lineWidth=.07;for(let i=0;i<10;i++){let x=-11+roll()*aw,yy=-12+roll()*ah,t=roll()*TAU;g.beginPath();g.moveTo(x,yy);for(let j=0;j<18;j++){t+=(roll()-.5)*1.1;x+=cos(t)*1.4;yy+=sin(t)*1.4;g.lineTo(x,yy);}g.stroke();}g.globalAlpha=1;
+  if(snow)for(let i=0;i<(k>8?420:240);i++){const side=floor(roll()*4),u=roll(),d=roll()*roll()*(roll()<.2?5:2.4)-.6,x=side===0?-11+d:side===1?61-d:-11+u*aw,yy=side===2?-12+d:side===3?h+12-d:-12+u*ah;if(['west','east','north','south'][side]===court.gate&&roll()<.8||spots.some(s=>Math.hypot(s.x-court.x-x,s.y-court.y-yy)<4))continue;const r=.5+roll()*1.5,q=g.createRadialGradient(x,yy,0,x,yy,r);q.addColorStop(0,'#eef3fd');q.addColorStop(.62,'#e6eefbd0');q.addColorStop(1,'#e6eefb00');g.fillStyle=q;g.fillRect(x-r,yy-r,r*2,r*2);}}
  g.globalAlpha=1;return c;
-}
-// Grass, paths and the ground between the courts, for the whole park. Covers a square 300 feet across.
-export const GROUND=[-125,-105,300,300];
-export function paintGround(park,snow=0){
- const n=1200,c=canvasOf(n,n),g=c.getContext('2d'),k=n/GROUND[2];seed=77;g.fillStyle=park.grass;g.fillRect(0,0,n,n);for(let i=0;i<15000;i++){g.globalAlpha=.05+roll()*.16;g.fillStyle=roll()<.5?'#0c1a08':'#dff0a8';g.fillRect(roll()*n,roll()*n,1+roll()*3,1+roll()*2);}
- g.globalAlpha=1;g.scale(k,k);g.translate(-GROUND[0],-GROUND[1]);const path='#9b9488',edge='#7c766b';g.lineCap='round';g.lineJoin='round';
- for(const [color,extra] of [[edge,1.6],[path,0]]){g.strokeStyle=color;g.fillStyle=color;for(const [wide,...p] of park.paths){g.lineWidth=wide+extra;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke();}g.beginPath();g.arc(park.plaza[0],park.plaza[1],park.plaza[2]+extra/2,0,TAU);g.fill();}
- g.strokeStyle='#00000018';g.lineWidth=.12;for(let r=3;r<park.plaza[2];r+=3){g.beginPath();g.arc(park.plaza[0],park.plaza[1],r,0,TAU);g.stroke();}
- if(snow){for(let i=0;i<1500;i++){const x=GROUND[0]+roll()*GROUND[2],y=GROUND[1]+roll()*GROUND[3],r=2+roll()*7,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#f4f8ff');q.addColorStop(.6,'#eef4fdb0');q.addColorStop(1,'#eef4fd00');g.globalAlpha=.34*snow;g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}g.globalAlpha=1;}
- return c;
 }

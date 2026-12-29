@@ -1,9 +1,11 @@
 import {createPeople} from './people3d.js';
 import {createCrowd} from './crowd3d.js';
-import {AREA,GROUND,paintFloor,paintGround} from './courts.js';
-import {arenaVenue,parkVenue,threesVenue} from './venues.js';
+import {AREA,paintFloor} from './courts.js';
+import {arenaVenue,threesVenue} from './venues.js';
+import {WORLDS,lightAt} from './worldVenues.js';
+import {createWorldScene} from './worldScene.js';
 import {paint,shapes} from './shapes.js';
-// Every scene in 3D, drawn with WebGL: the building or the park, the hoops, the ball and every player. Names, the shot
+// Every scene in 3D, drawn with WebGL: the building or the place, the hoops, the ball and every player. Names, the shot
 // meter and other text go on a second canvas on top with the same camera, so both layers always line up.
 // Feet everywhere: x 0-50 left to right, y 0 at the far baseline to 94 at the near one, z up.
 export const COURT_LEN=94;
@@ -20,7 +22,7 @@ const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.heig
 const hex=(h,a=1)=>paint(h,a),dimmed=(c,k)=>c.slice(0,3).map(v=>v*k+.02);
 const FOG='uniform vec3 fog;uniform vec2 fogD;';
 const FLAT_V=`#version 300 es
-layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;out vec2 uv;out float far;out vec3 w;void main(){gl_Position=m*vec4(p,1.);uv=t;far=gl_Position.w;w=p;}`;
+layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;uniform vec3 org;out vec2 uv;out float far;out vec3 w;void main(){w=p-org;gl_Position=m*vec4(w,1.);uv=t;far=gl_Position.w;}`;
 const FLOOR_F=`#version 300 es
 precision highp float;in vec2 uv;in float far;in vec3 w;uniform sampler2D s;uniform vec3 glow,eye,sun,sky;uniform float flash,time,show,gloss;${FOG}out vec4 o;uniform highp sampler2DShadow shadowMap;uniform mat4 shadowM;uniform float shadowOn;
 float dark(){vec4 q=shadowM*vec4(w,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996)return 0.;float a=0.,t=1./1024.;p.z-=.0008;for(int i=0;i<9;i++){vec2 k=vec2(float(i%3)-1.,float(i/3)-1.)*t*1.5;a+=texture(shadowMap,vec3(p.xy+k,p.z));}float e=max(abs(q.x),abs(q.y));return (1.-a/9.)*smoothstep(1.,.86,e);}
@@ -40,12 +42,13 @@ const BALL_F=`#version 300 es
 precision highp float;in vec3 N,Q,W;uniform vec3 eye,skin,seam,sun,sky;uniform float alpha,glow;uniform highp int mode;out vec4 o;void main(){if(mode==1){o=vec4(0.,0.,0.,alpha);return;}vec3 n=normalize(N),q=normalize(Q),v=normalize(eye-W),L=normalize(vec3(.32,.42,.85));float d=min(min(abs(q.x),abs(q.z)),abs(abs(q.y)-.6)),line=smoothstep(.07,.035,d),pebble=.96+.04*sin(q.x*70.)*sin(q.y*70.)*sin(q.z*70.),l=dot(n,L)*.5+.5;vec3 c=mix(skin*pebble,seam,line)*(sky*.8+sun*.86*l*l);c+=sun*pow(max(dot(n,normalize(L+v)),0.),26.)*.2*(1.-line);c+=vec3(1.,.5,.1)*glow*(.35+pow(1.-max(dot(n,v),0.),2.));o=vec4(c*alpha,alpha);}`;
 // ---- shapes that aren't people ----
 const PROP_V=`#version 300 es
-layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;uniform mat4 m;uniform vec4 spot;uniform float pull;out vec3 N,W;out vec4 col;out float far;void main(){vec3 q=p;q.z-=max(0.,q.y-4.55)*pull*step(c.a,2.5)*step(1.5,c.a);float a=cos(spot.w),b=sin(spot.w);q=vec3(q.x*a-q.y*b,q.x*b+q.y*a,q.z)+spot.xyz;N=vec3(n.x*a-n.y*b,n.x*b+n.y*a,n.z);W=q;col=c;gl_Position=m*vec4(q,1.);far=gl_Position.w;}`;
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;uniform mat4 m;uniform vec4 spot;uniform float pull,roll;out vec3 N,W;out vec4 col;out float far;void main(){vec3 q=p;if(roll!=0.){float g=cos(roll),k=sin(roll);q=vec3(q.x*g-q.z*k,q.y,q.x*k+q.z*g);}q.z-=max(0.,q.y-4.55)*pull*step(c.a,2.5)*step(1.5,c.a);float a=cos(spot.w),b=sin(spot.w);q=vec3(q.x*a-q.y*b,q.x*b+q.y*a,q.z)+spot.xyz;N=vec3(n.x*a-n.y*b,n.x*b+n.y*a,n.z);W=q;col=c;gl_Position=m*vec4(q,1.);far=gl_Position.w;}`;
 const PROP_F=`#version 300 es
-precision highp float;in vec3 N,W;in vec4 col;in float far;uniform vec3 eye,sun,sky;uniform float fade,lit,snow,power;${FOG}out vec4 o;void main(){vec3 n=normalize(N),v=normalize(eye-W);float f=smoothstep(fogD.x,fogD.y,far);
+precision highp float;in vec3 N,W;in vec4 col;in float far;uniform vec3 eye,sun,sky;uniform float fade,lit,snow,power,lampK;uniform sampler2D glowT;uniform vec4 area;uniform vec2 org;${FOG}out vec4 o;void main(){vec3 n=normalize(N),v=normalize(eye-W);float f=smoothstep(fogD.x,fogD.y,far);
  if(col.a>2.5){o=vec4(mix(col.rgb*power,fog,f*.6)*fade,fade);return;}
- if(dot(n,v)<0.)n=-n;float d=max(0.,dot(n,normalize(vec3(.32,.42,.85)))*.6+.4),a=min(1.,col.a)*fade;vec3 base=col.rgb;if(snow>0.&&col.a>.5&&col.a<1.5)base=mix(base,vec3(.93,.96,1.),smoothstep(.35,.75,N.z)*snow*.86);
- vec3 c=base*(sky*(.62+.38*n.z)+sun*(.74*d*d+.08));if(col.a<.5)c=col.rgb+pow(1.-abs(dot(n,v)),3.)*.5;c+=lit*step(1.5,col.a)*vec3(1.,.4,.1);c=mix(c,fog,f);o=vec4(c*a,a);}`;
+ if(dot(n,v)<0.)n=-n;float d=max(0.,dot(n,normalize(vec3(.32,.42,.85)))*.6+.4),a=min(1.,col.a)*fade;vec3 base=col.rgb;if(snow>0.&&col.a>.5&&col.a<1.1)base=mix(base,vec3(.93,.96,1.),smoothstep(.35,.75,n.z)*snow*.86);
+ if(col.a>1.25&&col.a<1.5&&far<170.){vec2 g=vec2(abs(n.x)>abs(n.y)?W.y+org.y:W.x+org.x,W.z);float k=smoothstep(170.,40.,far);if(col.a<1.35){float r=g.y/1.05,e=abs(fract(r)-.5);base*=mix(1.,(.84+.3*fract(sin(floor(r)*12.99)*43758.5))*mix(1.,.5,smoothstep(.36,.5,e))*(.94+.12*sin(g.x*1.7+floor(r)*4.)),k);}else{vec2 b=g/vec2(2.,.72);b.x+=.5*mod(floor(b.y),2.);vec2 e=abs(fract(b)-.5)*vec2(2.,.72);base*=mix(1.,(.78+.4*fract(sin(dot(floor(b),vec2(12.99,78.2)))*43758.5))*mix(1.,.55,step(min(1.-e.x,.36-e.y),.045)),k);}}
+ vec3 c=base*(sky*(.62+.38*n.z)+sun*(.74*d*d+.08));if(lampK>0.)c+=base*texture(glowT,(W.xy+org-area.xy)/area.zw).rgb*lampK*(.5+.3*max(n.z,-.4)+.2*d)*exp(-max(0.,W.z-9.)*.045);if(col.a<.5)c=col.rgb+pow(1.-abs(dot(n,v)),3.)*.5;c+=lit*step(1.5,col.a)*vec3(1.,.4,.1);c=mix(c,fog,f);o=vec4(c*a,a);}`;
 const NET_V=`#version 300 es
 layout(location=0) in vec2 q;uniform mat4 m;uniform vec2 at;uniform vec4 move;out vec2 uv;void main(){float a=q.x*6.28318,v=q.y,r=mix(.8,.46,pow(v,.7))*(1.+move.z*.42*sin(v*3.14159)),drop=move.w*(sin(a)*.8+.75)*(1.-v*.6);vec3 p=vec3(at+vec2(cos(a),sin(a))*r+move.xy*v*v,10.-v*1.6*(1.-move.z*.38*v)-drop);uv=q;gl_Position=m*vec4(p,1.);}`;
 const NET_F=`#version 300 es
@@ -70,18 +73,6 @@ const BEAM_V=`#version 300 es
 layout(location=0) in vec2 q;uniform mat4 m;uniform vec3 eye,from,to;uniform vec2 wide;out vec2 u;void main(){float t=q.y*.5+.5;vec3 p=mix(from,to,t);p+=normalize(cross(to-from,eye-p))*q.x*mix(wide.x,wide.y,t);u=vec2(q.x,t);gl_Position=m*vec4(p,1.);}`;
 const BEAM_F=`#version 300 es
 precision highp float;in vec2 u;uniform vec3 color;out vec4 o;void main(){float side=1.-abs(u.x),k=side*side*(3.-2.*side)*(1.-u.y*.86)*smoothstep(0.,.05,u.y);o=vec4(color*k,0.);}`;
-// ---- the sky over the park ----
-const SKY_V=`#version 300 es
-layout(location=0) in vec2 q;uniform vec3 right,upward,ahead;uniform vec2 lens;out vec3 ray;void main(){ray=ahead+right*q.x*lens.x+upward*q.y*lens.y;gl_Position=vec4(q,.9999,1.);}`;
-const SKY_F=`#version 300 es
-precision highp float;in vec3 ray;uniform vec3 top,low,orb;uniform float night,warm,time;out vec4 o;
-float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){vec3 d=normalize(ray);float z=max(d.z,0.);vec3 c=mix(low,top,pow(z,.55));vec3 s=normalize(orb);float near=max(dot(d,s),0.);
- if(night>.5){c+=vec3(.95,.94,.86)*smoothstep(.9994,.99955,near)+vec3(.2,.22,.3)*pow(near,60.);vec2 g=floor(d.xy/(.3+z)*90.);c+=vec3(.8,.86,1.)*step(.9965,h(g))*smoothstep(.03,.3,z)*(.6+.4*sin(time*2.+h(g+7.)*40.));}
- else{c+=vec3(1.,.82,.55)*(smoothstep(.9985,.9995,near)+pow(near,mix(90.,14.,warm))*mix(.35,.55,warm));}
- if(z>.02){vec2 p=d.xy/(z+.16)*1.5+time*.008;float n=ns(p)*.5+ns(p*2.1)*.3+ns(p*4.3)*.2;float k=smoothstep(.52,.8,n)*smoothstep(.02,.22,z);c=mix(c,mix(vec3(1.),low*1.15,.35+.3*warm)*(night>.5?.22:1.),k*(night>.5?.45:.72));}
- o=vec4(c,1.);}`;
-
 function ribbon(tone,mark){const c=canvasOf(2048,96),g=c.getContext('2d');g.fillStyle='#07060b';g.fillRect(0,0,2048,96);const bar=g.createLinearGradient(0,0,0,96);bar.addColorStop(0,'#ffffff22');bar.addColorStop(.5,'#ffffff00');g.fillStyle=bar;g.fillRect(0,0,2048,96);g.font='italic 800 70px "Barlow Condensed","Arial Narrow",sans-serif';g.textBaseline='middle';g.textAlign='center';[['COURTSIDE','#ffffff'],[mark,tone.fans2||tone.you],['MAKE SOME NOISE','#ffffff'],[mark,tone.fans2||tone.you]].forEach(([text,color],i)=>{g.fillStyle=color;g.fillText(text,256+i*512,51,470);g.fillStyle=tone.fans||tone.you;g.fillRect(i*512,84,512,6);});return c;}
 function wire(){const c=canvasOf(64,64),g=c.getContext('2d');g.strokeStyle='#fff';g.lineWidth=5;for(const s of [-64,0,64]){g.beginPath();g.moveTo(s,0);g.lineTo(s+64,64);g.moveTo(s+64,0);g.lineTo(s,64);g.stroke();}return c;}
 
@@ -101,9 +92,9 @@ function hoopMesh(tone,stand){
  return {solid:s.list,rim:rim.list,glass:glass.list};
 }
 const sphere=(n=22,k=14)=>{const out=[],at=(i,j)=>{const a=i/n*TAU,b=j/k*PI;return [cos(a)*sin(b),sin(a)*sin(b),cos(b)];};for(let i=0;i<n;i++)for(let j=0;j<k;j++)out.push(...at(i,j),...at(i+1,j),...at(i+1,j+1),...at(i,j),...at(i+1,j+1),...at(i,j+1));return new Float32Array(out);};
-const VENUES={arena:arenaVenue,threes:threesVenue,park:parkVenue};
+const VENUES={arena:arenaVenue,threes:threesVenue,...WORLDS};
 
-export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10,venue='arena',time:clock}={}){
+export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10,venue='arena',time:clock,word=null,colors=null}={}){
  let gl=null;try{gl=canvas.getContext('webgl2',{alpha:false,antialias:true,stencil:true,powerPreference:'high-performance'});}catch{/* older device */}if(!gl)return null;
  const make=(v,f)=>{const p=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'shader');gl.attachShader(p,s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'link');const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name.replace('[0]','');u[n]=gl.getUniformLocation(p,n);}return {p,u};};
  const texture=(source,{repeat=false,mips=true,into=null}={})=>{const t=into||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(source)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));if(mips&&source)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips&&source?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat==='both'?gl.REPEAT:gl.CLAMP_TO_EDGE);const more=mips&&gl.getExtension('EXT_texture_filter_anisotropic');if(more)gl.texParameterf(gl.TEXTURE_2D,more.TEXTURE_MAX_ANISOTROPY_EXT,min(8,gl.getParameter(more.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t;};
@@ -111,10 +102,10 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
  const solidOf=(data,parts)=>{const vao=gl.createVertexArray(),size=parts.reduce((a,b)=>a+b,0),list=data instanceof Float32Array?data:new Float32Array(data);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,list,gl.STATIC_DRAW);let at=0;parts.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,size*4,at*4);at+=n;});gl.bindVertexArray(null);return {vao,n:list.length/size};};
  const mesh=quads=>{const data=[];for(const q of quads){const [a,b,c,d,u=1,v=1]=q;for(const [p,t] of [[a,[0,0]],[b,[u,0]],[c,[u,v]],[a,[0,0]],[c,[u,v]],[d,[0,v]]])data.push(...p,...t);}return solidOf(data,[3,2]);};
  try{
-  const place=(VENUES[venue]||arenaVenue)(tone,{light,tv,time:clock}),kind=VENUES[venue]?venue:'arena',floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F),netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),skyP=place.dome?make(SKY_V,SKY_F):null,[ax,ay,aw,ah]=AREA[kind];
-  const grid=kind==='threes'?light?8:13:light?9:15,art=(t,word)=>paintFloor(t,word,grid,{tv,venue:kind}),floorT=texture(art(tone,mark)),adT=texture(ribbon(tone,mark),{repeat:true}),screenT=texture(null),wireT=place.fence?texture(wire(),{repeat:'both'}):null,groundT=place.ground?texture(paintGround(place.ground,place.snow)):null;
-  const floor=mesh(place.courts?place.courts.map(c=>{const q=[[ax,ay],[ax+aw,ay],[ax+aw,ay+ah],[ax,ay+ah]].map(([x,y])=>c.turn?[50-x+c.x,94-y+c.y,.025]:[x+c.x,y+c.y,.025]);return q;}):[[[ax,ay,0],[ax+aw,ay,0],[ax+aw,ay+ah,0],[ax,ay+ah,0]]]),ground=groundT?mesh([[[GROUND[0],GROUND[1],0],[GROUND[0]+GROUND[2],GROUND[1],0],[GROUND[0]+GROUND[2],GROUND[1]+GROUND[3],0],[GROUND[0],GROUND[1]+GROUND[3],0]]]):null;
-  const solid=solidOf(place.solid,[3,3,4]),near=place.near.length?solidOf(place.near,[3,3,4]):null,roof=place.roof.length?solidOf(place.roof,[3,3,4]):null,ads=place.ads.length?mesh(place.ads):null,nearAds=place.nearAds.length?mesh(place.nearAds):null,board=place.board.length?mesh(place.board):null,fence=place.fence?mesh(place.fence):null;
+  const place=(VENUES[venue]||arenaVenue)(tone,{light,tv,...(clock?{time:clock}:{}),...(word?{word}:{}),...(colors?{colors}:{})}),kind=VENUES[venue]?venue:'arena',wide=Boolean(place.world),floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F),netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[ax,ay,aw,ah]=AREA[kind]||AREA.arena;
+  const grid=kind==='threes'?light?8:13:light?9:15,art=(t,word)=>paintFloor(t,word,grid,{tv,venue:kind}),floorT=wide?null:texture(art(tone,mark)),adT=texture(ribbon(tone,mark),{repeat:true}),screenT=texture(null),wireT=place.fence?.length?texture(wire(),{repeat:'both'}):null;
+  const floor=wide?null:mesh([[[ax,ay,0],[ax+aw,ay,0],[ax+aw,ay+ah,0],[ax,ay+ah,0]]]);
+  const solid=wide?null:solidOf(place.solid,[3,3,4]),near=place.near.length?solidOf(place.near,[3,3,4]):null,roof=place.roof.length?solidOf(place.roof,[3,3,4]):null,ads=place.ads.length?mesh(place.ads):null,nearAds=place.nearAds.length?mesh(place.nearAds):null,board=place.board.length?mesh(place.board):null,fence=place.fence?.length?mesh(place.fence):null;
   const pal=[tone.fans||tone.you,tone.fans2||'#e8e2d6','#3f3a4c','#5a5468','#2f2b3a','#8b8496','#6e2230','#2a4a6c'].flatMap(h=>hex(h).slice(0,3));
   // The people in the seats, one group for each stand, so whoever is behind the camera costs nothing.
   const crowd=createCrowd(gl,{make}),groups=place.crowd.map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean),nearGroups=(place.nearCrowd||[]).map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean);
@@ -134,19 +125,21 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
   const shadowOn=M=>{gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,M?lamp.t:noShade);gl.activeTexture(gl.TEXTURE0);},shadowTo=(u,M,power=1)=>{shadowOn(M);gl.uniform1i(u.shadowMap,2);gl.uniform1f(u.shadowOn,M?power:0);if(M)gl.uniformMatrix4fv(u.shadowM,false,M);};
   const hoop=hoopMesh(tone,place.stand),frame=solidOf(hoop.solid,[3,3,4]),rimM=solidOf(hoop.rim,[3,3,4]),glass=hoop.glass.length?solidOf(hoop.glass,[3,3,4]):null,ballM=solidOf(sphere(),[3]),unitQ=solidOf([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1],[2]),extras=new Map();
   const netData=[];for(let i=0;i<22;i++)for(let j=0;j<6;j++)for(const [p,q] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]])netData.push(p/22,q/6);const net=solidOf(netData,[2]);
+  // A place you can walk around in draws itself. `org` is which spot of it is at 0,0 right now.
+  const scene=wide?createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}):null;let org=[0,0];
   const glow=hex(tone.glow),m=new Float32Array(16),flatM=new Float32Array([1,0,0,0,1,0,0,0,1]);let lost=false;canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;});
   const use=(program,cam)=>{const u=program.u;gl.useProgram(program.p);gl.uniformMatrix4fv(u.m,false,m);if(u.eye)gl.uniform3f(u.eye,...cam.eye);if(u.fog){gl.uniform3f(u.fog,place.fog[0],place.fog[1],place.fog[2]);gl.uniform2f(u.fogD,place.fog[3],place.fog[4]);}if(u.sun)gl.uniform3f(u.sun,...place.sun);if(u.sky)gl.uniform3f(u.sky,...place.sky);return u;};
-  const drawFloor=(cam,flash,time,show,M=null)=>{const u=use(floorP,cam);shadowTo(u,M,kind==='park'?place.dome.night?.42:.5:.46);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
+  const drawFloor=(cam,flash,time,show,M=null)=>{const u=use(floorP,cam);shadowTo(u,M,.46);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
   // mode 0 is the player himself, 1 his shadow, 2 his reflection in the floor.
   const drawPeople=(cam,list,mode,alpha,time,M=null)=>{if(!list.length)return;shadowOn(M);folk.draw(cam,list,mode,{use,alpha,time,glow:glow.slice(0,3),shadow:M,tall:canvas.height});};
   const drawBalls=(cam,list,mode,alpha)=>{if(!list.length)return;const u=use(ballP,cam);gl.uniform1i(u.mode,mode);gl.bindVertexArray(ballM.vao);for(const b1 of list){gl.uniform1f(u.alpha,alpha*(b1.alpha??1));gl.uniform1f(u.glow,b1.glow||0);gl.uniform3fv(u.skin,b1.skin||[.86,.4,.13]);gl.uniform3fv(u.seam,b1.seam||[.1,.05,.03]);gl.uniform4f(u.at,b1.x,b1.y,b1.z,b1.r||.4);gl.uniformMatrix3fv(u.turn,false,b1.turn||flatM);gl.drawArrays(gl.TRIANGLES,0,ballM.n);}};
-  const drawProps=(cam,part,{x=0,y=0,z=0,turn=0,fade=1,pull=0,lit=0,power=1}={})=>{const u=use(propP,cam);gl.uniform4f(u.spot,x,y,z,turn);gl.uniform1f(u.fade,fade);gl.uniform1f(u.pull,pull);gl.uniform1f(u.lit,lit);gl.uniform1f(u.snow,place.snow||0);gl.uniform1f(u.power,power);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
-  const seatColor=dimmed(hex(tone.fans||tone.paint),.34),drawFans=(cam,list,time,cheer,lit)=>crowd.draw(cam,list,{use,time,cheer,lit,pal,seat:seatColor,light,flashes:kind!=='park',tall:canvas.height});
-  let screened=false;const drawAds=(cam,part,time,screen=false)=>{const u=use(plain,cam);gl.uniform4f(u.color,1,1,1,1);gl.uniform1f(u.slide,calm||screen?0:time*.014);gl.bindTexture(gl.TEXTURE_2D,screen?screenT:adT);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
+  const drawProps=(cam,part,{x=0,y=0,z=0,turn=0,roll=0,fade=1,pull=0,lit=0,power=1}={})=>{const u=use(propP,cam);gl.uniform4f(u.spot,x,y,z,turn);gl.uniform1f(u.roll,roll);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else gl.uniform1f(u.lampK,0);gl.uniform1f(u.fade,fade);gl.uniform1f(u.pull,pull);gl.uniform1f(u.lit,lit);gl.uniform1f(u.snow,place.snow||0);gl.uniform1f(u.power,power);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
+  const seatColor=dimmed(hex(tone.fans||tone.paint),.34),drawFans=(cam,list,time,cheer,lit)=>crowd.draw(cam,list,{use,time,cheer,lit,pal,seat:seatColor,light,flashes:true,tall:canvas.height});
+  let screened=false;const drawAds=(cam,part,time,screen=false)=>{const u=use(plain,cam);gl.uniform4f(u.color,1,1,1,1);gl.uniform1f(u.slide,calm||screen?0:time*.014);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,screen?screenT:adT);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
   // Where each basket is, as a turn and a place. "far" and "near" are the two in a full game.
-  const spots=place.hoops.map((q,i)=>({key:kind==='arena'?i?'near':'far':i?'court'+i:'far',x:q.flip?50+q.x:q.x,y:q.flip?94+q.y:q.y,turn:q.flip?PI:0,rim:q.flip?[25+q.x,88.7+q.y]:[25+q.x,5.3+q.y]}));
+  const spots=place.hoops.map((q,i)=>({key:q.key||(i?'near':'far'),court:q.key?.split(':')[0],end:q.key?.split(':')[1],x:q.flip?50+q.x:q.x,y:q.flip?94+q.y:q.y,turn:q.flip?PI:0,rim:q.flip?[25+q.x,88.7+q.y]:[25+q.x,5.3+q.y]}));
   return {
-   shine:!light&&place.gloss>0,venue:kind,place,
+   shine:!light&&place.gloss>0,venue:kind,place,scene,
    get lost(){return lost;},
    // Puts a player's colors, jersey, hair and face on. Called again when his photo arrives or somebody checks in for him.
    dress(i,look){if(!lost)folk.dress(i,look);},
@@ -155,18 +148,20 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
    // Anything a scene needs that isn't part of the building: a podium, a rack of balls. Give it shapes, draw it by name.
    prop(name,list){if(!lost)extras.set(name,solidOf(list,[3,3,4]));},
    // The same building in another mode's colors, with its name on the floor.
-   retone(next,word){if(lost)return;texture(art(next,word),{into:floorT});texture(ribbon(next,word),{repeat:true,into:adT});hex(next.glow).forEach((v,i)=>{glow[i]=v;});hex(next.fans||next.you).slice(0,3).forEach((v,i)=>{pal[i]=v;});dimmed(hex(next.fans||next.paint),.34).forEach((v,i)=>{seatColor[i]=v;});},
-   draw(cam,{time=0,cheer=0,flash=0,people:list=[],balls=[],marks=[],beams=[],props=[],nets=null,show=0,hoops=true}={}){
-    if(lost)return;const main=list.filter(p=>!p.low),M=main.length?lightUp(cam,main,list.filter(p=>!p.low||p.cast)):lightUp(cam,list),{eye,d,r,u,f}=cam,a=cam.w/cam.h,near0=.6,far=place.far,A=(far+near0)/(far-near0),B=-2*far*near0/(far-near0),ex=-dot(eye,r),ey=-dot(eye,u),ez=-dot(eye,d);
+   retone(next,word){if(lost||wide)return;texture(art(next,word),{into:floorT});texture(ribbon(next,word),{repeat:true,into:adT});hex(next.glow).forEach((v,i)=>{glow[i]=v;});hex(next.fans||next.you).slice(0,3).forEach((v,i)=>{pal[i]=v;});dimmed(hex(next.fans||next.paint),.34).forEach((v,i)=>{seatColor[i]=v;});},
+   draw(cam,{time=0,cheer=0,flash=0,people:list=[],balls=[],marks=[],beams=[],props=[],nets=null,show=0,hoops=true,origin=null,court=null}={}){
+    if(lost)return;org=origin||[0,0];const main=list.filter(p=>!p.low),M=main.length?lightUp(cam,main,list.filter(p=>!p.low||p.cast)):lightUp(cam,list),{eye,d,r,u,f}=cam,a=cam.w/cam.h,near0=.6,far=place.far,A=(far+near0)/(far-near0),B=-2*far*near0/(far-near0),ex=-dot(eye,r),ey=-dot(eye,u),ez=-dot(eye,d);
     for(let i=0;i<3;i++){m[i*4]=r[i]*f/a;m[i*4+1]=u[i]*f;m[i*4+2]=d[i]*A;m[i*4+3]=d[i];}m[12]=ex*f/a;m[13]=ey*f;m[14]=ez*A+B;m[15]=ez;
-    const inside=kind==='arena',behind=inside&&eye[1]<104,above=roof&&(eye[2]<26||kind==='threes'),dim=1-show*.62,loud=calm?0:min(1,cheer);
+    const behind=kind==='arena'?eye[1]<104:kind==='threes'?eye[1]<100:false,above=roof&&(eye[2]<26||kind==='threes'),dim=1-show*.62,loud=calm?0:min(1,cheer);
     gl.viewport(0,0,canvas.width,canvas.height);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.clearColor(place.fog[0],place.fog[1],place.fog[2],1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);
-    if(skyP){const o=place.dome;gl.useProgram(skyP.p);gl.depthMask(false);gl.uniform3f(skyP.u.right,...r);gl.uniform3f(skyP.u.upward,...u);gl.uniform3f(skyP.u.ahead,...d);gl.uniform2f(skyP.u.lens,a/f,1/f);gl.uniform3f(skyP.u.top,...o.top);gl.uniform3f(skyP.u.low,...o.low);gl.uniform3f(skyP.u.orb,...o.sun);gl.uniform1f(skyP.u.night,o.night);gl.uniform1f(skyP.u.warm,o.warm);gl.uniform1f(skyP.u.time,calm?0:time);gl.bindVertexArray(unitQ.vao);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);
-     const g=use(floorP,cam);shadowTo(g,M,o.night?.42:.5);gl.bindTexture(gl.TEXTURE_2D,groundT);gl.uniform3f(g.glow,0,0,0);gl.uniform1f(g.flash,0);gl.uniform1f(g.show,0);gl.uniform1f(g.time,0);gl.uniform1f(g.gloss,0);gl.bindVertexArray(ground.vao);gl.drawArrays(gl.TRIANGLES,0,ground.n);}
-    const power=dim+flash*.6;drawProps(cam,solid,{power});if(above)drawProps(cam,roof,{power:power*(1-show*.5)});if(behind&&near)drawProps(cam,near,{power});
-    if(ads)drawAds(cam,ads,time);if(behind&&nearAds)drawAds(cam,nearAds,time);if(board&&eye[2]<26)drawAds(cam,board,time,screened);
-    const seen=(kind==='park'?place.crowdLit:.74+.3*min(1,cheer+flash))*(1-show*.78);if(groups.length)drawFans(cam,groups,time,loud,seen);if(behind&&nearGroups.length)drawFans(cam,nearGroups,time,loud,seen);
-    drawFloor(cam,flash,time,show,M);
+    const power=dim+flash*.6;
+    if(scene){scene.sky(cam,time,a);scene.props(cam,{drawProps,time,power,org});scene.floor(cam,{use,time,flash,org,M,shadowTo});}
+    else{
+     drawProps(cam,solid,{power});if(above)drawProps(cam,roof,{power:power*(1-show*.5)});if(behind&&near)drawProps(cam,near,{power});
+     if(ads)drawAds(cam,ads,time);if(behind&&nearAds)drawAds(cam,nearAds,time);if(board&&eye[2]<26)drawAds(cam,board,time,screened);
+     const seen=(.74+.3*min(1,cheer+flash))*(1-show*.78);if(groups.length)drawFans(cam,groups,time,loud,seen);if(behind&&nearGroups.length)drawFans(cam,nearGroups,time,loud,seen);
+     drawFloor(cam,flash,time,show,M);
+    }
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     if(this.shine&&(list.length||balls.length)){
      // The polish on the floor: everyone upside down under it, faintly.
@@ -175,14 +170,17 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
     for(const q of props)if(extras.has(q.name))drawProps(cam,extras.get(q.name),{power:1,...q});
     gl.enable(gl.BLEND);gl.depthMask(false);
     if(marks.length){const q1=use(markP,cam);gl.uniform1f(q1.time,time);gl.bindVertexArray(unitQ.vao);for(const q of marks){gl.uniform3f(q1.at,q.x,q.y,q.r);gl.uniform1i(q1.kind,q.kind);gl.uniform1f(q1.amount,q.amount??1);gl.uniform1f(q1.cap,q.cap??1);gl.uniform1f(q1.turn,q.turn||0);gl.uniform3fv(q1.color,hex(q.color||'#ffffff').slice(0,3));gl.drawArrays(gl.TRIANGLES,0,6);}}
-    if(list.length||balls.length){gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);const deep=kind==='park'?place.dome.night?.3:.42:.34;if(!M)drawPeople(cam,list,1,deep,time);drawBalls(cam,balls.filter(q=>(q.alpha??1)>.9),1,.4);gl.disable(gl.STENCIL_TEST);}
+    if(list.length||balls.length){gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);const deep=scene?.36:.34;if(!M)drawPeople(cam,list,1,deep,time);drawBalls(cam,balls.filter(q=>(q.alpha??1)>.9),1,.4);gl.disable(gl.STENCIL_TEST);}
     gl.depthMask(true);gl.disable(gl.BLEND);
-    const ends=hoops?spots:[],state=q=>nets?.[q.key]||{},fadeOf=q=>state(q).fade??1;
+    // Out in the world, only the baskets close enough to matter. The court being played on answers to "far" and "near".
+    const ends=!hoops?[]:scene?spots.filter(q=>{const x=q.rim[0]-org[0]-eye[0],y=q.rim[1]-org[1]-eye[1];return hypot(x,y)<230&&x*d[0]+y*d[1]>-14;}).map(q=>({...q,x:q.x-org[0],y:q.y-org[1],rim:[q.rim[0]-org[0],q.rim[1]-org[1]]})):spots,state=q=>nets?.[court&&q.court===court?q.end:q.key]||{},fadeOf=q=>state(q).fade??1;
     for(const q of ends)if(fadeOf(q)>=1){drawProps(cam,frame,q);drawProps(cam,rimM,{...q,pull:state(q).pull||0,lit:state(q).lit||0});}
-    drawPeople(cam,list,0,1,time,M);gl.enable(gl.BLEND);drawBalls(cam,balls,0,1);
-    if(fence){gl.depthMask(false);const p=use(plain,cam),[c1,c2,c3,c4]=place.fenceColor;gl.uniform4f(p.color,c1*c4,c2*c4,c3*c4,c4);gl.uniform1f(p.slide,0);gl.bindTexture(gl.TEXTURE_2D,wireT);gl.bindVertexArray(fence.vao);gl.drawArrays(gl.TRIANGLES,0,fence.n);gl.depthMask(true);}
+    if(scene)for(const q of list){const x=q.bones[3],y=q.bones[7];q.light=lightAt(place,x+org[0],y+org[1]);}
+    drawPeople(cam,list,0,1,time,M);gl.enable(gl.BLEND);if(scene)scene.signs(cam,{use,org});drawBalls(cam,balls,0,1);
+    if(fence){gl.depthMask(false);const p=use(plain,cam),[c1,c2,c3,c4]=place.fenceColor||[.7,.74,.8,.5];gl.uniform3f(p.org,org[0],org[1],0);gl.uniform4f(p.color,c1*c4,c2*c4,c3*c4,c4);gl.uniform1f(p.slide,0);gl.bindTexture(gl.TEXTURE_2D,wireT);gl.bindVertexArray(fence.vao);gl.drawArrays(gl.TRIANGLES,0,fence.n);gl.depthMask(true);}
     for(const q of ends){const see=fadeOf(q),s=state(q);if(see<=0)continue;gl.depthMask(false);if(see<1){drawProps(cam,frame,{...q,fade:see});drawProps(cam,rimM,{...q,fade:min(1,see*1.4)});}if(glass)drawProps(cam,glass,{...q,fade:see});const n=use(netP,cam);gl.uniform2f(n.at,...q.rim);gl.uniform4f(n.move,s.x||0,s.y||0,s.flick||0,s.pull||0);gl.uniform1f(n.fade,see<1?see*1.3:.95);gl.uniform3f(n.cord,...(place.stand==='street'?[.66,.68,.72]:[.97,.97,.97]));gl.bindVertexArray(net.vao);gl.drawArrays(gl.TRIANGLES,0,net.n);gl.depthMask(true);}
     if(beams.length){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);const p=use(beamP,cam);gl.bindVertexArray(unitQ.vao);for(const q of beams){const c=hex(q.color||'#ffffff'),k=q.power??.3;gl.uniform3f(p.from,...q.from);gl.uniform3f(p.to,...q.to);gl.uniform2f(p.wide,q.top??.35,q.wide??4);gl.uniform3f(p.color,c[0]*k,c[1]*k,c[2]*k);gl.drawArrays(gl.TRIANGLES,0,6);}gl.depthMask(true);gl.disable(gl.BLEND);}
+    if(scene)scene.air(cam,{use,time,org,tall:canvas.height});
     gl.bindVertexArray(null);
    },
    // Hands the graphics memory straight back once the screen is gone.
