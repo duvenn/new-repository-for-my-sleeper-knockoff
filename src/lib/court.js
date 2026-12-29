@@ -40,13 +40,16 @@ export const brainOf=sharp=>({sharp,react:lerp(.5,.13,sharp),think:lerp(.62,.26,
 const SPOTS=[[25,30.5],[7.5,23.5],[42.5,23.5],[2.8,7],[47.2,7],[15.5,7],[34.5,7],[25,17.5]],BIG=new Set([5,6,7]);
 const blank=()=>({pts:0,made:0,shots:0,threes:0,ftm:0,fta:0,reb:0,ast:0,stl:0,blk:0,tov:0,pf:0});
 // `real` is for full 48 minute games: fewer gambles on defense, so the box score comes out like an NBA one.
-export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,full=false,pvp=false,timed=null,bench=null,real=false,fouls=!moment,tip=false}){
+// Dials for the developer sandbox. A normal game never touches them.
+export const DIALS={speed:1,make:0,green:1,steal:1,block:1,foul:1};
+export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,full=false,pvp=false,timed=null,bench=null,real=false,fouls=!moment,tip=false,tune=null}){
  const share=card=>card.share??.7,P=[...you.map((card,i)=>({card,side:'you',i})),...cpu.map((card,i)=>({card,side:'cpu',i}))].map((row,id)=>({...row,id,share:share(row.card),mins:row.card.mins||0,mine:false,x:25,y:30,vx:0,vy:0,fx:0,fy:-1,en:100,hot:0,heat:0,fire:0,sk:skillsOf(row.card),ovr:cardRating(row.card),air:0,airMax:0,stun:0,dash:0,cool:0,wait:0,sprint:false,shot:null,seen:{x:25,y:20},goal:null,cut:0}));
- const s={P,n:you.length,grab:real?.52:1,help:real?2.9:4.2,real,fouls:fouls?{you:0,cpu:0}:null,ft:null,score:{you:0,cpu:0},target:timed?Infinity:target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,moment,full,pvp,ctrl2:pvp?0:null,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0,run:{side:null,pts:0},time:null,
+ const s={P,n:you.length,grab:real?.52:1,help:real?2.9:4.2,real,fouls:fouls?{you:0,cpu:0}:null,ft:null,tune:{...DIALS,...tune},score:{you:0,cpu:0},target:timed?Infinity:target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,moment,full,pvp,ctrl2:pvp?0:null,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0,run:{side:null,pts:0},time:null,
   bench:Object.fromEntries(['you','cpu'].map(side=>[side,(bench?.[side]||[]).map(card=>({card,sk:skillsOf(card),ovr:cardRating(card),en:100,row:blank(),share:share(card),mins:card.mins||0}))]))};
  // Quarters. `rate` is how many seconds come off the clock for every real one, and the shot clock runs with it.
  if(timed){const of=timed.quarters||4,q=timed.q||1,length=timed.length||120;s.time={q,of,len:length,left:timed.left??length,ot:timed.ot||Math.round(length*5/12),rate:timed.rate||1,first:s.side,lines:{you:Array(max(of,q)).fill(0),cpu:Array(max(of,q)).fill(0)},outs:{you:timed.outs??3,cpu:timed.outs??3}};}
  if(timed)for(const side of ['you','cpu']){const raw=card=>Math.max(3,Number(card.use??card.player?.stats?.ppg)||cardRating(card)-68),team=[...teamOf(s,side),...s.bench[side]],mean=teamOf(s,side).reduce((sum,p)=>sum+raw(p.card),0)/you.length;for(const p of team)p.use=clamp(raw(p.card)/mean,.4,1.5);}
+ for(const p of s.P)p.wide=s.tune.green;
  on(s);if(full)turnFloor(s,s.side==='you');setUp(s);if(tip&&full&&!first)tipOff(s);for(const p of s.P)if(p.goal){p.x=p.goal.x;p.y=p.goal.y;}const h=holder(s);if(h){s.ball.x=h.x;s.ball.y=h.y;}return s;
 }
 // ---- which way the floor faces ----
@@ -144,20 +147,20 @@ export function makeChance(s,p,{timing='good',contest=contestOn(s,p),at=p,kind=n
  const base=zone==='float'?.53-max(0,d-7)*.012:zone==='rim'?.59-max(0,d-3)*.03:zone==='three'?.47-max(0,d-25)*.03:.56-max(0,d-12)*.006;
  const tired=p.en<55?(55-p.en)/55*.16:0,moving=zone==='rim'?0:clamp((hypot(p.vx,p.vy)-5)/9,0,1)*.08;
  const gift=(zone==='rim'||zone==='float'?lit(p,'slasher')?.13:0:lit(p,'sniper')?.1:0)+(s.last&&s.t-s.last.at<3&&s.last.by!==p.id&&lit(s.P[s.last.by],'maestro')?.09:0);
- return clamp(base-cost+gift+(skill-80)*.0085+GRADES[timing]-contest*(zone==='rim'?.42:.33)-tired-moving+min(3,p.hot)*.025+(s.mods.has('hothand')?.14:0),.03,timing==='perfect'&&contest<.35?.99:.95);
+ return clamp(base-cost+gift+(skill-80)*.0085+GRADES[timing]-contest*(zone==='rim'?.42:.33)-tired-moving+min(3,p.hot)*.025+(s.mods.has('hothand')?.14:0)+s.tune.make,.03,timing==='perfect'&&contest<.35?.99:.95);
 }
 export const pointsAt=(s,at)=>s.mods.has('fourpoint')&&fromHoop(at)>=28?4:isThree(at)?3:2;
 export const canShoot=s=>s.phase==='live'&&s.ball.s==='held'&&!s.clear;
 const atLine=(s,p)=>s.phase==='ft'&&s.ft?.p===p.id&&s.ft.wait<=0&&s.ball.s==='held';
 export const METER=.8;
-export const windowOf=(p,contest=0)=>p.shot?.kind==='free'?clamp(.045+(freeOf(p)-.75)*.12,.025,.07):clamp(.036+((zoneOf(p)==='three'?p.sk.three:p.sk.mid)-75)*.0014-contest*.018,.02,.075)*(lit(p,'sniper')?1.55:1);
+export const windowOf=(p,contest=0)=>p.shot?.kind==='free'?clamp(.045+(freeOf(p)-.75)*.12,.025,.07):clamp(.036+((zoneOf(p)==='three'?p.sk.three:p.sk.mid)-75)*.0014-contest*.018,.02,.075)*(lit(p,'sniper')?1.55:1)*(p.wide||1);
 // Free throws follow a player's touch from midrange.
 export const freeOf=p=>clamp(.775+(p.sk.mid-80)*.0068,.45,.94);
 // What pressing shoot does from here, so a phone playing online can start its own meter without waiting for an answer.
 const attackRim=p=>{const d=fromHoop(p),toward=(p.vx*(HOOP.x-p.x)+p.vy*(HOOP.y-p.y))/max(1,d);return {d,toward,rim:d<5.5||(d<10&&toward>5)};};
 const jumperTime=p=>lerp(.92,.68,clamp((p.sk.mid-60)/40,0,1));
 export const jumperFrom=(s,p)=>atLine(s,p)&&!p.shot?.9:canShoot(s)&&s.ball.h===p.id&&!p.shot&&p.stun<=0&&!attackRim(p).rim?jumperTime(p):0;
-export const topOf=(s,p)=>(12.4+(p.sk.speed-75)*.075)*(s.mods.has('turbo')?1.32:1)*(p.en<20?.86:1)*(holder(s)===p?.93:1)*(p.fire>0?1.05:1);
+export const topOf=(s,p)=>(12.4+(p.sk.speed-75)*.075)*(s.mods.has('turbo')?1.32:1)*s.tune.speed*(p.en<20?.86:1)*(holder(s)===p?.93:1)*(p.fire>0?1.05:1);
 // Picks a saved game back up with a dead ball for whoever had it.
 export function resumeCourt(s){on(s);if(s.phase==='over')return s;for(const p of s.P){p.vx=p.vy=0;p.shot=null;p.goal=null;p.pick=null;p.lob=false;p.stun=p.air=p.dash=0;p.seen={x:p.x,y:p.y};}const b=s.ball;s.ball={s:'net',x:clamp(b.x,2,48),y:clamp(b.y,2,LEN-2),z:1,t:0};s.poss=max(1,s.poss);s.ft=null;dead(s,.6);return s;}
 function startShot(s,p,by){
@@ -180,7 +183,7 @@ function release(s,p,timing){
  if(kind==='free'){freeShot(s,p,timing);return;}p.cool=.35;p.air=max(p.air,.3);p.airMax=max(p.airMax,.3);
  // A jumper in the way can get a hand on it.
  for(const d of s.P){if(d.side===p.side||d.air<=0||d.stun>0)continue;const gap=dist(d,p),ahead=fromHoop(d)<fromHoop(p)+1.2,reach=(zone==='rim'?4.6:3.6)*(s.mods.has('moon')?1.3:1);
-  if(gap<reach&&ahead&&s.random()<clamp((zone==='rim'?.3:.17)+(d.sk.block-(zone==='rim'?p.sk.finish:86))*.009-(kind==='dunk'?poster?.17:.12:0)-(oop?.1:0)-(kind==='floater'||kind==='fade'?.09:kind==='euro'?.07:0)+(lit(d,'wall')||lit(d,'glass')?.1:0),.02,.62)){
+  if(gap<reach&&ahead&&s.random()<clamp((zone==='rim'?.3:.17)+(d.sk.block-(zone==='rim'?p.sk.finish:86))*.009-(kind==='dunk'?poster?.17:.12:0)-(oop?.1:0)-(kind==='floater'||kind==='fade'?.09:kind==='euro'?.07:0)+(lit(d,'wall')||lit(d,'glass')?.1:0),.02,.62)*s.tune.block){
    st.shots++;p.hot=0;warm(p,-8);warm(d,17);s.stats[d.id].blk++;s.ball={s:'loose',x:p.x,y:p.y,z:9,t:0,dur:.75,from:{x:p.x,y:p.y,z:9},to:clampSpot(p.x+(s.random()-.5)*16,p.y+(s.random()-.2)*14),shooter:p.id};
    say(s,'block',{p:p.id,by:d.id});return;}
  }
@@ -191,9 +194,9 @@ function release(s,p,timing){
 // ---- fouls and free throws ----
 // A hand that comes in late catches the shooter. Jumping into somebody at the rim is how most of them happen.
 function fouledBy(s,p,zone,kind){
- if(!s.fouls)return null;const rate=s.real?1.12:.8;
+ if(!s.fouls)return null;const rate=(s.real?1.12:.8)*s.tune.foul;
  for(const d of s.P){if(d.side===p.side||d.stun>.3)continue;const gap=dist(d,p);if(gap>(zone==='rim'?3.7:3))continue;
-  const risk=(zone==='rim'?d.air>0?.21:d.sliding?.05:.075:d.air>0?gap<2.5?.12:.045:.008)*(lit(p,'slasher')?1.5:1)*(kind==='fade'||kind==='floater'?.5:1)*(1-(d.sk.defense-80)*.012);if(s.random()<clamp(risk*rate,0,.4))return d;}
+  const risk=(zone==='rim'?d.air>0?.21:d.sliding?.05:.075:d.air>0?gap<2.5?.12:.045:.008)*(lit(p,'slasher')?1.5:1)*(kind==='fade'||kind==='floater'?.5:1)*(1-(d.sk.defense-80)*.012);if(s.random()<clamp(risk*rate,0,.4*max(1,s.tune.foul)))return d;}
  return null;
 }
 function whistle(s,d,p,why){s.stats[d.id].pf++;s.fouls[d.side]++;say(s,'foul',{p:p.id,by:d.id,why,n:s.fouls[d.side]});}
@@ -334,7 +337,7 @@ export const matesOf=s=>{const h=holder(s);return h?teamOf(s,h.side).filter(p=>p
 function reach(s,d){
  if(d.cool>0||d.stun>0||d.air>0)return;const h=holder(s);d.cool=.8;d.en=max(0,d.en-4);
  if(!h||h.side===d.side||dist(h,d)>4.8||s.phase!=='live'){d.stun=.25;return;}
- const chance=clamp(.17+(d.sk.steal-h.sk.handle)*.008+(h.shot?.06:0)+(h.dash>0?-.08:.02)+(h.en<35?.07:0)+(lit(d,'wall')?.13:0)-(lit(h,'maestro')?.12:0),.03,.55);
+ const chance=clamp(.17+(d.sk.steal-h.sk.handle)*.008+(h.shot?.06:0)+(h.dash>0?-.08:.02)+(h.en<35?.07:0)+(lit(d,'wall')?.13:0)-(lit(h,'maestro')?.12:0),.03,.55)*s.tune.steal;
  if(s.random()<chance){s.stats[d.id].stl++;s.stats[h.id].tov++;h.stun=.35;warm(d,16);warm(h,-12);say(s,'steal',{p:h.id,by:d.id});flip(s,d,'steal');}
  else{d.stun=.52;say(s,'reach',{p:d.id});
   if(s.fouls&&dist(h,d)<4&&s.random()<clamp((h.shot?.34:.16)-(d.sk.steal-80)*.005,.04,.4)*(s.real?1.5:.8)){if(h.shot){if(!METERED.has(h.shot.kind))h.shot.hit=d.id;return;}handCheck(s,d,h);}}

@@ -1,7 +1,8 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {normalizeRoad} from './road.js';
 import {onBeforeRefresh} from './release.js';
-const keyFor=userId=>'courtside-road-v1:'+(userId||'local');
+import {ROAD_LOCAL,ROAD_SLOT} from './slots.js';
+const keyFor=userId=>ROAD_LOCAL+(userId||'local');
 const read=key=>{try{return normalizeRoad(JSON.parse(localStorage.getItem(key)||'null'));}catch{return null;}};
 const newer=(a,b)=>!a?b:!b?a:Date.parse(b.savedAt||0)>Date.parse(a.savedAt||0)?b:a;
 // The device copy is written at once and the cloud copy shortly after. Whichever is newer wins on open.
@@ -11,7 +12,7 @@ export function useRoadSave(supabase,userId){
  const push=useCallback(async()=>{
   window.clearTimeout(timer.current);if(!cloud.current||!dirty.current||!latest.current)return;
   dirty.current=false;
-  const {error}=await supabase.from('road_saves').upsert({user_id:userId,save_state:latest.current,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  const {error}=await supabase.from('road_saves').upsert({user_id:userId,save_slot:ROAD_SLOT,save_state:latest.current,updated_at:new Date().toISOString()},{onConflict:'user_id,save_slot'});
   if(error){dirty.current=true;setStatus('device');throw error;}setStatus('cloud');
  },[supabase,userId]);
  const setSave=useCallback(change=>{
@@ -22,7 +23,7 @@ export function useRoadSave(supabase,userId){
  },[key,push]);
  useEffect(()=>{
   if(!supabase||!userId)return;let gone=false;
-  supabase.from('road_saves').select('save_state').eq('user_id',userId).maybeSingle().then(({data,error})=>{
+  supabase.from('road_saves').select('save_state').eq('user_id',userId).eq('save_slot',ROAD_SLOT).maybeSingle().then(({data,error})=>{
    if(gone)return;
    if(error){setStatus('device');return;}
    cloud.current=true;const best=newer(latest.current,normalizeRoad(data?.save_state));setStatus('cloud');

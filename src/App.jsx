@@ -21,6 +21,7 @@ import AppSettings from './components/AppSettings.jsx';
 import WinterLayer from './components/WinterLayer.jsx';
 import {lazyMode} from './lib/lazyMode.jsx';
 import {isDeveloperAccount} from './lib/dev.js';
+import {FANTASY_LOCAL} from './lib/slots.js';
 import {forgetPlace,rememberPlace,skipIntro,startedAt} from './lib/resume.js';
 import {readCachedMyNBAPlayerPool,refreshMyNBAPlayerPool,preloadMyNBAPortraits} from './lib/mynbaPlayerPool.js';
 
@@ -44,8 +45,8 @@ function fresh(name='Kev',playerPool=seedPlayers){
  members.forEach((m,i)=>{for(let j=0;j<(i===0?9:5)&&index<players.length;j++,index++){const p=players[index];roster.push({id:uid(),ownerId:m.userId,playerId:p.id,slot:j<5?p.position:'BN'});}});
  return {league:{id:'demo',name:'Courtside Dynasty',mode:'real',format:'Dynasty',scoringMode:'points',season:1,week:1,commissionerId:'demo-0',inviteCode:'COURT26',settings:{playoffTeams:4,draftType:'snake',draftTimer:60,draftRounds:13,faabBudget:100,tradeVeto:true,injuriesEnabled:true,scoring:SCORE}},members,players,roster,futurePicks:members.flatMap((m,i)=>Array.from({length:39},(_,n)=>({id:uid(),season:Math.floor(n/13)+1,round:n%13+1,pickNumber:i+1,originalOwnerId:m.userId,currentOwnerId:m.userId}))),weekResult:null,weekHistory:[],matchups:[],gamePicks:{},lockedGames:{},messages:[{id:uid(),userId:'demo-1',displayName:'Marcus',body:'Welcome to the league chat 🏀',createdAt:new Date().toISOString()}],trades:[],tradeBlock:[],waiverClaims:[],activity:[{id:uid(),text:'Courtside Dynasty is ready for a new season.',createdAt:new Date().toISOString()}],draft:{started:false,status:'not_started',type:'snake',rounds:13,timer:60,currentPick:0,picks:[],deadline:null}};
 }
-// Fantasy started over with 0.18.0, so leagues saved on this device under the old name are left behind.
-function loadDemo(){try{localStorage.removeItem('courtside-react-v'+2);const x=JSON.parse(localStorage.getItem('courtside-react-v3'));return x?.league&&x?.members&&x?.players?x:fresh();}catch{return fresh();}}
+// A league kept on this device. See slots.js for how a fresh start works.
+function loadDemo(){try{const x=JSON.parse(localStorage.getItem(FANTASY_LOCAL));return x?.league&&x?.members&&x?.players?x:fresh();}catch{return fresh();}}
 function Badge({children,tone=''}){return <span className={'badge '+tone}>{children}</span>;}
 function Field({label,children}){return <label className="field"><span>{label}</span>{children}</label>;}
 function Modal({title,subtitle,onClose,children}){return <div className="modal-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><div className="modal-card"><div className="modal-heading"><div><h2>{title}</h2><p>{subtitle}</p></div><button className="icon-button" onClick={onClose}><X/></button></div>{children}</div></div>;}
@@ -134,7 +135,7 @@ function App(){
  const notify=s=>setToast(s);
  // One timer for every toast, including the ones set directly, so none can get stuck on screen.
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),2800);return()=>window.clearTimeout(timer);},[toast]);
- const persist=s=>{setState(s);if(demo&&!testMode)localStorage.setItem('courtside-react-v3',JSON.stringify(s));};
+ const persist=s=>{setState(s);if(demo&&!testMode)localStorage.setItem(FANTASY_LOCAL,JSON.stringify(s));};
  const change=fn=>{const s=JSON.parse(JSON.stringify(state));fn(s);persist(s);};
  const activity=(s,text)=>s.activity.unshift({id:uid(),text,createdAt:new Date().toISOString()});
  const activeLeagueRef=useRef(activeLeague),meIdRef=useRef(meId),playerSyncAttempted=useRef(new Set());
@@ -155,7 +156,7 @@ function App(){
  });return()=>{active=false;subscription.unsubscribe();};},[]);
 
  useEffect(()=>{if(!session?.user?.id||demo)return;api.loadMyLeagues(session.user.id).then(rows=>{setLeagues(rows);const id=activeLeague||rows[0]?.id;if(id&&rows.some(x=>x.id===id))loadLeague(id,true,false);else if(!rows.length){setActiveLeague(null);setState(s=>({...s,league:{},members:[],roster:[],players:[],messages:[],trades:[],matchups:[],draft:{started:false,status:'not_started',picks:[]},activity:[],futurePicks:[]}));setPage(now=>FANTASY_PAGES.includes(now)?'menu':now);}}).catch(e=>notify(e.message));},[session?.user?.id,demo]);
- useEffect(()=>{if(demo&&!testMode)localStorage.setItem('courtside-react-v3',JSON.stringify(state));},[state,demo,testMode]);
+ useEffect(()=>{if(demo&&!testMode)localStorage.setItem(FANTASY_LOCAL,JSON.stringify(state));},[state,demo,testMode]);
  useEffect(()=>{if(testMode&&page==='menu')setPage('home');},[testMode,page]);
  useEffect(()=>{if(!authReady||!hasEarlyAccess)return;const key='courtside-release-seen:'+viewer;try{if(localStorage.getItem(key)===APP_VERSION)return;localStorage.setItem(key,APP_VERSION);}catch{return;}setModal({type:'updateLog'});},[authReady,viewer,hasEarlyAccess]);
  useEffect(()=>testMode?onBeforeRefresh(()=>Promise.reject(new Error('A test league is open.'))):undefined,[testMode]);

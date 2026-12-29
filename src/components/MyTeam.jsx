@@ -1,4 +1,5 @@
 import React,{useCallback,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
+import {VAULT_LOCAL,VAULT_SLOT} from '../lib/slots.js';
 import {skipIntro,rememberPlace,resumeOnce} from '../lib/resume.js';
 import {createPortal} from 'react-dom';
 import {Coins,Gamepad2,Home,Layers,PackageOpen,Users,X} from 'lucide-react';
@@ -85,8 +86,8 @@ function normalizeSave(raw,library){
 }
 function readLocal(key){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value&&typeof value==='object'?value:null;}catch{return null;}}
 function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch(error){console.warn('HardwoodVault local save failed:',error);}}
-// Update 0.1 started everyone fresh. Older seasons stay in the database under their own slots and are never written to.
-const SLOT='season3',KEY='courtside-vault-s3:',OLD_KEYS=['courtside-myteam-v1:','courtside-vault-s2:'];
+// Older seasons stay in the database under their own slots and are never written to.
+const SLOT=VAULT_SLOT,KEY=VAULT_LOCAL,OLD_KEYS=['courtside-myteam-v1:','courtside-vault-s2:'];
 function saveRow(userId,save){return {user_id:userId,save_slot:SLOT,save_state:slim(save),updated_at:new Date().toISOString()};}
 // What a card can be found by. Worked out once per card, so typing stays quick with every card in the list.
 const searchable=new WeakMap();
