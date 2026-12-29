@@ -18,18 +18,25 @@ const surname=name=>{const parts=String(name||'').replace(/\s+(Jr\.?|Sr\.?|II|II
 export const spoken=name=>surname(name);
 // ---- one game's two voices ----
 export function casterFor({mode='game',game=null,onCaption=null,random=Math.random}={}){
- loadClips();const mem={passes:0,roll:random,score:{you:0,cpu:0}},heard=[];let busyUntil=0,level=0,closed=false,queue=null,said=0,clutch=false;
- const now=()=>performance.now()/1000,pick=group=>{const lines=CALLS[group]?.[2];if(!lines)return null;const fresh=lines.filter(line=>!heard.includes(line)),line=(fresh.length?fresh:lines)[Math.floor(random()*(fresh.length||lines.length))];heard.push(line);if(heard.length>70)heard.shift();return line;};
+ loadClips();const mem={passes:0,roll:random,score:{you:0,cpu:0}},heard=[];let busyUntil=0,level=0,closed=false,queue=null,said=0,clutch=false,late=0;
+ const now=()=>performance.now()/1000,pick=(group,test)=>{const lines=CALLS[group]?.[2];if(!lines)return null;const fresh=lines.filter(line=>!heard.includes(line)),ready=ok=>{const list=ok?(fresh.length?fresh:lines).filter(ok):[];return list.length?list:fresh.length?fresh:lines;},from=ready(test),line=from[Math.floor(random()*from.length)];heard.push(line);if(heard.length>70)heard.shift();return line;};
+ // The clips a line is made of, in order, or null when one is missing. A name nobody recorded is left out if the rest still makes sense.
+ const urlsOf=(voice,line,name)=>{const get=id=>clips?.get(voice+':'+id);if(!line.includes('@')){const url=get(clipId(line));return url?[url]:null;}const [a,b]=partsOf(line),named=name&&get(nameClip(name).id);if(!named&&a)return null;const list=[a&&get(clipId(a)),named,b&&get(clipId(b))];if(a&&!list[0]||b&&!list[2]||!list.some(Boolean))return null;return list.filter(Boolean);};
+ // Before the tip: this game's names and a few lines of every kind, a handful at a time, so the first big play has a voice.
+ const warm=()=>{if(closed||commentaryPref()!=='voice'||!clips?.size||!soundPrefs().on)return;const want=new Set(),add=(voice,line,name)=>urlsOf(voice,line,name)?.forEach(url=>want.add(url));for(const p of game?.P||[]){const url=clips.get('play:'+nameClip(surname(p.card?.player?.name||'')).id);if(url)want.add(url);}const some=surname(game?.P?.[0]?.card?.player?.name||'');for(const [group,[voice,,lines]] of Object.entries(CALLS)){if(group.startsWith('k_')!==(mode==='contest'))continue;for(const line of [...lines].sort(()=>random()-.5).slice(0,3))add(voice,line,some);}const list=[...want];const next=()=>{if(closed||!list.length)return;list.splice(0,6).forEach(url=>playClips([url],{only:'load'}));window.setTimeout(next,220);};next();};loadClips().then(warm);
  // Says one line. Returns how long it takes, or 0 when it didn't.
  const speak=(group,who)=>{
   const pref=commentaryPref();if(closed||pref==='off')return 0;const [voice,weight]=CALLS[group]||[],t=now();if(!voice)return 0;if(t<busyUntil&&weight<=level)return 0;
-  const line=pick(group);if(!line)return 0;const name=who?surname(who.card?.player?.name||who):'',needs=line.includes('@');if(needs&&!name)return 0;const text=line.replace('@',name).replace(/^./,c=>c.toUpperCase());let long=0;
-  if(pref==='voice'&&soundPrefs().on&&clips?.size){
-   const [a,b]=needs?partsOf(line):[line],list=[],put=clip=>{const url=clips.get(voice+':'+clip);if(!url)return false;list.push(url);return true;};let ok=true;if(needs){if(a)ok=put(clipId(a));const named=nameClip(name).id;if(ok&&!put(named)&&!b&&!a)ok=false;else if(!clips.get(voice+':'+named))ok=!a&&Boolean(b);if(ok&&b)ok=put(clipId(b));}else ok=put(clipId(line));
-   if(ok&&list.length&&list.every(clipReady))long=playClips(list,{gain:voice==='color'?.92:1});else{if(ok)list.forEach(url=>playClips([url],{only:'load'}));if(weight>=3)onCaption?.(text);return weight>=3?1.2:0;}
+  const name=who?surname(who.card?.player?.name||who):'',voiced=pref==='voice'&&soundPrefs().on&&clips?.size,line=pick(group,voiced?row=>urlsOf(voice,row,name)?.every(clipReady):null);if(!line)return 0;const needs=line.includes('@');if(needs&&!name)return 0;const text=line.replace('@',name).replace(/^./,c=>c.toUpperCase());let long=0;
+  if(voiced){
+   const list=urlsOf(voice,line,name),gain=voice==='color'?.92:1;if(list?.every(clipReady))long=playClips(list,{gain});
+   else if(weight>=3){
+    // Not here yet. Give it a moment to load, and put the words up if it doesn't make it.
+    const mine=++late;list?.forEach(url=>playClips([url],{only:'load'}));let tries=list?6:0;const wait=()=>{if(closed||mine!==late)return;if(list?.every(clipReady)){const time=playClips(list,{gain});if(time){busyUntil=now()+time;level=weight;crowdDuck(time);}}else if(tries-->0)window.setTimeout(wait,120);else onCaption?.(text);};wait();return .8;
+   }else{list?.forEach(url=>playClips([url],{only:'load'}));return 0;}
   }else if(pref==='device'&&soundPrefs().on&&globalThis.speechSynthesis){try{const u=new SpeechSynthesisUtterance(text);u.rate=1.12;u.pitch=voice==='color'?.82:1;u.volume=Math.min(1,soundPrefs().volume*1.3);if(weight>=4)speechSynthesis.cancel();speechSynthesis.speak(u);long=.4+text.length*.055;}catch{/* no voices */}}
   else{if(weight<2&&said++%3)return 0;onCaption?.(text);long=.9+text.length*.03;}
-  if(long){busyUntil=t+long;level=weight;if(pref!=='text')crowdDuck(long);}return long;
+  if(long){late++;busyUntil=t+long;level=weight;if(pref!=='text')crowdDuck(long);}return long;
  };
  const say=(group,who,then)=>{const long=speak(group,who);if(then&&(long||now()>=busyUntil)){window.clearTimeout(queue);queue=window.setTimeout(()=>speak(then,who),long*1000+160);}return long;};
  const api={

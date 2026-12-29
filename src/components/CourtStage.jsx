@@ -26,7 +26,7 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
   let raf=0,last=performance.now(),heard=s.events.length,acc=0,slow=0,done=false,ended=false,uiKey='',step=0,tick=0,caster=null,film=null,anklesAt=null,lastMake=null,rolling=false;
   const look=new ResizeObserver(view.size);look.observe(canvas);view.size();
   // The two people calling it. A caption stays up as long as it takes to read.
-  let callOff=0;caster=game.drill!==undefined&&game.drill!==null?null:casterFor({mode:venue==='arena'?'game':venue,game:s,onCaption:text=>{setCall({id:performance.now(),text});window.clearTimeout(callOff);callOff=window.setTimeout(()=>setCall(null),1500+text.length*38);}});if(s.t<1&&!s.moment)caster?.start();
+  let callOff=0;caster=game.drill!==undefined&&game.drill!==null?null:casterFor({mode:venue==='arena'?'game':venue,game:s,onCaption:text=>{setCall({id:performance.now(),text});window.clearTimeout(callOff);callOff=window.setTimeout(()=>setCall(null),1500+text.length*38);}});if(s.t<1&&!s.moment&&!(s.time&&(s.time.q>1||s.time.left<s.time.len)))caster?.start();
   // Sounds and rumble. Everything you see comes from the view.
   const listen=event=>{
    const p=event.p!==undefined?s.P[event.p]:null,by=event.by!==undefined?s.P[event.by]:null,ours=p?.side===seat,kind=event.kind;view.listen(event);
