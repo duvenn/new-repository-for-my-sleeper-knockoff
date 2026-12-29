@@ -56,6 +56,7 @@ export function loadFace(url){
 // Your own scan (see FaceScan.jsx): the picture, where its features are, and nothing else. Old ones were a plain crop of a
 // face inside an oval, so their features are where the oval put them.
 const ownFace=scan=>new Promise(done=>{const old=typeof scan==='string',src=old?scan:scan.src,img=new Image();img.onload=()=>{try{const w=img.naturalWidth,h=img.naturalHeight,f=old?{cx:w*.5,half:w*.4,eye:h*.44,nose:h*.635,mouth:h*.735,chin:h*.925,top:h*.05,jaw:1}:{...scan.points,jaw:scan.points.jaw||1};done({face:layOut(img,f,{oval:true}),shape:old?null:scan.shape});}catch{done(null);}};img.onerror=()=>done(null);img.src=src;});
+let noShirt=null;const blankShirt=()=>noShirt??=sheet(4,4);
 const hash=text=>{let h=7;for(const c of String(text))h=(h*31+c.charCodeAt(0))>>>0;return h;};
 // Everything the 3D court needs to draw one player. `ready` runs again when his face arrives.
 export function dress(card,kit,{light=false}={},ready){
@@ -63,6 +64,8 @@ export function dress(card,kit,{light=false}={},ready){
  const own=card.look;
  if(own){
   Object.assign(out,{skin:own.skin||out.skin,hair:own.hair||out.hair,sleeve:own.sleeve?kit.trim==='#ffffff'?'#f4f2ee':kit.trim:null,band:own.band?bright(kit.main)>150?kit.trim:'#f4f2ee':null,knee:own.knee?'#17151c':null,wrist:own.wrist?kit.trim:null,mane:cutOf(own.cut||'short'),beard:beardAmount(own.beard),shape:own.shape||out.shape});if(own.shoe)out.shoe=own.shoe;if(own.sock)out.sock=own.sock;if(own.tall)out.size=own.tall;if(own.wide!==undefined)out.bulk=own.wide;
+  // Dressed for something other than a game: {kind: 'suit' or 'street', top, bottom, shirt, tie}.
+  if(own.outfit){const o=own.outfit;Object.assign(out,{outfit:o.kind==='suit'?1:2,main:o.top,shorts:o.bottom,trim:o.shirt||'#f4f2ee',tie:o.kind==='suit'?o.tie||'#7a1522':null,sleeve:o.top,wrist:o.shirt||o.top,shirt:blankShirt()});}
   out.face=paintFace({skin:out.skin,hair:out.hair,eye:own.eye,beard:own.beard||0,brows:own.brows??1,seed:n%97+1});if(own.face)ownFace(own.face).then(found=>{if(found){out.face=found.face;if(found.shape)out.shape=found.shape;ready?.(out);}});return out;
  }
  const photo=card.photo||p.headshotUrl;if(!photo)out.face=paintFace({skin:out.skin,hair:out.hair,seed:n%97+1,beard:n%4});

@@ -40,12 +40,13 @@ const POSES={
  point:(g,arms)=>{arms(-.62,.14,3.78,.42,1.5,5.3);g[K.elL]=1.3;g[K.twist]=-.18;g[K.wrR]=0;},
  palms:(g,arms)=>{arms(-1.15,.66,3.95,1.15,.66,3.95);g[K.lean]-=.06;g[K.tuL]=g[K.tuR]=-1.2;},
  towel:(g,arms)=>{arms(-.34,.42,4.95,.34,.42,4.95);g[K.elL]=g[K.elR]=.5;g[K.nod]+=.05;},
- sit:(g,arms)=>{arms(-.42,1.05,2.95,.42,1.05,2.95);g[K.pz]=-1.55;g[K.lean]=.32;g[K.flx]=-.5;g[K.frx]=.5;g[K.fly]=1.5;g[K.fry]=1.5;g[K.tuL]=g[K.tuR]=.9;return 'sit';},
+ desk:(g,arms,a)=>{POSES.sit(g,arms);arms(-.52,1.42,2.78,.52,1.42,2.78);g[K.lean]=.22;g[K.elL]=g[K.elR]=.7;g[K.nod]=.02+sin(a.breath*.9)*.03;return 'sit';},
+ sit:(g,arms)=>{arms(-.42,1.18,2.22,.42,1.18,2.22);g[K.pz]=-1.55;g[K.lean]=.32;g[K.flx]=-.5;g[K.frx]=.5;g[K.fly]=1.5;g[K.fry]=1.5;g[K.tuL]=g[K.tuR]=.9;return 'sit';},
  lean:(g,arms)=>{arms(-.34,1.25,3.75,.34,1.25,3.75);g[K.lean]+=.34;g[K.tuL]=g[K.tuR]=1.3;g[K.nod]-=.16;},
  shake:(g,arms,a)=>{arms(-.8,.14,2.98,.12,1.45,3.95+sin(a.breath*7)*.08);g[K.twist]=.14;},
  trophy:(g,arms)=>{arms(-.3,.62,6.9,.3,.62,6.9);g[K.lean]-=.1;g[K.nod]=-.35;return 'lift';},
 };
-export const POSE_NAMES=Object.keys(POSES).filter(id=>!['sit','lean','shake','trophy'].includes(id));
+export const POSE_NAMES=Object.keys(POSES).filter(id=>!['sit','desk','lean','shake','trophy'].includes(id));
 // Where the ball is while it changes hands, u from 0 to 1. h is the hand it starts in.
 const swap=(u,h,way)=>{const t=ease(u),low3=way==='back'?-.72:way==='legs'?.05:.78;return [lerp(h*-.92,h*.92,t)*-1,lerp(.6,low3,bump(u)),.42+1.7*abs(cos(PI*t))];};
 // w: x, y, vx, vy, size, hoop {x,y}, look {x,y}, ball (he has it), shot {kind,t,dur}, air, airMax, stun, guard (0-1, how

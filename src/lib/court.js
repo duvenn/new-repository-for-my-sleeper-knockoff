@@ -42,12 +42,12 @@ const blank=()=>({pts:0,made:0,shots:0,threes:0,ftm:0,fta:0,reb:0,ast:0,stl:0,bl
 // `real` is for full 48 minute games: fewer gambles on defense, so the box score comes out like an NBA one.
 // Dials for the developer sandbox. A normal game never touches them.
 export const DIALS={speed:1,make:0,green:1,steal:1,block:1,foul:1};
-export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,full=false,pvp=false,timed=null,bench=null,real=false,fouls=!moment,tip=false,tune=null}){
+export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,full=false,pvp=false,timed=null,bench=null,real=false,fouls=!moment,tip=false,tune=null,feature=0}){
  const share=card=>card.share??.7,P=[...you.map((card,i)=>({card,side:'you',i})),...cpu.map((card,i)=>({card,side:'cpu',i}))].map((row,id)=>({...row,id,share:share(row.card),mins:row.card.mins||0,mine:false,x:25,y:30,vx:0,vy:0,fx:0,fy:-1,en:100,wind:100,hot:0,heat:0,fire:0,sk:skillsOf(row.card),ovr:cardRating(row.card),air:0,airMax:0,stun:0,dash:0,cool:0,wait:0,sprint:false,shot:null,seen:{x:25,y:20},goal:null,cut:0}));
- const s={P,n:you.length,grab:real?.4:.86,help:real?2.9:4.2,real,fouls:fouls?{you:0,cpu:0}:null,ft:null,tune:{...DIALS,...tune},score:{you:0,cpu:0},target:timed?Infinity:target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,moment,full,pvp,ctrl2:pvp?0:null,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0,run:{side:null,pts:0},time:null,
+ const s={P,n:you.length,grab:real?.4:.86,help:real?2.9:4.2,real,fouls:fouls?{you:0,cpu:0}:null,ft:null,tune:{...DIALS,...tune},score:{you:0,cpu:0},target:timed?Infinity:target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,feature,moment,full,pvp,ctrl2:pvp?0:null,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0,run:{side:null,pts:0},time:null,
   bench:Object.fromEntries(['you','cpu'].map(side=>[side,(bench?.[side]||[]).map(card=>({card,sk:skillsOf(card),ovr:cardRating(card),en:100,wind:100,row:blank(),share:share(card),mins:card.mins||0}))]))};
  // Quarters. `rate` is how many seconds come off the clock for every real one, and the shot clock runs with it.
- if(timed){const of=timed.quarters||4,q=timed.q||1,length=timed.length||120;s.time={q,of,len:length,left:timed.left??length,ot:timed.ot||Math.round(length*5/12),rate:timed.rate||1,first:s.side,lines:{you:Array(max(of,q)).fill(0),cpu:Array(max(of,q)).fill(0)},outs:{you:timed.outs??3,cpu:timed.outs??3}};}
+ if(timed){const of=timed.quarters||4,q=timed.q||1,length=timed.length||120;s.time={q,of,len:length,left:timed.left??length,ot:timed.ot||Math.round(length*5/12),stop:timed.stop||0,rate:timed.rate||1,first:s.side,lines:{you:Array(max(of,q)).fill(0),cpu:Array(max(of,q)).fill(0)},outs:{you:timed.outs??3,cpu:timed.outs??3}};}
  if(timed)for(const side of ['you','cpu']){const raw=card=>Math.max(3,Number(card.use??card.player?.stats?.ppg)||cardRating(card)-68),team=[...teamOf(s,side),...s.bench[side]],mean=teamOf(s,side).reduce((sum,p)=>sum+raw(p.card),0)/you.length;for(const p of team)p.use=clamp(raw(p.card)/mean,.4,1.5);}
  for(const p of s.P)p.wide=s.tune.green;
  on(s);if(full)turnFloor(s,s.side==='you');setUp(s);if(tip&&full&&!first)tipOff(s);for(const p of s.P)if(p.goal){p.x=p.goal.x;p.y=p.goal.y;}const h=holder(s);if(h){s.ball.x=h.x;s.ball.y=h.y;}return s;
@@ -110,7 +110,7 @@ const hurry=s=>s.time?min(s.clock,s.time.left)/s.time.rate:s.clock;
 // Full court after a basket or a dead ball: one man takes it out under his own rim and throws it to the ball handler,
 // while everyone else runs. Nobody is moved by hand, so a team that jogs back gets beaten back.
 function inbound(s){
- const O=teamOf(s,s.side),D=teamOf(s,other(s.side)),lead=O.reduce((a,b)=>b.sk.handle>a.sk.handle?b:a),thrower=O.filter(p=>p!==lead).sort((a,b)=>dist(a,{x:25,y:90})-dist(b,{x:25,y:90}))[0]||lead,left=lead.x<25;
+ const O=teamOf(s,s.side),D=teamOf(s,other(s.side)),star=s.lock!==null&&s.side==='you'&&s.P[s.lock].sk.handle>=62&&s.random()<.3+s.feature*.45?s.P[s.lock]:null,lead=star||O.reduce((a,b)=>b.sk.handle>a.sk.handle?b:a),thrower=O.filter(p=>p!==lead).sort((a,b)=>dist(a,{x:25,y:90})-dist(b,{x:25,y:90}))[0]||lead,left=lead.x<25;
  s.phase='inbound';s.pause=1.25;s.clock=clockOf(s);s.clear=false;s.last=null;s.called=false;s.poss++;for(const p of s.P){p.shot=null;p.stun=min(p.stun,.2);p.dash=0;p.cool=0;p.cut=0;p.post=null;p.away=null;p.wait=.2+s.random()*.3;}
  s.throwIn={from:thrower.id,to:lead.id};s.ball={s:'held',h:thrower.id,x:thrower.x,y:thrower.y,z:3};matchUp(s);place(s,lead);
  lead.goal={x:left?17:33,y:79};thrower.goal={x:left?21:29,y:92.4};
@@ -319,7 +319,7 @@ function think(s,p){
  if(man&&d<17.5&&d>4.5&&hurry(s)>4&&!isThree(p)&&dist(man,p)<6&&heft>-7&&p.sk.finish>=77&&p.sk.rebound>=p.sk.handle-3&&s.random()<clamp(.34+heft*.022,.08,.8)){p.goal={x:HOOP.x,y:HOOP.y,post:true,until:.9+s.random()*1.6};p.wait=.2;return;}
  const want=due(s,p),late=clamp((5.5-hurry(s))/5.5,0,1),bar=lerp(s.clock>(s.full?15:9)?1.13:1.03,.2,late)-(p.hot>1?.08:0)-want*.24*(1-late);
  const free3=q=>isThree(q)&&q.sk.three>=74&&openness(s,q)>4.6?.26+(q.sk.three-80)*.008:0,shoot=worth(s,p)+free3(p)+n()*.7,lane=laneBlockers(s,p),edge=(p.sk.speed+p.sk.handle-160)*.004,drive=d<9?0:clamp(1-lane*.42+edge,.1,1.25)*(1+(p.sk.finish-80)*.01)*(p.en>25?1:.7)+want*.2+n();
- let best=null;for(const q of mates){const value=worth(s,q)*(1-clamp(dist(p,q)-20,0,20)*.012)+(q.cut>0&&fromHoop(q)<11?.18:0)+(canLob(s,q)?.22+(q.sk.finish-80)*.012:0)+(openness(s,q)-5)*.03+due(s,q)*.3+free3(q)+feed(s,q)+n()*.7;if(!best||value>best.value)best={q,value};}
+ let best=null;for(const q of mates){const value=worth(s,q)*(1-clamp(dist(p,q)-20,0,20)*.012)+(q.cut>0&&fromHoop(q)<11?.18:0)+(canLob(s,q)?.22+(q.sk.finish-80)*.012:0)+(openness(s,q)-5)*.03+due(s,q)*.3+free3(q)+feed(s,q)+(q.id===s.lock?.05+s.feature*.16:0)+n()*.7;if(!best||value>best.value)best={q,value};}
  if(shoot>=bar&&shoot>=(best?.value??0)-.12&&shoot>=drive-.12){startShot(s,p,'ai');return;}
  if(late>.85){startShot(s,p,'ai');return;}
  if(best&&p.held>.45&&hurry(s)>1.6&&best.value>drive+.02&&best.value>shoot+.1&&best.value>.98&&pass(s,p,best.q))return;
@@ -524,7 +524,9 @@ export function stepCourt(s,dt,input=null,input2=null){
 // The horn. A shot already in the air still counts.
 function clockOut(s){
  const t=s.time;if(!t||t.left>0||s.ball.s==='shot'||s.phase==='over'||s.phase==='ft'||s.phase==='tip')return false;
- const last=t.q>=t.of&&s.score.you!==s.score.cpu;say(s,'quarter',{q:t.q,last});
+ const last=t.q>=t.of&&s.score.you!==s.score.cpu,cut=!last&&t.stop===t.q;say(s,'quarter',{q:t.q,last,...(cut?{cut:true}:{})});
+ // Some modes only play part of a game: this horn is where they get off.
+ if(cut){s.over={cut:true,winner:s.score.you>=s.score.cpu?'you':'cpu'};end(s,'time');return true;}
  if(last){s.over={winner:s.score.you>s.score.cpu?'you':'cpu'};end(s,'time');return true;}
  const half=t.q===t.of/2;t.q++;t.left=t.q>t.of?t.ot:t.len;for(const side of ['you','cpu'])t.lines[side][t.q-1]??=0;
  for(const p of s.P){p.shot=null;p.hot=0;rest(p,half?70:45,half?45:20);}for(const side of ['you','cpu'])for(const b of s.bench[side])rest(b,60,half?45:25);s.run={side:null,pts:0};if(s.fouls)s.fouls={you:0,cpu:0};s.ft=null;s.top=false;

@@ -157,8 +157,8 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
    shine:!light&&place.gloss>0,venue:kind,place,
    get lost(){return lost;},
    // Puts a player's colors, jersey, hair and face on. Called again when his photo arrives or somebody checks in for him.
-   dress(i,look){const w=wear[i];if(!w||lost)return;texture(look.shirt,{into:w.shirt});if(look.face)texture(look.face,{into:w.face});w.has=look.face?1:0;w.bulk=look.bulk||0;w.shape=look.shape||[1,1,1,1];w.mane=look.mane||[.03,.02,2,.6];w.beard=look.beard||0;w.style=look.kitStyle||0;w.gear=[look.band?1:0,look.knee?1:0,look.wrist?1:0,0];
-    [look.skin,look.main,look.shorts,look.shoe,look.sock,look.skin,look.trim,look.sleeve||look.skin,'#f1efe9',look.hair,look.band||look.trim,look.knee||look.skin,look.hair,look.wrist||look.skin,look.skin].forEach((color,k)=>w.colors.set(hex(color).slice(0,3),k*3));},
+   dress(i,look){const w=wear[i];if(!w||lost)return;texture(look.shirt,{into:w.shirt});if(look.face)texture(look.face,{into:w.face});w.has=look.face?1:0;w.bulk=look.bulk||0;w.shape=look.shape||[1,1,1,1];w.mane=look.mane||[.03,.02,2,.6];w.beard=look.beard||0;w.style=look.kitStyle||0;w.gear=[look.band&&look.outfit!==1?1:0,look.knee?1:0,look.wrist?1:0,look.outfit||0];
+    [look.skin,look.main,look.shorts,look.shoe,look.sock,look.skin,look.trim,look.sleeve||look.skin,'#f1efe9',look.hair,look.tie||look.band||look.trim,look.knee||look.skin,look.hair,look.wrist||look.skin,look.skin].forEach((color,k)=>w.colors.set(hex(color).slice(0,3),k*3));},
    // Anything a scene needs that isn't part of the building: a podium, a rack of balls. Give it shapes, draw it by name.
    prop(name,list){if(!lost)extras.set(name,solidOf(list,[3,3,4]));},
    // The same building in another mode's colors, with its name on the floor.

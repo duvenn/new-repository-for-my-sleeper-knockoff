@@ -81,11 +81,13 @@ export function nextMail(save,random=Math.random){
 }
 const PLUS={trust:'coach trust',energy:'energy',xp:'XP',stock:'draft stock'};
 export const effectText=does=>[...Object.entries(PLUS).filter(([key])=>does[key]).map(([key,name])=>(does[key]>0?'+':'−')+Math.abs(does[key])+' '+name),does.fans?'More fans':null,does.cash?(does.cash>0?'+':'−')+cashLabel(Math.abs(does.cash)):null].filter(Boolean).join(', ');
+// What an answer does to the save, whoever asked. XP is left for road.js.
+export const applyDoes=(save,d)=>({...save,trust:clamp(save.trust+(d.trust||0),0,100),energy:clamp(save.energy+(d.energy||0),0,100),stock:clamp(save.stock+(d.stock||0),0,100),fans:Math.round(save.fans*(1+(d.fans||0))+(d.fans?300:0)),cash:Math.max(0,(save.cash||0)+(d.cash||0))});
 // The parts of an answer that touch the save. XP is handed back so road.js can turn it into levels.
 export function answerMail(save,index){
  const mail=mailById(save.mail),answer=mail?.answers[index];if(!answer)return {save,xp:0,after:''};const d=answer.does;
  if(d.cash<0&&(save.cash||0)<-d.cash)return {save,xp:0,after:'You can’t afford that yet.',broke:true};
- return {save:{...save,mail:null,mailSeen:[mail.id,...(save.mailSeen||[])].slice(0,40),trust:clamp(save.trust+(d.trust||0),0,100),energy:clamp(save.energy+(d.energy||0),0,100),stock:clamp(save.stock+(d.stock||0),0,100),fans:Math.round(save.fans*(1+(d.fans||0))+(d.fans?300:0)),cash:Math.max(0,(save.cash||0)+(d.cash||0))},xp:d.xp||0,after:answer.after};
+ return {save:{...applyDoes(save,d),mail:null,mailSeen:[mail.id,...(save.mailSeen||[])].slice(0,40)},xp:d.xp||0,after:answer.after};
 }
 // ---- after a game ---------------------------------------------------------------------------------------------------
 // Everything above that a finished game moves: goals, your matchup, the deal, your paycheck and the next text.
@@ -108,5 +110,5 @@ export function cleanLife(raw={}){
  const n=(v,a,b,f)=>{const x=Number(v);return Number.isFinite(x)?clamp(x,a,b):f;},ids=v=>(Array.isArray(v)?v:[]).map(String),r=raw.rival,d=raw.deal;
  return {cash:Math.round(n(raw.cash,0,1e10,0)),crew:Object.fromEntries(CREW.map(({id})=>[id,Math.floor(n(raw.crew?.[id],0,3,0))])),brands:ids(raw.brands).filter(id=>BRANDS.some(b=>b.id===id)),shoe:typeof raw.shoe==='string'&&/^#[0-9a-f]{6}$/i.test(raw.shoe)?raw.shoe:null,
   deal:d&&BRANDS.some(b=>b.id===d.id)?{id:d.id,stat:String(d.stat),need:n(d.need,1,99,5),text:String(d.text||'').slice(0,60),hits:3,games:6,pay:n(d.pay,0,1e9,0),fans:n(d.fans,0,1e9,0),have:n(d.have,0,3,0),left:n(d.left,0,6,6)}:null,
-  rival:r?.id&&r.name?{id:String(r.id),name:String(r.name).slice(0,40),team:String(r.team||''),photo:typeof r.photo==='string'?r.photo:null,you:n(r.you,0,999,0),him:n(r.him,0,999,0)}:null,duels:{you:n(raw.duels?.you,0,9999,0),him:n(raw.duels?.him,0,9999,0)},mail:mailById(raw.mail)?raw.mail:null,mailSeen:ids(raw.mailSeen).slice(0,40),drills:n(raw.drills,0,1e6,0)};
+  rival:r?.id&&r.name?{id:String(r.id),name:String(r.name).slice(0,40),team:String(r.team||''),photo:typeof r.photo==='string'?r.photo:null,you:n(r.you,0,999,0),him:n(r.him,0,999,0)}:null,duels:{you:n(raw.duels?.you,0,9999,0),him:n(raw.duels?.him,0,9999,0)},mail:mailById(raw.mail)?raw.mail:null,mailSeen:ids(raw.mailSeen).slice(0,40),drills:n(raw.drills,0,1e6,0),scenes:ids(raw.scenes).slice(0,80),pressAt:n(raw.pressAt,0,1e6,0)};
 }

@@ -14,7 +14,9 @@ uniform mat4 m;uniform highp vec4 B[${BONES*3}];uniform highp int mode;uniform f
 out vec3 N,W,R;flat out highp int mat;
 ${SHARED}
 void main(){
- mat=int(k.w+.5);vec3 q=p;float share=k.z;vec4 r0,r1,r2;
+ mat=int(k.w+.5);vec3 q=p,nn=n;float share=k.z;
+ // Where the neck meets the shoulders two shapes cross. Lighting them the same there hides the line.
+ if(mat<2&&p.z>5.2&&p.z<5.8&&abs(p.x)<.5){float w=smoothstep(5.2,5.36,p.z)*smoothstep(5.8,5.6,p.z);nn=normalize(mix(n,normalize(vec3(p.x*2.1,p.y*2.3,mix(.62,.12,smoothstep(5.36,5.62,p.z)))),w));}vec4 r0,r1,r2;
  if(mat==5||mat==9||mat==10||mat==12||mat==14){
   share=0.;vec3 d=(p-HC)/HR;float low=smoothstep(.05,-.95,d.z);
   if(mat==5)q.y+=k.z*.25*shape.z;
@@ -23,11 +25,14 @@ void main(){
   if(mat==10&&gear.x<.5||mat==12&&(hair.z<6.5||hair.z>8.5)||mat==9&&hair.z<.5)q=HC;
  }else{
   float thick=mat==3||mat==8||mat==4?0.:bulk;if(mat==0&&p.z<3.1&&abs(p.x)>.55)thick*=.3;q+=n*thick;
+  // Trousers: the wide legs of the shorts come in, and there is cloth all the way down.
+  if(gear.w>.5&&mat==2){vec2 c=vec2(sign(p.x)*.315,0.);float s=smoothstep(3.2,2.1,p.z);if(abs(p.x)>.02)q.xy=c+(q.xy-c)*mix(1.,.63,s);}
+  if(gear.w>.5&&(mat==0||mat==11||mat==4)&&p.z<2.4&&p.z>.4&&abs(p.x)<.6)q.xy+=n.xy*mix(.075,.03,smoothstep(.7,2.2,p.z));
   if(mat==13&&gear.z<.5)q-=n*.03;if(mat==11&&gear.y>.5)q+=n*.012;
   if(mat==1){float loose=smoothstep(4.6,3.75,p.z);q+=n*(.012+.016*loose*sin(p.x*9.+p.z*5.));}
  }
  int a=int(k.x+.5)*3,b=int(k.y+.5)*3;r0=mix(B[a],B[b],share);r1=mix(B[a+1],B[b+1],share);r2=mix(B[a+2],B[b+2],share);
- vec4 h=vec4(q,1.);vec3 P=vec3(dot(r0,h),dot(r1,h),dot(r2,h));N=vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n));
+ vec4 h=vec4(q,1.);vec3 P=vec3(dot(r0,h),dot(r1,h),dot(r2,h));N=vec3(dot(r0.xyz,nn),dot(r1.xyz,nn),dot(r2.xyz,nn));
  // Loose cloth trails behind him and flaps a little.
  if(mat==2){float hem=smoothstep(3.1,2.1,p.z);hem*=hem;P.xy-=sway.xy*hem*(1.+.35*sin(time*13.+p.y*7.+p.x*5.));P.z+=length(sway.xy)*hem*.25;}
  else if(mat==1){float hem=smoothstep(4.7,3.8,p.z)*.3;P.xy-=sway.xy*hem;}
@@ -70,6 +75,14 @@ void main(){
  else if(mat==4){cloth=.4;c*=.94+.06*sin(R.z*95.);}
  else if(mat==0||mat==7||mat==11||mat==13){if(mat==0||mat==7&&C[7]==C[0]||mat==11&&gear.y<.5)gloss=.12;else cloth=.5;if(mat==13&&gear.z<.5)c=C[0];
   if(mat==0){if(R.z>5.3&&R.z<5.95&&abs(R.x)<.3)dark=1.-.42*smoothstep(5.55,5.85,R.z)*smoothstep(-.1,.12,R.y);if(abs(R.x)<.6&&R.z>2.1&&R.z<3.)dark=.72;}}
+ // Off the court: a suit (1) or a hoodie and sweats (2) on the same body.
+ if(gear.w>.5&&mat!=5&&mat!=9&&mat!=12&&mat!=14&&mat!=8&&mat!=10){float ax=abs(R.x);bool arm=ax>.44&&R.z>3.04,hand=ax>.5&&R.z<=3.04&&R.z>2.2,leg=ax<.6&&R.z<3.5;bool f=R.y>0.;
+  if(mat==3){c=gear.w>1.5?C[3]:vec3(.07,.06,.07);gloss=.2;cloth=0.;}
+  else if(mat==2||mat==4||mat==11||mat==0&&leg&&!hand){c=C[2];cloth=1.;gloss=0.;dark=1.-.25*smoothstep(.2,.02,ax);if(mat==0&&R.z>5.1)c=C[0];if(mat==2&&gear.w<1.5&&R.z>2.98){c=C[1];if(f&&ax<.02+(3.72-R.z)*.16)c=C[2]*.8;}}
+  else if(mat==1||mat==7||mat==13||mat==0&&arm){c=C[1];cloth=.8;gloss=0.;dark=1.;
+   if(mat==13)c=gear.w>1.5?C[1]*.8:C[6];
+   if(mat==1&&gear.w<1.5&&f){float open=(R.z-4.28)*.3;if(R.z>4.28&&ax<open){c=C[6];float knot=.03+.028*smoothstep(5.1,4.3,R.z);if(ax<knot)c=C[10];}else if(R.z>4.28&&ax<open+.085)c=C[1]*1.35;else if(ax<.012&&R.z<4.28)c=C[1]*.5;}
+   if(mat==1&&gear.w>1.5){if(R.z>5.28)c=C[1]*.72;if(f&&R.z<4.12&&R.z>3.72&&ax<.34)c=C[1]*(ax>.32||R.z>4.1?.6:.9);if(f&&abs(ax-.09)<.012&&R.z>4.55&&R.z<5.2)c=vec3(.92);}}}
  // Folds in the cloth: bend the light, not the shape.
  if(cloth>0.){vec3 q=R*vec3(5.,5.,3.2)+vec3(0.,0.,grain(R*3.)*1.4);float e=.12,a=grain(q),dx=grain(q+vec3(e,0,0))-a,dz=grain(q+vec3(0,0,e))-a;n=normalize(n+cloth*1.05*(vec3(v.y,-v.x,0.)*dx+vec3(0,0,1)*dz)/1.);c*=1.+.05*a*cloth;}
  else if(mat==0){float a=grain(R*vec3(9.,9.,7.));n=normalize(n+vec3(a*.05));}
