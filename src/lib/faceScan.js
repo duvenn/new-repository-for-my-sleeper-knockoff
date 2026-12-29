@@ -1,5 +1,5 @@
 // Face scans. Finds the eyes, nose, mouth and chin in a photo, works out the shape of the head and the hair from the
-// outline, and lays the photo out so each feature lands on the same feature of the 3D head (see body.js). It is all
+// outline, and lays the photo out so each feature lands on the same feature of the 3D head (see man.js). It is all
 // arithmetic on pixels: nothing is downloaded, and a photo never leaves the device.
 import {FACE,HEAD} from './man.js';
 const {min,max,abs,round,exp}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;

@@ -4,7 +4,7 @@
 import {ARC,FULL,HOOP,METER,canLob,contestBy,contestOn,facing,holder,matesOf,passTarget,windowOf,worldOf} from './court.js';
 import {createArena,flatFloor,makeCamera} from './arena.js';
 import {LAYUPS,createActor,dunkStyle,moveActor,perform,styleActor} from './actors.js';
-import {BONE_FLOATS} from './body.js';
+import {BONE_FLOATS,middleOf} from './skeleton.js';
 import {floorFor} from './courts.js';
 import {controlPrefs} from './controls.js';
 import {dress,fontsReady,kitsFor} from './looks.js';
@@ -95,7 +95,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
  const keep=(ball)=>{if(!KEEP)return;const row=reel.length>=KEEP?reel.shift():{bones:new Float32Array(BONE_FLOATS*N)};actors.forEach((a,i)=>row.bones.set(a.bones,i*BONE_FLOATS));row.t=time;row.ball=ball?[ball.x,ball.y,ball.z]:null;row.nets=[nets.far.flick,nets.far.pull,nets.near.flick,nets.near.pull];row.fire=s.P.map(p=>p.fire>0?1:0);reel.push(row);};
  const roll=(kind,who,side)=>{if(!KEEP||show1||reel.length<60)return false;show1={kind,who,hoop:hoopFor(side),t:0,from:time-(kind==='bomb'?1.75:1.35),to:time+.02,rate:kind==='bomb'?.8:.52,sway:Math.random()<.5?-1:1};lastReplay=time;return true;};
  const replayCam=(q,row,u)=>{
-  const hoop=q.hoop,way=hoop.end==='far'?1:-1,ball=row.ball||[25,hoop.y,8],i=q.who*BONE_FLOATS,px=row.bones[i+3]+row.bones[i]*0+row.bones[i+2]*3.35,py=row.bones[i+7]+row.bones[i+6]*3.35;
+  const hoop=q.hoop,way=hoop.end==='far'?1:-1,ball=row.ball||[25,hoop.y,8],[px,py]=middleOf(row.bones,q.who*BONE_FLOATS);
   if(q.kind==='rim'){const a=lerp(.35,1.05,smooth(u))*q.sway,r=lerp(17,11,smooth(u));return makeCamera([25+sin(a)*r,hoop.y+way*cos(a)*r,lerp(3.2,5.5,u)],[lerp(px,25,.5+.4*u),lerp(py,hoop.y,.5+.4*u),lerp(5.5,8.6,smooth(u*1.3))],.78,w,h);}
   if(q.kind==='bomb'){const dx=25-px,dy=hoop.y-py,l=hypot(dx,dy)||1,r=lerp(11,15,u);return makeCamera([px-dx/l*r+q.sway*3,py-dy/l*r,lerp(3.4,6.5,u)],[lerp(px,25,.35+.4*u),lerp(py,hoop.y,.35+.4*u),lerp(6,9,u)],.74,w,h);}
   const a=lerp(-.7,.5,u)*q.sway,r=lerp(12,9.5,u);return makeCamera([px+sin(a)*r,py+way*cos(a)*r,lerp(2.6,3.8,u)],[px,py,3.2],.72,w,h);
@@ -108,7 +108,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   if(now>=q.to){show1=null;cam=null;}
  };
  // ---- one frame ----
- const draw=(now,dt,{paused=false,keys=false,icon=false,icons='xbox',lead=null,live=true}={})=>{
+ const draw=(now,dt,{paused=false,keys=false,icon=false,icons='xbox',lead=null,live=true,skipGl=false}={})=>{
   if(!w)return;c.globalAlpha=1;c.clearRect(0,0,w,h);const step=paused?0:dt;time+=step;
   if(show1&&arena&&!arena.lost){drawReplay(dt);return;}
   aim(step||.001);frames++;load=lerp(load,dt,.05);if(arena&&frames>90&&load>.023&&(arena.shine||scale>.7)){if(arena.shine)arena.shine=false;else{scale=max(.7,scale*.82);sizeGl();}frames=0;}
@@ -148,7 +148,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   if(slowDevice||!arena)for(const p of s.P)marks.push({...spot(p),r:1.6,kind:4});
   const people=s.P.map((p,i)=>({i,bones:actors[i].bones,sway:actors[i].sway,fire:p.fire>0?1:0})),balls=[];
   if(ball){if(b.s==='shot'&&b.from&&!calm){const from=W(b.from);for(let i=1;i<6;i++){const u=b.t/b.dur-i*.04;if(u>0)balls.push({x:lerp(from.x,atkHoop.x,u),y:lerp(from.y,atkHoop.y,u),z:lerp(b.from.z,10.3,u)+sin(u*PI)*b.arc,r:.36-i*.042,alpha:.32-.05*i,skin:b.timing==='perfect'?[.45,1,.55]:[1,.62,.3],seam:b.timing==='perfect'?[.45,1,.55]:[1,.62,.3]});}}balls.push({...ball,r:.41,turn:turnM,glow:h0?.fire>0?.6:0});}
-  if(arena&&!arena.lost){arena.draw(cam,{time,cheer:.08+cheer,flash,people,balls,marks,nets,show});if(step)keep(ball);}
+  if(skipGl){/* only a test runs the game without drawing it */}else if(arena&&!arena.lost){arena.draw(cam,{time,cheer:.08+cheer,flash,people,balls,marks,nets,show});if(step)keep(ball);}
   else flat(ball,spot);
   overlay(now,step,{paused,keys,icon,icons,mates,target,lobTo,spot,live1});
  };

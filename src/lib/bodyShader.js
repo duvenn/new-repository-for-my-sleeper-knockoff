@@ -41,7 +41,7 @@ void main(){
  if(mat==4){float hem=smoothstep(3.35,2.42,r.z);hem*=hem;P.xy-=sway.xy*hem*(1.+.35*sin(time*13.+r.y*7.+r.x*5.));P.z+=length(sway.xy)*hem*.22;}
  else if(mat==3){float hem=smoothstep(5.,4.3,r.z)*smoothstep(4.02,4.3,r.z)*.3;P.xy-=sway.xy*hem;}
  else if(mat==7){float hem=smoothstep(4.6,3.6,r.z)*.4*step(abs(r.x),.8);P.xy-=sway.xy*hem;}
- if(mode==1){P.xy-=vec2(.34,-.24)*P.z;P.z=.035;}if(mode==2){P.z=-P.z;N.z=-N.z;}
+ if(mode==1){P.xy-=vec2(.376,.494)*P.z;P.z=.035;}if(mode==2){P.z=-P.z;N.z=-N.z;}
  palm=arm&&limb>2.02?smoothstep(.15,.75,dot(n,normalize(vec3(-sign(r.x)*.78,-.04,-.62)))):0.;
  front=n.y;E=vec4(extra.x,limb,arm?1.:0.,extra.w);W=P;gl_Position=m*vec4(P,1.);}`;
 export const BODY_F=`#version 300 es

@@ -50,6 +50,8 @@ export function lay(o,from=0){
 }
 export const whereIs=name=>P[J[name]],turnOf=name=>W[J[name]];
 export const palmAt=side=>{const q=W[J['hand'+side]],m=spin(q,sub(HAND[side].middle,v('hand'+side))),p=P[J['hand'+side]];return [p[0]+m[0],p[1]+m[1],p[2]+m[2]];};
+// Which way a palm faces and which way its fingers point.
+export const palmWay=side=>spin(W[J['hand'+side]],HAND[side].palm),fingerWay=side=>spin(W[J['hand'+side]],HAND[side].far);
 export const newPose=()=>rest(new Float32Array(POSE));
 export function rest(o){o.fill(0);for(let i=0;i<JOINTS.length;i++)o[i*4+3]=1;return o;}
 export function setTurn(o,joint,q,part=1){const i=typeof joint==='number'?joint:J[joint];put(o,i,part>=1?q:mixQ(get(o,i),q,part));}
@@ -85,6 +87,8 @@ export function plantLeg(o,side,to,pole,part=1,foot=null){
  if(part<=0)return;const a=J['thigh'+side],s=a+1,f=a+2,keep=W[f],r=bend(LIMB['leg'+side],P[a],to,pole,true),Wa=part>=1?r.up:mixQ(W[a],r.up,part),Ws=part>=1?r.low:mixQ(W[s],r.low,part),Wf=foot?part>=1?foot:mixQ(keep,foot,part):keep;
  put(o,a,times(back(W[0]),Wa));put(o,s,times(back(Wa),Ws));put(o,f,times(back(Ws),Wf));W[a]=Wa;W[s]=Ws;W[f]=Wf;const m=spin(Wa,OFF[s]);P[s]=[P[a][0]+m[0],P[a][1]+m[1],P[a][2]+m[2]];const e=spin(Ws,OFF[f]);P[f]=[P[s][0]+e[0],P[s][1]+e[1],P[s][2]+e[2]];
 }
+// Which way a knee is bent right now. A straight leg bends forward.
+export function kneeWay(side){const hip=P[J['thigh'+side]],k=P[J['shin'+side]],f=P[J['foot'+side]],d=[k[0]-(hip[0]+f[0])/2,k[1]-(hip[1]+f[1])/2,k[2]-(hip[2]+f[2])/2],l=hypot(d[0],d[1],d[2]),more=max(0,1-l/.22);return [d[0],d[1]+.3*more,d[2]];}
 // Turns one joint so that something it carries points a new way. Used for heads that look at the ball.
 export function faceHead(o,dir,part,most=1.15){
  const c=turnOf('chest'),local=spin(back(c),dir),l=hypot(local[0],local[1])||1;let yaw=atan2(-local[0],local[1]),pitch=atan2(local[2],l);yaw=max(-most,min(most,yaw))*part;pitch=max(-.7,min(.75,pitch))*part;
