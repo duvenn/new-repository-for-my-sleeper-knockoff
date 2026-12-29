@@ -10,6 +10,13 @@ import {TEAM_COLORS} from './teamColors.js';
 import {fxLevel,isCalm} from './motion.js';
 const {min,max,abs,sin,cos,hypot,PI}=Math,TAU=PI*2,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 export const TONES={purple:{paint:'#5b2a86',you:'#c57bff',cpu:'#ff7a4d',glow:'#7a3cc0',ink:'#1b0a2b'},lime:{paint:'#3f6d17',you:'#b9f24f',cpu:'#ff7a4d',glow:'#5f8a1c',ink:'#12200a'},red:{paint:'#8f1626',you:'#ff7b8b',cpu:'#7fd6ff',glow:'#b02338',ink:'#2a070d'}};
+// The floor in the home team's colors. Bright ones are taken down and black ones up, so white lines and the players
+// always stand out against it.
+export function floorOf(code,tone='purple'){
+ const base=TONES[tone]||tone,pair=TEAM_COLORS[code];if(!pair)return base;const rgb=h=>{const n=parseInt(h.slice(1,7),16);return [n>>16&255,n>>8&255,n&255];},lum=c=>(c[0]*299+c[1]*587+c[2]*114)/1000,show=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+ let main=rgb(pair[0]);if(lum(main)<22&&lum(rgb(pair[1]))<190&&lum(rgb(pair[1]))>30)main=rgb(pair[1]);const now=lum(main),want=Math.max(38,Math.min(92,now)),paint=now<8?[42,44,52]:main.map(v=>v*want/Math.max(8,now));
+ return {...base,paint:show(paint),glow:show(paint.map(v=>v*1.3+12))};
+}
 const CALL={perfect:'Perfect',good:'Good',ok:'Off a bit',bad:'Way off'},METERED=new Set(['jump','fade','free']);
 const FACE=['west','north','east','south'],FACE_COLORS={xbox:{south:'#7fdc6a',east:'#ff7468',west:'#6cb8ff',north:'#ffd75a'},playstation:{south:'#9db8ff',east:'#ff8a8a',west:'#ff9fd8',north:'#79e6c3'},nintendo:{}};
 const font=(size,style='')=>style+'800 '+size+'px "Barlow Condensed","Arial Narrow",sans-serif',last=name=>String(name||'').replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,'').split(' ').slice(1).join(' ')||String(name||'');

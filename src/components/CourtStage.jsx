@@ -5,7 +5,7 @@ import {buttonName,controlPrefs,keyFor,keyTable} from '../lib/controls.js';
 import {claimPad,padNow,rumble,useInput} from '../lib/gamepad.js';
 import {PadButton} from './Controls.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
-import {createCourtView,replaysOn} from '../lib/courtView.js';
+import {createCourtView,replaysOn,floorOf} from '../lib/courtView.js';
 import {crowdBed,crowdLift,sfx} from '../lib/sound.js';
 import {holdMusic} from '../lib/introSong.js';
 
@@ -13,14 +13,14 @@ const capture=event=>{try{event.currentTarget.setPointerCapture(event.pointerId)
 const WAYS=new Set(['up','down','left','right']),FACE=['west','north','east','south'],buzz=ms=>{if(controlPrefs().rumble)try{navigator.vibrate?.(ms);}catch{/* no motor */}};
 // Runs one live game. The parent owns the game object and hears about what happens through onEvent. A game against
 // someone online also passes `link`, which moves the game instead of this device doing it alone, and the seat you have.
-export default function CourtStage({game,tone='purple',paused=false,onEvent,onOver,mark='COURTSIDE',link=null,seat='you',watch=false,tv=false,speed=1,colors=null,teams=null,coach=null}){
+export default function CourtStage({game,tone='purple',paused=false,onEvent,onOver,mark='COURTSIDE',link=null,seat='you',watch=false,tv=false,speed=1,colors=null,teams=null,coach=null,home=null}){
  const canvasRef=useRef(null),glRef=useRef(null),input=useRef({x:0,y:0,shoot:false,sprint:false,guard:false}),keys=useRef({}),stick=useRef(null),knob=useRef(null),ring=useRef(null),pad=useRef(null),flick=useRef(null),viewRef=useRef(null),pausedRef=useRef(paused),speedRef=useRef(speed),watchRef=useRef(watch),hear=useRef({}),device=useInput(),dev=useRef(device),icon=useRef(false),en=useRef(null),heat=useRef(null);
  const [side,setSide]=useState(game.side===seat?'you':'cpu'),[has,setHas]=useState(true),[clear,setClear]=useState(false),[me,setMe]=useState(null),[hot,setHot]=useState(''),[scene,setScene]=useState(game.phase);
  pausedRef.current=paused;speedRef.current=speed;watchRef.current=watch;hear.current={onEvent,onOver};dev.current=device;
  // The soundtrack steps aside for every game, in every mode.
  useEffect(()=>holdMusic(),[]);
  useEffect(()=>{
-  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:glRef.current,tone,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn()});
+  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:glRef.current,tone:home?floorOf(home,tone):tone,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn()});
   let raf=0,last=performance.now(),heard=s.events.length,acc=0,slow=0,done=false,ended=false,uiKey='',step=0,tick=0,film=null,anklesAt=null,lastMake=null,rolling=false;
   const look=new ResizeObserver(view.size);look.observe(canvas);view.size();
   // Sounds and rumble. Everything you see comes from the view.

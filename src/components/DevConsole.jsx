@@ -107,7 +107,7 @@ export default function DevConsole({supabase,live,userId,startTab='home',onLaunc
  const Missing=()=><div className="ui-empty"><b>{loading?'Checking…':'No data'}</b><p>{loading?'Waiting for the diagnostics service.':error?.message||'The diagnostics service did not return this.'}</p></div>;
 
  const running=live.events.filter(event=>isLive(event,live.now)).length,wanted=find.trim().toLowerCase(),badge={inbox:waiting.inbox,crashes:waiting.crashes,events:running,status:problems||null},state=loading?'checking':problems?'fail':warnings?'warn':'ok';
- const Tile=({id})=>{const {name,text,Icon}=TOOLS[id];return <button type="button" className={'dc-tile '+id} data-sfx="open" onClick={()=>setTab(id)}><i><Icon size={22}/></i><span><b>{name}</b><small>{text}</small></span>{badge[id]>0&&<em>{badge[id]}</em>}<ChevronRight size={18}/></button>;};
+ const Tile=({id})=>{const {name,text,Icon}=TOOLS[id];return <button type="button" className={'dc-tile '+id} data-sfx="tab" onClick={()=>setTab(id)}><i><Icon size={22}/></i><span><b>{name}</b><small>{text}</small></span>{badge[id]>0&&<em>{badge[id]}</em>}<ChevronRight size={18}/></button>;};
  const lib=view=>library?view():<section className="ui-panel dp"><p role="status">{failed?'The card library didn’t load. Reload to try again.':'Loading the card library…'}</p></section>;
  return <main className="dv ui-mode dc">
   {tab==='home'?<>

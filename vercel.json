@@ -1,1 +1,8 @@
-{"cleanUrls":true,"trailingSlash":false}
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/face/espn/:path*", "destination": "https://a.espncdn.com/:path*" },
+    { "source": "/face/nba/:path*", "destination": "https://cdn.nba.com/:path*" }
+  ]
+}

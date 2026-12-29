@@ -5,6 +5,7 @@ import CourtStage from './CourtStage.jsx';
 import ScoreBug,{benchOf} from './ScoreBug.jsx';
 import {BoxScore,Five,PauseMenu} from './VaultGame.jsx';
 import {createCourt} from '../lib/court.js';
+import {cleanKit,gameKit} from '../lib/vaultKit.js';
 import {hostGame,joinGame} from '../lib/netplay.js';
 import {useLibrary} from '../lib/useLibrary.js';
 import {FORFEIT_AFTER,sideOf,useGameLine,useVaultMatch} from '../lib/vaultOnline.js';
@@ -56,7 +57,7 @@ export default function OnlineGame({supabase,userId,id,mods=[],onWin,onClose}){
   {!done&&<ScoreBug game={game.current} seat={seat} you={benchOf(match[view+'_cards'].map(asCard),{name:watching?names.host:'You',color:'#7a2fa8'})} cpu={benchOf(match[foe+'_cards'].map(asCard),{name:other,color:'#8a2f1c'})} note={watching?'Watching live':null} onMenu={()=>me?setMenu(true):onClose()} label={me?'Menu':'Leave'}/>}
   {error&&!done&&<p className="vo-lost" role="alert"><WifiOff size={16}/> {error}</p>}
   {done?<div className="mg-final"><div className={!me||match.winner===me?'won':'lost'}><Trophy size={34}/><h2>{!me?names[match.winner]+' wins':match.winner===me?'You win':'You lose'}</h2><strong>{final.you} – {final.cpu}</strong>{match.ended_by!=='score'&&<p>{names[match.winner==='host'?'guest':'host']} {match.ended_by==='left'?'left the game':'lost connection'}.</p>}{me&&match.winner===me&&<p>+500 credits</p>}</div>{me&&<BoxScore rows={rows}/>}<button type="button" className="ui-btn" onClick={onClose}>Done</button></div>
-  :<><CourtStage game={game.current} link={link.current} seat={seat} watch={watching} mark="ONLINE" onOver={()=>setOver(true)}/>
+  :<><CourtStage game={game.current} link={link.current} seat={seat} watch={watching} teams={{you:gameKit(cleanKit(match.host_cards[0]?.kit)),cpu:gameKit(cleanKit(match.guest_cards[0]?.kit))}} mark="ONLINE" onOver={()=>setOver(true)}/>
     {banner&&<div className={'vo-reveal'+(state.kind==='count'&&!over?' count':'')} role="status"><b>{banner[0]}</b><p>{banner[1]}</p></div>}
     {menu&&<PauseMenu title="The game is still going" onResume={()=>setMenu(false)}><button type="button" className="ui-btn ghost" onClick={leave}><Flag size={17}/> Leave, {other} wins</button></PauseMenu>}</>}
  </Overlay>;

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Courtside MyNBA and Fantasy Basketball",
+  "name": "COURTSIDE",
   "short_name": "Courtside",
-  "description": "Run the NBA universe and your fantasy basketball league.",
+  "description": "Run a franchise, collect every season of every player, and play it all in 3D.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

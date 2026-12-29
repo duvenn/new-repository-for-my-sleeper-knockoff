@@ -10,8 +10,9 @@ export function dailyList(now=Date.now()){
 }
 export const blankDaily=(now=Date.now())=>({day:dayOf(now),count:{},paid:[]});
 export const freshDaily=(daily,now=Date.now())=>daily?.day===dayOf(now)?daily:blankDaily(now);
-// Adds what just happened: {wins:1, threes:4}. Only what is on tonight's list is kept.
+// Adds what just happened: {wins:1, threes:4}. Only what is on tonight's list is kept. The three-point contest goes by
+// your best round, everything else adds up.
 export function addDaily(daily,done,now=Date.now()){
- const next=freshDaily(daily,now),list=dailyList(now),count={...next.count};for(const item of list)if(done[item.stat])count[item.stat]=Math.min(item.need,(count[item.stat]||0)+done[item.stat]);return {...next,count};
+ const next=freshDaily(daily,now),list=dailyList(now),count={...next.count};for(const item of list)if(done[item.stat])count[item.stat]=Math.min(item.need,item.stat==='contest'?Math.max(count.contest||0,done.contest):(count[item.stat]||0)+done[item.stat]);return {...next,count};
 }
 export const dailyReady=(daily,item)=>(daily.count[item.id]||0)>=item.need&&!daily.paid.includes(item.id);

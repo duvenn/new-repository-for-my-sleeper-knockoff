@@ -1,4 +1,0 @@
-insert into public.release_notes (version,released_on,position,category,area,title,body,audience) values
-('0.18.3','2026-12-27',1,'feature','HardwoodVault','Real game photos on cards','Thirty stars have real photos in the right jersey, 35 photos in all: LeBron on the Cavs, Heat and Lakers, Curry, Wade, Shaq, Duncan, Dirk, Kareem and more. Open a card to see who took the photo.','tester'),
-('0.18.3','2026-12-27',2,'backend','HardwoodVault','Photos by team','Card photos are matched by player and exact team in src/data/teamPhotos.js, with the photographer’s credit. A card with no photo for its team keeps the faceshot and jersey cover.','developer')
-on conflict (version,title) do update set released_on=excluded.released_on, position=excluded.position, category=excluded.category, area=excluded.area, body=excluded.body, audience=excluded.audience;
