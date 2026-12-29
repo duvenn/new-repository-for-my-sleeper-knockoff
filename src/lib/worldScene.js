@@ -103,6 +103,8 @@ export function createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ
   glowT,parts:parts.length,lights:u=>{gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,glowT);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(u.glowT,3);gl.uniform4f(u.area,...place.area);gl.uniform1f(u.lampK,place.lampK*BRIGHT);},
   // Gets a court ready to be looked at closely. best: somebody is about to play on it.
   sharpen(id,best=false){const q=slabs.find(q=>q.c.id===id);return q?sharpen(q,best?HIGH:MID):false;},
+  // Whose place this is, once we know: the name on the wall and on the floor, in his colors.
+  reword(id,word,[main='#5b2a86']=[]){if(place.signs[0]&&signT){place.signs[0]={...place.signs[0],text:String(word).toUpperCase().slice(0,14),glow:main};texture(paintSigns(place.signs).canvas,{into:signT});}this.repaint(id,{lane:main,word});},
   // Somebody changed what's painted on his own floor.
   repaint(id,art){const q=slabs.find(q=>q.c.id===id);if(!q)return;q.c={...q.c,art:{...q.c.art,...art}};const k=q.k;q.k=0;sharpen(q,k);},
   sky(cam,time,a){if(!skyP)return;const o=place.dome,{d,r,u,f}=cam;gl.useProgram(skyP.p);gl.depthMask(false);gl.uniform3f(skyP.u.right,...r);gl.uniform3f(skyP.u.upward,...u);gl.uniform3f(skyP.u.ahead,...d);gl.uniform2f(skyP.u.lens,a/f,1/f);gl.uniform3f(skyP.u.top,...o.top);gl.uniform3f(skyP.u.low,...o.low);gl.uniform3f(skyP.u.orb,...o.sun);gl.uniform1f(skyP.u.night,o.night);gl.uniform1f(skyP.u.warm,o.warm);gl.uniform1f(skyP.u.aurora,o.aurora||0);gl.uniform1f(skyP.u.time,calm?0:time);gl.bindVertexArray(unitQ.vao);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);},

@@ -9,10 +9,11 @@ import {createCourt} from '../../lib/court.js';
 import {hostGame,joinGame,soloGame} from '../../lib/netplay.js';
 import {openLine} from '../../lib/gameLine.js';
 import {BEAT} from '../../lib/worldRoom.js';
-import {courtOf,rankOf} from '../../lib/places.js';
+import {PLACES,courtOf,rankOf} from '../../lib/places.js';
 import {sfx} from '../../lib/sound.js';
 
-const LOST=8,names={1:'One on one',2:'Two on two',3:'Three on three',4:'Four on four',5:'Five on five'};
+// Who's playing goes out with every third beat, and right away when somebody new walks in, so he can watch too.
+const LOST=8,EVERY=Math.round(BEAT/.4),names={1:'One on one',2:'Two on two',3:'Three on three',4:'Four on four',5:'Five on five'};
 // One game on one court, played right where you're standing. Everybody who was on a spot is in it, each with his own man,
 // and the CPU plays whoever is missing.
 export default function WorldMatch({match,me,place,stage,supabase,room,cardOf,teamOf,shownOf,tone,mark,onSettle,onClose,onAgain}){
@@ -26,8 +27,8 @@ export default function WorldMatch({match,me,place,stage,supabase,room,cardOf,te
  useEffect(()=>{
   let shut=false;const open=()=>{if(line.current||shut)return;line.current=openLine(supabase,'park:'+match.id,{me,host:match.host,guests:real.map(q=>q.u).filter(id=>id!==match.host),onMessage:m=>link.current.receive(m),onState:()=>{}});post.current=m=>line.current?.send(m);};
   // Nobody's here to watch a game you play by yourself, so it only opens a line once somebody is.
-  if(supabase&&(live||room?.others.size))open();const start=window.setTimeout(()=>setIntro(false),live?3400:2900);let beats=0;
-  const timer=window.setInterval(()=>{const l=link.current,s=game.current,status=l.status;setState(old=>old.kind===status.kind&&old.n===status.n&&Math.floor(old.seconds||0)===Math.floor(status.seconds||0)?old:status);setDirect(Boolean(line.current?.direct));if(supabase&&!line.current&&room?.others.size)open();if((host||!live)&&!over.current&&(++beats)%Math.round(BEAT/.4)===0)room?.beat(row,[s.score.you,s.score.cpu],beats%30===0);if(live&&!host&&status.kind==='wait'&&status.seconds>LOST&&s.phase!=='over')setLost(true);},400);
+  if(supabase&&(live||room?.others.size))open();const start=window.setTimeout(()=>setIntro(false),live?3400:2900);let beats=0,known=room?.others.size||0;
+  const timer=window.setInterval(()=>{const l=link.current,s=game.current,status=l.status;setState(old=>old.kind===status.kind&&old.n===status.n&&Math.floor(old.seconds||0)===Math.floor(status.seconds||0)?old:status);setDirect(Boolean(line.current?.direct));if(supabase&&!line.current&&room?.others.size)open();const folks=room?.others.size||0,fresh=folks>known;known=folks;if((host||!live)&&!over.current&&room&&(++beats%EVERY===0||fresh))room.beat(row,[s.score.you,s.score.cpu],fresh||beats%(EVERY*3)===EVERY);if(live&&!host&&status.kind==='wait'&&status.seconds>LOST&&s.phase!=='over')setLost(true);},400);
   return()=>{shut=true;window.clearTimeout(start);window.clearInterval(timer);if(host||!live)room?.finish(row);const old=line.current;line.current=null;window.setTimeout(()=>old?.close(),host?2600:0);};
  },[]);
  const finish=()=>{if(over.current)return;over.current=true;const s=game.current,won=s.over?.winner===seat;sfx(won?'win':'lose');if(host||!live)room?.finish(row);setResult({won,score:{...s.score},rows:s.stats.map(q=>({...q})),...onSettle({court:c,won,people:real.length,row:s.stats[mine],score:s.score})});};
@@ -36,7 +37,7 @@ export default function WorldMatch({match,me,place,stage,supabase,room,cardOf,te
  const missing=state.missing?.map(i=>match.seats[i]?.n).filter(Boolean)||[],banner=lost||result?null:!intro&&state.kind==='count'?[String(Math.max(1,state.n)),'First to '+match.to]:!intro&&state.kind==='wait'?host?['Waiting',missing.length?'for '+missing.join(' and ')+'. The CPU plays for anybody who doesn’t make it.':'']:['Connecting…','Hold on, getting you onto the court.']:!intro&&state.kind==='hold'?['Hold on','Waiting for everybody.']:null;
  return <div className="wm">
   {!result&&!lost&&<><ScoreBug game={game.current} seat={seat} you={you} cpu={cpu} onMenu={()=>setPaused(true)} label="Menu"/>
-   <CourtStage game={game.current} link={link.current} seat={seat} stage={stage} venue="park" tone={tone} mark={mark} paused={!live&&(intro||paused)} names={match.seats.map((q,i)=>q?.u&&i!==mine?q.n:null)} plate={{info:match.seats[mine],shown:shownOf(match.seats[mine])}} teams={{you:teamOf(match.seats.slice(0,n),'you'),cpu:teamOf(match.seats.slice(n),'cpu')}} onOver={finish}/></>}
+   <CourtStage game={game.current} link={link.current} seat={seat} stage={stage} venue={PLACES[place].inside?'gym':'park'} tone={tone} mark={mark} paused={!live&&(intro||paused)} names={match.seats.map((q,i)=>q?.u&&i!==mine?q.n:null)} plate={{info:match.seats[mine],shown:shownOf(match.seats[mine])}} teams={{you:teamOf(match.seats.slice(0,n),'you'),cpu:teamOf(match.seats.slice(n),'cpu')}} onOver={finish}/></>}
   {live&&!result&&!lost&&<span className="wm-line" title={direct?'Straight to the other players':'Through the server'}>{direct?<Wifi size={14}/>:<WifiOff size={14}/>}{direct?'Direct':'Server'}</span>}
   {intro&&!lost&&<section className="wm-intro" aria-label={c.name}><header><h2>{c.name}</h2><p>{names[n]} to {match.to}</p></header><div className="left">{side(mineSeats,false)}</div><em>VS</em><div className="right">{side(theirs,true)}</div></section>}
   {banner&&<div className={'vo-reveal'+(state.kind==='count'?' count':'')} role="status"><b>{banner[0]}</b><p>{banner[1]}</p></div>}

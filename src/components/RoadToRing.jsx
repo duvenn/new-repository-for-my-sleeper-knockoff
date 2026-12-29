@@ -1,5 +1,6 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{Suspense,useEffect,useMemo,useRef,useState} from 'react';
 import {skipIntro} from '../lib/resume.js';
+import {lazyMode} from '../lib/lazyMode.jsx';
 import {createPortal} from 'react-dom';
 import {BatteryCharging,Check,ChevronRight,Dumbbell,FastForward,Film,Heart,Home,Play,Plus,Shield,Shirt,Star,Target,Trophy,Users,Zap} from 'lucide-react';
 import Intro from './Intro.jsx';
@@ -12,6 +13,7 @@ import ModeSlot from './ModeSlot.jsx';
 import {LookPicker,MyGuy} from './road/Locker.jsx';
 import RoadLife,{Goals,MailCard} from './road/RoadLife.jsx';
 import RoadDrill from './road/RoadDrill.jsx';
+import {rankOf} from '../lib/places.js';
 import Cutscene from './road/Cutscene.jsx';
 import {SCENE_NAMES,sceneNow} from '../lib/scenes.js';
 import {readPrefs,writePrefs} from '../lib/season.js';
@@ -28,6 +30,7 @@ import {useRoadSave} from '../lib/roadSave.js';
 import {inTeam} from '../lib/cast.js';
 import {ACTIVITIES,DRILL_ENERGY,BADGES,ROUND_NAMES,SEASON_GAMES,SHOWCASE_GAMES,applyGame,autoSpend,badgeProgress,capsFor,createGame,defaultBuild,doActivity,heightsFor,legacy,nextGame,nextSeason,normalizeBuild,overallOf,retire,runDraft,simGame,startCareer,startingAttributes,stylesFor,upgrade,upgradeCost,xpForLevel,finishDrill,fivesFor,replyTo,sceneDone} from '../lib/road.js';
 
+const RoadCity=lazyMode(()=>import('./road/RoadCity.jsx'));
 const cutscenesOn=()=>readPrefs().cutscenes!==false;
 const POSITIONS=['PG','SG','SF','PF','C'],REACH=['-3"','-2"','-1"','Average','+1"','+2"','+3"','+4"'];
 const ICONS={train:Dumbbell,rest:BatteryCharging,film:Film,fans:Users};
@@ -71,12 +74,12 @@ function DraftNight({save,pool,face,onDone}){
  </div></Overlay>;
 }
 
-export default function RoadToRing({userId,live}){
+export default function RoadToRing({userId,name='',live}){
  const [pool,setPool]=useState(readCachedMyNBAPlayerPool);
  useEffect(()=>{let gone=false;refreshMyNBAPlayerPool(supabase,{force:false}).then(rows=>{if(!gone&&rows?.length)setPool(rows);}).catch(()=>{});return()=>{gone=true;};},[]);
  const mods=(live?.live||[]).filter(event=>event.kind==='mod').map(event=>event.payload.mod).filter(id=>MODS[id]);
  const [save,setSave,status]=useRoadSave(supabase,userId);
- const [intro,setIntro]=useState(()=>!skipIntro('mycareer')),[tab,setTab]=useState('home'),[creating,setCreating]=useState(false),[draft,setDraft]=useState(false),[playing,setPlaying]=useState(false),[drill,setDrill]=useState(null),[face,setFace]=useState(()=>readFace(userId)),[toast,setToast]=useState(''),[confirm,setConfirm]=useState(false),[part,setPart]=useState('gear'),[move,setMove]=useState(null),[films,setFilms]=useState(cutscenesOn);
+ const [intro,setIntro]=useState(()=>!skipIntro('mycareer')),[tab,setTab]=useState('home'),[creating,setCreating]=useState(false),[draft,setDraft]=useState(false),[playing,setPlaying]=useState(false),[drill,setDrill]=useState(null),[face,setFace]=useState(()=>readFace(userId)),[toast,setToast]=useState(''),[confirm,setConfirm]=useState(false),[part,setPart]=useState('gear'),[move,setMove]=useState(null),[films,setFilms]=useState(cutscenesOn),[city,setCity]=useState(false);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(''),3200);return()=>window.clearTimeout(timer);},[toast]);
  const say=(before,after)=>{const parts=[];if(after.level>before.level)parts.push('Level '+after.level+', +'+(after.points-before.points)+' skill points');for(const id of after.newBadges||[])parts.push('New badge: '+BADGES.find(b=>b.id===id).name);const won=after.awards.slice(before.awards.length).map(a=>a.name);if(won.length)parts.push(won.join(', '));if(after.lifeNotes?.length)parts.push(...after.lifeNotes);if(parts.length)setToast(parts.join('. '));};
  // Cutscenes play one at a time over everything else. What you answer goes into the save, then whatever was next happens.
@@ -107,6 +110,7 @@ export default function RoadToRing({userId,live}){
 
   {tab==='home'&&<div className="rr-home">
    <section className="rr-hero"><MyGuy build={build} team={save.team} shoe={save.shoe} face={face} pose="crossed" far={9.8} cover={.24}/><div className="rr-id"><span><small>{save.phase==='retired'?end.title:save.team?teamName+', season '+save.year:'Draft prospect'}</small><b>{build.name}</b><em>{build.position}, {build.style}</em></span><strong>{overall}<small>OVR</small></strong></div></section>
+   <button type="button" className="rr-walk" data-guide="boardwalk" onClick={()=>setCity(true)}><span><small>{save.street.streak>1?save.street.streak+' in a row on Sunset Court':rankOf(save.street.rep).name}</small><b>The Boardwalk</b><em>Courts on the beach, the rec, and your own gym. Everybody there is real.</em></span><ChevronRight size={24}/></button>
    <MailCard save={save} onReply={index=>{const out=replyTo(save,index);if(!out.broke){say(save,out.save);setSave(out.save);}return out.after;}}/>
 
    {game&&<section className="ui-panel rr-next"><header className="ui-head"><h2>{save.phase==='playoffs'?ROUND_NAMES[save.playoffs.round]:save.phase==='showcase'?'Pre-draft showcase':'Next game'}</h2><b>{save.phase==='showcase'?save.log.length+'/'+SHOWCASE_GAMES:save.phase==='playoffs'?save.playoffs.wins+'–'+save.playoffs.losses:save.record.wins+'–'+save.record.losses}</b></header>
@@ -144,6 +148,7 @@ export default function RoadToRing({userId,live}){
   {draft&&save.phase==='draft'&&<DraftNight save={save} pool={pool} face={face} onDone={next=>{setSave(next);setDraft(false);window.scrollTo({top:0});}}/>}
   {playing&&save.live&&<RoadGame pool={pool} face={face} mods={mods} save={save} game={save.live} onChange={live=>setSave(current=>({...current,live}))} onDone={()=>finish(save.live)} onLeave={()=>setPlaying(false)}/>}
   {scene&&<Cutscene key={scene.n} id={scene.id} ctx={{save,pool,face,...scene.ctx}} onDone={closeScene}/>}
+  {city&&<Suspense fallback={null}><RoadCity save={save} setSave={setSave} say={say} face={face} onFace={setMyFace} userId={userId} name={name} supabase={supabase} onClose={()=>setCity(false)}/></Suspense>}
   {drill&&<RoadDrill me={drill} team={save.team} onDone={points=>{const next=finishDrill(save,points);say(save,next);setSave(next);}} onClose={()=>setDrill(null)}/>}
   <Guide id="mycareer" ready={!intro&&!creating&&!scene} go={setTab}/>
   {toast&&createPortal(<div className="ui-toast lime" role="status">{toast}</div>,document.body)}

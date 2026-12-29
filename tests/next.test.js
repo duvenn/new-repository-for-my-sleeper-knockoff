@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {COVERAGE,TIMINGS,canPost,coverOf,createCourt,simCourt,stepCourt,timingOf} from '../src/lib/court.js';
 import * as R from '../src/lib/road.js';import * as S from '../src/lib/scenes.js';import {cleanLook,randomLook,CUTS,DUNKS,FORMS} from '../src/lib/playerLook.js';
 import {isSkin,readFeatures,skinBox} from '../src/lib/ownFace.js';import {addToFranchise,makeCreated} from '../src/lib/createdPlayers.js';
-import * as T from '../src/lib/threes.js';import * as Y from '../src/lib/newYear.js';import * as Q from '../src/lib/seasons.js';import * as W from '../src/lib/parkWorld.js';
+import * as T from '../src/lib/threes.js';import * as Y from '../src/lib/newYear.js';import * as Q from '../src/lib/seasons.js';
 import {CALLS,allClips,clipId,partsOf} from '../src/data/calls.js';import {groupFor} from '../src/lib/callPick.js';import {POINTS,man,shapeMan} from '../src/lib/man.js';import {BONE_FLOATS,lay,newPose,palmAt,reachArm,solve} from '../src/lib/skeleton.js';import {clip,clipNames,sample} from '../src/lib/moves.js';import {DUNKS as SLAMS,LAYUPS,createActor,moveActor,perform} from '../src/lib/actors.js';
 const seeded=(seed=7)=>()=>{seed=seed*16807%2147483647;return seed/2147483647;};
 const five=(side,ovr=78)=>['PG','SG','SF','PF','C'].map((position,i)=>({id:side+i,ovr,player:{id:side+i,name:side+' '+i,position,team:null,number:i}}));
@@ -69,9 +69,6 @@ test('seasons pay every level once and roll over',()=>{
 test('New Year’s starts and ends by itself',()=>{
  const at=(y,m,d,h=0,min=0)=>Y.newYearAt(new Date(y,m,d,h,min));assert.equal(at(2026,11,30,23),null);assert.equal(at(2026,11,31,11,59),null);const eve=at(2026,11,31,12);assert.ok(eve?.eve&&eve.year===2027&&eve.day===0);assert.ok(at(2026,11,31,23,59).eve);const day=at(2027,0,1);assert.ok(day&&!day.eve&&day.day===1&&day.year===2027);assert.equal(day.key,eve.key);assert.equal(at(2027,0,2,23,59).day,2);assert.equal(at(2027,0,3),null);assert.equal(at(2027,5,1),null);
  const gift=Y.giftNow(eve,[]);assert.ok(gift);assert.equal(Y.giftNow(eve,[Y.giftId(eve)]),null);assert.ok(Y.giftNow(day,[Y.giftId(eve)]),'a new one the next day');assert.ok(Y.nyWait(new Date(2026,11,31,11,59))<=6e4);
-});
-test('the park keeps your streak and your name',()=>{
- const run=Object.values(W.RUNS).find(r=>r.streak);let p=W.blankPark();for(let i=0;i<4;i++)p=W.settlePark(p,run,true);assert.deepEqual([p.wins,p.streak,p.best],[4,4,4]);const rep=p.rep;p=W.settlePark(p,run,false);assert.deepEqual([p.losses,p.streak,p.best],[1,0,4]);assert.ok(p.rep>rep);assert.ok(W.crewFor(run,8,seeded()).rating>W.crewFor(run,0,seeded()).rating);assert.equal(W.rankOf(0).level,1);assert.equal(W.cleanPark({rep:-4,streak:'x'}).rep,0);
 });
 test('every commentary line can be made once and played in pieces',()=>{
  const clips=allClips();assert.ok(clips.length>200);assert.equal(new Set(clips.map(c=>c.voice+c.id)).size,clips.length);for(const c of clips){assert.ok(c.text.length>1&&!c.text.includes('@'));if(!c.id.startsWith('n-'))assert.equal(c.id,clipId(c.text));}

@@ -14,7 +14,7 @@ export function benchOf(cards,{name,code,color}={}){const best=[...cards].sort((
 function Side({team,score,ball,outs,out,right,bonus,fouls,run}){
  const old=useRef(score),[up,setUp]=useState(null);
  useEffect(()=>{const gain=score-old.current;old.current=score;if(gain<=0||gain>4)return;setUp({gain,at:Date.now()});const timer=window.setTimeout(()=>setUp(null),1500);return()=>window.clearTimeout(timer);},[score]);
- return <div className={'sb-side'+(right?' right':'')+(ball?' ball':'')+(up?' scored':'')} style={{'--main':team.color,'--trim':team.trim}}>
+ return <div className={'sb-side'+(right?' right':'')+(team.code||String(team.name).length<5?'':' named')+(ball?' ball':'')+(up?' scored':'')} style={{'--main':team.color,'--trim':team.trim}}>
   <span className="sb-logo" aria-hidden="true">{team.logo?<img src={team.logo} alt="" onError={event=>{event.currentTarget.style.visibility='hidden';}}/>:<CardPhoto url={team.face} name={team.who||team.name}/>}</span>
   <span className="sb-name"><b className="long">{team.name}</b><b className={'short'+(team.code?'':' two')}>{team.code||team.name}</b>
    <small>{bonus?<q>Bonus</q>:run>=8?<q className="run">{run}–0 run</q>:fouls!==null&&fouls!==undefined?<span aria-label={fouls+' fouls'}>Fouls {fouls}</span>:null}{outs!==undefined&&<i aria-label={out+' timeouts left'}>{Array.from({length:outs},(_,i)=><u key={i} className={i<out?'on':''}/>)}</i>}</small></span>

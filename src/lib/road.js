@@ -1,4 +1,6 @@
 // Road to the Ring: one player's career. Pure functions; each returns a new save.
+import {cleanPark,payFor,settlePark} from './places.js';
+import {cleanDesign,cleanYou} from './wear.js';
 import {MYCAREER_HEIGHTS,MYCAREER_SKILL_GROUPS,getMyCareerOverall} from './mycareerBuild.js';
 import {NBA_TEAMS,EAST_TEAMS,WEST_TEAMS,teamInfo} from './mynba.js';
 import {afterGame,answerMail,applyDoes,cleanLife,crewLevel,goalsFor,matchupFor} from './roadLife.js';
@@ -59,15 +61,17 @@ export const badgeProgress=(save,badge)=>Math.min(1,(save.totals[badge.need]||0)
 // ---- starting a career -------------------------------------------------------------------------
 const zero=()=>({games:0,pts:0,reb:0,ast:0,stl:0,blk:0,threes:0,rim:0,mids:0,clutch:0,wins:0});
 export const SEASON_GAMES=20,SHOWCASE_GAMES=3,ROUND_NAMES=['First Round','Conference Semifinals','Conference Finals','The Finals'];
+// Added in 0.3: your name on the boardwalk, what you wear there, a uniform of your own, and your court.
+export const cleanStreet=raw=>({street:cleanPark(raw?.street),you:cleanYou(raw?.you),design:cleanDesign(raw?.design),home:{code:/^[a-z0-9]{4,10}$/.test(String(raw?.home?.code||''))?raw.home.code:'',each:clamp(Math.round(Number(raw?.home?.each)||3),1,5),to:[7,11,15,21].includes(raw?.home?.to)?raw.home.to:15,word:String(raw?.home?.word??'').replace(/[^\p{L}\p{N} .'&!-]/gu,'').slice(0,14),open:raw?.home?.open!==false}});
 export function startCareer(raw,random=Math.random){
  const build=normalizeBuild(raw);if(!build.name.trim())throw new Error('Give your player a name.');
  const attributes=startingAttributes(build);
- return {version:1,seed:Math.floor(random()*1e9),build,attributes,phase:'showcase',year:0,age:19,team:null,pick:null,stock:50,xp:0,level:1,points:3,energy:100,trust:40,fans:120,contract:null,badges:[],season:zero(),totals:zero(),log:[],schedule:[],playoffs:null,awards:[],rings:0,history:[],offers:[],didActivity:false,record:{wins:0,losses:0},...cleanLife({mail:'scout'}),startedAt:new Date().toISOString()};
+ return {version:1,seed:Math.floor(random()*1e9),build,attributes,phase:'showcase',year:0,age:19,team:null,pick:null,stock:50,xp:0,level:1,points:3,energy:100,trust:40,fans:120,contract:null,badges:[],season:zero(),totals:zero(),log:[],schedule:[],playoffs:null,awards:[],rings:0,history:[],offers:[],didActivity:false,record:{wins:0,losses:0},...cleanLife({mail:'scout'}),...cleanStreet({}),startedAt:new Date().toISOString()};
 }
 export function normalizeRoad(raw){
  if(!raw||typeof raw!=='object'||raw.version!==1||!raw.build||!raw.attributes)return null;
  const build=normalizeBuild(raw.build),caps=capsFor(build),n=(value,low,high,fallback)=>{const v=Number(value);return Number.isFinite(v)?clamp(v,low,high):fallback;},list=value=>Array.isArray(value)?value:[],sums=value=>Object.fromEntries(Object.keys(zero()).map(key=>[key,n(value?.[key],0,1e7,0)]));
- return {...raw,...cleanLife(raw),build,attributes:Object.fromEntries(SKILLS.map(({id})=>[id,Math.round(n(raw.attributes[id],50,caps[id],50))])),phase:['showcase','draft','season','playoffs','offseason','retired'].includes(raw.phase)?raw.phase:'showcase',year:n(raw.year,0,40,0),age:n(raw.age,18,50,19),xp:n(raw.xp,0,1e6,0),level:n(raw.level,1,99,1),points:n(raw.points,0,999,0),energy:n(raw.energy,0,100,100),trust:n(raw.trust,0,100,40),fans:n(raw.fans,0,1e9,1),stock:n(raw.stock,0,100,50),rings:n(raw.rings,0,40,0),badges:list(raw.badges).filter(id=>BADGES.some(b=>b.id===id)),season:sums(raw.season),totals:sums(raw.totals),log:list(raw.log).slice(0,30),schedule:list(raw.schedule).slice(0,SEASON_GAMES),awards:list(raw.awards),history:list(raw.history),offers:list(raw.offers),live:raw.live&&Array.isArray(raw.live.moments)&&raw.live.line&&(raw.live.over||raw.live.moments[raw.live.at])?raw.live:null,record:{wins:n(raw.record?.wins,0,99,0),losses:n(raw.record?.losses,0,99,0)}};
+ return {...raw,...cleanLife(raw),...cleanStreet(raw),build,attributes:Object.fromEntries(SKILLS.map(({id})=>[id,Math.round(n(raw.attributes[id],50,caps[id],50))])),phase:['showcase','draft','season','playoffs','offseason','retired'].includes(raw.phase)?raw.phase:'showcase',year:n(raw.year,0,40,0),age:n(raw.age,18,50,19),xp:n(raw.xp,0,1e6,0),level:n(raw.level,1,99,1),points:n(raw.points,0,999,0),energy:n(raw.energy,0,100,100),trust:n(raw.trust,0,100,40),fans:n(raw.fans,0,1e9,1),stock:n(raw.stock,0,100,50),rings:n(raw.rings,0,40,0),badges:list(raw.badges).filter(id=>BADGES.some(b=>b.id===id)),season:sums(raw.season),totals:sums(raw.totals),log:list(raw.log).slice(0,30),schedule:list(raw.schedule).slice(0,SEASON_GAMES),awards:list(raw.awards),history:list(raw.history),offers:list(raw.offers),live:raw.live&&Array.isArray(raw.live.moments)&&raw.live.line&&(raw.live.over||raw.live.moments[raw.live.at])?raw.live:null,record:{wins:n(raw.record?.wins,0,99,0),losses:n(raw.record?.losses,0,99,0)}};
 }
 
 // ---- one game --------------------------------------------------------------------------------------
@@ -187,6 +191,11 @@ const XP={'A+':150,A:130,'A-':115,'B+':100,B:88,'B-':76,'C+':64,C:54,D:42};
 export const xpForLevel=level=>150+level*5;
 function gainXp(save,amount){let {xp,level,points}=save;xp+=Math.round(amount);while(xp>=xpForLevel(level)&&level<99){xp-=xpForLevel(level);level++;points+=6;}return {...save,xp,level,points};}
 // Answers the text that is waiting. Returns the save and what happened.
+// A run on the boardwalk, at the rec or at home. It doesn't cost energy, and it can't hurt your season.
+export function streetGame(save,{court,won,people=1,row={},quit=false}){
+ const {park,rep}=settlePark(save.street,court,won,people),real=people>1?1.4:1,xp=quit?0:Math.round(((won?46:20)+(row.pts||0)*1.6+(row.reb||0)*1.4+(row.ast||0)*2+((row.stl||0)+(row.blk||0))*3)*real),cash=quit?0:payFor(court,won,save.street.streak,people)*10,fans=quit?0:Math.round((won?60:15)*real+(row.pts||0)*3),next=gainXp({...save,street:park,cash:(save.cash||0)+cash,fans:save.fans+fans},xp);
+ return {save:next,rep,text:quit?'':'+'+xp+' XP, +$'+cash.toLocaleString()+' and '+fans+' new fans'+(court.stay&&won&&park.streak>1?', '+park.streak+' in a row':'')+'.'};
+}
 export function replyTo(save,index){const out=answerMail(save,index);return {save:out.xp?gainXp(out.save,out.xp):out.save,after:out.after,broke:out.broke};}
 // A cutscene is over: remember it, and do whatever you answered.
 export function sceneDone(save,key,does=null){const next={...(does?applyDoes(save,does):save),scenes:[key,...(save.scenes||[]).filter(id=>id!==key)].slice(0,80),...(key==='press'?{pressAt:save.totals.games}:{})};return does?.xp?gainXp(next,does.xp):next;}

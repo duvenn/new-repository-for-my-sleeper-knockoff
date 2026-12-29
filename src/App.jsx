@@ -165,7 +165,7 @@ function App(){
  useEffect(()=>{if(testMode&&page==='menu')setPage('home');},[testMode,page]);
  useEffect(()=>{if(!authReady||!hasEarlyAccess)return;const key='courtside-release-seen:'+viewer;try{if(localStorage.getItem(key)===APP_VERSION)return;localStorage.setItem(key,APP_VERSION);}catch{return;}setModal({type:'updateLog'});},[authReady,viewer,hasEarlyAccess]);
  useEffect(()=>testMode?onBeforeRefresh(()=>Promise.reject(new Error('A test league is open.'))):undefined,[testMode]);
- useEffect(()=>{if(!authReady)return;if((page==='myteam'&&!hasEarlyAccess)||(['mycareer','wager','developer'].includes(page)&&!isDeveloper))setPage('menu');},[authReady,isDeveloper,hasEarlyAccess,page]);
+ useEffect(()=>{if(!authReady)return;if((page==='myteam'&&!hasEarlyAccess)||(['wager','developer'].includes(page)&&!isDeveloper))setPage('menu');},[authReady,isDeveloper,hasEarlyAccess,page]);
 
  async function loadLeague(id,quiet=false,enter=true){
   setBusy(true);
@@ -582,7 +582,7 @@ async function resetDraft(){
  {showFantasyNav&&<nav className="ui-tabs fan-tabs" aria-label="Fantasy league">{FANTASY_NAV.map(([id,label,Icon])=><button type="button" key={id} className={page===id?'active':''} aria-current={page===id?'page':undefined} onClick={()=>setPage(id)}><i><Icon size={19}/></i>{label}</button>)}</nav>}
  <div className="page-content"><Suspense fallback={<div className="ui-loading" role="status">Loading…</div>}>{(!testMode&&page==='menu')||(!league.id&&!['injuries','mynba','developer','events','wager','myteam','mycareer','app-settings'].includes(page))?<ModeHub live={live} onDeveloper={tab=>{setDevTab(tab||'home');setPage('developer');}} isDeveloper={isDeveloper} hasVault={hasEarlyAccess} userId={session?.user?.id} onWager={()=>setPage('wager')} onMyTeam={()=>setPage('myteam')} onMyCareer={()=>setPage('mycareer')} leagues={leagues} onCreate={()=>setModal({type:'create'})} onJoin={()=>setModal({type:'join'})} onSelect={id=>loadLeague(id)} onMyNBA={()=>setPage('mynba')} onEvents={()=>setPage('events')} onSettings={()=>setPage('app-settings')} onUpdates={()=>setModal({type:'updateLog'})}/>:<>
  {page==='mynba'&&<MyNBAErrorBoundary onBack={()=>setPage('menu')}><MyNBA userId={session?.user?.id} isDeveloper={isDeveloper} initialTab={mynbaTab} onTabChange={setMynbaTab} onBack={()=>setPage('menu')}/></MyNBAErrorBoundary>}   {page==='wager'&&isDeveloper&&<WagerMode supabase={supabase} userId={session?.user?.id}/>} {page==='myteam'&&hasEarlyAccess&&<MyTeam key={session?.user?.id} userId={session?.user?.id} name={session?.user?.user_metadata?.display_name} isDeveloper={isDeveloper} isTester={isTester} live={live} onBack={()=>setPage('menu')}/>}
-  {page==='mycareer'&&isDeveloper&&<RoadToRing key={session?.user?.id} userId={session?.user?.id} live={live}/>}
+  {page==='mycareer'&&<RoadToRing key={session?.user?.id} userId={session?.user?.id} name={session?.user?.user_metadata?.display_name} live={live}/>}
   {page==='app-settings'&&<AppSettings onUpdates={()=>setModal({type:'updateLog'})}/>}
   {page==='developer'&&isDeveloper&&<DevConsole key={devTab} supabase={supabase} live={live} userId={session?.user?.id} startTab={devTab} onLaunchTestLeague={launchTestLeague} onTester={()=>{setAsTester(true);setPage('menu');}}/>}
   {page==='events'&&<EventsHub supabase={supabase} userId={session?.user?.id} isDeveloper={isDeveloper}/>}

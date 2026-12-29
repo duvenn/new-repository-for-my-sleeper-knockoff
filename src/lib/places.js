@@ -34,16 +34,19 @@ export const PLACES={
 };
 export const courtOf=(place,id)=>PLACES[place].courts.find(c=>c.id===id);
 export const middleOf=c=>({x:c.x+WIDE/2,y:c.y+lengthOf(c)/2});
-// Where you stand to get in a game. `each` can be less than the court has room for (your own court plays any size).
+// Where you stand to get in a game. `each` can be less than the court has room for: your own court plays any size, on the
+// same circles, starting from the middle.
 export function spotsOf(c,each=c.each){
- const out=[],n=each,gap=n>3?4.7:6.4,first=n>3?3.2:n>1?4.4:6,len=lengthOf(c),OUT=7;
- for(const [team,way] of [['you',-1],['cpu',1]])for(let k=0;k<n;k++){const a=way*(first+k*gap),at=c.gate==='south'?[c.x+WIDE/2+a,c.y+len+OUT]:c.gate==='north'?[c.x+WIDE/2+a,c.y-OUT]:c.gate==='east'?[c.x+WIDE+OUT,c.y+len/2+a]:[c.x-OUT,c.y+len/2+a];out.push({x:at[0],y:at[1],team,k});}
+ const out=[],n=c.any?c.each:each,gap=n>3?4.7:6.4,first=n>3?3.2:n>1?4.4:6,len=lengthOf(c),OUT=7;
+ for(const [team,way] of [['you',-1],['cpu',1]])for(let k=0;k<min(n,each);k++){const a=way*(first+k*gap),at=c.gate==='south'?[c.x+WIDE/2+a,c.y+len+OUT]:c.gate==='north'?[c.x+WIDE/2+a,c.y-OUT]:c.gate==='east'?[c.x+WIDE+OUT,c.y+len/2+a]:[c.x-OUT,c.y+len/2+a];out.push({x:at[0],y:at[1],team,k});}
  return out;
 }
 // The one spot at a court with nobody to play against.
 export const deskOf=c=>c.gate==='west'?{x:c.x-7,y:c.y+lengthOf(c)/2}:c.gate==='east'?{x:c.x+WIDE+7,y:c.y+lengthOf(c)/2}:c.gate==='south'?{x:c.x+WIDE/2,y:c.y+lengthOf(c)+7}:{x:c.x+WIDE/2,y:c.y-7};
 // Standing room beside a court, for somebody who just finished or who came by the map.
 export const besideOf=c=>{const d=deskOf(c),out=7;return c.gate==='south'?{x:d.x,y:d.y+out}:c.gate==='north'?{x:d.x,y:d.y-out}:c.gate==='east'?{x:d.x+out,y:d.y}:{x:d.x-out,y:d.y};};
+// The best place to watch a game from: the sideline, a little in front of half court.
+export const watchFrom=c=>({x:c.x+WIDE+7,y:c.y+lengthOf(c)*.62,yaw:Math.PI/2});
 export const onSlab=(c,x,y,pad=2.6)=>x>c.x-pad&&x<c.x+WIDE+pad&&y>c.y-pad&&y<c.y+lengthOf(c)+pad;
 // ---- walking ----
 export const JOG=11.5,RUN=19;
