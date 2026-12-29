@@ -48,9 +48,9 @@ const blank=()=>({pts:0,made:0,shots:0,threes:0,ftm:0,fta:0,reb:0,ast:0,stl:0,bl
 // `real` is for full 48 minute games: fewer gambles on defense, so the box score comes out like an NBA one.
 // Dials for the developer sandbox. A normal game never touches them.
 export const DIALS={speed:1,make:0,green:1,steal:1,block:1,foul:1};
-export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,full=false,pvp=false,timed=null,bench=null,real=false,fouls=!moment,tip=false,tune=null,feature=0,rules=moment?null:fouls?'full':'street'}){
+export function createCourt({you,cpu,target=15,sharp=.5,mateSharp=.62,first=null,mods=[],lock=null,moment=false,random=Math.random,full=false,pvp=false,timed=null,bench=null,real=false,fouls=!moment,tip=false,tune=null,feature=0,rules=moment?null:fouls?'full':'street',crew=false}){
  const share=card=>card.share??.7,P=[...you.map((card,i)=>({card,side:'you',i})),...cpu.map((card,i)=>({card,side:'cpu',i}))].map((row,id)=>({...row,id,share:share(row.card),mins:row.card.mins||0,mine:false,x:25,y:30,vx:0,vy:0,fx:0,fy:-1,en:100,wind:100,hot:0,heat:0,fire:0,sk:skillsOf(row.card),ovr:cardRating(row.card),air:0,airMax:0,stun:0,dash:0,cool:0,wait:0,sprint:false,shot:null,seen:{x:25,y:20},goal:null,cut:0}));
- const s={P,n:you.length,grab:real?.4:.86,help:real?2.9:4.2,real,fouls:fouls?{you:0,cpu:0}:null,rules,front:false,eight:0,ft:null,tune:{...DIALS,...tune},score:{you:0,cpu:0},target:timed?Infinity:target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,feature,moment,full,pvp,ctrl2:pvp?0:null,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0,run:{side:null,pts:0},time:null,
+ const s={P,n:you.length,grab:real?.4:.86,help:real?2.9:4.2,real,fouls:fouls?{you:0,cpu:0}:null,rules,front:false,eight:0,ft:null,tune:{...DIALS,...tune},score:{you:0,cpu:0},target:timed?Infinity:target,side:first||(random()<.5?'you':'cpu'),phase:'check',pause:1.1,clock:SHOT_CLOCK,clear:false,t:0,ctrl:0,lock,feature,moment,full,pvp:pvp||crew,crew,ctrl2:pvp?0:null,mods:new Set(mods),random,brains:{you:brainOf(mateSharp),cpu:brainOf(sharp)},stats:P.map(blank),events:[],ball:{s:'held',h:0,x:25,y:30,z:3},marks:{},over:null,last:null,called:false,poss:0,run:{side:null,pts:0},time:null,
   bench:Object.fromEntries(['you','cpu'].map(side=>[side,(bench?.[side]||[]).map(card=>({card,sk:skillsOf(card),ovr:cardRating(card),en:100,wind:100,row:blank(),share:share(card),mins:card.mins||0}))]))};
  // Quarters. `rate` is how many seconds come off the clock for every real one, and the shot clock runs with it.
  if(timed){const of=timed.quarters||4,q=timed.q||1,length=timed.length||120;s.time={q,of,len:length,left:timed.left??length,ot:timed.ot||Math.round(length*5/12),stop:timed.stop||0,rate:timed.rate||1,first:s.side,lines:{you:Array(max(of,q)).fill(0),cpu:Array(max(of,q)).fill(0)},outs:{you:timed.outs??3,cpu:timed.outs??3}};}
@@ -102,8 +102,8 @@ function tipOff(s){
 function tipping(s,dt,users){
  const t=s.tip;t.t+=dt;s.pause-=dt;const rise=clamp((t.t-.75)/1.35,0,1);s.ball.z=6+Math.sin(rise*Math.PI*.78)*8.6;
  for(const p of s.P){const g=p.goal||p,k=min(1,dt*6);p.vx=(g.x-p.x)*4;p.vy=(g.y-p.y)*4;p.x+=(g.x-p.x)*k;p.y+=(g.y-p.y)*k;}
- for(const u of users)if((u.in.jump||u.in.shoot)&&t.at[u.side]===null&&t.t>.5){t.at[u.side]=t.t;jump(s,s.P[t.men[u.side]]);}
- for(const side of ['you','cpu'])if(t.at[side]===null&&!users.some(u=>u.side===side)&&t.t>=(t.aim??={you:1.62+(s.random()-.5)*.34,cpu:1.62+(s.random()-.5)*.34})[side]){t.at[side]=t.t;jump(s,s.P[t.men[side]]);}
+ for(const u of users)if((u.in.jump||u.in.shoot)&&t.at[u.side]===null&&t.t>.5&&(!s.crew||u.p.id===t.men[u.side])){t.at[u.side]=t.t;jump(s,s.P[t.men[u.side]]);}
+ for(const side of ['you','cpu'])if(t.at[side]===null&&!users.some(u=>u.side===side&&(!s.crew||u.p.id===t.men[side]))&&t.t>=(t.aim??={you:1.62+(s.random()-.5)*.34,cpu:1.62+(s.random()-.5)*.34})[side]){t.at[side]=t.t;jump(s,s.P[t.men[side]]);}
  if(t.t<2)return;
  // Closest to the top of the toss wins, with a little help from being good at it.
  const score=side=>{const p=s.P[t.men[side]],off=t.at[side]===null?.6:abs(t.at[side]-1.62);return -off*2.2+(p.sk.rebound+p.sk.block-160)*.006+s.random()*.16;},won=score('you')>=score('cpu')?'you':'cpu',from=s.P[t.men[won]];
@@ -347,7 +347,7 @@ function think(s,p){
   const back=s.P.filter(q=>q.side!==p.side&&q.stun<=0&&q.y<p.y-3&&q.y<48).length,clean=(back===0||back===1&&s.n>3&&s.random()<.3)&&laneBlockers(s,p)<.6;p.wait=.3;p.goal=clean?{x:HOOP.x+(p.x<25?-1.6:1.6),y:HOOP.y+1.2,drive:true}:{x:clamp(25+(p.x-25)*.75+n()*6,8,42),y:27.5,push:true};return;
  }
  if(s.clear){const far=d<ARC+.8;p.goal=far?outward(p):null;if(far){const free=mates.filter(q=>isThree(q)&&openness(s,q)>5)[0];if(free&&s.random()<.5&&openness(s,p)<5)pass(s,p,free);}return;}
- if(s.lock!==null&&p.side==='you'&&p.id!==s.lock&&s.called){const me=s.P[s.lock];if(openness(s,me)>3.2||s.random()<.4){if(pass(s,p,me))return;}}
+ const caller=s.crew?s.caller:s.lock;if(caller!==null&&caller!==undefined&&s.called&&p.id!==caller&&s.P[caller].side===p.side){const me=s.P[caller];if(openness(s,me)>3.2||s.random()<.4){if(pass(s,p,me))return;}}
  const pick=mates.find(q=>q.pick?.for===p.id);
  if(pick&&hurry(s)<6)pick.pick.t=9;
  else if(pick){if(!pick.pick.set){if(openness(s,p)<6.5&&pick.pick.t<1.7){p.wait=.2;p.goal=null;return;}}else{const side=pick.pick.side||1,ux=(HOOP.x-p.x)/max(1,d),uy=(HOOP.y-p.y)/max(1,d);p.goal={x:clamp(pick.x-uy*side*3.2+ux*5,3,47),y:clamp(pick.y+ux*side*3.2+uy*5,3,LEN-3),drive:true};p.wait=.6;p.stall=0;return;}}
@@ -494,7 +494,7 @@ function slide(s,d,dt){
 // Moves a shot along, and lets it go when the button does.
 function meter(s,p,users,dt){
  const q=p.shot;q.t+=dt;if(!METERED.has(q.kind)){if(q.t>=q.dur)release(s,p,s.random()<.25+(p.sk.finish-75)*.012?'perfect':'good');return;}
- const fill=q.t/q.dur,held=users.find(u=>u.side===q.by),free=q.kind==='free',hand=free?0:contestOn(s,p);if(!held){if(fill>=(q.goal??METER))release(s,p,gradeOf(p,fill,hand),fill);return;}
+ const fill=q.t/q.dur,held=q.by==='ai'?null:users.find(u=>s.crew?u.p===p:u.side===q.by),free=q.kind==='free',hand=free?0:contestOn(s,p);if(!held){if(fill>=(q.goal??METER))release(s,p,gradeOf(p,fill,hand),fill);return;}
  const seen=held.in.fill>=0?held.in.fill:fill;if(held.in.rhythm&&!free)q.rhythm=true;const strict=!free&&calls(s,'travel'),most=held.in.remote?1.75:strict?1.5:1.28;if(held.in.shoot&&fill<most)return;
  // Up with the ball and down with the ball.
  if(held.in.shoot&&strict&&!held.in.remote){turnover(s,p,'travel');return;}
@@ -507,23 +507,26 @@ export const idealTempo=p=>jumperTime(p)*.2;
 const TAPS=['pass','move','steal','jump','swap','passTo','screen','heat'],METERED=new Set(['jump','fade','free','hook','turn']),clearTaps=input=>{if(input)for(const key of TAPS)input[key]=false;};
 export function stepCourt(s,dt,input=null,input2=null){
  on(s);if(s.phase==='over')return s;if(!s.pvp)input2=null;
- s.t+=dt;const users=[];for(const p of s.P)p.mine=false;if(input)users.push({in:input,side:'you',key:'ctrl',p:s.P[s.ctrl]});if(input2)users.push({in:input2,side:'cpu',key:'ctrl2',p:s.P[s.ctrl2]});
+ s.t+=dt;const users=[];for(const p of s.P)p.mine=false;
+ // A crew game has up to ten people in it, and each of them is one player from start to finish: [{id, in}, ...].
+ if(s.crew){for(const seat of input||[])if(s.P[seat.id])users.push({in:seat.in,side:s.P[seat.id].side,key:null,p:s.P[seat.id]});}
+ else{if(input)users.push({in:input,side:'you',key:'ctrl',p:s.P[s.ctrl]});if(input2)users.push({in:input2,side:'cpu',key:'ctrl2',p:s.P[s.ctrl2]});}const wipe=()=>{for(const u of users)clearTaps(u.in);};
  for(const u of users){u.p.mine=true;u.p.cut=0;}
  for(const p of s.P){if(!p.mine){p.sprint=false;p.steer=null;}p.cool=max(0,p.cool-dt);p.stun=max(0,p.stun-dt);p.dash=max(0,p.dash-dt);p.air=max(0,p.air-dt);p.back=max(0,(p.back||0)-dt);p.sliding=false;if(p.fire>0&&s.phase==='live'){p.fire=max(0,p.fire-dt);if(!p.fire)say(s,'cold',{p:p.id});}}
  // The stick is read from the seat you're sitting in, so it turns with the floor.
  const steer=u=>{const k=s.full&&s.side!==u.side?-1:1,x=(u.in.x||0)*k,y=(u.in.y||0)*k,stick=min(1,hypot(x,y)),me=u.p;me.steer=stick>.12?{x:x/max(1,hypot(x,y)),y:y/max(1,hypot(x,y)),k:stick}:null;me.sprint=Boolean(u.in.sprint&&me.steer&&me.stun<=0&&(me.sprint?me.en>1:me.en>14));};
- if(s.phase==='dead'){for(const u of users)steer(u);s.pause-=dt;coast(s,dt);flight(s,dt);if(s.phase!=='dead')return s;if(clockOut(s))return s;if(s.pause<=0){coach(s);setUp(s);}clearTaps(input);clearTaps(input2);return s;}
- if(s.phase==='tip'){tipping(s,dt,users);clearTaps(input);clearTaps(input2);return s;}
- if(s.phase==='ft'){freeStep(s,dt,users);clearTaps(input);clearTaps(input2);return s;}
+ if(s.phase==='dead'){for(const u of users)steer(u);s.pause-=dt;coast(s,dt);flight(s,dt);if(s.phase!=='dead')return s;if(clockOut(s))return s;if(s.pause<=0){coach(s);setUp(s);}wipe();return s;}
+ if(s.phase==='tip'){tipping(s,dt,users);wipe();return s;}
+ if(s.phase==='ft'){freeStep(s,dt,users);wipe();return s;}
  if(s.phase==='check'){
   s.pause-=dt;let far=0;for(const p of s.P){far=max(far,walkTo(p,p.goal||p,dt,17));p.en=min(p.wind,p.en+dt*9);}
   const h=holder(s);s.ball.x=h.x;s.ball.y=h.y;if(s.pause<=0&&(far<3||s.pause<-2)){s.phase='live';for(const p of s.P){p.vx=p.vy=0;p.seen={x:p.x,y:p.y};}s.P.forEach(p=>{const m=s.P[s.marks[p.id]];if(m)p.seen={x:m.x,y:m.y};});}
-  clearTaps(input);clearTaps(input2);return s;
+  wipe();return s;
  }
  if(s.phase==='inbound'){
   for(const u of users)steer(u);s.pause-=dt;const {from,to}=s.throwIn,thrower=s.P[from],lead=s.P[to];
   for(const p of s.P){if(p.side!==s.side&&!p.mine){const m=s.P[s.marks[p.id]]||lead,onIt=m===lead,near=s.throwIn.side,at=onIt?near?lead.goal:{x:lerp(lead.goal.x,25,.3),y:60}:m.goal||m;p.goal=near?{x:lerp(clamp(at.x,3,47),HOOP.x,.2),y:lerp(at.y,HOOP.y,.2)}:{x:lerp(at.x,HOOP.x,.3),y:onIt?58:lerp(at.y,HOOP.y,.32)+3};}}
-  move(s,dt);s.ball.x=thrower.x;s.ball.y=thrower.y;s.ball.z=4;clearTaps(input);clearTaps(input2);
+  move(s,dt);s.ball.x=thrower.x;s.ball.y=thrower.y;s.ball.z=4;wipe();
   if(s.pause<=0&&(dist(thrower,thrower.goal||thrower)<(s.throwIn.side?1.8:3)||s.pause<(s.throwIn.side?-3:-1.7))){s.phase='live';thrower.goal=null;
    // It goes to you wherever you are, unless you ran the length of the floor. Then it goes to the closest man.
    const to=lead.mine&&dist(thrower,lead)>42?teamOf(s,s.side).filter(p=>p!==thrower&&p!==lead).sort((a,b)=>dist(a,thrower)-dist(b,thrower))[0]||lead:lead;pass(s,thrower,to);}
@@ -538,8 +541,8 @@ export function stepCourt(s,dt,input=null,input2=null){
    if(input.post&&!me.post&&me.dash<=0&&canPost(s,me))backIn(s,me);else if(!input.post&&me.post)me.post=null;
    const way=take('move');if(way)crossover(s,me,moveAim(me,way),way==='back',way);if(take('screen'))callScreen(s,me);
    const direct=take('passTo'),tap=take('pass'),to=direct?s.P[direct-1]:tap?bestPass(s,me):null;if(to&&to.side===me.side&&!me.shot)pass(s,me,to);
-  }else if(offense){if(take('pass')&&s.lock!==null&&h){s.called=true;h.wait=min(h.wait,.25);say(s,'call',{p:me.id});}take('move');if(input.shoot&&s.ball.s==='loose')jump(s,me);}
-  else{if(take('steal'))reach(s,me);if(take('jump'))jump(s,me);if(input.guard)slide(s,me,dt);if(take('swap')&&(s.lock===null||u.side==='cpu')){const list=teamOf(s,u.side).filter(p=>p!==me).sort((a,b)=>dist(a,s.ball)-dist(b,s.ball));s[u.key]=list[0].id;}}
+  }else if(offense){if(take('pass')&&(s.lock!==null||s.crew)&&h){s.called=true;s.caller=me.id;h.wait=min(h.wait,.25);say(s,'call',{p:me.id});}take('move');if(input.shoot&&s.ball.s==='loose')jump(s,me);}
+  else{if(take('steal'))reach(s,me);if(take('jump'))jump(s,me);if(input.guard)slide(s,me,dt);if(take('swap')&&!s.crew&&(s.lock===null||u.side==='cpu')){const list=teamOf(s,u.side).filter(p=>p!==me).sort((a,b)=>dist(a,s.ball)-dist(b,s.ball));s[u.key]=list[0].id;}}
   if(!input.shoot)me.tapped=false;clearTaps(input);
  }
  // Everyone else. The player you control is never moved for you: let go of the stick and he stops.
