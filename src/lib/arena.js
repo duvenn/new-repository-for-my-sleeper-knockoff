@@ -105,8 +105,8 @@ const handBack=canvas=>setTimeout(()=>{if(!canvas.isConnected)canvas.getContext(
 const nextFrame=()=>new Promise(done=>{let over=false;const go=()=>{if(!over){over=true;clearTimeout(late);done();}},late=setTimeout(go,120);requestAnimationFrame(go);});
 // alive() says whether anybody is still waiting for it, onPart gets 0 to 1.
 export async function openArena(canvas,tone,mark,options={},{alive=()=>true,onPart=null,budget=7}={}){
- const steps=buildArena(canvas,tone,mark,options);let n=0,q;const many=WORLDS[options.venue]?26:20;
- for(;;){const from=performance.now();do{const w=globalThis.__step&&performance.now();q=steps.next();n++;globalThis.__step?.(q.value?.venue?'end':q.value,performance.now()-w);}while(!q.done&&performance.now()-from<budget);if(q.done)break;onPart?.(min(.97,n/many));await nextFrame();if(!alive()){steps.return(null);handBack(canvas);return null;}}
+ const steps=buildArena(canvas,tone,mark,options);let n=0,q;const many=WORLDS[options.venue]?66:30;
+ for(;;){const from=performance.now();do{q=steps.next();n++;}while(!q.done&&performance.now()-from<budget);if(q.done)break;onPart?.(min(.97,n/many));await nextFrame();if(!alive()){steps.return(null);handBack(canvas);return null;}}
  onPart?.(1);return q.value;
 }
 function* buildArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10,venue='arena',time:clock,word=null,colors=null}={}){
