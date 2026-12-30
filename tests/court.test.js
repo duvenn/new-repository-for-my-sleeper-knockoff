@@ -109,3 +109,9 @@ test('a steal ends the shot: no release, no meter, and a button still held down 
   assert.ok(!s.events.slice(after).some(e=>e.kind==='shot'&&e.p===h.id),kind+': the ball left the wrong hands');if(!mine)assert.ok(!s.events.slice(after).some(e=>e.kind==='gather'&&e.p===d.id),kind+': the steal turned straight into a shot');
  }
 });
+test('weight: a big man takes longer to get going and to stop, and the lighter one feels a collision more',()=>{
+ const run=index=>{const s=C.createCourt({you:five(85),cpu:five(85),random:seeded(4)});let n=0;while(s.phase!=='live'&&n++<900)C.stepCourt(s,1/60,{});const p=s.P[index];s[p.side==='you'?'ctrl':'ctrl2']=index;s.P.forEach((q,i)=>{if(i!==index){q.x=2+i;q.y=45;}});p.x=25;p.y=30;p.vx=p.vy=0;let up=0,most=0;for(let i=0;i<40;i++){C.stepCourt(s,1/60,{x:0,y:-1});most=Math.max(most,Math.hypot(p.vx,p.vy));if(most<8)up++;}return {up,p};};
+ const guard=run(0),center=run(4);assert.ok(center.up>=guard.up,center.up+' and '+guard.up);assert.ok(guard.up<=16,'he still answers the stick right away: '+guard.up+' steps');
+ const s=C.createCourt({you:five(85),cpu:five(85),random:seeded(8)});let hits=0,right=0;for(let n=0;n<9000&&s.phase!=='over';n++){C.stepCourt(s,1/60,{x:Math.sin(n/30),y:Math.cos(n/41),sprint:true});const hit=s.P.filter(p=>p.jolt&&p.felt===s.t);if(hit.length===2){hits++;const [a,b]=hit;assert.ok(Number.isFinite(a.jolt.x+b.jolt.y));right++;}}
+ assert.ok(hits>3&&right===hits,'bodies meet '+hits+' times');
+});

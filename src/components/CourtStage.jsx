@@ -72,14 +72,14 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
    raf=requestAnimationFrame(loop);if(pausedRef.current)cold=true;const dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden&&!link)return;
    if(film&&!pausedRef.current&&!view.busy){film.wait-=dt;if(film.wait<=0){view.roll(film.kind,film.who,film.side);film=null;}}
    if(view.busy!==rolling){rolling=view.busy;canvas.closest('.cg')?.classList.toggle('replaying',rolling);}
-   if(!pausedRef.current&&!done&&!view.busy){slow=Math.max(0,slow-dt);acc+=dt*(slow>0?.42:1)*(link?1:speedRef.current);const i=read();while(acc>=1/60){if(link)link.step(1/60,i);else stepCourt(s,1/60,i);acc-=1/60;}
+   if(!pausedRef.current&&!done&&!view.busy){slow=Math.max(0,slow-dt);acc+=dt*(slow>0?.42:1)*(link?1:speedRef.current);const i=read();while(acc>=1/60){view.mark();if(link)link.step(1/60,i);else stepCourt(s,1/60,i);acc-=1/60;}
     const h1=holder(s);if(h1&&s.phase==='live'&&!h1.shot){step+=dt;if(step>(Math.hypot(h1.vx,h1.vy)>3?.21:.35)/Math.min(2,speedRef.current)){step=0;sfx('bounce',0,h1.side===seat?1:.5);}}}
    else if(view.busy&&dev.current.device==='pad'){const p=padNow();if(p&&Object.entries(p.down).some(([k,v])=>v&&!was[k]))view.skip();was=p?.down||{};}
    if(s.events.length-heard>25)heard=s.events.length-1;// somebody skipped ahead
    while(heard<s.events.length)listen(s.events[heard++]);
    const key=s.side+(holder(s)?.id===s[ctrl])+s.clear+s.phase;if(key!==uiKey){uiKey=key;setSide(mineNow()?'you':'cpu');setHas(holder(s)?.id===s[ctrl]);setClear(s.clear&&mineNow());setScene(s.phase);}
    if((tick+=dt)>.12&&!watch){tick=0;const p=s.P[s[ctrl]];setMe(old=>old?.card===p.card?old:{card:p.card,name:p.card.player.name,photo:p.card.photo||p.card.player.headshotUrl});if(en.current)en.current.style.width=p.en+'%';if(gas.current)gas.current.style.width=(100-(p.wind??100))+'%';const state=s.phase==='live'&&holder(s)===p?p.post?'on':canPost(s,p)?'can':null:null;near.current=state;setPost(state);if(heat.current)heat.current.style.width=(p.fire>0?p.fire/FIRE_TIME*100:p.heat)+'%';setHot(p.fire>0?'on':canIgnite(p)?'ready:'+fireOf(p):'');}
-   view.draw(now,dt*(slow>0&&!view.busy?.42:1),{paused:pausedRef.current,keys:!watch&&dev.current.device==='keys',icon:icon.current,icons:dev.current.icons,lead:link?.lead});
+   view.draw(now,dt*(slow>0&&!view.busy?.42:1),{paused:pausedRef.current,keys:!watch&&dev.current.device==='keys',icon:icon.current,icons:dev.current.icons,lead:link?.lead,ahead:acc*60});
    if(s.phase==='over'&&!done){
     // The winning basket gets one more look before the results.
     if(!ended){ended=true;film=null;if(!link&&!s.moment&&!pausedRef.current&&lastMake&&s.t-lastMake.at<1&&lastMake.event.p!==undefined)film={kind:lastMake.event.shot==='dunk'?'rim':lastMake.event.pts>2?'bomb':'rim',who:lastMake.event.p,side:lastMake.p.side,wait:.7};}

@@ -158,7 +158,7 @@ export function moveActor(a,w,dt){
  }else if(kind==='stumble'){const c=clip('stumble');key='stumble';cut=.1;sample('stumble',act.t*c.time*.72,o,a.style%2>0);grounded=false;face=.4;for(const s of [-1,1])fingers(o,s,.2,.2,.1);}
  else if(kind==='spin'){
   // Round he goes with the ball on his hip.
-  const name=act.way<0?'spinR':'spinL',c=clip(name);key='spin'+act.way;cut=.09;sample(name,lerp(.12,c.time*.88,act.t),o);grounded=false;face=.15;lay(o);const h=a.hand,b=palmAt(h>0?'R':'L'),P=whereIs('hips');ball=[lerp(b[0],P[0]+h*.7,.35),b[1],max(1.1,b[2]-.25)];const from=whereIs('neck'),out=unit([ball[0]-from[0],ball[1]-from[1],0]);ball=[ball[0]+out[0]*.2,ball[1]+out[1]*.2,ball[2]];palmOn(o,h,ball,[-out[0]*.2+h*.3,-out[1]*.2,.85],[out[0]*.5,out[1]*.5,-.5],{part:.9});
+  const name=act.way<0?'spinR':'spinL',c=clip(name);key='spin'+act.way;cut=.14;sample(name,lerp(.12,c.time*.88,act.t),o);grounded=false;face=.15;lay(o);const h=a.hand,b=palmAt(h>0?'R':'L'),P=whereIs('hips');ball=[lerp(b[0],P[0]+h*.7,.35),b[1],max(1.1,b[2]-.25)];const from=whereIs('neck'),out=unit([ball[0]-from[0],ball[1]-from[1],0]);ball=[ball[0]+out[0]*.2,ball[1]+out[1]*.2,ball[2]];palmOn(o,h,ball,[-out[0]*.2+h*.3,-out[1]*.2,.85],[out[0]*.5,out[1]*.5,-.5],{part:.9});
  }else if(!w.pose&&w.airMax>0&&w.air>0||a.jump&&a.jump.t<a.jump.time){
   // Off the ground without a shot: a block, a board, a tip, or a lob on its way.
   if(!a.jump||a.jump.t>=a.jump.time)a.jump={t:0,time:max(.42,w.airMax),serial:(a.serial=(a.serial||0)+1),quick:speed>9};const j=a.jump;j.t+=dt;const c=clip('hop'),t=j.t/j.time,at=t<.12?lerp(.24,c.marks.up,t/.12):lerp(c.marks.up,c.marks.land+.03,(t-.12)/.88);key='jump'+j.serial;cut=.07;sample('hop',at,o,a.style%2>0);const top=(w.lob?2.7:w.short?1.2:2.15)*(w.moon?1.9:1);if(o[ROOT+2]>0)o[ROOT+2]*=top/1.30;grounded=o[ROOT+2]<.05;face=.9;
@@ -192,7 +192,7 @@ export function moveActor(a,w,dt){
  }
  if(!w.ball&&!shot)a.live=false;
  // ---- from one thing to the next: the last pose fades into the new one, except the first time we ever see him ----
- if(key!==a.key){if(a.key&&!first){a.fade=1;a.fadeTime=cut;a.grab=a.hold?[...a.hold]:null;a.turned=true;}a.key=key;}
+ if(key!==a.key){if(a.key&&!first){a.fade=1;a.fadeTime=max(cut,/^(spin|stumble|getup)/.test(a.key)?.19:0);a.grab=a.hold?[...a.hold]:null;a.turned=true;}a.key=key;}
  const p=a.pose,free=a.out??=newPose();if(a.fade>0)a.fade=max(0,a.fade-dt/a.fadeTime);flow(a,o,free,dt,Boolean(a.turned),a.fadeTime||cut,first);a.turned=false;p.set(free);
  // ---- eyes on something ----
  if(face>0){

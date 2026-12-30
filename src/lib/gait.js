@@ -13,7 +13,7 @@ const KNOWN={
  timduncan:[1.0,.72,.80,-.03,.05,1.05,.88],dennisrodman:[1.02,1.22,1.18,.05,.10,1.1,1.10],charlesbarkley:[.98,1.0,1.18,.06,.10,1.25,.98],zionwilliamson:[1.0,1.16,1.18,.06,.12,1.30,1.0],derrickrose:[1.04,1.18,1.12,.06,.12,1.0,1.18],
  kawhileonard:[1.02,.78,.86,.01,.12,.90,1.0],jalenbrunson:[.93,.98,.98,.02,.20,1.10,1.04],deaaronfox:[1.05,1.20,1.16,.06,.06,.95,1.18],traeyoung:[.94,1.18,.88,.0,.10,1.10,1.10],larrybird:[1.0,.84,.80,-.02,.04,1.10,.84],
 };
-const hash=text=>{let h=7;for(const c of String(text))h=(h*31+c.charCodeAt(0))>>>0;return h;};
+const hash=text=>{let h=2166136261;for(const c of String(text))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h=Math.imul(h^h>>>15,2246822519)>>>0;return (h^h>>>13)>>>0;};
 export function gaitOf({name='',id='',size=1,build={},speed=78}={}){
  const key=String(name).normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase(),own=KNOWN[key];if(own)return Object.fromEntries(FIELDS.map((k,i)=>[k,own[i]]));
  const h=hash(key||id),roll=n=>((h>>>n)%64)/63-.5,big=clamp((size-1)/.09,-1.2,1.4),heavy=clamp(build.heavy||0,0,1.2),strong=clamp(build.muscle||0,0,1.2),lean=clamp(build.lean||0,0,1.2),quick=clamp((speed-78)/14,-1,1);
