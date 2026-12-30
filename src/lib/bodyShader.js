@@ -53,14 +53,14 @@ void main(){
  mat=int(extra.y*255.+.5);float limb=extra.z*3.4;vec3 q=p;R=r;bool arm=abs(r.x)>mix(.93,.62,smoothstep(4.45,5.05,r.z))&&r.z>3.3&&r.z<5.75;
  // Under clothes the skin is pulled in a little, and what is worn on the skin sits on top of it.
  if(mat==0){if(wear.x>.5&&!arm&&r.z>3.4&&r.z<5.75)q-=n*.075*smoothstep(-.05,.04,neckAt(r,3.));if(arm){if(wear.x>.5&&limb<wear.y+.12)q-=n*.055*smoothstep(wear.y+.12,wear.y-.05,limb);else if(gear.x>.5&&r.x>0.&&limb>.28&&limb<1.86)q+=n*.010;else if(gear.y>.5&&r.x<0.&&limb>1.72&&limb<1.93)q+=n*.016;}
-  else if(wear.w>.5&&r.z>3.9&&r.z<5.8&&abs(r.x)<.72){float d=min(neckAt(r,style.x),holeAt(r));q-=n*.060*smoothstep(-.055,.035,d);}
+  else if(wear.w>.5&&r.z>3.9&&r.z<5.8&&abs(r.x)<.72){float d=min(neckAt(r,style.x),holeAt(r));q-=n*(.060+.045*smoothstep(5.40,5.50,r.z))*smoothstep(-.055,.035,d);}
   else if(r.z<2.6&&r.z>.2){if(wear.z>.5)q-=n*.05;else if(r.z<gear.w)q+=n*.012*smoothstep(.0,.03,gear.w-r.z);else if(gear.z>.5&&(r.x>0.||gear.z>1.5)&&r.z<2.75&&r.z>1.45)q+=n*.011;}}
  // The one man here with a belly like that.
  if(mat==7&&wear.x>4.5){if(!arm){float b=exp(-pow((r.z-4.08)/.52,2.)),side=smoothstep(-.25,.35,r.y);q.y+=.46*b*side;q.x*=1.+.20*b;q.xy+=n.xy*.05*smoothstep(3.74,3.62,r.z);}else if(limb>1.66&&limb<1.93)q+=n*.045;}
  // A high collar folds in under a trouser leg.
  if(mat==5&&wear.z>.5)q.xy=mix(q.xy,vec2(sign(r.x)*.705,-.02),.48*smoothstep(.24,.40,r.z));if(mat==8)q.xy+=n.xy*.022*smoothstep(1.1,.4,r.z);
  if(mat==4&&wear.x>.5)q-=n*.045*smoothstep(3.45,3.75,r.z);
- if(mat==3){q+=n*.022*smoothstep(4.75,5.05,r.z);q.z-=.018*smoothstep(.36,.50,abs(r.x))*smoothstep(5.38,5.55,r.z);}
+ if(mat==3){q+=n*(.022*smoothstep(4.75,5.05,r.z)+.017*smoothstep(5.42,5.52,r.z));q.z-=.018*smoothstep(.36,.50,abs(r.x))*smoothstep(5.38,5.55,r.z);}
  if(mat==8&&wear.z>2.5&&r.z<1.62)q+=n*(r.z>1.44?.055:.012);
  ivec4 b=ivec4(bi*255.+.5);mat4x3 M=bone(b.x)*bw.x+bone(b.y)*bw.y+bone(b.z)*bw.z+bone(b.w)*bw.w;vec3 P=M*vec4(q,1.);N=mat3(M)*n;
  // Loose cloth trails behind him and flaps a little.
