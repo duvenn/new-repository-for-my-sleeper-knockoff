@@ -2,7 +2,7 @@ import {createPeople} from './people3d.js';
 import {createCrowd} from './crowd3d.js';
 import {AREA,paintFloor} from './courts.js';
 import {arenaVenue,threesVenue} from './venues.js';
-import {WORLDS,lightAt} from './worldVenues.js';
+import {STEPS,WORLDS,lightAt} from './worldVenues.js';
 import {createWorldScene} from './worldScene.js';
 import {hatShape} from './hats.js';
 import {paint,shapes} from './shapes.js';
@@ -98,22 +98,36 @@ function hoopMesh(tone,stand){
 const sphere=(n=22,k=14)=>{const out=[],at=(i,j)=>{const a=i/n*TAU,b=j/k*PI;return [cos(a)*sin(b),sin(a)*sin(b),cos(b)];};for(let i=0;i<n;i++)for(let j=0;j<k;j++)out.push(...at(i,j),...at(i+1,j),...at(i+1,j+1),...at(i,j),...at(i+1,j+1),...at(i,j+1));return new Float32Array(out);};
 const VENUES={arena:arenaVenue,threes:threesVenue,...WORLDS};
 
-export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10,venue='arena',time:clock,word=null,colors=null}={}){
+// Building a scene is a list of steps, not one long wait. createArena does all of them on the spot. openArena does a few
+// milliseconds of them per frame, so the screen in front of it keeps moving and nothing ever freezes while it loads.
+export function createArena(...all){const steps=buildArena(...all);let q;do q=steps.next();while(!q.done);return q.value;}
+const handBack=canvas=>setTimeout(()=>{if(!canvas.isConnected)canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();},0);
+const nextFrame=()=>new Promise(done=>{let over=false;const go=()=>{if(!over){over=true;clearTimeout(late);done();}},late=setTimeout(go,120);requestAnimationFrame(go);});
+// alive() says whether anybody is still waiting for it, onPart gets 0 to 1.
+export async function openArena(canvas,tone,mark,options={},{alive=()=>true,onPart=null,budget=7}={}){
+ const steps=buildArena(canvas,tone,mark,options);let n=0,q;const many=WORLDS[options.venue]?26:20;
+ for(;;){const from=performance.now();do{const w=globalThis.__step&&performance.now();q=steps.next();n++;globalThis.__step?.(q.value?.venue?'end':q.value,performance.now()-w);}while(!q.done&&performance.now()-from<budget);if(q.done)break;onPart?.(min(.97,n/many));await nextFrame();if(!alive()){steps.return(null);handBack(canvas);return null;}}
+ onPart?.(1);return q.value;
+}
+function* buildArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10,venue='arena',time:clock,word=null,colors=null}={}){
  let gl=null;try{gl=canvas.getContext('webgl2',{alpha:false,antialias:true,stencil:true,powerPreference:'high-performance'});}catch{/* older device */}if(!gl)return null;
- const make=(v,f)=>{const p=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'shader');gl.attachShader(p,s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'link');const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name.replace('[0]','');u[n]=gl.getUniformLocation(p,n);}return {p,u};};
+ // Shaders compile side by side in the background where the device can do that. Nobody asks how one went until they're all in.
+ const later=gl.getExtension('KHR_parallel_shader_compile'),compiling=[];
+ const make=(v,f)=>{const p=gl.createProgram(),parts=[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].map(([type,src])=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(p,s);return s;});gl.linkProgram(p);let u=null;
+  const q={p,get u(){if(u)return u;if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(parts.map(s=>gl.getShaderInfoLog(s)).find(Boolean)||gl.getProgramInfoLog(p)||'link');u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name.replace('[0]','');u[n]=gl.getUniformLocation(p,n);}return u;}};compiling.push(q);return q;};
  const texture=(source,{repeat=false,mips=true,into=null}={})=>{const t=into||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(source)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));if(mips&&source)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips&&source?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat==='both'?gl.REPEAT:gl.CLAMP_TO_EDGE);const more=mips&&gl.getExtension('EXT_texture_filter_anisotropic');if(more)gl.texParameterf(gl.TEXTURE_2D,more.TEXTURE_MAX_ANISOTROPY_EXT,min(8,gl.getParameter(more.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t;};
  // `parts` is how many numbers each attribute takes.
  const solidOf=(data,parts)=>{const vao=gl.createVertexArray(),size=parts.reduce((a,b)=>a+b,0),list=data instanceof Float32Array?data:new Float32Array(data);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,list,gl.STATIC_DRAW);let at=0;parts.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,size*4,at*4);at+=n;});gl.bindVertexArray(null);return {vao,n:list.length/size};};
  const mesh=quads=>{const data=[];for(const q of quads){const [a,b,c,d,u=1,v=1]=q;for(const [p,t] of [[a,[0,0]],[b,[u,0]],[c,[u,v]],[a,[0,0]],[c,[u,v]],[d,[0,v]]])data.push(...p,...t);}return solidOf(data,[3,2]);};
  try{
-  const place=(VENUES[venue]||arenaVenue)(tone,{light,tv,...(clock?{time:clock}:{}),...(word?{word}:{}),...(colors?{colors}:{})}),kind=VENUES[venue]?venue:'arena',wide=Boolean(place.world),floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F(false)),propC=wide?make(PROP_V,PROP_F(true)):null,netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[ax,ay,aw,ah]=AREA[kind]||AREA.arena;
-  const grid=kind==='threes'?light?8:13:light?9:15,art=(t,word)=>paintFloor(t,word,grid,{tv,venue:kind}),floorT=wide?null:texture(art(tone,mark)),adT=texture(ribbon(tone,mark),{repeat:true}),screenT=texture(null),wireT=place.fence?.length?texture(wire(),{repeat:'both'}):null;
+  const ask={light,tv,...(clock?{time:clock}:{}),...(word?{word}:{}),...(colors?{colors}:{})},place=STEPS[venue]?yield* STEPS[venue](tone,ask):(VENUES[venue]||arenaVenue)(tone,ask);yield 'place';const kind=VENUES[venue]?venue:'arena',wide=Boolean(place.world),floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F(false)),propC=wide?make(PROP_V,PROP_F(true)):null,netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[ax,ay,aw,ah]=AREA[kind]||AREA.arena;
+  const grid=kind==='threes'?light?8:13:light?9:15,art=(t,word)=>paintFloor(t,word,grid,{tv,venue:kind});yield 'shaders';const floorT=wide?null:texture(art(tone,mark));yield 'floor';const adT=texture(ribbon(tone,mark),{repeat:true}),screenT=texture(null),wireT=place.fence?.length?texture(wire(),{repeat:'both'}):null;
   const floor=wide?null:mesh([[[ax,ay,0],[ax+aw,ay,0],[ax+aw,ay+ah,0],[ax,ay+ah,0]]]);
-  const solid=wide?null:solidOf(place.solid,[3,3,4]),near=place.near.length?solidOf(place.near,[3,3,4]):null,roof=place.roof.length?solidOf(place.roof,[3,3,4]):null,ads=place.ads.length?mesh(place.ads):null,nearAds=place.nearAds.length?mesh(place.nearAds):null,board=place.board.length?mesh(place.board):null,fence=place.fence?.length?mesh(place.fence):null;
+  const solid=wide?null:solidOf(place.solid,[3,3,4]),near=place.near.length?solidOf(place.near,[3,3,4]):null,roof=place.roof.length?solidOf(place.roof,[3,3,4]):null,ads=place.ads.length?mesh(place.ads):null,nearAds=place.nearAds.length?mesh(place.nearAds):null,board=place.board.length?mesh(place.board):null,fence=place.fence?.length?mesh(place.fence):null;yield 'shapes';
   const pal=[tone.fans||tone.you,tone.fans2||'#e8e2d6','#3f3a4c','#5a5468','#2f2b3a','#8b8496','#6e2230','#2a4a6c'].flatMap(h=>hex(h).slice(0,3));
   // The people in the seats, one group for each stand, so whoever is behind the camera costs nothing.
-  const crowd=createCrowd(gl,{make}),groups=place.crowd.map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean),nearGroups=(place.nearCrowd||[]).map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean);
-  const folk=createPeople(gl,{make,texture,count:people,light});
+  const crowd=createCrowd(gl,{make});yield 'crowd';const groups=place.crowd.map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean),nearGroups=(place.nearCrowd||[]).map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean);yield 'seats';
+  const folk=createPeople(gl,{make,texture,count:people,light});yield 'people';
   // What the lamps can see: how far everybody is from them, drawn from up there once a frame. What isn't seen is in shadow.
   const SM=1024,shade2d=(size,filter)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,filter);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t;},noShade=shade2d(1,gl.NEAREST);
   const lamp=light?null:(()=>{const t=shade2d(SM,gl.LINEAR),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return ok?{t,f,m:new Float32Array(16)}:null;})();
@@ -130,7 +144,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
   const hoop=hoopMesh(tone,place.stand),frame=solidOf(hoop.solid,[3,3,4]),rimM=solidOf(hoop.rim,[3,3,4]),glass=hoop.glass.length?solidOf(hoop.glass,[3,3,4]):null,ballM=solidOf(sphere(),[3]),unitQ=solidOf([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1],[2]),extras=new Map();
   const netData=[];for(let i=0;i<22;i++)for(let j=0;j<6;j++)for(const [p,q] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]])netData.push(p/22,q/6);const net=solidOf(netData,[2]);
   // A place you can walk around in draws itself. `org` is which spot of it is at 0,0 right now.
-  const scene=wide?createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}):null;let org=[0,0];
+  const scene=wide?yield* createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}):null;let org=[0,0];
   const glow=hex(tone.glow),m=new Float32Array(16),flatM=new Float32Array([1,0,0,0,1,0,0,0,1]);let lost=false;canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;});
   const use=(program,cam)=>{const u=program.u;gl.useProgram(program.p);gl.uniformMatrix4fv(u.m,false,m);if(u.eye)gl.uniform3f(u.eye,...cam.eye);if(u.fog){gl.uniform3f(u.fog,place.fog[0],place.fog[1],place.fog[2]);gl.uniform2f(u.fogD,place.fog[3],place.fog[4]);}if(u.sun)gl.uniform3f(u.sun,...place.sun);if(u.sky)gl.uniform3f(u.sky,...place.sky);return u;};
   const drawFloor=(cam,flash,time,show,M=null)=>{const u=use(floorP,cam);shadowTo(u,M,.46);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
@@ -144,6 +158,9 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
   let screened=false;const drawAds=(cam,part,time,screen=false)=>{const u=use(plain,cam);gl.uniform4f(u.color,1,1,1,1);gl.uniform1f(u.slide,calm||screen?0:time*.014);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,screen?screenT:adT);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
   // Where each basket is, as a turn and a place. "far" and "near" are the two in a full game.
   const spots=place.hoops.map((q,i)=>({key:q.key||(i?'near':'far'),court:q.key?.split(':')[0],end:q.key?.split(':')[1],x:q.flip?50+q.x:q.x,y:q.flip?94+q.y:q.y,turn:q.flip?PI:0,rim:q.flip?[25+q.x,88.7+q.y]:[25+q.x,5.3+q.y]}));
+  // Everything is on its way. Wait for the shaders without holding up the page, then read them one at a time.
+  if(later)for(let i=0;i<400&&compiling.some(q=>!gl.getProgramParameter(q.p,later.COMPLETION_STATUS_KHR));i++)yield 'wait';
+  for(const q of compiling){void q.u;yield 'ready';}
   return {
    shine:!light&&place.gloss>0,venue:kind,place,scene,
    get lost(){return lost;},
@@ -190,7 +207,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
     gl.bindVertexArray(null);
    },
    // Hands the graphics memory straight back once the screen is gone.
-   close(){setTimeout(()=>{if(!canvas.isConnected)gl.getExtension('WEBGL_lose_context')?.loseContext();},0);},
+   close(){handBack(canvas);},
   };
  }catch(error){console.warn('3D is not available on this device, using the flat court.',error.message||error);return null;}
 }

@@ -1,14 +1,17 @@
 // 3D scenes outside of games: the walkouts for the rarest cards, your five on the Vault's home screen, the main menu
 // and the openings. Same building, same players as a real game, with a director instead of a shot clock.
-import {createArena,makeCamera} from './arena.js';
+import {createArena,makeCamera,openArena} from './arena.js';
 import {createActor,moveActor,perform,settle,styleActor} from './actors.js';
 import {dress} from './looks.js';
 import {fxLevel,isCalm} from './motion.js';
 const {sin,cos,min,max,PI,hypot}=Math,clamp=(v,a=0,b=1)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
 const mix3=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 // cast: [{card, kit, as}], with null for an empty spot. `as` is how he's dressed (see looks.js); 'mystery' gives nothing away. Returns null when this device has no WebGL.
-export function createShow(canvas,{tone,mark='COURTSIDE',cast=[],crowd=true,slowAt=.026,venue='arena',time:clock,origin=null,court=null}){
- const light=fxLevel()===0&&!/iP(hone|ad|od)/.test(navigator.userAgent),arena=createArena(canvas,tone,mark,{calm:isCalm(),light:light||!crowd,people:max(1,cast.length),venue,time:clock});if(!arena)return null;
+const isSlow=()=>fxLevel()===0&&!/iP(hone|ad|od)/.test(navigator.userAgent),planFor=({cast=[],crowd=true,venue='arena',time})=>({calm:isCalm(),light:isSlow()||!crowd,people:max(1,cast.length),venue,time});
+// The same thing without holding up the page while the building goes up.
+export const openShow=(canvas,options,wait)=>openArena(canvas,options.tone,options.mark||'COURTSIDE',planFor(options),wait).then(arena=>arena&&createShow(canvas,{...options,arena}));
+export function createShow(canvas,{tone,mark='COURTSIDE',cast=[],crowd=true,slowAt=.026,venue='arena',time:clock,origin=null,court=null,arena=null}){
+ const light=isSlow();arena??=createArena(canvas,tone,mark,planFor({cast,crowd,venue,time:clock}));if(!arena)return null;
  const looks=[],turn=[],wear=(i,card,kit,as)=>{const n=turn[i]=(turn[i]||0)+1,l=looks[i]=dress(card,kit,{light,as},x=>{if(turn[i]===n){looks[i]=x;arena.dress(i,x);}});arena.dress(i,l);return l;};cast.forEach((p,i)=>{if(!p){looks[i]=null;return;}wear(i,p.card,p.kit,p.as);});const actors=cast.map(p=>styleActor(createActor(0,1),p?.card));if(court)arena.scene?.sharpen(court,true);let w=0,h=0,time=0,scale=min(light?1:1.75,globalThis.devicePixelRatio||1),slow=0,frames=0;
  const size=()=>{const r=canvas.getBoundingClientRect();if(!r.width)return;w=r.width;h=r.height;canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);};size();
  return {arena,actors,looks,size,unmask:null,get w(){return w;},get h(){return h;},redress(i,card,kit,as){if(!card){looks[i]=null;turn[i]=(turn[i]||0)+1;return;}wear(i,card,kit,as);styleActor(actors[i],card);settle(actors[i]);},

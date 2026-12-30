@@ -2,7 +2,7 @@
 // Names, the shot meter and callouts are drawn on a second canvas on top, placed by the same camera.
 // You always attack the far basket, so up is always forward.
 import {ARC,FULL,HOOP,METER,VIOLATIONS,canLob,contestBy,contestOn,facing,holder,matesOf,passTarget,windowOf,worldOf} from './court.js';
-import {createArena,flatFloor,makeCamera} from './arena.js';
+import {createArena,flatFloor,makeCamera,openArena} from './arena.js';
 import {LAYUPS,createActor,dunkStyle,moveActor,perform,styleActor} from './actors.js';
 import {BONE_FLOATS,middleOf} from './skeleton.js';
 import {floorFor} from './courts.js';
@@ -25,11 +25,19 @@ export const cameraPref=()=>{try{const v=localStorage.getItem(CAM_KEY);return CA
 export const setCameraPref=v=>{try{localStorage.setItem(CAM_KEY,v);}catch{/* private mode */}};
 const REPLAY_KEY='courtside-replays';export const replaysOn=()=>{try{return localStorage.getItem(REPLAY_KEY)!=='off';}catch{return true;}};export const setReplays=on=>{try{localStorage.setItem(REPLAY_KEY,on?'on':'off');}catch{/* private mode */}};
 
-export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COURTSIDE',seat='you',buttonName,watch=false,tv=false,colors=null,teams=null,inset=0,replays=false,venue='arena',stage=null,names=null}){
- const c=canvas.getContext('2d'),look=typeof tone==='string'?TONES[tone]:tone,calm=isCalm(),key=seat==='you'?'ctrl':'ctrl2',slowDevice=!/iP(hone|ad|od)/.test(navigator.userAgent)&&fxLevel()===0,N=s.P.length,size1=s.mods.has('tiny')?.62:1;
+const isSlow=()=>!/iP(hone|ad|od)/.test(navigator.userAgent)&&fxLevel()===0,kitsOf=(look,teams)=>kitsFor(teams?.you||{colors:[look.paint,'#ffffff'],word:'HOME'},teams?.cpu||{colors:['#d2541f','#ffffff'],word:'AWAY'});
+const planFor=(s,{tv,venue})=>({calm:isCalm(),light:isSlow(),tv,people:s.P.length+(venue==='arena'&&s.full?crewSize(isSlow()):0),venue});
+// Gets the building and everybody's uniforms ready without holding up the page. What comes back goes in as `building`.
+export async function openCourt({game:s,glCanvas,tone='purple',mark='COURTSIDE',tv=false,teams=null,venue='arena'},{alive=()=>true,onPart}={}){
+ const look=typeof tone==='string'?TONES[tone]:tone,arena=await openArena(glCanvas,look,mark,planFor(s,{tv,venue}),{alive,onPart:k=>onPart?.(k*.6)}),[a,b]=kitsOf(look,teams);if(!arena||!alive()){arena?.close();return null;}await fontsReady();
+ for(const [i,p] of s.P.entries()){if(!alive()){arena.close();return null;}dress(p.card,p.side==='you'?a:b,{light:isSlow()});onPart?.(.6+.4*(i+1)/s.P.length);await new Promise(done=>setTimeout(done,0));}
+ return arena;
+}
+export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COURTSIDE',seat='you',buttonName,watch=false,tv=false,colors=null,teams=null,inset=0,replays=false,venue='arena',stage=null,names=null,building=undefined}){
+ const c=canvas.getContext('2d'),look=typeof tone==='string'?TONES[tone]:tone,calm=isCalm(),key=seat==='you'?'ctrl':'ctrl2',slowDevice=isSlow(),N=s.P.length,size1=s.mods.has('tiny')?.62:1;
  // stage: a game out in the world, on a court that's already there (see World.jsx). It's drawn with everything around it.
- const crewed=venue==='arena'&&s.full&&!stage,arena=stage?stage.arena:createArena(glCanvas,look,mark,{calm,light:slowDevice,tv,people:N+(crewed?crewSize(slowDevice):0),venue}),SLOT=stage?.first||0,CUT=(s.full?FULL:47)+(stage?3.4:0),around=stage?{origin:stage.origin,court:stage.court,cut:CUT}:null;if(!stage)glCanvas.hidden=!arena;
- const [kitA,kitB]=kitsFor(teams?.you||{colors:[look.paint,'#ffffff'],word:'HOME'},teams?.cpu||{colors:['#d2541f','#ffffff'],word:'AWAY'}),kitOf=side=>side==='you'?kitA:kitB;
+ const crewed=venue==='arena'&&s.full&&!stage,arena=stage?stage.arena:building!==undefined?building:createArena(glCanvas,look,mark,planFor(s,{tv,venue})),SLOT=stage?.first||0,CUT=(s.full?FULL:47)+(stage?3.4:0),around=stage?{origin:stage.origin,court:stage.court,cut:CUT}:null;if(!stage)glCanvas.hidden=!arena;
+ const [kitA,kitB]=kitsOf(look,teams),kitOf=side=>side==='you'?kitA:kitB;
  // Everyone who dressed, so a substitute already has his jersey and his face when he checks in.
  const looks=new Map(),worn=s.P.map(()=>null),wear=(card,side)=>{if(!looks.has(card))looks.set(card,dress(card,kitOf(side),{light:slowDevice},l=>{s.P.forEach((p,i)=>{if(p.card===card)arena?.dress(SLOT+i,l);});}));return looks.get(card);};
  if(arena){for(const p of s.P)wear(p.card,p.side);for(const side of ['you','cpu'])for(const b of s.bench[side])wear(b.card,side);}

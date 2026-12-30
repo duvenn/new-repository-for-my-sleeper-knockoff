@@ -8,7 +8,8 @@ import {PadButton} from './Controls.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
 import {plateOf} from '../lib/wear.js';
 import {rankOf} from '../lib/places.js';
-import {createCourtView,replaysOn,floorOf} from '../lib/courtView.js';
+import {createCourtView,openCourt,replaysOn,floorOf} from '../lib/courtView.js';
+import Arriving,{fillBar} from './Arriving.jsx';
 import {crowdBed,crowdLift,sfx} from '../lib/sound.js';
 import {holdMusic} from '../lib/introSong.js';
 import {casterFor} from '../lib/commentary.js';
@@ -19,12 +20,15 @@ const WAYS=new Set(['up','down','left','right']),FACE=['west','north','east','so
 // someone online also passes `link`, which moves the game instead of this device doing it alone, and the seat you have.
 export default function CourtStage({game,tone='purple',paused=false,onEvent,onOver,mark='COURTSIDE',link=null,seat='you',watch=false,tv=false,speed=1,colors=null,teams=null,coach=null,home=null,venue='arena',stage=null,names=null,plate=null}){
  const canvasRef=useRef(null),glRef=useRef(null),input=useRef({x:0,y:0,shoot:false,sprint:false,guard:false,post:false,rhythm:false,flick:0}),keys=useRef({}),stick=useRef(null),knob=useRef(null),ring=useRef(null),pad=useRef(null),flick=useRef(null),viewRef=useRef(null),endRef=useRef(null),pausedRef=useRef(paused),speedRef=useRef(speed),watchRef=useRef(watch),hear=useRef({}),device=useInput(),dev=useRef(device),icon=useRef(false),en=useRef(null),heat=useRef(null),gas=useRef(null),push=useRef(null),near=useRef(null);
- const [side,setSide]=useState(game.side===seat?'you':'cpu'),[has,setHas]=useState(true),[clear,setClear]=useState(false),[me,setMe]=useState(null),[hot,setHot]=useState(''),[scene,setScene]=useState(game.phase),[read,setRead]=useState(null),[post,setPost]=useState(null),[call,setCall]=useState(null);
+ const [side,setSide]=useState(game.side===seat?'you':'cpu'),[has,setHas]=useState(true),[clear,setClear]=useState(false),[me,setMe]=useState(null),[hot,setHot]=useState(''),[scene,setScene]=useState(game.phase),[read,setRead]=useState(null),[post,setPost]=useState(null),[call,setCall]=useState(null),[up,setUp]=useState(Boolean(stage)),bar=useRef(null);
  pausedRef.current=paused;speedRef.current=speed;watchRef.current=watch;hear.current={onEvent,onOver};dev.current=device;
  // The soundtrack steps aside for every game, in every mode.
  useEffect(()=>holdMusic(),[]);
  useEffect(()=>{
-  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:stage?stage.canvas:glRef.current,stage,names,tone:home?floorOf(home,tone):tone,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn()&&!stage?.live,venue});
+  // Out in the world the court is already there. Anywhere else it's built first, behind a cover, and nothing moves until it's up.
+  let gone=false,leave=()=>{};const look0=home?floorOf(home,tone):tone;
+  const begin=building=>{
+  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:stage?stage.canvas:glRef.current,stage,names,tone:look0,building,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn()&&!stage?.live,venue});
   let raf=0,last=performance.now(),heard=s.events.length,acc=0,slow=0,done=false,ended=false,uiKey='',step=0,tick=0,caster=null,film=null,anklesAt=null,lastMake=null,rolling=false;
   const look=new ResizeObserver(view.size);look.observe(canvas);view.size();
   // The two people calling it. A caption stays up as long as it takes to read.
@@ -91,7 +95,9 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
   const up=event=>{const action=held.get(event.code);if(!action)return;held.delete(event.code);if(WAYS.has(action)||action==='sprint')keys.current[action]=[...held.values()].includes(action);else if((action==='shoot'||action==='guard'||action==='post')&&![...held.values()].includes(action))act(action,false);};
   const blur=()=>{keys.current={};held.clear();stick.current=null;Object.assign(input.current,{shoot:false,sprint:false,guard:false,post:false});};
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);
-  return()=>{canvas.closest('.cg')?.classList.remove('ending');free();caster?.close();window.clearTimeout(callOff);cancelAnimationFrame(raf);look.disconnect();view.close();quiet();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};
+  return()=>{canvas.closest('.cg')?.classList.remove('ending');free();caster?.close();window.clearTimeout(callOff);cancelAnimationFrame(raf);look.disconnect();view.close();quiet();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};};
+  if(stage){leave=begin(undefined);setUp(true);}else openCourt({game,glCanvas:glRef.current,tone:look0,mark,tv,teams,venue},{alive:()=>!gone,onPart:fillBar(bar)}).then(building=>{if(gone){building?.close();return;}leave=begin(building);setUp(true);});
+  return()=>{gone=true;leave();};
  },[game,tv,watch]);
  const line=scene==='ft',tipping=scene==='tip',attack=side==='you'||line,lock=game.lock!==null||game.crew;
  // What each button does depends on who has the ball.
@@ -109,6 +115,7 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
  const drop=event=>{event.currentTarget.classList.remove('far','on');pad.current=null;stick.current=null;if(knob.current)knob.current.style.transform='';};
  const rhythm=controlPrefs().shot==='rhythm',ready=hot.startsWith('ready'),style=ready?FIRE[hot.slice(6)]:null;
  return <><div className={'cg-floor'+(watch?'':' play')} onPointerDown={()=>{if(viewRef.current?.busy)viewRef.current.skip();else endRef.current?.();}}>{!stage&&<canvas key="gl" ref={glRef} className="cg-gl"/>}<canvas ref={canvasRef}/>{clear&&<p className="cg-hint">Take it back past the arc</p>}{coach}</div>
+  {!stage&&<Arriving title={venue==='threes'?'3 on 3':teams?.cpu?.word?'Tip-off':'Game time'} text={teams?.cpu?.word&&teams?.you?.word?teams.you.word+' vs '+teams.cpu.word:''} bar={bar} done={up}/>}
   {call&&<p className="cg-call" key={call.id}>{call.text}</p>}
   {read&&<ShotRead key={read.id} read={read} onDone={()=>setRead(null)}/>}
   {!watch&&me&&<div className={'cg-me'+(hot==='on'?' lit':'')+(plate?' plated':'')} style={plate?{'--plate':plateOf(plate.info.p)[3]}:undefined} aria-hidden="true">{plate?.shown&&<span className="cg-shown"><CardPhoto url={plate.shown.photo} name={plate.shown.name} width={200}/></span>}<CardPhoto url={me.photo} name={me.name} width={200}/><span>{plate?<><b>{plate.info.n}</b><small><u>{rankOf(plate.info.r||0).level}</u>{me.name}<strong>{plate.info.o}</strong></small></>:<b>{me.name}</b>}<i className="en"><u ref={en}/><s ref={gas}/></i><i className="ht"><u ref={heat}/></i></span></div>}
