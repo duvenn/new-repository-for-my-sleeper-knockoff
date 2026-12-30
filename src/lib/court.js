@@ -302,7 +302,11 @@ function pass(s,p,to){
  if(!p.mine&&s.phase==='live'&&!s.clear&&!lob){p.goal=null;p.wait=.15;if(fromHoop(p)>12&&fromHoop(p)<34&&s.random()<.36&&laneBlockers(s,p)<1.35){p.cut=1.35;p.goal={x:HOOP.x+(p.x<25?-2.2:2.2),y:HOOP.y+2};}}
  say(s,'pass',{p:p.id,to:to.id,...(lob?{lob}:{}),...(skip?{skip}:{})});return true;
 }
+// Nobody goes on with a shot once the ball is somebody else's: not in his hands, not on the meter and not at the rim. A
+// button that was already down when the ball changed hands has to come up before it means anything again.
+function drop(s){for(const p of s.P){if(p.shot&&p.shot.kind!=='free')p.lost={t:s.t,kind:p.shot.kind,far:min(1,p.shot.t/p.shot.dur)};p.shot=null;p.post=null;p.tapped=true;}}
 function flip(s,winner,kind){
+ drop(s);
  // The other team got it live: they have to take it back past the arc before they can score.
  swapSides(s,winner.side);s.front=false;s.eight=0;s.clear=!s.full&&fromHoop(winner)<ARC;s.clock=clockOf(s);s.last=null;s.called=false;s.poss++;give(s,winner);matchUp(s);s.P.forEach(p=>{p.cut=0;p.pick=p.post=p.away=p.pop=null;p.lob=false;p.wait=.15+s.random()*.3;});place(s,winner);winner.goal=null;
  if(s.moment)end(s,kind);
@@ -312,7 +316,7 @@ const guardOf=(s,id)=>{const d=Object.keys(s.marks).find(key=>s.marks[key]===id)
 function end(s,why){s.phase='over';s.over={why,...s.over};}
 function dead(s,pause){s.phase='dead';s.pause=pause;}
 function turnover(s,p,why,at=p,extra=null){
- s.stats[p.id].tov++;warm(p,-12);p.shot=null;p.post=null;say(s,'turnover',{p:p.id,why,...extra});const spot={x:at.x,y:at.y};if(s.ball.s!=='held'||why==='out'||why==='lost')s.ball={s:'net',x:clamp(spot.x,-2,52),y:clamp(spot.y,-2,LEN+2),z:.5,t:0};
+ s.stats[p.id].tov++;warm(p,-12);drop(s);say(s,'turnover',{p:p.id,why,...extra});const spot={x:at.x,y:at.y};if(s.ball.s!=='held'||why==='out'||why==='lost')s.ball={s:'net',x:clamp(spot.x,-2,52),y:clamp(spot.y,-2,LEN+2),z:.5,t:0};
  swapSides(s,other(s.side));if(s.moment){end(s,'turnover');return;}s.spotIn=s.full?turned(spot):null;dead(s,why==='clock'?1:1.25);
 }
 
@@ -559,7 +563,7 @@ export function stepCourt(s,dt,input=null,input2=null){
   }else if(!mine)defend(s,p,dt);
  }
  // Shots in progress.
- for(const p of s.P)if(p.shot){rimContact(s,p);meter(s,p,users,dt);}
+ for(const p of s.P)if(p.shot){if(s.ball.s!=='held'||s.ball.h!==p.id){p.shot=null;continue;}rimContact(s,p);if(p.shot)meter(s,p,users,dt);}
  if(s.phase!=='live')return s;
  paint(s,h,dt);if(s.phase!=='live')return s;
  for(const p of s.P){if(p.heat<100||p.fire>0||s.phase!=='live'){p.ripe=0;continue;}p.ripe=(p.ripe||0)+dt;const style=fireOf(p);if(p.mine?p.ripe>12:(p===h||style==='wall'||style==='glass')&&s.random()<dt*1.4)ignite(s,p);}
