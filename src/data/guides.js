@@ -6,7 +6,7 @@ export const GUIDES={
   {at:'.mm-list',title:'Pick a mode',text:'Tap one, or swipe the court. Tap Play to go in.'},
   {at:'.hub-quick',title:'Everything else',text:'Events, music, how to play, what’s new and settings.'},
  ]},
- mynba:{name:'MyFranchise',tips:['Win now or build through the draft. The owner judges you on the goal you were given.','Tired and hurt players lose you games, so rest them.','Trades get easier when you give a team what it’s missing.','The team fund pays for staff and your arena. Weekly goals and full buildings fill it.'],steps:[
+ mynba:{name:'MyFranchise',tips:['Win now or build through the draft. The owner judges you on the goal you were given.','Tired and hurt players lose you games, so rest them.','Trades get easier when you give a team what it’s missing.','The team fund pays for staff and your arena. Weekly goals and full buildings fill it.','Rosters and mods, in the franchise settings, lets you change any player, team or contract, or load somebody else’s file.'],steps:[
   {tab:'home',at:'.fr-top',title:'Your franchise',text:'Your record, your seed and today’s date are always up here.'},
   {tab:'home',at:'.fr-next-game',title:'Your next game',text:'Watch it, sim it, or jump on the court and play it yourself.'},
   {tab:'home',at:'.fr-sim',title:'Skip ahead',text:'A week, the deadline, or the whole season. It stops when something needs you.'},
@@ -27,7 +27,7 @@ export const GUIDES={
   {tab:'play',at:'.vp-nights',title:'One Night Only',text:'Real moments with the real score and clock. Beat one on Legend and that card is yours.'},
   {tab:'play',at:'.vp-learn',title:'Never played?',text:'Start here. It’s a quick practice on the real court, and it comes with a free pack.'},
  ]},
- mycareer:{name:'Road to the Ring',tips:['Energy comes back a little after each game. Spend it on what your build needs.','Badges come from doing the thing, not from points.','Your coach watches your grade. Good shots and passes raise it more than points do.'],steps:[
+ mycareer:{name:'Road to the Ring',tips:['Energy comes back a little after each game. Spend it on what your build needs.','Badges come from doing the thing, not from points.','Your coach watches your grade. Good shots and passes raise it more than points do.','Hit two threes a game and All-Star weekend calls, halfway through the season.'],steps:[
   {tab:'home',at:'.rr-hero',title:'This is you',text:'Drag to turn him around. Scan your face, change his hair and pick his moves in the locker.'},
   {tab:'home',at:'.rr-next',title:'Your next game',text:'Big minutes is the end of every quarter. You can also play the whole game, or sim it.'},
   {tab:'home',at:'.rr-walk',title:'The Boardwalk',text:'Courts on the beach, the rec, and a gym of your own. Invite somebody over or give them your code.'},
