@@ -4,9 +4,20 @@
 // on this device, or from the choices you make for your own player.
 import {FACE_SHAPES} from './man.js';
 const {min,max,abs,round}=Math,clamp=(v,a,b)=>max(a,min(b,v)),HEX=/^#[0-9a-f]{6}$/i;
-// How far each cut stands off the head in feet: on top, at the sides, the kind of hair, and how dark the scalp is.
-export const CUTS=[['bald','Bald',[0,0,0,.5]],['buzz','Buzz',[.016,.014,1,.78]],['short','Short',[.05,.022,2,.82]],['fade','Fade',[.075,.013,2,.74]],['waves','Waves',[.022,.018,5,.8]],['hightop','High top',[.25,.022,3,.74]],['curls','Curls',[.13,.05,7,.8]],['twists','Twists',[.16,.09,7,.85]],['afro','Afro',[.23,.21,4,.9]],['rows','Cornrows',[.034,.028,6,.72]],['locs','Locs',[.12,.12,7,.9]],['long','Long',[.075,.07,8,.85]]];
-export const cutOf=id=>(CUTS.find(([key])=>key===id)||CUTS[2])[2];
+// Every haircut. First how far it stands off the head in feet on top and at the sides, the kind of hair (1 cropped, 2 loose,
+// 3 boxed, 4 afro, 5 waves, 7 curls, 8 straight) and how dark the scalp is. Then where a fade starts and ends (heights on the
+// head: the ear is at 6.29, the temple at 6.48), 1 for a stripe down the middle or 2 for none on top, and which way it's combed (1 back,
+// 2 to the side, 3 forward). Last, the ropes it's made of, if it is (see strands.js).
+export const CUTS=[
+ ['bald','Bald',[0,0,0,.5]],['buzz','Buzz',[.016,.014,1,.88]],['caesar','Caesar',[.030,.018,1,.92],[6.16,6.32,0,0]],['waves','Waves',[.021,.016,5,.92],[6.18,6.36,0,0]],
+ ['short','Short',[.05,.024,2,.92]],['taper','Taper',[.058,.022,2,.92],[6.18,6.38,0,0]],['fade','Fade',[.078,.018,2,.92],[6.30,6.50,0,0]],['part','Side part',[.062,.028,2,.92],[6.12,6.28,0,2]],
+ ['swept','Swept',[.085,.03,8,.92],[6.20,6.42,0,3]],['slick','Slicked back',[.055,.028,8,.93],[0,0,0,1]],['long','Long',[.085,.08,8,.93],[0,0,0,1]],['thin','Thinning',[.038,.028,2,.92],[0,0,2,0]],
+ ['curls','Curls',[.12,.06,7,.94]],['curlfade','Curly fade',[.13,.022,7,.94],[6.30,6.50,0,0]],['burst','Burst fade',[.10,.045,7,.94],[6.34,6.55,0,0]],['minifro','Mini afro',[.115,.10,4,.95]],['afro','Afro',[.23,.21,4,.95]],
+ ['hightop','High top',[.25,.018,3,.93],[6.28,6.48,0,0]],['flattop','Flat top',[.13,.018,3,.93],[6.28,6.48,0,0]],['mohawk','Mohawk',[.15,.05,4,.92],[6.30,6.50,1,0]],
+ ['twists','Twists',[.030,.018,1,.95],[6.20,6.40,0,0],'twists'],['shortlocs','Short locs',[.026,.018,1,.95],[6.16,6.34,0,0],'shortlocs'],['locs','Locs',[.022,.020,1,.95],null,'locs'],['braids','Box braids',[.016,.014,1,.92],null,'braids'],['rows','Cornrows',[0,0,0,.50],null,'rows'],['pony','Ponytail',[.010,.009,1,.92],null,'pony'],['bun','Bun',[.010,.009,1,.92],[6.12,6.30,0,0],'bun'],
+];
+const cutRow=id=>CUTS.find(([key])=>key===id)||CUTS[4];
+export const cutOf=id=>cutRow(id)[2],cutZOf=id=>cutRow(id)[3]||[0,0,0,0],ropeOf=id=>cutRow(id)[4]||'';
 export const BEARDS=['None','Stubble','Goatee','Full','Mustache'];
 const NEVER=new Set(['smile','neck']);
 export const parseColor=color=>{const t=String(color),m=t.match(/^#([0-9a-f]{6})/i);if(m){const n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255];}const n=t.match(/[\d.]+/g);return n?n.slice(0,3).map(Number):[128,128,128];};
@@ -34,7 +45,10 @@ export function recipeFromScan(scan,d=null,w=0,h=0){
 }
 // The parts of a look that come from a face. people3d.js draws these.
 export function buildFace(recipe){
- const r=recipe||cleanRecipe({}),base=cutOf(r.cut),bald=base[2]===0;return {face:r.shape,mane:[r.up??base[0],r.side??base[1],base[2],bald?.35:base[3]],beard:r.beard>1?[r.beard,r.long]:[0,0],line:r.line,paint:{skin:r.skin,hair:r.hair,beard:r.beard,brows:r.brows,browZ:r.browZ*2.6,age:r.age,lips:r.lips},skin:r.skin,hair:r.hair,eye:r.eye};
+ const r=recipe||cleanRecipe({}),base=cutOf(r.cut),bald=r.cut==='bald',tied=Boolean(ropeOf(r.cut)),loose=[2,4,7,8].includes(base[2])&&!tied;
+ // A photo can say how tall somebody's hair is, but only for cuts where that's up to him.
+ const up=loose&&r.up!==null?max(base[0]*.55,min(base[0]*1.6,r.up)):base[0],side=loose&&r.side!==null&&!cutZOf(r.cut)[1]?max(base[1]*.55,min(base[1]*1.6,r.side)):base[1];
+ return {face:r.shape,mane:[up,side,base[2],bald?.30:base[3]],cutZ:cutZOf(r.cut),rope:ropeOf(r.cut),beard:r.beard>1?[r.beard,r.long]:r.beard===1?[5,0]:[0,0],line:r.line,paint:{skin:r.skin,hair:r.hair,beard:0,brows:r.brows,browZ:r.browZ*2.6,age:r.age,lips:r.lips},skin:r.skin,hair:r.hair,eye:r.eye};
 }
 // ---- everybody's recipes ----
 // One list for the whole app, filled from the scanner's table (see faceBook.js). Names are the key, so every season of a
