@@ -13,7 +13,7 @@ test('every game finishes at the target and the box score adds up',()=>{
  }
 });
 test('better cards and a duller CPU both win more',()=>{
- const random=seeded(5),rate=(a,b,extra)=>{let wins=0;for(let i=0;i<40;i++)wins+=play(a,b,{...extra,random}).over.winner==='you';return wins/40;};
+ const random=seeded(5),rate=(a,b,extra)=>{let wins=0;for(let i=0;i<100;i++)wins+=play(a,b,{...extra,random}).over.winner==='you';return wins/100;};
  assert.ok(rate(92,82)>.7);assert.ok(rate(82,92)<.3);assert.ok(rate(85,85,{sharp:.1})>rate(85,85,{sharp:.95})+.3);
 });
 test('nobody leaves the floor or turns into NaN',()=>{
@@ -114,4 +114,10 @@ test('weight: a big man takes longer to get going and to stop, and the lighter o
  const guard=run(0),center=run(4);assert.ok(center.up>=guard.up,center.up+' and '+guard.up);assert.ok(guard.up<=16,'he still answers the stick right away: '+guard.up+' steps');
  const s=C.createCourt({you:five(85),cpu:five(85),random:seeded(8)});let hits=0,right=0;for(let n=0;n<9000&&s.phase!=='over';n++){C.stepCourt(s,1/60,{x:Math.sin(n/30),y:Math.cos(n/41),sprint:true});const hit=s.P.filter(p=>p.jolt&&p.felt===s.t);if(hit.length===2){hits++;const [a,b]=hit;assert.ok(Number.isFinite(a.jolt.x+b.jolt.y));right++;}}
  assert.ok(hits>3&&right===hits,'bodies meet '+hits+' times');
+});
+test('a whistle stops everybody: a pass thrown in the same moment as the foul never leaves his hands',()=>{
+ let trips=0;for(let seed=1;seed<=140;seed++){const s=C.createCourt({you:five(85),cpu:five(85),full:true,real:true,pvp:true,first:'cpu',random:seeded(seed)});let n=0;while(s.phase!=='live'&&n++<900)C.stepCourt(s,1/60,{},{});const h=C.holder(s);if(!h||s.side!=='cpu')continue;
+  s.fouls.you=s.fouls.cpu=9;s.ctrl2=h.id;const d=s.P[s.ctrl],mate=s.P.find(p=>p.side==='cpu'&&p!==h);d.x=h.x;d.y=h.y-2.2;C.stepCourt(s,1/60,{steal:true},{passTo:mate.id+1});if(s.phase!=='ft')continue;
+  trips++;assert.equal(s.ball.s,'held');assert.equal(s.ball.h,s.ft.p);n=0;while(s.phase==='ft'&&n++<2400)C.stepCourt(s,1/60,{},{});assert.notEqual(s.phase,'ft','the game goes on');}
+ assert.ok(trips>5,trips+' trips');
 });

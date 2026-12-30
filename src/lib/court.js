@@ -257,6 +257,7 @@ function freeShot(s,p,timing,read){
 function freeStep(s,dt,users){
  const f=s.ft,p=s.P[f.p],u=users.find(q=>q.side===p.side&&q.p===p);f.wait-=dt;f.t+=dt;
  let off=0;for(const q of s.P){const d=walkTo(q,q.goal||q,dt,f.t>2.6?22:15);if(q===p)off=d;}if(off>.7&&f.t<5)f.wait=max(f.wait,.45);if(p.shot||s.ball.s==='shot')p.vx=p.vy=0;
+ if(s.ball.s!=='held'&&s.ball.s!=='shot'&&!p.shot)s.ball={s:'held',h:p.id,x:p.x,y:p.y,z:3};// The ball is his until he's done.
  if(s.ball.s==='held'){s.ball.x=p.x;s.ball.y=p.y;if(f.wait<=0&&!p.shot){if(u?.in.shoot)startShot(s,p,p.side);else if(!u||f.wait<-6)startShot(s,p,'ai');if(p.shot&&p.shot.by==='ai'){const roll=s.random(),w=windowOf(p);p.shot.goal=METER+(s.random()<.5?-1:1)*(roll<.3?w*.5:roll<.86?w+.03:.14);}}}
  if(p.shot)meter(s,p,users,dt);else if(s.ball.s==='shot')flight(s,dt);
 }
@@ -288,7 +289,7 @@ export function canLob(s,q){const p=holder(s);return Boolean(p&&q!==p&&q.side===
 const clampSpot=(x,y)=>({x:clamp(x,2,48),y:clamp(y,2,LEN-3)});
 
 function pass(s,p,to){
- if(!to||to===p||s.ball.s!=='held'||s.ball.h!==p.id||p.shot)return false;
+ if(!to||to===p||s.phase!=='live'||s.ball.s!=='held'||s.ball.h!==p.id||p.shot)return false;
  const lob=canLob(s,to),lead=lob?{x:HOOP.x+(to.x<25?-1.4:1.4),y:HOOP.y+1.9}:{x:clamp(to.x+to.vx*.22,1.5,48.5),y:clamp(to.y+to.vy*.22,1.5,LEN-1.5)},far=max(1,hypot(lead.x-p.x,lead.y-p.y)),skip=!lob&&far>27,dur=lob?max(.66,far/36):skip?far/43+.08:far/46+.06;let pick=null;
  // Every so often the computer just throws one away.
  if(!p.mine&&!lob&&s.phase==='live'&&calls(s,'pass')&&s.random()<clamp(.0045+(82-p.sk.pass)*.0005+(openness(s,p)<3.5?.006:0)+(skip?.004:0),.001,.03)){const dx=(lead.x-p.x)/far,dy=(lead.y-p.y)/far,go=far+14;s.ball={s:'pass',wild:true,x:p.x,y:p.y,z:4,from:{x:p.x,y:p.y},to:{x:p.x+dx*go,y:p.y+dy*go},t:0,dur:go/44,target:to.id,by:p.id,pick:null};p.cool=.2;p.post=null;say(s,'pass',{p:p.id,to:to.id,wild:true});return true;}
@@ -538,8 +539,9 @@ export function stepCourt(s,dt,input=null,input2=null){
   return s;
  }
  const h=holder(s);
- // The people playing.
+ // The people playing. A whistle stops everybody right there: nobody throws a pass after he's been sent to the line.
  for(const u of users){
+  if(s.phase!=='live'){clearTaps(u.in);continue;}
   const me=u.p,input=u.in,offense=s.side===u.side,take=key=>{if(!input[key])return false;const value=input[key];input[key]=false;return value;};steer(u);if(take('heat'))ignite(s,me);
   if(h===me){
    if(input.shoot&&!me.shot&&!me.tapped){me.tapped=true;if(s.clear)say(s,'clearfirst');else startShot(s,me,u.side);}
@@ -552,7 +554,7 @@ export function stepCourt(s,dt,input=null,input2=null){
  }
  // Everyone else. The player you control is never moved for you: let go of the stick and he stops.
  for(const p of s.P){
-  const mine=p.mine;if(mine)p.goal=null;
+  if(s.phase!=='live')break;const mine=p.mine;if(mine)p.goal=null;
   if(s.ball.s==='loose'){const list=teamOf(s,p.side).sort((a,b)=>dist(a,s.ball.to)-dist(b,s.ball.to));if(!mine)p.goal=list.indexOf(p)<2?s.ball.to:p.goal;continue;}
   if(s.ball.s==='shot'){if(!mine)crash(s,p);continue;}
   if(p.side===s.side){
