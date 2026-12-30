@@ -35,7 +35,8 @@ export function soloShot({glow='#ffffff'}){
 }
 // One player close up, facing you. Dragging walks all the way around him.
 // `move` shows one of his moves over and over instead: {kind: 'jumper', 'handle', 'dunk' or 'party'}.
-export function portraitShot({glow='#ffffff',pose='hips',far=9.4,aim=3.65,low=3.1,cover=0,side=0,move=null,room=3.4}){
+// Far enough back that a seven footer with a tall haircut still fits.
+export function portraitShot({glow='#ffffff',pose='hips',far=10.6,aim=3.8,low=3.1,cover=0,side=0,move=null,room=3.4}){
  const act=move&&MOVES[move.kind];if(move?.kind==='dunk')return dunkShot({glow,style:move.id});
  return (t,{aspect=1,drag=0,enter=1}={})=>{const [cx,cy]=CENTER,a=drag*PI+(act?.7:0)+sin(t*.3)*.12,want=act?far+2.6:far,d=max(want,room/(Math.tan(.31)*aspect)),tall=2*d*Math.tan(.31),shift=side*tall*aspect,eye=[cx+sin(a)*d-cos(a)*shift,cy+cos(a)*d+sin(a)*shift,low+(1-enter)*4],own=act?act(t,cx,cy):null;
   return {eye,look:[cx-cos(a)*shift,cy+sin(a)*shift,aim+(act?.5:0)-cover*tall/2],fov:.62,balls:own?.balls,people:[{x:cx,y:cy,...(own?own.person:{pose,ball:pose==='hip'||pose==='hold'||pose==='spin'}),look:{x:cx,y:cy+40}}],show:.7,cheer:.2,marks:[{x:cx,y:cy,r:3.4,kind:5,color:glow,amount:.6*enter},{x:cx,y:cy,r:1.8,kind:6,color:glow,amount:enter}],beams:[{from:[cx,cy-7,33],to:[cx,cy,0],top:.5,wide:4,color:glow,power:.34*enter},...[-1,1].map((s,i)=>({from:[cx+s*16,cy-24,34],to:[cx+s*(8+sin(t*.4+i)*5),cy-10,0],top:.5,wide:6,color:glow,power:.16*enter}))]};};
