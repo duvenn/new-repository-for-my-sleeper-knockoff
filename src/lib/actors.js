@@ -174,7 +174,7 @@ export function moveActor(a,w,dt){
   else{
    if(guard>.02&&speed>1)crouch(o,low*.55*forward*clamp((speed-1)/3));
    // Leaning into a cut, a stop or a start.
-   const pitch=clamp(a.lx*.36,-.30,.30),roll=clamp(a.ly*.36,-.30,.30);carry(o,a,gait,speed,run,dt,first,guard);addTurn(o,'hips',X,-pitch-gait.lean*run);addTurn(o,'hips',Y,roll);
+   const pitch=clamp(a.lx*.36,-.30,.30),roll=clamp(a.ly*.36,-.30,.30);carry(o,a,gait,speed,run,dt,first,guard,calm);addTurn(o,'hips',X,-pitch-gait.lean*run);addTurn(o,'hips',Y,roll);
    // Stopping loads the legs: hips drop and sit back over the feet that are holding him. Starting is the other way round.
    const brake=speed>1.2?clamp(-a.lx*sign(a.vf||1),0,1):0,load=clamp(max(brake,abs(a.ly)*.8));if(load>.06){crouch(o,.36*load);addTurn(o,'chest',X,-.16*brake);}
    if(abs(a.ly)>.05)addTurn(o,'chest',Y,-roll*.45);
@@ -213,7 +213,7 @@ export function moveActor(a,w,dt){
 }
 // His own way of carrying himself, on top of what the recording does.
 const FREE=['clavL','armL','foreL','clavR','armR','foreR'].map(k=>['hips','belly','chest','neck','head','clavL','armL','foreL','handL','clavR','armR','foreR','handR','thighL','shinL','footL','toeL','thighR','shinR','footR','toeR'].indexOf(k)),ARMS=Array(21).fill(0);for(const i of FREE)ARMS[i]=1;
-function carry(o,a,g,speed,run,dt,first,guard){
+function carry(o,a,g,speed,run,dt,first,guard,calm){
  const go=clamp((speed-2)/4),beat=a.phase*TAU;
  if(go>0){// Rise and fall around his own middle height, more for some, hardly at all for others.
   const m=a.mid=first||a.mid===undefined?o[ROOT+2]:a.mid+(o[ROOT+2]-a.mid)*(1-exp(-dt*3));o[ROOT+2]+=(o[ROOT+2]-m)*(g.bob-1)*go;
@@ -221,7 +221,7 @@ function carry(o,a,g,speed,run,dt,first,guard){
   if(abs(g.arms-1)>.03&&guard<.2){sample('ready',a.breath/clip('ready').time,tmp,a.style%2>0);blend(o,o,tmp,clamp((1-g.arms)*.85,-.26,.34)*go,ARMS);}
   const s=sin(beat)*.045*(g.sway-.8)*go*(1-run*.35);addTurn(o,'hips',Y,s);addTurn(o,'hips',Z,cos(beat)*.05*(g.sway-.8)*go);addTurn(o,'chest',Y,-s*.9);addTurn(o,'chest',Z,-cos(beat)*.05*(g.sway-.8)*go);
  }else a.mid=undefined;
- if(g.low>.01)crouch(o,g.low*.42*(1-run*.5));
+ if(g.low>.01&&!calm)crouch(o,g.low*.42*(1-run*.5));
  // Standing around he shifts from one leg to the other, never on the beat.
  const still=(1-clamp(speed/1.2))*(1-guard);if(still>.05){const t=a.breath*.62+a.style%7,q=sin(t+sin(t*.37)*1.4),k=q*(1.2-.2*q*q)*still*g.sway;shiftHips(o,k*.085,0,-abs(k)*.012);addTurn(o,'hips',Y,-k*.035);addTurn(o,'chest',Y,k*.042);addTurn(o,'chest',X,sin(a.breath*1.7)*.012);}
 }
