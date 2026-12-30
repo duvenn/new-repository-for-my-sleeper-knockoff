@@ -30,11 +30,11 @@
 .tc-shade{position:absolute;z-index:7;inset:0;background:#0b0b10a6}.tc.missing .tc-fx,.tc.missing .tc-fx:before,.tc.missing .tc-fx:after{animation:none!important}
 .mt-grid .tc{content-visibility:auto;contain-intrinsic-size:120px 168px}
 /* Small, a card only says what you can read: the rating, the season, his name and the emblem. */
-@container (max-width:150px){.tc-base>*{display:none}.tc-gem{bottom:calc(1.4cqw + var(--drop)*.2)}.tc-plate{bottom:9cqw;height:47cqw;padding-left:7.5cqw}.tc-plate small{font-size:8.6cqw}.tc-base{height:11cqw}.tc-rating small{font-size:10.6cqw}.tc-team b{font-size:12cqw}.tc-team small{font-size:10cqw}.tc-photo{margin-bottom:-6cqw}}
+@container (max-width:150px){.tc-base>*{display:none}.tc-gem{bottom:calc(1.4cqw + var(--drop)*.2)}.tc-plate{bottom:9cqw;height:47cqw;padding-left:7.5cqw}.tc-plate small{font-size:8.6cqw}.tc-base{height:11cqw}.tc-rating small{font-size:10.6cqw}.tc-team b{font-size:12cqw}.tc-team small{font-size:10cqw}.tc:not(.has-shot) .tc-photo{margin-bottom:-6cqw}}
 /* His picture shows him in another team's jersey: the card's own colors come up over it, and his face stays clear. */
 .tc.other-jersey .tc-photo:after{content:'';position:absolute;inset:56% 0 -2%;background:linear-gradient(transparent,color-mix(in srgb,var(--club) 78%,transparent) 34%,var(--club) 58%)}
 /* An in-game photo of him on the card's own team fills the card, and the rarity comes in from the edges. */
-.tc.has-shot .tc-photo{left:0;right:0;top:0;bottom:calc(var(--base) + 8cqw);aspect-ratio:auto}.tc.has-shot .tc-photo img{object-fit:cover;object-position:50% 0}
+.tc.has-shot .tc-photo{left:calc(var(--l)*1cqw);right:auto;top:calc(var(--t)*1cqw + var(--drop)*.6);bottom:auto;width:calc(var(--s)*100cqw);height:calc(var(--s)*140cqw);margin:0;aspect-ratio:auto;-webkit-mask:linear-gradient(#0000,#000 7cqw);mask:linear-gradient(#0000,#000 7cqw)}.tc.has-shot .tc-photo img{object-fit:cover;object-position:50% 0}
 .tc.has-shot .tc-fx{z-index:2;bottom:calc(var(--base) + 24cqw);-webkit-mask:radial-gradient(ellipse 58% 64% at 50% 54%,transparent 62%,#000 104%);mask:radial-gradient(ellipse 58% 64% at 50% 54%,transparent 62%,#000 104%)}
 /* Foils: a film of light over the picture, and the foil's own name on the base. */
 .tc-film{position:absolute;z-index:2;inset:0;background:repeating-linear-gradient(118deg,transparent 0 7cqw,var(--foil) 11cqw,#fff 12.5cqw,var(--foil) 14cqw,transparent 19cqw 27cqw);opacity:.5;mix-blend-mode:screen;-webkit-mask:linear-gradient(200deg,#000,#0005 46%,transparent 74%);mask:linear-gradient(200deg,#000,#0005 46%,transparent 74%);pointer-events:none}

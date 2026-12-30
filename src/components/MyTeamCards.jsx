@@ -1,7 +1,7 @@
 import React,{memo,startTransition,useEffect,useRef,useState} from 'react';
 import {cardArt} from '../lib/cardArt.js';
 import {faceUrl} from '../lib/faces.js';
-import {teamPhoto} from '../lib/teamPhotos.js';
+import {photoFrame,teamPhoto} from '../lib/teamPhotos.js';
 import {TEAM_COLORS} from '../lib/teamColors.js';
 import {PACK_TYPES,RARITIES,SERIES,cardRating,packStar} from '../lib/myteamRules.js';
 import {TYPES,seasonLabel,teamName} from '../lib/cardLibrary.js';
@@ -22,7 +22,7 @@ export const Emblem=({rarity,size,className='em'})=>{const [mode,d]=EMBLEMS[rari
 // A card is die-cut: every group of rarities has its own shape, and every rarity its own metal, surface and emblem (cards.css).
 export const PlayerCard=memo(function PlayerCard({card,photo,onClick,onPick,compact=false,as='button',missing=false,light=false}){
  const p=card.player,art=cardArt(p.name),shot=art?null:teamPhoto(p),Tag=as,rarity=card.rarity,tier=RARITIES[rarity]?.name||rarity,series=SERIES[card.series],[first,...rest]=String(p.name).split(' '),ovr=cardRating(card),face=art||shot||photo||p.headshotUrl,[main,trim]=TEAM_COLORS[p.team]||['#3a3a48','#fff'],last=rest.join(' ')||first,season=Number(p.season)||0,kind=TYPES[card.type]?.[0],club=teamName(p.team),right=card.night?card.night.date.split(', ')[1]:series?tier:kind&&kind!=='SEASON'?kind:club;
- return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+(season?', '+seasonLabel(season):'')+' '+club+', '+ovr+' overall, '+tier+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main,'--trim':trim}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(series?' foil series-'+series.id:'')+(missing?' missing':'')+(art?' has-art':shot?' has-shot':p.otherJersey?' other-jersey':'')+(ovr>99?' three':'')}>
+ return <Tag {...(as==='button'?{type:'button',onClick:onPick?()=>onPick(card):onClick,'aria-label':p.name+(season?', '+seasonLabel(season):'')+' '+club+', '+ovr+' overall, '+tier+(series?', '+series.name.toLowerCase():'')+(missing?', not owned':'')}:{})} style={{'--club':main,'--trim':trim,...(shot?photoFrame(p):null)}} className={'tc tier-'+rarity.toLowerCase()+(compact?' compact':'')+(series?' foil series-'+series.id:'')+(missing?' missing':'')+(art?' has-art':shot?' has-shot':p.otherJersey?' other-jersey':'')+(ovr>99?' three':'')}>
   {!(missing&&compact)&&<span className="tc-fx" aria-hidden="true"/>}{!shot&&<span className="tc-word" aria-hidden="true" style={{fontSize:fit(club,104,58)}}>{club}</span>}
   <CardPhoto url={face} name={p.name} width={light?260:480}/>{series&&!missing&&<span className="tc-film" aria-hidden="true"/>}
   <span className="tc-plate"><small>{rest.length?first:'\u00a0'}</small><b style={{fontSize:fit(last,83,17.5)}}>{last}</b></span>{card.night&&<span className="tc-night">{card.night.title}</span>}
