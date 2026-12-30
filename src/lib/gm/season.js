@@ -19,8 +19,9 @@ const note=(state,type,text,mine=false)=>{state.news=[{id:type+'-'+state.season+
 const calm=state=>seeded(state.seed+':'+state.season+':'+state.day+':'+(state.stage||'')+(state.count||0));
 
 // ---- a new franchise ----------------------------------------------------------------------------------------
-export function createLeague(pool,franchise='CHA',{season=2026,seed=Math.random().toString(36).slice(2,9),difficulty='pro'}={}){
- const people=fromPool(pool,season);let state={version:VERSION,seed,season,first:season,day:1,phase:'regular',stage:null,franchise,people,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},career:{},history:[],news:[],transactions:[],pickOwners:{},pickTerms:{},dead:{},midUsed:{},rivals:{},calls:[],goals:[],trust:60,morale:{},rotation:{auto:true},plan:{pace:'normal',attack:'balanced',defense:'balanced'},rules:{difficulty,injuries:true,cpuTrades:true,calls:true},playoffs:null,draft:null,createdPlayers:[],gamesSimulated:0,introSeen:false,count:0,build:BUILD,fund:START_FUND,staff:firstStaff(seed),arena:{},cup:newCup(season),practice:null,week:null,offer:null,hype:0,rafters:[],legends:[]};
+// `people` and `mod` are for a league that starts from a roster file (rosterFile.js) instead of the real NBA.
+export function createLeague(pool,franchise='CHA',{season=2026,seed=Math.random().toString(36).slice(2,9),difficulty='pro',people:given=null,mod=null}={}){
+ const people=given||fromPool(pool,season);let state={version:VERSION,seed,season,first:season,day:1,phase:'regular',stage:null,franchise,people,wins:{},losses:{},confWins:{},pointsFor:{},pointsAgainst:{},form:{},games:[],slate:[],stats:{},poStats:{},career:{},history:[],news:[],transactions:[],pickOwners:{},pickTerms:{},dead:{},midUsed:{},rivals:{},calls:[],goals:[],trust:60,morale:{},rotation:{auto:true},plan:{pace:'normal',attack:'balanced',defense:'balanced'},rules:{difficulty,injuries:true,cpuTrades:true,calls:true},playoffs:null,draft:null,createdPlayers:[],gamesSimulated:0,introSeen:false,count:0,build:BUILD,fund:START_FUND,staff:firstStaff(seed),arena:{},cup:newCup(season),practice:null,week:null,offer:null,hype:0,rafters:[],legends:[],...(mod?{mod}:{})};
  state=trimAll(state,true);for(const list of Object.values(rosters(state)))tuneTeam(list);state.draft=draftClass(state);state=setGoals(state);state.week=makeGoal(state);
  note(state,'league','Welcome to the front office. The '+nick(franchise)+' are yours.',true);return state;
 }
@@ -283,7 +284,7 @@ export function train(state,id,focus){
 // Brings a save from an earlier version up to date. Real averages, real salaries and personalities come from the
 // live player pool, and anything you signed, traded or trained yourself is left alone.
 export function refresh(state,pool){
- if(!state?.people)return state;const from=state.build||0,first=state.season===2026&&state.first===2026,old=from<17,rescale=from<18,needsPay=first&&Object.values(state.people).some(p=>p.contract&&!p.contract.real&&!p.contract.up);
+ if(!state?.people)return state;const from=state.build||0,first=state.season===2026&&state.first===2026,old=from<17,rescale=from<18,needsPay=first&&!state.mod&&Object.values(state.people).some(p=>p.contract&&!p.contract.real&&!p.contract.up);
  if(!rescale&&!needsPay)return state;
  const fresh=fromPool(pool||[],2026),known=Object.keys(fresh).length>100,signed=new Set((state.transactions||[]).filter(t=>t.type==='sign'||t.type==='cut').map(t=>t.id.split('-').slice(3).join('-'))),people={};let changed=rescale;
  for(const [id,p] of Object.entries(state.people)){const f=fresh[id];let next={...p};

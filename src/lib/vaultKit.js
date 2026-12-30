@@ -13,6 +13,7 @@ export const wornBy=save=>save?.kit==='MINE'?cleanDesign(save.design)||'VAULT':c
 export const kitName=save=>{const kit=wornBy(save);return typeof kit==='object'?'Your design':kit==='OWN'?'Their own':kit==='VAULT'?'Vault purple':teamName(kit);};
 // How your team is dressed in a game: {code, word}, {colors, word} or {kit, word}.
 export const gameKit=kit=>kit&&typeof kit==='object'?(design=>design?{kit:design,word:design.word,colors:[design.main,design.trim]}:VAULT_KIT)(cleanDesign(kit)):TEAM_COLORS[kit]?{code:kit,word:wordOf(kit)}:VAULT_KIT;
+// The colors are part of the key because a modded league in MyFranchise can change a team's colors while it's open.
 const made=new Map();
-export const oneKit=side=>{const key=JSON.stringify(side);if(!made.has(key)){if(made.size>200)made.clear();made.set(key,kitsFor(side,{colors:['#ffffff','#111111']})[0]);}return made.get(key);};
+export const oneKit=side=>{const key=JSON.stringify([side,TEAM_COLORS[side.code]]);if(!made.has(key)){if(made.size>200)made.clear();made.set(key,kitsFor(side,{colors:['#ffffff','#111111']})[0]);}return made.get(key);};
 export const kitFor=(kit,card)=>oneKit(kit==='OWN'||!kit?{code:card.player.team,word:wordOf(card.player.team)}:gameKit(kit));
