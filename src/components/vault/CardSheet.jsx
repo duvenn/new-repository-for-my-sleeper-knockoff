@@ -2,6 +2,7 @@ import React,{useMemo} from 'react';
 import {Flame,Lock,LockOpen,PackageOpen,Trash2,X} from 'lucide-react';
 import Overlay from '../Overlay.jsx';
 import {PlayerCard} from '../MyTeamCards.jsx';
+import Tilt from '../Tilt.jsx';
 import {CourtTimePanel} from '../VaultDesk.jsx';
 import {FIRE,fireOf,skillsOf} from '../../lib/court.js';
 import {POSITIONS,RARITIES,SERIES,cardRating,fitsPosition,sellCardValue} from '../../lib/myteamRules.js';
@@ -12,7 +13,7 @@ const SKILLS=[['three','Three'],['mid','Midrange'],['finish','Inside'],['handle'
 export default function CardSheet({card,library,save,ownedKeys,inLineup,isSyncing,photoFor,onAssign,onSell,onLock,onPerk,onVersion,onFindPack,onClose}){
  const versions=useMemo(()=>versionsOf(library,card),[library,card]),skills=useMemo(()=>skillsOf({...card,boosts:undefined}),[card]),style=FIRE[fireOf({sk:skills})],credit=teamPhotoCredit(card.player),tier='tier-'+card.rarity.toLowerCase(),locked=save.locked.includes(card.id);
  return <Overlay className="ui-sheet-layer ui-purple" onClose={onClose} closeOnBackdrop label={card.player.name}><section className={'ui-sheet cd '+tier}><button type="button" className="ui-close" onClick={onClose} aria-label="Close"><X size={18}/></button>
-  <div className="cd-top"><div className="cd-card"><PlayerCard card={card} photo={photoFor(card)} as="div"/></div><div><h2>{card.player.name}</h2><p>{seasonLabel(card.player.season)} {teamName(card.player.team)}, {card.player.position}</p><p className="cd-kind"><b>{RARITIES[card.rarity].name}</b>{card.night?'One Night':card.prime&&card.type!=='PRIME'?'The best season of his career':TYPES[card.type]?.[1]}</p>
+  <div className="cd-top"><div className="cd-card"><Tilt><PlayerCard card={card} photo={photoFor(card)} as="div"/></Tilt></div><div><h2>{card.player.name}</h2><p>{seasonLabel(card.player.season)} {teamName(card.player.team)}, {card.player.position}</p><p className="cd-kind"><b>{RARITIES[card.rarity].name}</b>{card.night?'One Night':card.prime&&card.type!=='PRIME'?'The best season of his career':TYPES[card.type]?.[1]}</p>
    <div className="ui-facts">{[['PTS','ppg'],['REB','rpg'],['AST','apg'],['3PT','threePct']].map(([name,key])=>{const value=card.player.stats?.[key];return <span key={key}><b>{value==null?'–':key==='threePct'?Math.round(value*100)+'%':Number(value).toFixed(1)}</b><small>{name}</small></span>;})}</div></div></div>
   {card.night&&<blockquote className="cd-night"><small>{card.night.date}</small><b>{card.night.title}</b><p>{card.night.text}</p></blockquote>}
   {SERIES[card.series]&&<p className={'ps-foil series-'+card.series}><b>{SERIES[card.series].name}</b> {SERIES[card.series].text}</p>}

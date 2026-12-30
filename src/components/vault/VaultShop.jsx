@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Coins,PackageOpen,Sparkles,X} from 'lucide-react';
 import Overlay from '../Overlay.jsx';
-import {CardPhoto,PackArt,PlayerCard} from '../MyTeamCards.jsx';
+import {Emblem,CardPhoto,PackArt,PlayerCard} from '../MyTeamCards.jsx';
 import {DEAL_OFF} from '../../lib/vaultSystems.js';
 import {METER_SIZE,PACK_GROUPS,PACK_TYPES,RARITIES,RARITY_ORDER,SERIES,SERIES_CHANCE,rarityBounds,realOdds,shelfOf} from '../../lib/myteamRules.js';
 import {fameOf} from '../../lib/fame.js';
@@ -20,7 +20,7 @@ function PackSheet({pack,library,save,price,free,isDeal,boost,credits,isSyncing,
   <div className="ps-buy"><button type="button" className="ui-btn" onClick={()=>onOpen(1)} disabled={isSyncing||!library||credits<cost}><PackageOpen size={20}/>{free?'Open free ('+free+' left)':cost?'Open for '+cost.toLocaleString():'Open'}</button>{!pack.pick&&many>1&&<button type="button" className="ui-btn ghost" onClick={()=>onOpen(many)} disabled={isSyncing||!library||credits<cost*many}>Open {many}</button>}</div>
   <small className="ps-note">{cost?credits<cost?'You need '+(cost-credits).toLocaleString()+' more credits.':'Leaves you with '+(credits-cost).toLocaleString()+' credits.':free?'From a reward or an event.':'Free during the beta. It normally costs '+pack.cost.toLocaleString()+'.'}</small>
   {best.length>0&&<><h3>The best in here</h3><div className="mt-rail ps-best">{best.map(card=><PlayerCard key={card.id} card={card} photo={photoFor(card)} compact onClick={()=>onLook(card)}/>)}</div></>}
-  <details className="mt-odds" open><summary>Drop rates</summary><table><thead><tr><th scope="col">Rarity</th><th scope="col">Each card</th><th scope="col">Guaranteed</th></tr></thead><tbody>{odds.filter(name=>each[name]||sure[name]).map(name=><tr key={name} className={'tier-'+name.toLowerCase()}><th scope="row"><i/>{label(name)}<small>{rangeOf(name)}</small></th><td>{pack.count>1&&!pack.roster&&each[name]?<><span style={{width:Math.max(2,each[name]*1.6)+'%'}}/>{each[name]}%</>:'–'}</td><td>{sure[name]?sure[name]+'%':'–'}</td></tr>)}</tbody></table>
+  <details className="mt-odds" open><summary>Drop rates</summary><table><thead><tr><th scope="col">Rarity</th><th scope="col">Each card</th><th scope="col">Guaranteed</th></tr></thead><tbody>{odds.filter(name=>each[name]||sure[name]).map(name=><tr key={name} className={'tier-'+name.toLowerCase()}><th scope="row"><Emblem rarity={name} size={16}/>{label(name)}<small>{rangeOf(name)}</small></th><td>{pack.count>1&&!pack.roster&&each[name]?<><span style={{width:Math.max(2,each[name]*1.6)+'%'}}/>{each[name]}%</>:'–'}</td><td>{sure[name]?sure[name]+'%':'–'}</td></tr>)}</tbody></table>
    <p>{pack.id!=='onenight'&&Math.round((pack.series?.chance??SERIES_CHANCE)*100)+'% of Brass or better cards here are a foil'+(pack.series?.first?', and the guaranteed card always is':'')+'. '}{pack.roster?'The first card is rolled with these odds. The others are his real teammates that season.':'Your rarity is rolled first, then the player, then which of his seasons you get.'} Better-known players come up more, but everybody is in there.</p></details>
   <label className="mt-pay"><input type="checkbox" checked={save.payWithCredits} onChange={event=>onPay(event.target.checked)}/> Spend credits like a regular player</label></section></Overlay>;
 }
