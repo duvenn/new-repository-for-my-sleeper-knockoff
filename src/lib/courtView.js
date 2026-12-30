@@ -2,13 +2,14 @@
 // Names, the shot meter and callouts are drawn on a second canvas on top, placed by the same camera.
 // You always attack the far basket, so up is always forward.
 import {ARC,FULL,HOOP,METER,VIOLATIONS,canLob,contestBy,contestOn,facing,holder,matesOf,passTarget,windowOf,worldOf} from './court.js';
-import {createArena,flatFloor,makeCamera} from './arena.js';
+import {createArena,flatFloor,makeCamera,openArena} from './arena.js';
 import {LAYUPS,createActor,dunkStyle,moveActor,perform,styleActor} from './actors.js';
 import {BONE_FLOATS,middleOf} from './skeleton.js';
 import {floorFor} from './courts.js';
 import {controlPrefs} from './controls.js';
 import {dress,fontsReady,kitsFor} from './looks.js';
 import {createSideline,crewSize} from './sideline.js';
+import {createInbetween} from './inbetween.js';
 import {SPRITE,makeSprite} from './courtArt.js';
 import {TEAM_COLORS} from './teamColors.js';
 import {fxLevel,isCalm} from './motion.js';
@@ -25,18 +26,26 @@ export const cameraPref=()=>{try{const v=localStorage.getItem(CAM_KEY);return CA
 export const setCameraPref=v=>{try{localStorage.setItem(CAM_KEY,v);}catch{/* private mode */}};
 const REPLAY_KEY='courtside-replays';export const replaysOn=()=>{try{return localStorage.getItem(REPLAY_KEY)!=='off';}catch{return true;}};export const setReplays=on=>{try{localStorage.setItem(REPLAY_KEY,on?'on':'off');}catch{/* private mode */}};
 
-export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COURTSIDE',seat='you',buttonName,watch=false,tv=false,colors=null,teams=null,inset=0,replays=false,venue='arena',stage=null,names=null}){
- const c=canvas.getContext('2d'),look=typeof tone==='string'?TONES[tone]:tone,calm=isCalm(),key=seat==='you'?'ctrl':'ctrl2',slowDevice=!/iP(hone|ad|od)/.test(navigator.userAgent)&&fxLevel()===0,N=s.P.length,size1=s.mods.has('tiny')?.62:1;
+const isSlow=()=>!/iP(hone|ad|od)/.test(navigator.userAgent)&&fxLevel()===0,kitsOf=(look,teams)=>kitsFor(teams?.you||{colors:[look.paint,'#ffffff'],word:'HOME'},teams?.cpu||{colors:['#d2541f','#ffffff'],word:'AWAY'});
+const planFor=(s,{tv,venue})=>({calm:isCalm(),light:isSlow(),tv,people:s.P.length+(venue==='arena'&&s.full?crewSize(isSlow()):0),venue});
+// Gets the building and everybody's uniforms ready without holding up the page. What comes back goes in as `building`.
+export async function openCourt({game:s,glCanvas,tone='purple',mark='COURTSIDE',tv=false,teams=null,venue='arena'},{alive=()=>true,onPart}={}){
+ const look=typeof tone==='string'?TONES[tone]:tone,arena=await openArena(glCanvas,look,mark,planFor(s,{tv,venue}),{alive,onPart:k=>onPart?.(k*.6)}),[a,b]=kitsOf(look,teams);if(!arena||!alive()){arena?.close();return null;}await fontsReady();
+ for(const [i,p] of s.P.entries()){if(!alive()){arena.close();return null;}dress(p.card,p.side==='you'?a:b,{light:isSlow()});onPart?.(.6+.4*(i+1)/s.P.length);await new Promise(done=>setTimeout(done,0));}
+ return arena;
+}
+export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COURTSIDE',seat='you',buttonName,watch=false,tv=false,colors=null,teams=null,inset=0,replays=false,venue='arena',stage=null,names=null,building=undefined}){
+ const c=canvas.getContext('2d'),look=typeof tone==='string'?TONES[tone]:tone,calm=isCalm(),key=seat==='you'?'ctrl':'ctrl2',slowDevice=isSlow(),N=s.P.length,size1=s.mods.has('tiny')?.62:1;
  // stage: a game out in the world, on a court that's already there (see World.jsx). It's drawn with everything around it.
- const crewed=venue==='arena'&&s.full&&!stage,arena=stage?stage.arena:createArena(glCanvas,look,mark,{calm,light:slowDevice,tv,people:N+(crewed?crewSize(slowDevice):0),venue}),SLOT=stage?.first||0,CUT=(s.full?FULL:47)+(stage?3.4:0),around=stage?{origin:stage.origin,court:stage.court,cut:CUT}:null;if(!stage)glCanvas.hidden=!arena;
- const [kitA,kitB]=kitsFor(teams?.you||{colors:[look.paint,'#ffffff'],word:'HOME'},teams?.cpu||{colors:['#d2541f','#ffffff'],word:'AWAY'}),kitOf=side=>side==='you'?kitA:kitB;
+ const crewed=venue==='arena'&&s.full&&!stage,arena=stage?stage.arena:building!==undefined?building:createArena(glCanvas,look,mark,planFor(s,{tv,venue})),SLOT=stage?.first||0,CUT=(s.full?FULL:47)+(stage?3.4:0),around=stage?{origin:stage.origin,court:stage.court,cut:CUT}:null;if(!stage)glCanvas.hidden=!arena;
+ const [kitA,kitB]=kitsOf(look,teams),kitOf=side=>side==='you'?kitA:kitB;
  // Everyone who dressed, so a substitute already has his jersey and his face when he checks in.
  const looks=new Map(),worn=s.P.map(()=>null),wear=(card,side)=>{if(!looks.has(card))looks.set(card,dress(card,kitOf(side),{light:slowDevice},l=>{s.P.forEach((p,i)=>{if(p.card===card)arena?.dress(SLOT+i,l);});}));return looks.get(card);};
  if(arena){for(const p of s.P)wear(p.card,p.side);for(const side of ['you','cpu'])for(const b of s.bench[side])wear(b.card,side);}
  const sideline=arena&&crewed?createSideline({arena,game:s,seat,kitOf,first:N,light:slowDevice}):null;let crew=[];
  const flatArt=new Map(),token=p=>{if(!flatArt.has(p.card))flatArt.set(p.card,makeSprite(p.card,TEAM_COLORS[p.card.player.team]||['#3b3b4a','#ffffff'],p.side===seat?'#ffffff':'#16121c'));return flatArt.get(p.card);};
  fontsReady().then(()=>{if(!arena||arena.lost)return;looks.clear();worn.fill(null);});
- const W=p=>worldOf(s,p,seat),mine=side=>side===seat,hoopFor=side=>s.full&&!mine(side)?{x:25,y:FULL-HOOP.y,end:'near'}:{x:25,y:HOOP.y,end:'far'},actors=s.P.map(p=>{const f=facing(s,seat);return styleActor(createActor(p.fx*f,p.fy*f),p.card);});
+ const mid=createInbetween(s),W=p=>worldOf(s,mid.of(p),seat),mine=side=>side===seat,hoopFor=side=>s.full&&!mine(side)?{x:25,y:FULL-HOOP.y,end:'near'}:{x:25,y:HOOP.y,end:'far'},actors=s.P.map(p=>{const f=facing(s,seat);return styleActor(createActor(p.fx*f,p.fy*f),p.card);});
  const nets={far:{x:0,y:0,vx:0,vy:0,flick:0,pull:0,lit:0,fade:1},near:{x:0,y:0,vx:0,vy:0,flick:0,pull:0,lit:0,fade:tv?1:.34}},pops=[],bits=[],later=[],turnM=new Float32Array([1,0,0,0,1,0,0,0,1]);
  let w=0,h=0,cam=null,at=null,shake=0,flash=0,cheer=0,arcs=[],asking=0,wants=new Set(),punch=0,scale=min(slowDevice?1.25:2,globalThis.devicePixelRatio||1),load=0,frames=0,time=0,drop=null,lastBall=null,show=0,banner=null,stripe=0,stripeEnd=1;
  const zoom=CAMERAS[cameraPref()][1],after=(delay,run)=>later.push({t:delay,run});
@@ -102,7 +111,8 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   else if(k==='bump'){perform(a,'bump',.36,{hard:e.hard});if(b)perform(b,'shove',e.hard?.46:.34);if(e.hard)shake=max(shake,.16);}
   else if(k==='move'){if(e.way==='drop')perform(a,'drop',.36,{way:e.turn});else if(e.way==='faceup')perform(a,'back',.26);else if(e.way==='spin')perform(a,'spin',.6,{way:e.turn});else if(e.way==='back')perform(a,'back',.32);else if(e.way==='burst')perform(a,'hesi',.32);else perform(a,'cross',.4,{way:['front','legs','back'][e.id%3]});}
   else if(k==='block'){shake=.35;cheer=.85;pop('Blocked',W(p),color(by),36);perform(b,'swat',.5,{side:e.id%2?1:-1});after(.5,()=>perform(b,'cheer',.9,{n:3}));}
-  else if(k==='steal'){pop('Stolen',W(by),color(by),32);perform(b,'reach',.3,{side:1});}
+  else if(k==='steal'){pop('Stolen',W(by),color(by),32);perform(b,'reach',.3,{side:1});// The one who lost it goes after it with the hand it came out of.
+   if(a)perform(a,'reach',.46,{side:a.hand});}
   else if(k==='reach')perform(a,'reach',.42,{side:e.id%2?1:-1});
   else if(k==='ankles'){banner={text:'Ankles',color:'#ffe07a',t:0};cheer=.8;perform(b,'fall',1.6);}
   else if(k==='rebound'){perform(a,'grab',.36);if(e.offense&&ours)pop('Second chance',W(p),look.you,22);}
@@ -131,15 +141,18 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   const bar=h*.075;c.fillStyle='#050407';c.fillRect(0,0,w,bar);c.fillRect(0,h-bar,w,bar);c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.font=font(22,'italic ');c.fillText('REPLAY',18,bar+24);c.textAlign='right';c.font='700 13px "Space Grotesk",sans-serif';c.fillStyle='#ffffffb8';c.fillText('Tap to skip',w-18,bar+24);c.textBaseline='alphabetic';
   if(now>=q.to){show1=null;cam=null;}
  };
+ // Right before the game takes a step.
+ let leadNow=null;const mark1=()=>mid.mark(leadNow,s[key]);
  // ---- one frame ----
- const draw=(now,dt,{paused=false,keys=false,icon=false,icons='xbox',lead=null,live=true,skipGl=false}={})=>{
+ const draw=(now,dt,{paused=false,keys=false,icon=false,icons='xbox',lead:lead1=null,live=true,skipGl=false,ahead=0}={})=>{
   if(!w)return;c.globalAlpha=1;c.clearRect(0,0,w,h);const step=paused?0:dt;time+=step;
   if(show1&&arena&&!arena.lost){drawReplay(dt);return;}
+  mid.set(ahead);const lead=mid.lead(lead1,s[key]);leadNow=lead1;
   aim(step||.001);frames++;load=lerp(load,dt,.05);if(arena&&frames>90&&load>.023&&(arena.shine||scale>.7)){if(arena.shine)arena.shine=false;else{scale=max(.7,scale*.82);sizeGl();}frames=0;}
   shake=max(0,shake-step*1.7);flash=max(0,flash-step*3);cheer=max(0,cheer-step*.42);punch=max(0,punch-step*1.4);
   for(const n of Object.values(nets)){n.vx+=(-n.x*90-n.vx*7)*step;n.vy+=(-n.y*90-n.vy*7)*step;n.x=clamp(n.x+n.vx*step,-.5,.5);n.y=clamp(n.y+n.vy*step,-.5,.5);n.flick=max(0,n.flick-step*3);n.pull=lerp(n.pull,0,min(1,step*5));n.lit=max(0,n.lit-step*2);}
   for(let i=later.length-1;i>=0;i--){later[i].t-=step;if(later[i].t<=0)later.splice(i,1)[0].run();}
-  const face=facing(s,seat),h0=holder(s),b=s.ball,me0=s.P[s[key]],spot=p=>{const q=W(p),l=!lead?null:p===me0?lead:lead.old?.id===p.id?lead.old:null;return l?{x:q.x+l.x,y:q.y+l.y}:q;};
+  const face=facing(s,seat),h0=holder(s),b=mid.ball(),me0=s.P[s[key]],spot=p=>{const q=W(p),l=!lead?null:p===me0?lead:lead.old?.id===p.id?lead.old:null;return l?{x:q.x+l.x,y:q.y+l.y}:q;};
   const bw=W(b),atkHoop=hoopFor(s.side),foul=s.phase==='ft';
   // Teammates who are open put a hand up when you have it.
   if((asking+=step)>.35){asking=0;wants.clear();if(s.phase==='live'&&h0&&!s.clear)for(const p of s.P)if(p.side===h0.side&&p!==h0&&!(p.cut>0)&&s.P.every(d=>d.side===p.side||hypot(d.x-p.x,d.y-p.y)>6.8))wants.add(p.id);}
@@ -147,7 +160,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   s.P.forEach((p,i)=>{
    const a=actors[i],q=spot(p),own=p.side===s.side,rim=hoopFor(p.side),man=!own&&s.marks[p.id]!==undefined?s.P[s.marks[p.id]]:null,ballNear=hypot(bw.x-q.x,bw.y-q.y),onBall=man&&h0===man;
    const guard=s.phase==='live'&&!own?p.sliding?1:onBall?.95:man&&hypot(W(man).x-q.x,W(man).y-q.y)<11&&(s.full?W(h0||man).y*(rim.end==='far'?1:-1)<200:true)?.35:0:0;
-   const bump=p.shot?.bump,shot=p.shot?{kind:p.shot.kind,t:p.shot.t,dur:p.shot.dur,turn:p.shot.turn,way:bump&&bump.power>.5&&a.way!=='reverse'?'power':a.way,style:p.shot.kind==='dunk'?a.dunk||'one':null,hit:bump?-bump.side*bump.power:0}:null,inAir=b.s==='pass'&&!b.wild&&b.target===p.id,foe=h0===p?s.P.reduce((m,d)=>d.side!==p.side&&(!m||hypot(d.x-p.x,d.y-p.y)<hypot(m.x-p.x,m.y-p.y))?d:m,null):null,foeAt=foe&&W(foe),tight=foe?clamp(1-(hypot(foe.x-p.x,foe.y-p.y)-2.7)/3.4,0,1):0,armSide=onBall&&h0?((bw.x-q.x)*-a.fy+(bw.y-q.y)*a.fx>0?1:-1):0;
+   const bump=p.shot?.bump,shot=p.shot?{kind:p.shot.kind,t:mid.shot(p.shot.t),dur:p.shot.dur,turn:p.shot.turn,way:bump&&bump.power>.5&&a.way!=='reverse'?'power':a.way,style:p.shot.kind==='dunk'?a.dunk||'one':null,hit:bump?-bump.side*bump.power:0}:null,inAir=b.s==='pass'&&!b.wild&&b.target===p.id,foe=h0===p?s.P.reduce((m,d)=>d.side!==p.side&&(!m||hypot(d.x-p.x,d.y-p.y)<hypot(m.x-p.x,m.y-p.y))?d:m,null):null,foeAt=foe&&W(foe),tight=foe?clamp(1-(hypot(foe.x-p.x,foe.y-p.y)-2.7)/3.4,0,1):0,armSide=onBall&&h0?((bw.x-q.x)*-a.fy+(bw.y-q.y)*a.fx>0?1:-1):0;
    // The ball goes in the hand that's further from the defender.
    if(foe&&tight>.45&&!a.act&&!p.shot&&!p.post&&time-(a.swapped||0)>1.5){const at=(foeAt.x-q.x)*-a.fy+(foeAt.y-q.y)*a.fx;if(abs(at)>1.1&&(at>0?1:-1)===a.hand){a.swapped=time;perform(a,'cross',.36,{way:hypot(p.vx,p.vy)>6?'front':'legs'});}}
    const lookAt=inAir?{x:bw.x,y:bw.y,z:b.z}:foul?{x:25,y:atkHoop.y}:onBall?W(man):b.s==='loose'||b.s==='shot'?atkHoop:{x:bw.x,y:bw.y,z:b.s==='held'?4.5:b.z};
@@ -155,7 +168,7 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
    let walk=null;if(fin&&step){const c0=W(s.P[fin.who]),o=(fin.at??=[])[i]??={x:q.x,y:q.y};if(i!==fin.who){let dx=o.x-c0.x,dy=o.y-c0.y,d=hypot(dx,dy);if(d<.6){dx=cos(i*2.1);dy=sin(i*2.1);d=1;}const want=max(d,6.4),v=min(5,(want-d)*3);walk=v>.2?[dx/d*v,dy/d*v]:null;if(walk){o.x+=walk[0]*step;o.y+=walk[1]*step;}}q.x=o.x;q.y=o.y;}
    // At the end he plays to the camera, his team looks at him, and the others would rather not.
    const last1=fin&&(i===fin.who?{x:cam.eye[0],y:cam.eye[1],z:6}:p.side===s.P[fin.who].side?{...W(s.P[fin.who]),z:6}:{x:q.x+(q.x<25?-20:20),y:q.y,z:1.5});
-   if(step)moveActor(a,{x:q.x,y:q.y,vx:walk?walk[0]:p.vx*face,vy:walk?walk[1]:p.vy*face,size:(looks.get(p.card)?.size||1)*size1,hoop:last1||rim,look:last1||(ballNear<1.5&&!onBall?rim:lookAt),ball:h0===p,shot,air:p.air,airMax:p.airMax,stun:p.stun,guard:guard*(p.air>0?0:1),handsUp:guard>.2&&onBall&&h0?.shot&&ballNear<6,side:armSide,tight,catching:inAir&&b.dur-b.t<.5?[bw.x,bw.y,b.z]:null,reach:b.s==='loose'||b.s==='shot'||h0&&h0!==p?[bw.x,bw.y,b.s==='held'?h0?.shot?8.6:3.2:b.z]:null,block:Boolean(h0?.shot||b.s==='shot'&&!b.free&&b.t<.3)&&p.side!==s.side,inbound:s.phase==='inbound'&&h0===p,moon:s.mods.has('moon'),tired:p.en<22,lob:p.lob,post:p.post&&h0===p?p.post.side:0,bodyUp:Boolean(onBall&&man?.post),happy:s.phase!=='dead'||s.side!==p.side,mood:s.phase==='dead'||s.phase==='over'||s.phase==='ft'?'dead':wants.has(p.id)?'call':null},step);
+   if(step)moveActor(a,{x:q.x,y:q.y,vx:walk?walk[0]:p.vx*face,vy:walk?walk[1]:p.vy*face,size:(looks.get(p.card)?.size||1)*size1,jolt:p.jolt?p.jolt.seen===face?p.jolt.world:(p.jolt.seen=face,p.jolt.world={x:p.jolt.x*face,y:p.jolt.y*face}):null,hoop:last1||rim,look:last1||(ballNear<1.5&&!onBall?rim:lookAt),ball:h0===p,shot,air:p.air,airMax:p.airMax,stun:p.stun,guard:guard*(p.air>0?0:1),handsUp:guard>.2&&onBall&&h0?.shot&&ballNear<6,side:armSide,tight,catching:inAir&&b.dur-b.t<.5?[bw.x,bw.y,b.z]:null,reach:b.s==='loose'||b.s==='shot'||h0&&h0!==p?[bw.x,bw.y,b.s==='held'?h0?.shot?8.6:3.2:b.z]:null,block:Boolean(h0?.shot||b.s==='shot'&&!b.free&&b.t<.3)&&p.side!==s.side,inbound:s.phase==='inbound'&&h0===p,moon:s.mods.has('moon'),tired:p.en<22,lob:p.lob,post:p.post&&h0===p?p.post.side:0,bodyUp:Boolean(onBall&&man?.post),happy:s.phase!=='dead'||s.side!==p.side,mood:s.phase==='dead'||s.phase==='over'||s.phase==='ft'?'dead':wants.has(p.id)?'call':null},step);
    if(arena&&worn[i]!==p.card){if(worn[i])styleActor(a,p.card);worn[i]=p.card;arena.dress(SLOT+i,wear(p.card,p.side));}
   });
   // ---- the ball ----
@@ -223,5 +236,5 @@ export function createCourtView({game:s,canvas,glCanvas,tone='purple',mark='COUR
   for(const q of paper){q.y+=q.v*dt;q.s+=dt*5;if(q.y>1.05)continue;const x=(q.x+sin(q.s*.4+q.w)*.03)*w,y=q.y*h,f=cos(q.s);c.save();c.translate(x,y);c.rotate(q.s*.35);c.fillStyle=q.c;c.globalAlpha=f>0?1:.72;c.fillRect(-q.w/2,-q.l*abs(f)/2,q.w,max(1.2,q.l*abs(f)));c.restore();}
   c.globalAlpha=1;if(paused){c.fillStyle='#08070bb0';c.fillRect(0,0,w,h);}
  };
- return {size,draw,listen,flat:!arena,get busy(){return Boolean(show1);},skip(){show1=null;cam=null;},get sinceReplay(){return time-lastReplay;},roll,finale,spotlight(v){show=v;},close:()=>stage?stage.done?.():arena?.close()};
+ return {size,draw,mark:mark1,listen,flat:!arena,get busy(){return Boolean(show1);},skip(){show1=null;cam=null;},get sinceReplay(){return time-lastReplay;},roll,finale,spotlight(v){show=v;},close:()=>stage?stage.done?.():arena?.close()};
 }

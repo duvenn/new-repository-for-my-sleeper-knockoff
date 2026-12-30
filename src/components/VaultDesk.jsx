@@ -13,13 +13,13 @@ const Bar=({share})=><span className="ui-bar"><i style={{width:Math.round(Math.m
 
 // ---- Court Time ---------------------------------------------------------------------------------------------
 export function CourtTimeGains({gains}){
- return <section className="ct-gains"><h3>Court Time</h3><ul>{gains.map(({card,gain,to,from,xp})=>{const bar=levelBar(xp);return <li key={card.id}><CardPhoto url={card.photo||card.player.headshotUrl} name={card.player.name}/><span><b>{card.player.name}</b><Bar share={bar.share}/></span>{to>from?<strong className="up"><ArrowUp size={15}/> Level {to}</strong>:<strong>+{gain}</strong>}</li>;})}</ul></section>;
+ return <section className="ctm-gains"><h3>Court Time</h3><ul>{gains.map(({card,gain,to,from,xp})=>{const bar=levelBar(xp);return <li key={card.id}><CardPhoto url={card.photo||card.player.headshotUrl} name={card.player.name}/><span><b>{card.player.name}</b><Bar share={bar.share}/></span>{to>from?<strong className="up"><ArrowUp size={15}/> Level {to}</strong>:<strong>+{gain}</strong>}</li>;})}</ul></section>;
 }
 export function CourtTimePanel({xp=0,picks=[],onPick}){
  const bar=levelBar(xp);
- return <section className="ct"><h3>Court Time <em>Level {bar.level}</em></h3><Bar share={bar.share}/><p>{bar.level>=MAX_LEVEL?'Maxed out.':bar.left+' to level '+(bar.level+1)+'. Play him against the CPU to earn it. It stays with you even if you sell the card.'}</p>
-  {Object.entries(PERKS).map(([level,pair])=>{const open=levelFor(xp)>=Number(level),on=picks[Number(level)-2]===1?1:0;return <div key={level} className={'ct-row'+(open?'':' locked')}><small>Level {level}</small>{pair.map((perk,i)=><button type="button" key={perk.id} disabled={!open} className={open&&on===i?'active':''} aria-pressed={open&&on===i} onClick={()=>onPick(Number(level)-2,i)}><b>{perk.name}</b><span>{perk.text}</span></button>)}</div>;})}
-  <div className={'ct-row last'+(bar.level>=MAX_LEVEL?'':' locked')}><small>Level {MAX_LEVEL}</small><p><Gift size={17}/> A free Headliners pack</p></div></section>;
+ return <section className="ctm"><h3>Court Time <em>Level {bar.level}</em></h3><Bar share={bar.share}/><p>{bar.level>=MAX_LEVEL?'Maxed out.':bar.left+' to level '+(bar.level+1)+'. Play him against the CPU to earn it. It stays with you even if you sell the card.'}</p>
+  {Object.entries(PERKS).map(([level,pair])=>{const open=levelFor(xp)>=Number(level),on=picks[Number(level)-2]===1?1:0;return <div key={level} className={'ctm-row'+(open?'':' locked')}><small>Level {level}</small>{pair.map((perk,i)=><button type="button" key={perk.id} disabled={!open} className={open&&on===i?'active':''} aria-pressed={open&&on===i} onClick={()=>onPick(Number(level)-2,i)}><b>{perk.name}</b><span>{perk.text}</span></button>)}</div>;})}
+  <div className={'ctm-row last'+(bar.level>=MAX_LEVEL?'':' locked')}><small>Level {MAX_LEVEL}</small><p><Gift size={17}/> A free Headliners pack</p></div></section>;
 }
 
 // ---- Running Mates ------------------------------------------------------------------------------------------

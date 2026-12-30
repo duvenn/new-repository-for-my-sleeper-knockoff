@@ -257,6 +257,7 @@ function freeShot(s,p,timing,read){
 function freeStep(s,dt,users){
  const f=s.ft,p=s.P[f.p],u=users.find(q=>q.side===p.side&&q.p===p);f.wait-=dt;f.t+=dt;
  let off=0;for(const q of s.P){const d=walkTo(q,q.goal||q,dt,f.t>2.6?22:15);if(q===p)off=d;}if(off>.7&&f.t<5)f.wait=max(f.wait,.45);if(p.shot||s.ball.s==='shot')p.vx=p.vy=0;
+ if(s.ball.s!=='held'&&s.ball.s!=='shot'&&!p.shot)s.ball={s:'held',h:p.id,x:p.x,y:p.y,z:3};// The ball is his until he's done.
  if(s.ball.s==='held'){s.ball.x=p.x;s.ball.y=p.y;if(f.wait<=0&&!p.shot){if(u?.in.shoot)startShot(s,p,p.side);else if(!u||f.wait<-6)startShot(s,p,'ai');if(p.shot&&p.shot.by==='ai'){const roll=s.random(),w=windowOf(p);p.shot.goal=METER+(s.random()<.5?-1:1)*(roll<.3?w*.5:roll<.86?w+.03:.14);}}}
  if(p.shot)meter(s,p,users,dt);else if(s.ball.s==='shot')flight(s,dt);
 }
@@ -288,7 +289,7 @@ export function canLob(s,q){const p=holder(s);return Boolean(p&&q!==p&&q.side===
 const clampSpot=(x,y)=>({x:clamp(x,2,48),y:clamp(y,2,LEN-3)});
 
 function pass(s,p,to){
- if(!to||to===p||s.ball.s!=='held'||s.ball.h!==p.id||p.shot)return false;
+ if(!to||to===p||s.phase!=='live'||s.ball.s!=='held'||s.ball.h!==p.id||p.shot)return false;
  const lob=canLob(s,to),lead=lob?{x:HOOP.x+(to.x<25?-1.4:1.4),y:HOOP.y+1.9}:{x:clamp(to.x+to.vx*.22,1.5,48.5),y:clamp(to.y+to.vy*.22,1.5,LEN-1.5)},far=max(1,hypot(lead.x-p.x,lead.y-p.y)),skip=!lob&&far>27,dur=lob?max(.66,far/36):skip?far/43+.08:far/46+.06;let pick=null;
  // Every so often the computer just throws one away.
  if(!p.mine&&!lob&&s.phase==='live'&&calls(s,'pass')&&s.random()<clamp(.0045+(82-p.sk.pass)*.0005+(openness(s,p)<3.5?.006:0)+(skip?.004:0),.001,.03)){const dx=(lead.x-p.x)/far,dy=(lead.y-p.y)/far,go=far+14;s.ball={s:'pass',wild:true,x:p.x,y:p.y,z:4,from:{x:p.x,y:p.y},to:{x:p.x+dx*go,y:p.y+dy*go},t:0,dur:go/44,target:to.id,by:p.id,pick:null};p.cool=.2;p.post=null;say(s,'pass',{p:p.id,to:to.id,wild:true});return true;}
@@ -302,7 +303,11 @@ function pass(s,p,to){
  if(!p.mine&&s.phase==='live'&&!s.clear&&!lob){p.goal=null;p.wait=.15;if(fromHoop(p)>12&&fromHoop(p)<34&&s.random()<.36&&laneBlockers(s,p)<1.35){p.cut=1.35;p.goal={x:HOOP.x+(p.x<25?-2.2:2.2),y:HOOP.y+2};}}
  say(s,'pass',{p:p.id,to:to.id,...(lob?{lob}:{}),...(skip?{skip}:{})});return true;
 }
+// Nobody goes on with a shot once the ball is somebody else's: not in his hands, not on the meter and not at the rim. A
+// button that was already down when the ball changed hands has to come up before it means anything again.
+function drop(s){for(const p of s.P){if(p.shot&&p.shot.kind!=='free')p.lost={t:s.t,kind:p.shot.kind,far:min(1,p.shot.t/p.shot.dur)};p.shot=null;p.post=null;p.tapped=true;}}
 function flip(s,winner,kind){
+ drop(s);
  // The other team got it live: they have to take it back past the arc before they can score.
  swapSides(s,winner.side);s.front=false;s.eight=0;s.clear=!s.full&&fromHoop(winner)<ARC;s.clock=clockOf(s);s.last=null;s.called=false;s.poss++;give(s,winner);matchUp(s);s.P.forEach(p=>{p.cut=0;p.pick=p.post=p.away=p.pop=null;p.lob=false;p.wait=.15+s.random()*.3;});place(s,winner);winner.goal=null;
  if(s.moment)end(s,kind);
@@ -312,7 +317,7 @@ const guardOf=(s,id)=>{const d=Object.keys(s.marks).find(key=>s.marks[key]===id)
 function end(s,why){s.phase='over';s.over={why,...s.over};}
 function dead(s,pause){s.phase='dead';s.pause=pause;}
 function turnover(s,p,why,at=p,extra=null){
- s.stats[p.id].tov++;warm(p,-12);p.shot=null;p.post=null;say(s,'turnover',{p:p.id,why,...extra});const spot={x:at.x,y:at.y};if(s.ball.s!=='held'||why==='out'||why==='lost')s.ball={s:'net',x:clamp(spot.x,-2,52),y:clamp(spot.y,-2,LEN+2),z:.5,t:0};
+ s.stats[p.id].tov++;warm(p,-12);drop(s);say(s,'turnover',{p:p.id,why,...extra});const spot={x:at.x,y:at.y};if(s.ball.s!=='held'||why==='out'||why==='lost')s.ball={s:'net',x:clamp(spot.x,-2,52),y:clamp(spot.y,-2,LEN+2),z:.5,t:0};
  swapSides(s,other(s.side));if(s.moment){end(s,'turnover');return;}s.spotIn=s.full?turned(spot):null;dead(s,why==='clock'?1:1.25);
 }
 
@@ -534,8 +539,9 @@ export function stepCourt(s,dt,input=null,input2=null){
   return s;
  }
  const h=holder(s);
- // The people playing.
+ // The people playing. A whistle stops everybody right there: nobody throws a pass after he's been sent to the line.
  for(const u of users){
+  if(s.phase!=='live'){clearTaps(u.in);continue;}
   const me=u.p,input=u.in,offense=s.side===u.side,take=key=>{if(!input[key])return false;const value=input[key];input[key]=false;return value;};steer(u);if(take('heat'))ignite(s,me);
   if(h===me){
    if(input.shoot&&!me.shot&&!me.tapped){me.tapped=true;if(s.clear)say(s,'clearfirst');else startShot(s,me,u.side);}
@@ -548,7 +554,7 @@ export function stepCourt(s,dt,input=null,input2=null){
  }
  // Everyone else. The player you control is never moved for you: let go of the stick and he stops.
  for(const p of s.P){
-  const mine=p.mine;if(mine)p.goal=null;
+  if(s.phase!=='live')break;const mine=p.mine;if(mine)p.goal=null;
   if(s.ball.s==='loose'){const list=teamOf(s,p.side).sort((a,b)=>dist(a,s.ball.to)-dist(b,s.ball.to));if(!mine)p.goal=list.indexOf(p)<2?s.ball.to:p.goal;continue;}
   if(s.ball.s==='shot'){if(!mine)crash(s,p);continue;}
   if(p.side===s.side){
@@ -559,7 +565,7 @@ export function stepCourt(s,dt,input=null,input2=null){
   }else if(!mine)defend(s,p,dt);
  }
  // Shots in progress.
- for(const p of s.P)if(p.shot){rimContact(s,p);meter(s,p,users,dt);}
+ for(const p of s.P)if(p.shot){if(s.ball.s!=='held'||s.ball.h!==p.id){p.shot=null;continue;}rimContact(s,p);if(p.shot)meter(s,p,users,dt);}
  if(s.phase!=='live')return s;
  paint(s,h,dt);if(s.phase!=='live')return s;
  for(const p of s.P){if(p.heat<100||p.fire>0||s.phase!=='live'){p.ripe=0;continue;}p.ripe=(p.ripe||0)+dt;const style=fireOf(p);if(p.mine?p.ripe>12:(p===h||style==='wall'||style==='glass')&&s.random()<dt*1.4)ignite(s,p);}
@@ -653,6 +659,8 @@ const rest=(p,en,wind)=>{p.wind=min(100,p.wind+wind);p.en=min(p.wind,p.en+en);};
 // ---- the post ----
 // Hold post with your back to him. Pushing toward the rim walks him down, and every bump costs you both.
 const strong=p=>p.sk.rebound*.38+p.sk.finish*.3+p.sk.block*.32;
+// Weight, from 1 for a small guard to about 1.7 for a big center, and how hard he can push off the floor against it.
+const HEFT={PG:1,G:1.04,SG:1.1,SF:1.24,F:1.3,PF:1.4,C:1.56},weigh=p=>{if(p.weighed!==p.sk){p.weighed=p.sk;p.mass=clamp((HEFT[p.card.player?.position]||1.2)+(strong(p)-80)*.006,.92,1.75);p.push=clamp(1+(p.sk.speed-78)*.0065-(p.mass-1.24)*.20,.84,1.16);}return p;},massOf=p=>weigh(p).mass,pushOf=p=>weigh(p).push;
 export const canPost=(s,p)=>{if(s.phase!=='live'||holder(s)!==p||s.clear||p.shot||p.stun>0||fromHoop(p)>21||fromHoop(p)<2.5)return false;const g=guardOf(s,p.id);return g!==null&&dist(s.P[g],p)<7.5;};
 function backIn(s,p){const g=s.P[guardOf(s,p.id)],d=max(1,fromHoop(p)),cross=(g.x-p.x)*(HOOP.y-p.y)/d-(g.y-p.y)*(HOOP.x-p.x)/d;p.post={t:0,side:cross>0?-1:1,bump:.3};p.dash=0;say(s,'post',{p:p.id,by:g.id});}
 function backing(s,p,dt){
@@ -696,13 +704,16 @@ function move(s,dt){
   else if(p.mine)sharp=58;
   else if(p.goal){const dx=p.goal.x-p.x,dy=p.goal.y-p.y,d=hypot(dx,dy);if(d>.5){const k=min(1,d/3.2);wx=dx/d*k;wy=dy/d*k;}if(p.side===s.side&&p!==h&&!(p.cut>0)&&!(p.run>0)&&p.y<36)top*=.8;else if(p.run>0&&p.side===s.side)top*=1.13;else if(p.close)top*=1.06;}
   if(p.shot&&METERED.has(p.shot.kind)){wx=0;wy=0;}
-  const ax=wx*top-p.vx,ay=wy*top-p.vy,a=hypot(ax,ay),lim=sharp*dt*(s.mods.has('ice')&&!p.shot?.3:1);p.vx+=a>lim?ax/a*lim:ax;p.vy+=a>lim?ay/a*lim:ay;
+  // Slowing down is easier than speeding up, and a quick man does both better than a heavy one. A cut costs a step.
+  const ax=wx*top-p.vx,ay=wy*top-p.vy,a=hypot(ax,ay),v0=hypot(p.vx,p.vy),slow=v0>3&&ax*p.vx+ay*p.vy<0?1.12:1,lim=sharp*dt*(p.shot||p.dash>0?1:pushOf(p)*slow)*(s.mods.has('ice')&&!p.shot?.3:1);p.vx+=a>lim?ax/a*lim:ax;p.vy+=a>lim?ay/a*lim:ay;
   const v=hypot(p.vx,p.vy);if(v>1.5){const k=min(1,dt*12);p.fx+=(p.vx/v-p.fx)*k;p.fy+=(p.vy/v-p.fy)*k;}
   breathe(s,p,dt,v,p===h);p.x+=p.vx*dt;p.y+=p.vy*dt;
  }
  // Bodies do not pass through each other, so a defender in the way has to be beaten.
  for(let i=0;i<s.P.length;i++)for(let j=i+1;j<s.P.length;j++){const a=s.P[i],b=s.P[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy)||.01,firm=a.pick?.set||a.away?.set?-1:b.pick?.set||b.away?.set?1:0,need=a.side===b.side?2:firm?2.8:2.5;if(d>=need)continue;
   const push=(need-d)/2,ux=dx/d,uy=dy/d,ka=firm&&a.side!==b.side?firm<0?.1:1.9:a.post||b.post?a.post?clamp(.7-(strong(a)-strong(b))*.02,.3,1.4):2-clamp(.7-(strong(b)-strong(a))*.02,.3,1.4):a.stun>0?1.7:b.stun>0?.3:a===h?.62:s.pvp&&b===h?1.38:1,kb=2-ka;a.x-=ux*push*ka;a.y-=uy*push*ka;b.x+=ux*push*kb;b.y+=uy*push*kb;
+  // What two bodies do to each other when they meet at speed: the lighter one takes more of it, and both of them feel it.
+  const meet=(a.vx-b.vx)*ux+(a.vy-b.vy)*uy;if(meet>5&&(a.felt??-9)<s.t-.35&&(b.felt??-9)<s.t-.35){const ma=massOf(a)*(firm<0?3:1),mb=massOf(b)*(firm>0?3:1),j=min(16,meet)*1.15/(1/ma+1/mb);a.felt=b.felt=s.t;a.jolt={x:-ux*j/ma,y:-uy*j/ma};b.jolt={x:ux*j/mb,y:uy*j/mb};}
   if(a.side!==b.side){for(const [p,q,sx,sy] of [[a,b,ux,uy],[b,a,-ux,-uy]]){const into=p.vx*sx+p.vy*sy;if(p===h&&into>10&&!p.shot&&!p.post&&q.stun<=0&&s.phase==='live'&&s.t-(s.crash??-9)>1.5){s.crash=s.t;call=()=>collide(s,p,q,into);}if(into>0&&q.stun<=0){const k=min(.8,dt*(p.post?3:p===h?7:11));p.vx-=sx*into*k;p.vy-=sy*into*k;}}}}
  for(const p of s.P)stayIn(s,p,dt);call?.();
 }

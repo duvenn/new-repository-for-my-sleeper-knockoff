@@ -47,6 +47,11 @@ export function capsFor(raw){
  const build=normalizeBuild(raw),item=STYLES.find(row=>row.name===build.style),[height,weight]=USUAL[build.position],tall=inches(build.height)-inches(height),heavy=(build.weight-weight)/12,long=build.reach-3;
  return Object.fromEntries(SKILLS.map(skill=>[skill.id,clamp(Math.round(item.caps[GROUP_ORDER.indexOf(skill.group)]+(TALLER[skill.id]||0)*tall+(LONGER[skill.id]||0)*long+(HEAVIER[skill.id]||0)*heavy),55,99)]));
 }
+// For now nobody has to build his player up: everybody plays at the top of what his body and play style allow. What he
+// had, and the points he earns, stay in the save untouched, so turning this off puts everything back where it was.
+export const OPEN_BUILDS=true;
+export const attributesOf=(save,open=OPEN_BUILDS)=>open?capsFor(save.build):save.attributes;
+export const overallNow=save=>overallOf(attributesOf(save),save.build.position);
 export const overallOf=(attributes,position)=>getMyCareerOverall({position,attributes});
 export const startingAttributes=build=>Object.fromEntries(Object.entries(capsFor(build)).map(([id,cap])=>[id,Math.round(50+(cap-50)*.42)]));
 
@@ -95,16 +100,16 @@ export const STOPS={
 };
 const TIMING={perfect:.26,good:.12,ok:-.02,bad:-.18};
 const average=(attributes,skills)=>skills.reduce((sum,id)=>sum+attributes[id],0)/skills.length;
-export const roleOf=(save,strength)=>{const gap=overallOf(save.attributes,save.build.position)-strength+save.trust*.12;return gap>12?{name:'Star',moments:10,share:1}:gap>4?{name:'Starter',moments:8,share:.75}:gap>-5?{name:'Sixth man',moments:6,share:.5}:{name:'Bench',moments:6,share:.32};};
+export const roleOf=(save,strength)=>{const gap=overallNow(save)-strength+save.trust*.12;return gap>12?{name:'Star',moments:10,share:1}:gap>4?{name:'Starter',moments:8,share:.75}:gap>-5?{name:'Sixth man',moments:6,share:.5}:{name:'Bench',moments:6,share:.32};};
 export function createGame(save,random=Math.random,pool=null){
- const next=nextGame(save),mine=save.team?teamInfo(save.team)[2]+Math.max(0,overallOf(save.attributes,save.build.position)-76)*.35:78,role=save.phase==='showcase'?{name:'Prospect',moments:8,share:.6}:roleOf(save,mine-10);
+ const next=nextGame(save),mine=save.team?teamInfo(save.team)[2]+Math.max(0,overallNow(save)-76)*.35:78,role=save.phase==='showcase'?{name:'Prospect',moments:8,share:.6}:roleOf(save,mine-10);
  const order=Array.from({length:role.moments},(_,i)=>i%2===0?'offense':'defense');
  return {id:'g'+save.year+'-'+save.totals.games+'-'+save.phase,opponent:next.opponent,home:next.home,label:next.label,big:next.big,strength:next.strength,mine,role,moments:order.map((kind,i)=>({kind,quarter:Math.min(4,1+Math.floor(i/role.moments*4))})),at:0,you:0,them:0,line:{pts:0,reb:0,ast:0,stl:0,blk:0,made:0,shots:0,threes:0,rim:0,mids:0,clutch:0,good:0},log:[],over:false,goals:goalsFor(save,role.name),foe:matchupFor(save,next.opponent,pool)};
 }
 export function momentChance(save,game,choice,timing='ok'){
  const moment=game.moments[game.at],item=PLAYS[choice]||STOPS[choice],up=(id,step=.02)=>{const level=levelOf(save,id);return level?.03+step*level:0;};
  const badge={three:'range',drive:'rim',mid:'mid',steal:'pick',block:'wall',pass:'dimer'}[choice],gift=badge?up(badge):0;
- return clamp(item.base+(average(save.attributes,item.skills)-game.strength*.86)*.009+TIMING[timing]+gift+(moment.quarter===4?up('clutch',.03):0)-(100-save.energy)*.0012,.05,.95);
+ return clamp(item.base+(average(attributesOf(save),item.skills)-game.strength*.86)*.009+TIMING[timing]+gift+(moment.quarter===4?up('clutch',.03):0)-(100-save.energy)*.0012,.05,.95);
 }
 // The rest of both teams keep playing between your moments.
 function flow(game,random){
@@ -127,7 +132,7 @@ export function playMoment(save,game,{choice,timing='ok'},random=Math.random){
 }
 function finishGame(save,game,random){
  // What you did off camera, scaled by role and ability.
- const o=overallOf(save.attributes,save.build.position),share=game.role.share*(.75+save.energy/400),a=save.attributes,big=['PF','C'].includes(save.build.position),r=(value,spread=.35)=>Math.max(0,Math.round(value*share*(1-spread+random()*spread*2)));
+ const o=overallNow(save),share=game.role.share*(.75+save.energy/400),a=attributesOf(save),big=['PF','C'].includes(save.build.position),r=(value,spread=.35)=>Math.max(0,Math.round(value*share*(1-spread+random()*spread*2)));
  const line={...game.line},extra=r((o-55)*.72);line.pts+=extra;line.shots+=Math.round(extra*.85/2*1.1);line.made+=Math.min(line.shots-line.made,Math.round(extra/2.3));line.reb+=r(big?(a.strength-45)*.18:(a.strength-45)*.09);line.ast+=r((a.passAccuracy-48)*(big?.06:.13));line.stl+=r((a.steal-50)*.03,1);line.blk+=r((a.block-50)*(big?.04:.012),1);
  let {you,them}=game,overtime=0;while(you===them){overtime++;you+=Math.round(6+random()*8+(o-70)*.05);them+=Math.round(6+random()*8);}
  return {...game,you,them,line,overtime,over:true,won:you>them,grade:gradeOf(line,game.moments.length,you>them)};
@@ -146,13 +151,13 @@ export function simGame(save,random=Math.random,pool=null){
 const mean=(a,...ids)=>ids.reduce((sum,id)=>sum+a[id],0)/ids.length;
 export function courtSkills(a){return {finish:mean(a,'drivingLayup','drivingDunk','closeShot'),mid:a.midRange,three:a.threePoint,handle:mean(a,'ballHandle','ballHandle','speedWithBall'),pass:a.passAccuracy,steal:a.steal,block:a.block,rebound:mean(a,'strength','strength','block'),defense:mean(a,'perimeterDefense','perimeterDefense','agility'),speed:mean(a,'speed','agility')};}
 // Your skills in a real game, badges included.
-export function roadSkills(save){const out=courtSkills(save.attributes);for(const badge of BADGES)if(badge.skill)out[badge.skill]+=badge.gain*badgeLevel(save,badge);return out;}
+export function roadSkills(save){const out=courtSkills(attributesOf(save));for(const badge of BADGES)if(badge.skill)out[badge.skill]+=badge.gain*badgeLevel(save,badge);return out;}
 const asCard=(player,ovr)=>({id:String(player.id),player,ovr:ovr??player.overall,photo:player.headshotUrl});
 // What he wears and looks like, for the 3D side. Your own photo stays on this device and is added there.
 export const lookOf=save=>({...save.build.style2,skin:save.build.skin,hair:save.build.hair,sleeve:save.build.sleeve,shoe:save.shoe||null,hand:save.build.hand==='Left'?'left':'right',tall:feet(save.build.height)/80,wide:clamp((save.build.weight-(feet(save.build.height)*6.2-262))*.0011,-.03,.07)});
 // Real rosters: your teammates and the other five are the players on those teams right now.
 export function fivesFor(save,game,pool){
- const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:roadSkills(save),nerve:levelOf(save,'clutch'),motor:levelOf(save,'motor'),photo:null,look:lookOf(save),player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
+ const b=save.build,me={id:'me',ovr:overallNow(save),skills:roadSkills(save),nerve:levelOf(save,'clutch'),motor:levelOf(save,'motor'),photo:null,look:lookOf(save),player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
  const five=(team,skip,taken=[])=>{let list=(pool||[]).filter(p=>!taken.includes(String(p.id))&&(team?p.team===team:p.overall>=62&&p.overall<=73));if(!team){const from=(save.seed+save.totals.games*37+(skip?11:0))%Math.max(1,list.length-12);list=list.slice(from,from+12);}list=[...list].sort((x,y)=>(y.overall||0)-(x.overall||0));const bigs=list.filter(p=>['C','PF'].includes(p.position)).slice(0,1),rest=list.filter(p=>!bigs.includes(p));const out=[...rest.slice(0,5-bigs.length),...bigs];while(out.length<5)out.push({id:'bench-'+(team||'x')+out.length+(skip?'a':'b'),name:'Bench Player',position:['PG','SG','SF','PF','C'][out.length],team:team||null,number:10+out.length,overall:68});return out;};
  const big=['PF','C'].includes(b.position),mates=five(save.team,true),drop=big?mates.length-1:Math.min(3,mates.length-1);mates.splice(drop,1);
  const you=mates.map(p=>asCard(p));you.splice(big?4:0,0,me);
@@ -276,7 +281,7 @@ function toOffseason(save,random){
  return {...next,offers:left>0?[]:contractOffers(next,random)};
 }
 export function contractOffers(save,random=Math.random){
- const o=overallOf(save.attributes,save.build.position),worth=+clamp((o-66)*1.9+save.awards.length*1.5+save.rings*2,2,60).toFixed(1),pool=NBA_TEAMS.map(row=>row[0]).filter(code=>code!==save.team).sort((a,b)=>teamInfo(b)[2]-teamInfo(a)[2]),pick=(from,to)=>pool[from+Math.floor(random()*(to-from))];
+ const o=overallNow(save),worth=+clamp((o-66)*1.9+save.awards.length*1.5+save.rings*2,2,60).toFixed(1),pool=NBA_TEAMS.map(row=>row[0]).filter(code=>code!==save.team).sort((a,b)=>teamInfo(b)[2]-teamInfo(a)[2]),pick=(from,to)=>pool[from+Math.floor(random()*(to-from))];
  return [{team:save.team,years:3,salary:worth,note:'Stay home'},{team:pick(0,7),years:2,salary:+(worth*.78).toFixed(1),note:'Best shot at a ring'},{team:pick(18,29),years:4,salary:+(worth*1.25).toFixed(1),note:'Biggest money'}];
 }
 export const RETIRE_AT=40;

@@ -73,29 +73,33 @@ function chunks(list,cell){
 function paintMask(place){
  const [x0,y0,w,h]=place.area,g0=place.ground,n=1024,c=canvasOf(n,n),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,n);g.scale(n/w,n/h);g.translate(-x0,-y0);g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='lighter';
  const road=(list,color)=>{g.strokeStyle=color;for(const [wide,...p] of list||[]){g.lineWidth=wide;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke();}};
- g.filter='blur(1.4px)';g.globalCompositeOperation='source-over';road(g0.paths,'#f00');for(const [a,b,r] of g0.discs||[]){g.fillStyle='#f00';g.beginPath();g.arc(a,b,r,0,TAU);g.fill();}for(const [a,b,r] of g0.holes||[]){g.fillStyle='#000';g.beginPath();g.arc(a,b,r,0,TAU);g.fill();}
- if(g0.base!=='sand')for(const [a,b,c1,d] of g0.pads||[]){g.fillStyle='#f00';g.fillRect(a-1.5,b-1.5,c1-a+3,d-b+3);}g.globalCompositeOperation='lighter';for(const [a,b,rx,ry] of g0.second||[]){g.fillStyle='#0f0';g.beginPath();g.ellipse(a,b,rx,ry,0,0,TAU);g.fill();}if(g0.lobby){const [a,b,c1,d]=g0.lobby;g.fillStyle='#0f0';g.fillRect(a,b,c1-a,d-b);}road(g0.planks,'#00f');return c;
+ g.globalCompositeOperation='source-over';road(g0.paths,'#f00');for(const [a,b,r] of g0.discs||[]){g.fillStyle='#f00';g.beginPath();g.arc(a,b,r,0,TAU);g.fill();}for(const [a,b,r] of g0.holes||[]){g.fillStyle='#000';g.beginPath();g.arc(a,b,r,0,TAU);g.fill();}
+ if(g0.base!=='sand')for(const [a,b,c1,d] of g0.pads||[]){g.fillStyle='#f00';g.fillRect(a-1.5,b-1.5,c1-a+3,d-b+3);}g.globalCompositeOperation='lighter';for(const [a,b,rx,ry] of g0.second||[]){g.fillStyle='#0f0';g.beginPath();g.ellipse(a,b,rx,ry,0,0,TAU);g.fill();}if(g0.lobby){const [a,b,c1,d]=g0.lobby;g.fillStyle='#0f0';g.fillRect(a,b,c1-a,d-b);}road(g0.planks,'#00f');
+ // One soft pass over the whole picture, not one for every path. Nine copies, a step apart.
+ const soft=canvasOf(n,n),q=soft.getContext('2d');let k=0;for(const x of [-1.5,0,1.5])for(const y of [-1.5,0,1.5]){q.globalAlpha=1/++k;q.drawImage(c,x,y);}return soft;
 }
 function paintGlow(place){
  const [x0,y0,w,h]=place.area,n=512,c=canvasOf(n,n),g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,n,n);g.scale(n/w,n/h);g.translate(-x0,-y0);g.globalCompositeOperation='lighter';
  for(const [x,y,r,...rgb] of place.lamps){const q=g.createRadialGradient(x,y,0,x,y,r);for(let i=0;i<=8;i++){const k=reach(i/8)/BRIGHT;q.addColorStop(i/8,'rgb('+rgb.map(v=>Math.round(max(0,min(1,v*k))*255)).join(',')+')');}g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}return c;
 }
 // Every word in the place, on one sheet.
-function paintSigns(signs){
+function* signSteps(signs){
  const W=2048,rows=ceil(signs.length/2),RH=min(128,floor(2048/max(1,rows))),c=canvasOf(W,max(1,rows*RH)),g=c.getContext('2d'),uv=[];g.textAlign='center';g.textBaseline='middle';
- signs.forEach((q,i)=>{const x=(i%2)*W/2,y=floor(i/2)*RH,w=W/2;if(q.bg){g.fillStyle=q.bg;g.beginPath();g.roundRect(x+6,y+4,w-12,RH-8,RH*.16);g.fill();}let size=RH*(q.big?.86:.72);g.font='italic 800 '+size+'px "Barlow Condensed","Arial Narrow",sans-serif';const wide=g.measureText(q.text).width;if(wide>w*.9){size*=w*.9/wide;g.font='italic 800 '+size+'px "Barlow Condensed","Arial Narrow",sans-serif';}const cx=x+w/2,cy=y+RH*.53;if(q.glow&&!q.plain){g.save();g.shadowColor=q.glow;g.shadowBlur=RH*.22;g.fillStyle=q.glow;for(let k=0;k<3;k++)g.fillText(q.text,cx,cy);g.restore();g.lineWidth=RH*.05;g.lineJoin='round';g.strokeStyle=q.glow;g.strokeText(q.text,cx,cy);}g.fillStyle=q.color;g.fillText(q.text,cx,cy);uv.push([x/W,y/(rows*RH),(x+w)/W,(y+RH)/(rows*RH)]);});
+ for(const [i,q] of signs.entries()){if(i%4===3)yield 'sign';const x=(i%2)*W/2,y=floor(i/2)*RH,w=W/2;if(q.bg){g.fillStyle=q.bg;g.beginPath();g.roundRect(x+6,y+4,w-12,RH-8,RH*.16);g.fill();}let size=RH*(q.big?.86:.72);g.font='italic 800 '+size+'px "Barlow Condensed","Arial Narrow",sans-serif';const wide=g.measureText(q.text).width;if(wide>w*.9){size*=w*.9/wide;g.font='italic 800 '+size+'px "Barlow Condensed","Arial Narrow",sans-serif';}const cx=x+w/2,cy=y+RH*.53;if(q.glow&&!q.plain){g.save();g.shadowColor=q.glow;g.shadowBlur=RH*.22;g.fillStyle=q.glow;for(let k=0;k<3;k++)g.fillText(q.text,cx,cy);g.restore();g.lineWidth=RH*.05;g.lineJoin='round';g.strokeStyle=q.glow;g.strokeText(q.text,cx,cy);}g.fillStyle=q.color;g.fillText(q.text,cx,cy);uv.push([x/W,y/(rows*RH),(x+w)/W,(y+RH)/(rows*RH)]);}
  return {canvas:c,uv};
 }
+const paintSigns=signs=>{const g=signSteps(signs);let q;do q=g.next();while(!q.done);return q.value;};
 const BASES={snow:0,grass:1,sand:2,gym:3,loft:4};
 
-export function createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}){
+// Built one piece at a time: every yield is a place where the page can take a breath (see openArena in arena.js).
+export function* createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}){
  const ground=make(GROUND_V,GROUND_F),skyP=place.dome?make(SKY_V,SKY_F):null,bulbP=place.bulbs.length?make(BULB_V,BULB_F):null,fallP=place.fall?make(FALL_V,FALL_F):null,signP=place.signs.length?make(SIGN_V,SIGN_F):null;
- const maskT=texture(paintMask(place),{mips:false}),glowT=texture(paintGlow(place),{mips:false}),parts=chunks(place.solid,light?130:95).map(q=>({...q,mesh:solidOf(q.data,[3,3,4]),data:null}));
+ yield 'world';const maskT=texture(paintMask(place),{mips:false});yield 'mask';const glowT=texture(paintGlow(place),{mips:false});yield 'glow';const parts=chunks(place.solid,light?130:95).map(q=>({...q,mesh:solidOf(q.data,[3,3,4]),data:null}));yield 'parts';
  const cast=new Map(),movers=place.movers.map(q=>{if(!cast.has(q.list))cast.set(q.list,solidOf(q.list,[3,3,4]));return {...q,mesh:cast.get(q.list)};});
  const bulbs=bulbP?solidOf(place.bulbs,[4,4]):null,flakes=fallP?solidOf(Float32Array.from({length:(light?420:1300)*4},()=>Math.random()),[4]):null;
- let signs=null,signT=null;if(signP){const {canvas,uv}=paintSigns(place.signs),data=[];place.signs.forEach((q,i)=>{const [a,b,c,d]=q.quad,[u0,v0,u1,v1]=uv[i];for(const [p,t] of [[a,[u0,v0]],[b,[u1,v0]],[c,[u1,v1]],[a,[u0,v0]],[c,[u1,v1]],[d,[u0,v1]]])data.push(...p,...t);});signs=solidOf(data,[3,2]);signT=texture(canvas);}
+ let signs=null,signT=null;if(signP){const {canvas,uv}=yield* signSteps(place.signs),data=[];place.signs.forEach((q,i)=>{const [a,b,c,d]=q.quad,[u0,v0,u1,v1]=uv[i];for(const [p,t] of [[a,[u0,v0]],[b,[u1,v0]],[c,[u1,v1]],[a,[u0,v0]],[c,[u1,v1]],[d,[u0,v1]]])data.push(...p,...t);});signs=solidOf(data,[3,2]);signT=texture(canvas);}yield 'signs';
  // Courts far away are painted small. The one you're walking up to gets the good paint, and the one you play on the best.
- const LOW=light?3.4:4.4,MID=light?7:10,HIGH=light?9:14,slabs=place.courts.map(c=>({c,rect:slabRect(c),k:LOW,t:texture(paintSlab(c,LOW,{snow:place.snow,word:place.word}))}));
+ const LOW=light?3.4:4.4,MID=light?7:10,HIGH=light?9:14,slabs=[];for(const c of place.courts){slabs.push({c,rect:slabRect(c),k:LOW,t:texture(paintSlab(c,LOW,{snow:place.snow,word:place.word}))});yield 'court';}
  const sharpen=(q,k)=>{if(q.k>=k)return false;q.k=k;texture(paintSlab(q.c,k,{snow:place.snow,word:place.word}),{into:q.t});return true;};
  const seen=(cam,x,y,z,r,org)=>{const v=[x-org[0]-cam.eye[0],y-org[1]-cam.eye[1],z-cam.eye[2]],d=v[0]*cam.d[0]+v[1]*cam.d[1]+v[2]*cam.d[2];if(d<-r)return false;const side=abs(v[0]*cam.r[0]+v[1]*cam.r[1]),wide=max(0,d)*cam.w/cam.h/cam.f+r*1.5;return side<wide;};
  const lens={},fogTo=u=>{gl.uniform3f(u.fog,place.fog[0],place.fog[1],place.fog[2]);gl.uniform2f(u.fogD,place.fog[3],place.fog[4]);};

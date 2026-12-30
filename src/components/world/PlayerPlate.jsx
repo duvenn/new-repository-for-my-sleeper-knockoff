@@ -9,9 +9,9 @@ import {CardPhoto} from '../MyTeamCards.jsx';
 // info is what worldRoom.js sends around; shown is the card on display ({name, photo, ovr, rarity}).
 export default function PlayerPlate({info,shown=null,big=false,flip=false,cpu=false,note='',style}){
  const rank=rankOf(info.r||0),bg=plateOf(info.p)[3],tier=shown?.rarity?RARITIES[shown.rarity]:null;
- return <div className={'pp'+(big?' big':'')+(flip?' flip':'')+(cpu?' cpu':'')} style={{'--plate':cpu?'linear-gradient(100deg,#22202a,#3a3743)':bg,...style}}>
-  {!cpu&&shown&&<span className={'pp-card tier-'+String(shown.rarity||'').toLowerCase()} title={shown.name+(tier?', '+tier.name:'')}><CardPhoto url={shown.photo} name={shown.name} width={260}/><i>{shown.ovr}</i></span>}
-  <span className="pp-who"><b>{info.n}</b><small>{note||(cpu?'CPU':<><u>{rank.level}</u>{rank.name}</>)}</small></span>
-  <span className="pp-ovr"><b>{info.o||'–'}</b><small>OVR</small></span>
+ return <div className={'plt'+(big?' big':'')+(flip?' flip':'')+(cpu?' cpu':'')} style={{'--plate':cpu?'linear-gradient(100deg,#22202a,#3a3743)':bg,...style}}>
+  {!cpu&&shown&&<span className={'plt-card tier-'+String(shown.rarity||'').toLowerCase()} title={shown.name+(tier?', '+tier.name:'')}><CardPhoto url={shown.photo} name={shown.name} width={260}/><i>{shown.ovr}</i></span>}
+  <span className="plt-who"><b>{info.n}</b><small>{note||(cpu?'CPU':<><u>{rank.level}</u>{rank.name}</>)}</small></span>
+  <span className="plt-ovr"><b>{info.o||'–'}</b><small>OVR</small></span>
  </div>;
 }

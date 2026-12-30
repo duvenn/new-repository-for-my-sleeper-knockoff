@@ -13,7 +13,7 @@ test('every game finishes at the target and the box score adds up',()=>{
  }
 });
 test('better cards and a duller CPU both win more',()=>{
- const random=seeded(5),rate=(a,b,extra)=>{let wins=0;for(let i=0;i<40;i++)wins+=play(a,b,{...extra,random}).over.winner==='you';return wins/40;};
+ const random=seeded(5),rate=(a,b,extra)=>{let wins=0;for(let i=0;i<100;i++)wins+=play(a,b,{...extra,random}).over.winner==='you';return wins/100;};
  assert.ok(rate(92,82)>.7);assert.ok(rate(82,92)<.3);assert.ok(rate(85,85,{sharp:.1})>rate(85,85,{sharp:.95})+.3);
 });
 test('nobody leaves the floor or turns into NaN',()=>{
@@ -97,4 +97,27 @@ test('teams use screens and skip passes, bodies meet at the rim, and most of tha
 test('free throws are shot at the basket the shooter attacks, from the line, after everybody has walked there',()=>{
  let lines=0;for(let seed=1;seed<=10;seed++){const s=C.createCourt({you:five(85),cpu:five(85),full:true,tune:{foul:3},random:seeded(seed)});let last=null;for(let i=0;i<60*150&&s.phase!=='over';i++){C.stepCourt(s,1/60,null);const now=s.P.map(p=>C.worldOf(s,p));if(s.phase==='ft'&&last)now.forEach((q,k)=>assert.ok(Math.hypot(q.x-last[k].x,q.y-last[k].y)<.7,'nobody slides to the line'));last=now;const e=s.events.at(-1);if(e?.kind==='shot'&&e.shot==='free'&&s.phase==='ft'){const p=s.P[e.p],at=C.worldOf(s,p);lines++;assert.ok(Math.abs(at.x-25)<1.5&&Math.abs((p.side==='you'?at.y:94-at.y)-19.6)<1.6,JSON.stringify(at));}}}
  assert.ok(lines>5);
+});
+test('a steal ends the shot: no release, no meter, and a button still held down does nothing until it comes up',()=>{
+ for(const kind of ['jump','fade','layup','dunk','euro','floater','hook','turn'])for(const mine of [true,false]){
+  const s=C.createCourt({you:five(85),cpu:five(85),random:seeded(4),first:mine?'you':'cpu',pvp:mine,tune:{steal:20,foul:0}});for(let i=0;i<600&&s.phase!=='live';i++)C.stepCourt(s,1/60,{});assert.equal(s.phase,'live');
+  const h=s.P[s.ball.h],d=s.P.find(p=>p.side!==h.side);for(const p of s.P)if(p!==h&&p!==d){p.x=p.side==='you'?5:45;p.y=40;}h.x=25;h.y=20;d.x=25;d.y=17.5;d.cool=d.stun=d.air=0;h.shot={kind,t:.1,dur:.6,by:mine?'you':'ai',goal:1};
+  s[mine?'ctrl2':'ctrl']=d.id;const from=s.events.length;let got=false;
+  for(let i=0;i<40&&!got;i++){C.stepCourt(s,1/60,mine?{shoot:true}:{steal:true,shoot:true},mine?{steal:true}:null);got=s.events.slice(from).some(e=>e.kind==='steal');h.x=25;h.y=20;}
+  assert.ok(got,kind+' was never stolen');assert.equal(s.P.filter(p=>p.shot).length,0,kind+': somebody is still shooting');assert.equal(s.ball.h,d.id);
+  const after=s.events.length;for(let i=0;i<20;i++)C.stepCourt(s,1/60,mine?{shoot:true}:{shoot:true});
+  assert.ok(!s.events.slice(after).some(e=>e.kind==='shot'&&e.p===h.id),kind+': the ball left the wrong hands');if(!mine)assert.ok(!s.events.slice(after).some(e=>e.kind==='gather'&&e.p===d.id),kind+': the steal turned straight into a shot');
+ }
+});
+test('weight: a big man takes longer to get going and to stop, and the lighter one feels a collision more',()=>{
+ const run=index=>{const s=C.createCourt({you:five(85),cpu:five(85),random:seeded(4)});let n=0;while(s.phase!=='live'&&n++<900)C.stepCourt(s,1/60,{});const p=s.P[index];s[p.side==='you'?'ctrl':'ctrl2']=index;s.P.forEach((q,i)=>{if(i!==index){q.x=2+i;q.y=45;}});p.x=25;p.y=30;p.vx=p.vy=0;let up=0,most=0;for(let i=0;i<40;i++){C.stepCourt(s,1/60,{x:0,y:-1});most=Math.max(most,Math.hypot(p.vx,p.vy));if(most<8)up++;}return {up,p};};
+ const guard=run(0),center=run(4);assert.ok(center.up>=guard.up,center.up+' and '+guard.up);assert.ok(guard.up<=16,'he still answers the stick right away: '+guard.up+' steps');
+ const s=C.createCourt({you:five(85),cpu:five(85),random:seeded(8)});let hits=0,right=0;for(let n=0;n<9000&&s.phase!=='over';n++){C.stepCourt(s,1/60,{x:Math.sin(n/30),y:Math.cos(n/41),sprint:true});const hit=s.P.filter(p=>p.jolt&&p.felt===s.t);if(hit.length===2){hits++;const [a,b]=hit;assert.ok(Number.isFinite(a.jolt.x+b.jolt.y));right++;}}
+ assert.ok(hits>3&&right===hits,'bodies meet '+hits+' times');
+});
+test('a whistle stops everybody: a pass thrown in the same moment as the foul never leaves his hands',()=>{
+ let trips=0;for(let seed=1;seed<=140;seed++){const s=C.createCourt({you:five(85),cpu:five(85),full:true,real:true,pvp:true,first:'cpu',random:seeded(seed)});let n=0;while(s.phase!=='live'&&n++<900)C.stepCourt(s,1/60,{},{});const h=C.holder(s);if(!h||s.side!=='cpu')continue;
+  s.fouls.you=s.fouls.cpu=9;s.ctrl2=h.id;const d=s.P[s.ctrl],mate=s.P.find(p=>p.side==='cpu'&&p!==h);d.x=h.x;d.y=h.y-2.2;C.stepCourt(s,1/60,{steal:true},{passTo:mate.id+1});if(s.phase!=='ft')continue;
+  trips++;assert.equal(s.ball.s,'held');assert.equal(s.ball.h,s.ft.p);n=0;while(s.phase==='ft'&&n++<2400)C.stepCourt(s,1/60,{},{});assert.notEqual(s.phase,'ft','the game goes on');}
+ assert.ok(trips>5,trips+' trips');
 });

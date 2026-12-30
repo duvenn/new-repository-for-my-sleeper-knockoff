@@ -25,7 +25,11 @@ function boards(g,lay,wood,w,h){
  const [base,light,dark]=WOOD[wood]||WOOD.maple;seed=9;g.fillStyle=base;g.fillRect(0,0,w,h);
  const strip=(x,y,a,b,up)=>{const r=roll();g.globalAlpha=.16+roll()*.42;g.fillStyle=r<.45?light:r<.86?dark:base;g.fillRect(x,y,a,b);g.globalAlpha=.1;g.fillStyle='#2a1608';if(up)g.fillRect(x+a-.035,y,.035,b);else g.fillRect(x,y+b-.035,a,.035);};
  if(lay==='parquet'){for(let x=0;x<w;x+=2.5)for(let y=0;y<h;y+=2.5){const up=(floor(x/2.5)+floor(y/2.5))%2;for(let i=0;i<6;i++)up?strip(x+i*2.5/6,y,2.5/6,2.5,true):strip(x,y+i*2.5/6,2.5,2.5/6,false);g.globalAlpha=.2;g.strokeStyle='#3b2110';g.lineWidth=.05;g.strokeRect(x,y,2.5,2.5);}}
- else if(lay==='herring'){g.save();g.beginPath();g.rect(0,0,w,h);g.clip();for(let y=-4;y<h+4;y+=.62)for(let x=-2;x<w+2;x+=3.4){for(const s of [0,1]){g.save();g.translate(x+s*1.7,y+(s?0:0));g.transform(1,s?-.62:.62,0,1,0,s?1.05:0);strip(0,0,1.7,.62,false);g.restore();}}g.restore();}
+ else if(lay==='herring'){
+  // One patch of it, made so every side carries on into the opposite one, laid out over the whole floor.
+  const W=20.4,H=18.6,k=g.getTransform().a||1,pw=Math.round(W*k),ph=Math.round(H*k),patch=canvasOf(pw,ph),q=patch.getContext('2d');q.scale(pw/W,ph/H);q.fillStyle=base;q.fillRect(0,0,W,H);
+  for(let y=0;y<H-.01;y+=.62)for(let x=0;x<W-.01;x+=1.7){const s=Math.round(x/1.7)%2,r=roll(),a=.16+roll()*.42,paint=r<.45?light:r<.86?dark:base;for(const ox of [0,-W])for(const oy of [0,-H]){if(ox&&x+1.7<W-.01||oy&&y+1.7<H)continue;q.save();q.translate(x+ox,y+oy);q.transform(1,s?-.62:.62,0,1,0,s?1.05:0);q.globalAlpha=a;q.fillStyle=paint;q.fillRect(0,0,1.7,.62);q.globalAlpha=.1;q.fillStyle='#2a1608';q.fillRect(0,.585,1.7,.035);q.restore();}}
+  const all=g.createPattern(patch,'repeat');g.save();g.globalAlpha=1;g.scale(W/pw,H/ph);g.fillStyle=all;g.fillRect(0,0,w*pw/W,h*ph/H);g.restore();}
  else for(let x=0,i=0;x<w;x+=.42,i++){let y=-roll()*9;while(y<h){const long=5+roll()*7;strip(x,max(0,y),.42,min(long,h-y),true);y+=long;}}
  g.globalAlpha=1;
 }

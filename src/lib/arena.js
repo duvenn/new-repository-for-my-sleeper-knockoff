@@ -1,8 +1,8 @@
-import {createPeople} from './people3d.js';
+import {createPeople,warmPeople} from './people3d.js';
 import {createCrowd} from './crowd3d.js';
 import {AREA,paintFloor} from './courts.js';
 import {arenaVenue,threesVenue} from './venues.js';
-import {WORLDS,lightAt} from './worldVenues.js';
+import {STEPS,WORLDS,lightAt} from './worldVenues.js';
 import {createWorldScene} from './worldScene.js';
 import {hatShape} from './hats.js';
 import {paint,shapes} from './shapes.js';
@@ -25,7 +25,7 @@ const FOG='uniform vec3 fog;uniform vec2 fogD;';
 const FLAT_V=`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;uniform vec3 org;uniform float cut;out vec2 uv;out float far;out vec3 w;void main(){w=p-org;gl_Position=cut>0.&&w.y>cut?vec4(2.,2.,2.,1.):m*vec4(w,1.);uv=t;far=gl_Position.w;}`;
 const FLOOR_F=`#version 300 es
-precision highp float;in vec2 uv;in float far;in vec3 w;uniform sampler2D s;uniform vec3 glow,eye,sun,sky;uniform float flash,time,show,gloss;${FOG}out vec4 o;uniform highp sampler2DShadow shadowMap;uniform mat4 shadowM;uniform float shadowOn;
+precision highp float;in vec2 uv;in float far;in vec3 w;uniform sampler2D s;uniform vec3 glow,eye,sun,sky;uniform float flash,time,show,gloss,polish;${FOG}out vec4 o;uniform highp sampler2DShadow shadowMap;uniform mat4 shadowM;uniform float shadowOn;
 float dark(){vec4 q=shadowM*vec4(w,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996)return 0.;float a=0.,t=1./1024.;p.z-=.0008;for(int i=0;i<9;i++){vec2 k=vec2(float(i%3)-1.,float(i/3)-1.)*t*1.5;a+=texture(shadowMap,vec3(p.xy+k,p.z));}float e=max(abs(q.x),abs(q.y));return (1.-a/9.)*smoothstep(1.,.86,e);}
 void main(){vec3 c=texture(s,uv).rgb;vec3 v=normalize(eye-w);if(shadowOn>0.)c*=1.-shadowOn*dark();
  if(gloss>0.){float shine=pow(1.-max(v.z,0.),2.6),lamps=0.;for(int i=0;i<6;i++){vec2 a=vec2(i%2==0?10.:40.,i<2?8.:i<4?47.:86.);vec2 r=w.xy+reflect(-v,vec3(0,0,1)).xy/max(.12,v.z)*32.*v.z;vec2 q=(r-a)*vec2(1.,.55);lamps+=exp(-dot(q,q)*.017);}
@@ -33,7 +33,7 @@ void main(){vec3 c=texture(s,uv).rgb;vec3 v=normalize(eye-w);if(shadowOn>0.)c*=1
  else c*=sun*.72+sky*.46;
  c+=flash*.35;
  if(show>0.){float spots=0.;for(int i=0;i<3;i++){float k=float(i)*2.1+time*.7;vec2 a=vec2(25.+sin(k)*20.,47.+cos(k*.8)*30.);spots+=exp(-dot(w.xy-a,w.xy-a)*.02);}c=mix(c,c*.32+glow*spots*.8+c*spots*.7,show);}
- c=mix(c,fog,smoothstep(fogD.x,fogD.y,far));o=vec4(c,1.);}`;
+ c=mix(c,fog,smoothstep(fogD.x,fogD.y,far));o=vec4(c*(1.-polish*.12),polish);}`;
 const PLAIN_F=`#version 300 es
 precision mediump float;in vec2 uv;in float far;in vec3 w;uniform vec4 color;uniform sampler2D s;uniform float slide;${FOG}out vec4 o;void main(){vec4 c=texture(s,vec2(uv.x+slide,uv.y))*color;float k=smoothstep(fogD.x,fogD.y,far);if(color.a<.99){if(c.a<.05)discard;o=vec4(mix(c.rgb/max(c.a,.01)*c.a,fog*c.a,k),c.a);return;}c.rgb=mix(c.rgb,fog,k);o=c;}`;
 // ---- the ball ----
@@ -52,7 +52,7 @@ precision highp float;in vec3 N,W;in vec4 col;in float far;${cut?'uniform float 
  vec3 c=base*(sky*(.62+.38*n.z)+sun*(.74*d*d+.08));if(lampK>0.)c+=base*texture(glowT,(W.xy+org-area.xy)/area.zw).rgb*lampK*(.5+.3*max(n.z,-.4)+.2*d)*exp(-max(0.,W.z-9.)*.045);if(col.a<.5)c=col.rgb+pow(1.-abs(dot(n,v)),3.)*.5;c+=lit*step(1.5,col.a)*vec3(1.,.4,.1);c=mix(c,fog,f);o=vec4(c*a,a);}`;
 // Something worn on the head goes wherever the head goes.
 const HAT_V=`#version 300 es
-layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;uniform mat4 m;uniform vec4 B[3];out vec3 N,W;out vec4 col;out float far;void main(){vec4 q=vec4(p,1.);W=vec3(dot(B[0],q),dot(B[1],q),dot(B[2],q));N=vec3(dot(B[0].xyz,n),dot(B[1].xyz,n),dot(B[2].xyz,n));col=c;gl_Position=m*vec4(W,1.);far=gl_Position.w;}`;
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;uniform mat4 m;uniform vec4 B[3];uniform float headK;out vec3 N,W;out vec4 col;out float far;void main(){const vec3 mid=vec3(0.,.10,5.74);vec4 q=vec4(mid+(p-mid)*headK,1.);W=vec3(dot(B[0],q),dot(B[1],q),dot(B[2],q));N=vec3(dot(B[0].xyz,n),dot(B[1].xyz,n),dot(B[2].xyz,n));col=c;gl_Position=m*vec4(W,1.);far=gl_Position.w;}`;
 const NET_V=`#version 300 es
 layout(location=0) in vec2 q;uniform mat4 m;uniform vec2 at;uniform vec4 move;out vec2 uv;void main(){float a=q.x*6.28318,v=q.y,r=mix(.8,.46,pow(v,.7))*(1.+move.z*.42*sin(v*3.14159)),drop=move.w*(sin(a)*.8+.75)*(1.-v*.6);vec3 p=vec3(at+vec2(cos(a),sin(a))*r+move.xy*v*v,10.-v*1.6*(1.-move.z*.38*v)-drop);uv=q;gl_Position=m*vec4(p,1.);}`;
 const NET_F=`#version 300 es
@@ -98,24 +98,38 @@ function hoopMesh(tone,stand){
 const sphere=(n=22,k=14)=>{const out=[],at=(i,j)=>{const a=i/n*TAU,b=j/k*PI;return [cos(a)*sin(b),sin(a)*sin(b),cos(b)];};for(let i=0;i<n;i++)for(let j=0;j<k;j++)out.push(...at(i,j),...at(i+1,j),...at(i+1,j+1),...at(i,j),...at(i+1,j+1),...at(i,j+1));return new Float32Array(out);};
 const VENUES={arena:arenaVenue,threes:threesVenue,...WORLDS};
 
-export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10,venue='arena',time:clock,word=null,colors=null}={}){
+// Building a scene is a list of steps, not one long wait. createArena does all of them on the spot. openArena does a few
+// milliseconds of them per frame, so the screen in front of it keeps moving and nothing ever freezes while it loads.
+export function createArena(...all){const steps=buildArena(...all);let q;do q=steps.next();while(!q.done);return q.value;}
+const handBack=canvas=>setTimeout(()=>{if(!canvas.isConnected)canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();},0);
+const nextFrame=()=>new Promise(done=>{let over=false;const go=()=>{if(!over){over=true;clearTimeout(late);done();}},late=setTimeout(go,120);requestAnimationFrame(go);});
+// alive() says whether anybody is still waiting for it, onPart gets 0 to 1.
+export async function openArena(canvas,tone,mark,options={},{alive=()=>true,onPart=null,budget=7}={}){
+ const steps=buildArena(canvas,tone,mark,options);let n=0,q;const many=WORLDS[options.venue]?66:30;
+ for(;;){const from=performance.now();do{q=steps.next();n++;}while(!q.done&&performance.now()-from<budget);if(q.done)break;onPart?.(min(.97,n/many));await nextFrame();if(!alive()){steps.return(null);handBack(canvas);return null;}}
+ onPart?.(1);return q.value;
+}
+function* buildArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10,venue='arena',time:clock,word=null,colors=null}={}){
  let gl=null;try{gl=canvas.getContext('webgl2',{alpha:false,antialias:true,stencil:true,powerPreference:'high-performance'});}catch{/* older device */}if(!gl)return null;
- const make=(v,f)=>{const p=gl.createProgram();for(const [type,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||'shader');gl.attachShader(p,s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'link');const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name.replace('[0]','');u[n]=gl.getUniformLocation(p,n);}return {p,u};};
+ // Shaders compile side by side in the background where the device can do that. Nobody asks how one went until they're all in.
+ const later=gl.getExtension('KHR_parallel_shader_compile'),compiling=[];
+ const make=(v,f)=>{const p=gl.createProgram(),parts=[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].map(([type,src])=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(p,s);return s;});gl.linkProgram(p);let u=null;
+  const q={p,get u(){if(u)return u;if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(parts.map(s=>gl.getShaderInfoLog(s)).find(Boolean)||gl.getProgramInfoLog(p)||'link');u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name.replace('[0]','');u[n]=gl.getUniformLocation(p,n);}return u;}};compiling.push(q);return q;};
  const texture=(source,{repeat=false,mips=true,into=null}={})=>{const t=into||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(source)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));if(mips&&source)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips&&source?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat==='both'?gl.REPEAT:gl.CLAMP_TO_EDGE);const more=mips&&gl.getExtension('EXT_texture_filter_anisotropic');if(more)gl.texParameterf(gl.TEXTURE_2D,more.TEXTURE_MAX_ANISOTROPY_EXT,min(8,gl.getParameter(more.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t;};
  // `parts` is how many numbers each attribute takes.
  const solidOf=(data,parts)=>{const vao=gl.createVertexArray(),size=parts.reduce((a,b)=>a+b,0),list=data instanceof Float32Array?data:new Float32Array(data);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,list,gl.STATIC_DRAW);let at=0;parts.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,size*4,at*4);at+=n;});gl.bindVertexArray(null);return {vao,n:list.length/size};};
  const mesh=quads=>{const data=[];for(const q of quads){const [a,b,c,d,u=1,v=1]=q;for(const [p,t] of [[a,[0,0]],[b,[u,0]],[c,[u,v]],[a,[0,0]],[c,[u,v]],[d,[0,v]]])data.push(...p,...t);}return solidOf(data,[3,2]);};
  try{
-  const place=(VENUES[venue]||arenaVenue)(tone,{light,tv,...(clock?{time:clock}:{}),...(word?{word}:{}),...(colors?{colors}:{})}),kind=VENUES[venue]?venue:'arena',wide=Boolean(place.world),floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F(false)),propC=wide?make(PROP_V,PROP_F(true)):null,netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[ax,ay,aw,ah]=AREA[kind]||AREA.arena;
-  const grid=kind==='threes'?light?8:13:light?9:15,art=(t,word)=>paintFloor(t,word,grid,{tv,venue:kind}),floorT=wide?null:texture(art(tone,mark)),adT=texture(ribbon(tone,mark),{repeat:true}),screenT=texture(null),wireT=place.fence?.length?texture(wire(),{repeat:'both'}):null;
+  const ask={light,tv,...(clock?{time:clock}:{}),...(word?{word}:{}),...(colors?{colors}:{})},place=STEPS[venue]?yield* STEPS[venue](tone,ask):(VENUES[venue]||arenaVenue)(tone,ask);yield 'place';const kind=VENUES[venue]?venue:'arena',wide=Boolean(place.world),floorP=make(FLAT_V,FLOOR_F),plain=make(FLAT_V,PLAIN_F),ballP=make(BALL_V,BALL_F),propP=make(PROP_V,PROP_F(false)),propC=wide?make(PROP_V,PROP_F(true)):null,netP=make(NET_V,NET_F),markP=make(MARK_V,MARK_F),beamP=make(BEAM_V,BEAM_F),[ax,ay,aw,ah]=AREA[kind]||AREA.arena;
+  const grid=kind==='threes'?light?8:13:light?9:15,art=(t,word)=>paintFloor(t,word,grid,{tv,venue:kind});yield 'shaders';const floorT=wide?null:texture(art(tone,mark));yield 'floor';const adT=texture(ribbon(tone,mark),{repeat:true}),screenT=texture(null),wireT=place.fence?.length?texture(wire(),{repeat:'both'}):null;
   const floor=wide?null:mesh([[[ax,ay,0],[ax+aw,ay,0],[ax+aw,ay+ah,0],[ax,ay+ah,0]]]);
-  const solid=wide?null:solidOf(place.solid,[3,3,4]),near=place.near.length?solidOf(place.near,[3,3,4]):null,roof=place.roof.length?solidOf(place.roof,[3,3,4]):null,ads=place.ads.length?mesh(place.ads):null,nearAds=place.nearAds.length?mesh(place.nearAds):null,board=place.board.length?mesh(place.board):null,fence=place.fence?.length?mesh(place.fence):null;
+  const solid=wide?null:solidOf(place.solid,[3,3,4]),near=place.near.length?solidOf(place.near,[3,3,4]):null,roof=place.roof.length?solidOf(place.roof,[3,3,4]):null,ads=place.ads.length?mesh(place.ads):null,nearAds=place.nearAds.length?mesh(place.nearAds):null,board=place.board.length?mesh(place.board):null,fence=place.fence?.length?mesh(place.fence):null;yield 'shapes';
   const pal=[tone.fans||tone.you,tone.fans2||'#e8e2d6','#3f3a4c','#5a5468','#2f2b3a','#8b8496','#6e2230','#2a4a6c'].flatMap(h=>hex(h).slice(0,3));
   // The people in the seats, one group for each stand, so whoever is behind the camera costs nothing.
-  const crowd=createCrowd(gl,{make}),groups=place.crowd.map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean),nearGroups=(place.nearCrowd||[]).map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean);
-  const folk=createPeople(gl,{make,texture,count:people,light});
+  const crowd=createCrowd(gl,{make});yield 'crowd';const groups=place.crowd.map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean),nearGroups=(place.nearCrowd||[]).map(g=>crowd.group(g.list,{chairs:g.chairs!==false})).filter(Boolean);yield 'seats';
+  yield* warmPeople();const folk=createPeople(gl,{make,texture,count:people,light});yield 'people';
   // What the lamps can see: how far everybody is from them, drawn from up there once a frame. What isn't seen is in shadow.
-  const SM=1024,shade2d=(size,filter)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,filter);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t;},noShade=shade2d(1,gl.NEAREST);
+  const SM=1024,shade2d=(size,filter)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,filter);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.bindTexture(gl.TEXTURE_2D,null);return t;},noShade=shade2d(1,gl.NEAREST);
   const lamp=light?null:(()=>{const t=shade2d(SM,gl.LINEAR),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return ok?{t,f,m:new Float32Array(16)}:null;})();
   const KEY=unit([.32,.42,.85]),SIDE=unit(cross([0,1,0],KEY)),UP=cross(KEY,SIDE);
   const lightUp=(cam,list,all=list)=>{
@@ -130,20 +144,23 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
   const hoop=hoopMesh(tone,place.stand),frame=solidOf(hoop.solid,[3,3,4]),rimM=solidOf(hoop.rim,[3,3,4]),glass=hoop.glass.length?solidOf(hoop.glass,[3,3,4]):null,ballM=solidOf(sphere(),[3]),unitQ=solidOf([-1,-1,1,-1,1,1,-1,-1,1,1,-1,1],[2]),extras=new Map();
   const netData=[];for(let i=0;i<22;i++)for(let j=0;j<6;j++)for(const [p,q] of [[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]])netData.push(p/22,q/6);const net=solidOf(netData,[2]);
   // A place you can walk around in draws itself. `org` is which spot of it is at 0,0 right now.
-  const scene=wide?createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}):null;let org=[0,0];
+  const scene=wide?yield* createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}):null;let org=[0,0];
   const glow=hex(tone.glow),m=new Float32Array(16),flatM=new Float32Array([1,0,0,0,1,0,0,0,1]);let lost=false;canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;});
   const use=(program,cam)=>{const u=program.u;gl.useProgram(program.p);gl.uniformMatrix4fv(u.m,false,m);if(u.eye)gl.uniform3f(u.eye,...cam.eye);if(u.fog){gl.uniform3f(u.fog,place.fog[0],place.fog[1],place.fog[2]);gl.uniform2f(u.fogD,place.fog[3],place.fog[4]);}if(u.sun)gl.uniform3f(u.sun,...place.sun);if(u.sky)gl.uniform3f(u.sky,...place.sky);return u;};
-  const drawFloor=(cam,flash,time,show,M=null)=>{const u=use(floorP,cam);shadowTo(u,M,.46);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
+  const drawFloor=(cam,flash,time,show,M=null,polish=0)=>{const u=use(floorP,cam);gl.uniform1f(u.polish,polish);shadowTo(u,M,.46);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
   // mode 0 is the player himself, 1 his shadow, 2 his reflection in the floor.
   const drawPeople=(cam,list,mode,alpha,time,M=null)=>{if(!list.length)return;shadowOn(M);folk.draw(cam,list,mode,{use,alpha,time,glow:glow.slice(0,3),shadow:M,tall:canvas.height});};
   const hats=new Map();let hatP=null;
-  const drawHats=(cam,list)=>{const on=list.filter(q=>q.hat&&hypot(q.bones[3]-cam.eye[0],q.bones[7]-cam.eye[1])<150);if(!on.length)return;hatP??=make(HAT_V,PROP_F(false));const u=use(hatP,cam);gl.uniform1f(u.fade,1);gl.uniform1f(u.lit,0);gl.uniform1f(u.snow,0);gl.uniform1f(u.power,1);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else gl.uniform1f(u.lampK,0);for(const q of on){const key=q.hat.id+q.hat.color;if(!hats.has(key)){const list1=hatShape(q.hat.id,q.hat.color);hats.set(key,list1&&solidOf(list1,[3,3,4]));}const h=hats.get(key);if(!h)continue;gl.uniform4fv(u.B,q.bones.subarray(48,60));gl.bindVertexArray(h.vao);gl.drawArrays(gl.TRIANGLES,0,h.n);}};
+  const drawHats=(cam,list)=>{const on=list.filter(q=>q.hat&&hypot(q.bones[3]-cam.eye[0],q.bones[7]-cam.eye[1])<150);if(!on.length)return;hatP??=make(HAT_V,PROP_F(false));const u=use(hatP,cam);gl.uniform1f(u.fade,1);gl.uniform1f(u.lit,0);gl.uniform1f(u.snow,0);gl.uniform1f(u.power,1);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else gl.uniform1f(u.lampK,0);for(const q of on){const key=q.hat.id+q.hat.color;if(!hats.has(key)){const list1=hatShape(q.hat.id,q.hat.color);hats.set(key,list1&&solidOf(list1,[3,3,4]));}const h=hats.get(key);if(!h)continue;gl.uniform4fv(u.B,q.bones.subarray(48,60));gl.uniform1f(u.headK,q.hat.k||1.13);gl.bindVertexArray(h.vao);gl.drawArrays(gl.TRIANGLES,0,h.n);}};
   const drawBalls=(cam,list,mode,alpha)=>{if(!list.length)return;const u=use(ballP,cam);gl.uniform1i(u.mode,mode);gl.bindVertexArray(ballM.vao);for(const b1 of list){gl.uniform1f(u.alpha,alpha*(b1.alpha??1));gl.uniform1f(u.glow,b1.glow||0);gl.uniform3fv(u.skin,b1.skin||[.86,.4,.13]);gl.uniform3fv(u.seam,b1.seam||[.1,.05,.03]);gl.uniform4f(u.at,b1.x,b1.y,b1.z,b1.r||.4);gl.uniformMatrix3fv(u.turn,false,b1.turn||flatM);gl.drawArrays(gl.TRIANGLES,0,ballM.n);}};
-  const drawProps=(cam,part,{x=0,y=0,z=0,turn=0,roll=0,fade=1,pull=0,lit=0,power=1,cut=0}={})=>{const u=use(cut?propC:propP,cam);if(cut)gl.uniform1f(u.cut,cut);gl.uniform4f(u.spot,x,y,z,turn);gl.uniform1f(u.roll,roll);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else gl.uniform1f(u.lampK,0);gl.uniform1f(u.fade,fade);gl.uniform1f(u.pull,pull);gl.uniform1f(u.lit,lit);gl.uniform1f(u.snow,place.snow||0);gl.uniform1f(u.power,power);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
+  const drawProps=(cam,part,{x=0,y=0,z=0,turn=0,roll=0,fade=1,pull=0,lit=0,power=1,cut=0}={})=>{const u=use(cut?propC:propP,cam);if(cut)gl.uniform1f(u.cut,cut);gl.uniform4f(u.spot,x,y,z,turn);gl.uniform1f(u.roll,roll);if(scene){scene.lights(u);gl.uniform2f(u.org,...org);}else{gl.uniform1f(u.lampK,0);gl.uniform1i(u.glowT,3);}gl.uniform1f(u.fade,fade);gl.uniform1f(u.pull,pull);gl.uniform1f(u.lit,lit);gl.uniform1f(u.snow,place.snow||0);gl.uniform1f(u.power,power);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
   const seatColor=dimmed(hex(tone.fans||tone.paint),.34),drawFans=(cam,list,time,cheer,lit)=>crowd.draw(cam,list,{use,time,cheer,lit,pal,seat:seatColor,light,flashes:true,tall:canvas.height});
   let screened=false;const drawAds=(cam,part,time,screen=false)=>{const u=use(plain,cam);gl.uniform4f(u.color,1,1,1,1);gl.uniform1f(u.slide,calm||screen?0:time*.014);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,screen?screenT:adT);gl.bindVertexArray(part.vao);gl.drawArrays(gl.TRIANGLES,0,part.n);};
   // Where each basket is, as a turn and a place. "far" and "near" are the two in a full game.
   const spots=place.hoops.map((q,i)=>({key:q.key||(i?'near':'far'),court:q.key?.split(':')[0],end:q.key?.split(':')[1],x:q.flip?50+q.x:q.x,y:q.flip?94+q.y:q.y,turn:q.flip?PI:0,rim:q.flip?[25+q.x,88.7+q.y]:[25+q.x,5.3+q.y]}));
+  // Everything is on its way. Wait for the shaders without holding up the page, then read them one at a time.
+  if(later)for(let i=0;i<400&&compiling.some(q=>!gl.getProgramParameter(q.p,later.COMPLETION_STATUS_KHR));i++)yield 'wait';
+  for(const q of compiling){void q.u;yield 'ready';}
   return {
    shine:!light&&place.gloss>0,venue:kind,place,scene,
    get lost(){return lost;},
@@ -166,13 +183,12 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
      drawProps(cam,solid,{power});if(above)drawProps(cam,roof,{power:power*(1-show*.5)});if(behind&&near)drawProps(cam,near,{power});
      if(ads)drawAds(cam,ads,time);if(behind&&nearAds)drawAds(cam,nearAds,time);if(board&&eye[2]<26)drawAds(cam,board,time,screened);
      const seen=(.74+.3*min(1,cheer+flash))*(1-show*.78);if(groups.length)drawFans(cam,groups,time,loud,seen);if(behind&&nearGroups.length)drawFans(cam,nearGroups,time,loud,seen);
-     drawFloor(cam,flash,time,show,M);
+     // The polish on the floor: everybody goes in upside down first, and the floor is laid over them with a little of what's
+     // under it still showing. One pass of the building is enough that way, where it used to take two.
+     const wet=this.shine&&(list.length||balls.length);if(wet){gl.disable(gl.BLEND);drawPeople(cam,list,2,1,time);drawBalls(cam,balls,2,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.SRC_ALPHA);}
+     drawFloor(cam,flash,time,show,M,wet?.17:0);if(wet)gl.disable(gl.BLEND);
     }
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    if(this.shine&&(list.length||balls.length)){
-     // The polish on the floor: everyone upside down under it, faintly.
-     gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);drawPeople(cam,list,2,.15,time);drawBalls(cam,balls,2,.15);gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(false,false,false,false);gl.disable(gl.BLEND);drawFloor(cam,0,time,0);drawProps(cam,solid);gl.colorMask(true,true,true,true);
-    }
     for(const q of props)if(extras.has(q.name))drawProps(cam,extras.get(q.name),{power:1,...q});
     gl.enable(gl.BLEND);gl.depthMask(false);
     if(marks.length){const q1=use(markP,cam);gl.uniform1f(q1.time,time);gl.bindVertexArray(unitQ.vao);for(const q of marks){gl.uniform3f(q1.at,q.x,q.y,q.r);gl.uniform1i(q1.kind,q.kind);gl.uniform1f(q1.amount,q.amount??1);gl.uniform1f(q1.cap,q.cap??1);gl.uniform1f(q1.turn,q.turn||0);gl.uniform3fv(q1.color,hex(q.color||'#ffffff').slice(0,3));gl.drawArrays(gl.TRIANGLES,0,6);}}
@@ -190,7 +206,7 @@ export function createArena(canvas,tone,mark,{calm=false,light=false,tv=false,pe
     gl.bindVertexArray(null);
    },
    // Hands the graphics memory straight back once the screen is gone.
-   close(){setTimeout(()=>{if(!canvas.isConnected)gl.getExtension('WEBGL_lose_context')?.loseContext();},0);},
+   close(){handBack(canvas);},
   };
  }catch(error){console.warn('3D is not available on this device, using the flat court.',error.message||error);return null;}
 }
