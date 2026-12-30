@@ -7,8 +7,8 @@ const mix3=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 export const CENTER=[25,47];
 // Five people, best one first. x is left and right, y is how far behind the front they are. `narrow` is a phone.
 export const FORMS={
- wedge:{wide:[[0,0],[-3.5,-2],[3.5,-2],[-6.9,-4.4],[6.9,-4.4]],narrow:[[0,0],[-2.25,-2.5],[2.25,-2.5],[-4.1,-5.4],[4.1,-5.4]]},
- line:{wide:[[0,0],[-3.4,-.4],[3.4,-.4],[-6.8,-1],[6.8,-1]],narrow:[[0,0],[-2.3,-1.9],[2.3,-1.9],[-4.5,-3.8],[4.5,-3.8]]},
+ wedge:{wide:[[0,0],[-3.5,-2],[3.5,-2],[-6.9,-4.4],[6.9,-4.4]],narrow:[[0,0],[-2.2,-2.5],[2.2,-2.5],[-3.8,-5.4],[3.8,-5.4]]},
+ line:{wide:[[0,0],[-3.4,-.4],[3.4,-.4],[-6.8,-1],[6.8,-1]],narrow:[[0,0],[-2.2,-2],[2.2,-2],[-3.9,-4.4],[3.9,-4.4]]},
  star:{wide:[[0,0],[-6.2,-7],[6.2,-7],[-10,-12],[10,-12]],narrow:[[0,0],[-3.3,-7],[3.3,-7],[-5.6,-13],[5.6,-13]]},
  apart:{wide:[[0,0],[-5.4,-3.4],[5.4,-3.4],[-9.4,-8.4],[9.4,-8.4]],narrow:[[0,0],[-2.9,-4.4],[2.9,-4.4],[-5.1,-10],[5.1,-10]]},
 };
@@ -21,8 +21,8 @@ export const posesFor=name=>POSE_SETS[name]||POSE_SETS.calm;
 export function groupShot({form='wedge',poses='calm',colors=[],glow='#ffffff',low=2.5,aim=3.6,fov=.62,closer=1,lift=0,rings=true,ball=true,room=1.55,cover=0,side=0,near=11.5}){
  const stance=posesFor(poses);
  return (t,{aspect=1,drag=0,enter=1,count=5,front=0}={})=>{
-  const spots=placesFor(form,aspect).slice(0,count),dist=min(46,max(lerp(near,14.8,clamp((aspect-.9)/.5)),reachFor(spots,aspect,fov,lerp(room,1.55,clamp((aspect-.75)/.75)))))*closer,a=drag*.75+sin(t*.23)*.09,rise=low+sin(t*.17)*.25+(1-enter)*7,[cx,cy]=CENTER,mid=-1.2;
-  const eye=[cx+sin(a)*dist,cy+mid+cos(a)*dist,rise],tall=2*dist*Math.tan(fov/2),narrow=1-clamp((aspect-.8)/.5),shift=side*tall*aspect*(1-narrow),look=[cx-sin(a)*.2-cos(a)*shift,cy+mid+sin(a)*shift,aim+lift-cover*narrow*tall/2];eye[0]-=cos(a)*shift;eye[1]+=sin(a)*shift;
+  const narrow=1-clamp((aspect-.8)/.5),spots=placesFor(form,aspect).slice(0,count),dist=min(46,max(lerp(near,14.8,clamp((aspect-.9)/.5)),reachFor(spots,aspect,fov,lerp(room,1.55,clamp((aspect-.75)/.75)))/(1-2*side*(1-narrow))))*closer,a=drag*.75+sin(t*.23)*.09,rise=low+sin(t*.17)*.25+(1-enter)*7,[cx,cy]=CENTER,mid=-1.2;
+  const eye=[cx+sin(a)*dist,cy+mid+cos(a)*dist,rise],tall=2*dist*Math.tan(fov/2),shift=side*tall*aspect*(1-narrow),look=[cx-sin(a)*.2-cos(a)*shift,cy+mid+sin(a)*shift,aim+lift-cover*narrow*tall/2];eye[0]-=cos(a)*shift;eye[1]+=sin(a)*shift;
   return {eye,look,fov,people:spots.map(([x,y],i)=>({x:cx+x,y:cy+y,look:{x:cx+x*.2+sin(a)*30,y:cy+cos(a)*30},pose:stance[i%stance.length],lean:i%2?-.07:.07,ball:ball&&['hold','hip','spin'].includes(stance[i%stance.length]),spot:i})),
    marks:[...spots.map(([x,y],i)=>({x:cx+x,y:cy+y,r:i===front?3.1:2.5,kind:5,color:colors[i]||glow,amount:.42*enter})),...(rings?spots.map(([x,y],i)=>({x:cx+x,y:cy+y,r:1.75,kind:6,color:colors[i]||glow,amount:enter})):[])],
    beams:spots.map(([x,y],i)=>({from:[cx+x*1.9,cy+y-5,31],to:[cx+x,cy+y,0],top:.4,wide:3.1,color:colors[i]||glow,power:(i===front?.34:.2)*enter})).concat([-1,1].map((s,i)=>({from:[cx+s*15,cy-25,34],to:[cx+s*(6+sin(t*.5+i)*9),cy-10+cos(t*.41+i)*6,0],top:.5,wide:5,color:glow,power:.17*enter}))),
