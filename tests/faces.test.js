@@ -1,7 +1,7 @@
 // Scanning a face: points in, a head out, and nothing but numbers kept.
 import test from 'node:test';import assert from 'node:assert/strict';
 import {fitAgain,fitPoints,lookAt,marks,middleOf,openPoints,packPoints,recipeFrom,shapeOf,standUp} from '../src/lib/faceFit.js';
-import {CUTS,buildFace,cleanRecipe,faceKey,fillBook,recipeFor} from '../src/lib/faceRecipe.js';
+import {CUTS,buildFace,cleanRecipe,faceKey,fillBook,gymSkin,recipeFor} from '../src/lib/faceRecipe.js';
 import {FACE_SHAPES} from '../src/lib/man.js';
 const {avg,fields,names,n,twin}=marks(),roll=(seed=>()=>(seed=seed*16807%2147483647)/2147483647)(77);
 // A head with these shapes, turned a little, as the points a camera would see.
@@ -22,3 +22,9 @@ test('colors, beard and hair come off the picture, and the result is always a fa
  const empty=lookAt({list,pixels:new Uint8ClampedArray(W*H*4),w:W,h:H});assert.ok(cleanRecipe(recipeFrom(empty)));
 });
 test('a father and his son keep their own faces',()=>{assert.notEqual(faceKey('Tim Hardaway Jr.'),faceKey('Tim Hardaway'));assert.equal(faceKey('Nikola Jokić'),'nikolajokic');fillBook([{key:'timhardaway',recipe:{skin:'#5a3422'}},{key:'bad'},{key:'x',recipe:null}]);assert.equal(recipeFor('Tim Hardaway').skin,'#5a3422');assert.equal(recipeFor('Tim Hardaway Jr.'),null);});
+test('skin from a headshot gets its gym color back, and a color you picked stays',()=>{
+ const parts=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),spread=c=>c[0]-c[2],l=c=>c[0]*.3+c[1]*.59+c[2]*.11;
+ for(const hex of ['#ddae99','#f1cbbe','#f1b8ad']){const was=parts(hex),now=parts(gymSkin(hex));assert.ok(spread(now)>spread(was)*1.2&&l(now)<l(was),hex+' was washed out');assert.ok(now[0]>now[1]&&now[1]>now[2]);assert.ok(now[1]-now[2]>(now[0]-now[1])*.55,hex+' isn’t pink');}
+ const orange=parts(gymSkin('#c66b40'));assert.ok(spread(orange)<110);assert.equal(gymSkin('#a1614e'),'#a1614e');
+ const recipe={skin:'#f1cbbe',cut:'fade'};assert.notEqual(buildFace(cleanRecipe({...recipe,from:'scan'})).skin,'#f1cbbe');assert.equal(buildFace(cleanRecipe({...recipe,from:'made'})).skin,'#f1cbbe');
+});
