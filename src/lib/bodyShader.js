@@ -56,6 +56,7 @@ void main(){
  if(mat==7&&wear.x>4.5){if(!arm){float b=exp(-pow((r.z-4.08)/.52,2.)),side=smoothstep(-.25,.35,r.y);q.y+=.46*b*side;q.x*=1.+.20*b;q.xy+=n.xy*.05*smoothstep(3.74,3.62,r.z);}else if(limb>1.66&&limb<1.93)q+=n*.045;}
  // A high collar folds in under a trouser leg.
  if(mat==5&&wear.z>.5)q.xy=mix(q.xy,vec2(sign(r.x)*.705,-.02),.48*smoothstep(.24,.40,r.z));if(mat==8)q.xy+=n.xy*.022*smoothstep(1.1,.4,r.z);
+ if(mat==4&&wear.x>.5)q-=n*.045*smoothstep(3.45,3.75,r.z);
  if(mat==3){q+=n*.022*smoothstep(4.75,5.05,r.z);q.z-=.018*smoothstep(.36,.50,abs(r.x))*smoothstep(5.38,5.55,r.z);}
  if(mat==8&&wear.z>2.5&&r.z<1.62)q+=n*(r.z>1.44?.055:.012);
  ivec4 b=ivec4(bi*255.+.5);mat4x3 M=bone(b.x)*bw.x+bone(b.y)*bw.y+bone(b.z)*bw.z+bone(b.w)*bw.w;vec3 P=M*vec4(q,1.);N=mat3(M)*n;
@@ -107,6 +108,7 @@ void main(){
  }else if(mat==3||mat==4){
   // The uniform. What's printed on it goes by where the cloth was before it was hung, so it bends with every fold.
   cloth=1.;fuzz=.75;shine=.045;rough=.50;{vec2 z1=vec2(mat==3?.62:.70,.42),at=wrapAt(vec2(R.x,R.y-.1)/z1,Rx.xy/z1,Ry.xy/z1,(5.86-R.z)/3.55,-Rx.z/3.55,-Ry.z/3.55,1.,dx,dy);c=textureGrad(kit,at,dx,dy).rgb;}
+  if(mat==4&&wear.x>.5&&R.z>3.84)discard;// A waistband never shows through what hangs over it.
   if(mat==3){float neck=neckAt(R,style.x),hole=holeAt(R),d=min(neck,hole);if(d<0.)discard;
    // Three bands round the neck and the arms, with a seam under them.
    float w1=.058+style.y*.012;if(d<w1){c=C[2];float in2=smoothstep(.016,.019,d)*smoothstep(w1-.016,w1-.019,d);if(style.y>.5)c=mix(c,C[1],in2);else c=mix(c,C[4],in2);}
