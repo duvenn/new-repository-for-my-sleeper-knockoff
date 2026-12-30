@@ -7,8 +7,8 @@ export const COLORS=['skin','main','trim','shorts','shortsTrim','shoe','accent',
 const SKIN=`mat4x3 bone(int i){int k=i*3;return mat4x3(vec3(B[k].x,B[k+1].x,B[k+2].x),vec3(B[k].y,B[k+1].y,B[k+2].y),vec3(B[k].z,B[k+1].z,B[k+2].z),vec3(B[k].w,B[k+1].w,B[k+2].w));}`;
 const EDGES=`
 // How far inside the neck and the armholes of the jersey a point is. Both the shirt and the skin under it use these.
-float neckAt(vec3 r,float style){float x=abs(r.x)/.30;float front=style<.5?5.40+.29*pow(x,2.1):style<1.5?5.17+.52*pow(x,1.15):style<2.5?5.28+.41*pow(x,3.2):5.42+.26*x*x;float zn=r.y>.02?front:5.61+.10*x*x;return max(abs(r.x)-.30,zn-r.z);}
-float holeAt(vec3 r){if(r.z<4.8)return 1.;float z=r.z,w=z<4.89?mix(.92,.735,(z-4.8)/.09):z<4.99?mix(.735,.625,(z-4.89)/.1):z<5.11?mix(.625,.565,(z-4.99)/.12):z<5.29?mix(.565,.53,(z-5.11)/.18):z<5.5?.53:mix(.53,.55,(z-5.5)/.2);return w-abs(r.x);}`;
+float neckAt(vec3 r,float style){float x=abs(r.x)/.30;float front=style<.5?5.40+.29*pow(x,2.1):style<1.5?5.235+.46*pow(x,1.2):style<2.5?5.28+.41*pow(x,3.2):5.42+.26*x*x;float zn=r.y>.02?front:5.61+.10*x*x;return max(abs(r.x)-.30,zn-r.z);}
+float holeAt(vec3 r){if(r.z<4.8)return 1.;float z=r.z,w=z<4.89?mix(.92,.735,(z-4.8)/.09):z<4.99?mix(.735,.625,(z-4.89)/.1):z<5.11?mix(.625,.545,(z-4.99)/.12):z<5.29?mix(.545,.500,(z-5.11)/.18):z<5.5?mix(.500,.480,(z-5.29)/.21):.480;return w-abs(r.x);}`;
 const NOISE=`
 float hash(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}
 float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
@@ -24,20 +24,36 @@ const LIGHT=`
 uniform highp sampler2DShadow shadowMap;uniform mat4 shadowM;uniform float shadowOn;
 float lightAt(vec3 w,vec3 n){if(shadowOn<.5)return 1.;vec4 q=shadowM*vec4(w+n*.05,1.);vec3 p=q.xyz*.5+.5;if(p.x<.01||p.y<.01||p.x>.99||p.y>.99||p.z>1.)return 1.;float s=0.,t=1./1024.;p.z-=.0016;for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.)*t*.85;s+=texture(shadowMap,vec3(p.xy+o,p.z));}return s*.25;}
 const vec3 KEY=normalize(vec3(.32,.42,.85)),BACK=normalize(vec3(-.55,-.62,.56));
-// Light that comes from everywhere: the roof above, the warm floor below.
-vec3 around(vec3 n){float up=.5+.5*n.z;return mix(sky*vec3(.62,.50,.42)*.62,sky,up);}`;
+// Light that comes from everywhere: the roof above, the dark seats around, the warm floor below.
+vec3 around(vec3 n){float up=.5+.5*n.z;return mix(sky*vec3(.60,.47,.38)*.60,sky,up*up*(3.-2.*up));}
+// What a shiny surface sees when it looks that way: a row of lamps over the court, not much at the sides, the floor.
+vec3 seen(vec3 r,float rough){float lamps=smoothstep(.55-rough*.7,.95,r.z)*(.65+.35*smoothstep(-.2,.2,sin(r.x*9.)*(1.-rough))),low=smoothstep(.15,-.7,r.z);return sun*lamps*(1.05-rough*.5)+sky*.42*(.5+.5*r.z)+sky*vec3(.75,.52,.34)*low*.42;}
+// How film takes it: soft in the brights, deep in the darks.
+vec3 film(vec3 c){c*=.80;float l=max(dot(c,vec3(.3,.59,.11)),1e-4);vec3 a=c*(2.36*c+.10)/(c*(2.20*c+.58)+.13);float k=(l*(2.36*l+.10)/(l*(2.20*l+.58)+.13))/l;return mix(a,min(c*k,vec3(1.2)),.68);}`;
+// The little things up close: knit, pores, grain. Two small tiles that repeat, painted once when the game starts, take the
+// place of math that used to run for every dot of every player (see tiles.js).
+const DETAIL=`
+uniform sampler2D clothT,shoeT,fiberT,grainT;
+// Leans a normal the way a picture says, without needing anything stored in the model: how the picture sits on the surface
+// is read off how both change from one dot of the screen to the next.
+vec3 lean(vec3 n,vec2 q,vec2 dx,vec2 dy){vec3 a=dFdx(W),b=dFdy(W),x=cross(b,n),y=cross(n,a);float s=dot(cross(a,b),n)<0.?-1.:1.;vec3 T=x*dx.x+y*dy.x,B=x*dx.y+y*dy.y;float k=s*inversesqrt(max(max(dot(T,T),dot(B,B)),1e-14));return normalize(T*k*q.x+B*k*q.y+n*sqrt(max(.05,1.-dot(q,q))));}
+// Round a body or a limb once and down it. Fills in how fast both change, which has no jump at the seam.
+vec2 wrapAt(vec2 xy,vec2 dX,vec2 dY,float v,float vx,float vy,float turns,out vec2 dx,out vec2 dy){float d=dot(xy,xy)+1e-6;vec2 g=vec2(-xy.y,xy.x)/(d*6.28319)*turns;dx=vec2(dot(g,dX),vx);dy=vec2(dot(g,dY),vy);return vec2(.5-atan(xy.x,xy.y)/6.28319,v);}
+vec4 tileAt(sampler2D s,vec2 uv,vec2 dx,vec2 dy,vec4 box){vec2 q=clamp(uv,vec2(.004),vec2(.996));return textureGrad(s,box.xy+q*box.zw,dx*box.zw,dy*box.zw);}`;
 export const BODY_V=`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 r;layout(location=3) in vec4 extra;layout(location=4) in vec4 bi;layout(location=5) in vec4 bw;
-uniform mat4 m;uniform highp vec4 B[${BONES*3}];uniform highp int mode;uniform float time;uniform vec4 gear,wear;uniform vec3 sway;
+uniform mat4 m;uniform highp vec4 B[${BONES*3}];uniform highp int mode;uniform float time;uniform vec4 gear,wear,style;uniform vec3 sway;
 out vec3 N,W,R;out vec4 E;flat out highp int mat;out float palm,front;
 ${SKIN}${EDGES}
 void main(){
  mat=int(extra.y*255.+.5);float limb=extra.z*3.4;vec3 q=p;R=r;bool arm=abs(r.x)>.62&&r.z>3.3&&r.z<5.75;
  // Under clothes the skin is pulled in a little, and what is worn on the skin sits on top of it.
  if(mat==0){if(arm){if(wear.x>.5&&limb<wear.y+.12)q-=n*.03;else if(gear.x>.5&&r.x>0.&&limb>.28&&limb<1.86)q+=n*.010;else if(gear.y>.5&&r.x<0.&&limb>1.72&&limb<1.93)q+=n*.016;}
+  else if(wear.w>.5&&r.z>3.9&&r.z<5.8&&abs(r.x)<.72){float d=min(neckAt(r,style.x),holeAt(r));q-=n*.060*smoothstep(-.055,.035,d);}
   else if(r.z<2.6&&r.z>.2){if(wear.z>.5)q-=n*.02;else if(r.z<gear.w)q+=n*.012*smoothstep(.0,.03,gear.w-r.z);else if(gear.z>.5&&(r.x>0.||gear.z>1.5)&&r.z<2.75&&r.z>1.45)q+=n*.011;}}
  // The one man here with a belly like that.
  if(mat==7&&wear.x>4.5){if(!arm){float b=exp(-pow((r.z-4.08)/.52,2.)),side=smoothstep(-.25,.35,r.y);q.y+=.46*b*side;q.x*=1.+.20*b;q.xy+=n.xy*.05*smoothstep(3.74,3.62,r.z);}else if(limb>1.66&&limb<1.93)q+=n*.045;}
+ if(mat==3){q+=n*.022*smoothstep(4.75,5.05,r.z);q.z-=.045*smoothstep(.36,.50,abs(r.x))*smoothstep(5.38,5.55,r.z);}
  if(mat==8&&wear.z>2.5&&r.z<1.62)q+=n*(r.z>1.44?.055:.012);
  ivec4 b=ivec4(bi*255.+.5);mat4x3 M=bone(b.x)*bw.x+bone(b.y)*bw.y+bone(b.z)*bw.z+bone(b.w)*bw.w;vec3 P=M*vec4(q,1.);N=mat3(M)*n;
  // Loose cloth trails behind him and flaps a little.
@@ -49,76 +65,89 @@ void main(){
  front=n.y;E=vec4(extra.x,limb,arm?1.:0.,extra.w);W=P;gl_Position=m*vec4(P,1.);}`;
 export const BODY_F=`#version 300 es
 precision highp float;precision highp int;in vec3 N,W,R;in vec4 E;flat in highp int mat;in float palm,front;
-uniform vec3 eye,glow,C[${COLORS.length}],sun,sky;uniform sampler2D face,kit;uniform float alpha,fire,time,shade,wet,line,blink;uniform vec4 gear,wear,style,hair;uniform vec2 gaze;uniform highp int mode;out vec4 o;
-${EDGES}${NOISE}${HAIRLINE}${LIGHT}
-// Round the body once, 0 to 1, with the middle of the chest at .5.
-float around1(vec3 r,vec2 size,float mid){return .5-atan(r.x/size.x,(r.y-mid)/size.y)/6.28319;}
+uniform vec3 eye,glow,C[${COLORS.length}],sun,sky;uniform sampler2D face,kit;uniform float alpha,fire,time,shade,wet,line,blink;uniform vec4 gear,wear,style,hair,ink;uniform vec2 gaze;uniform highp int mode;out vec4 o;
+${EDGES}${HAIRLINE}${LIGHT}${DETAIL}
 void main(){
  if(mode==1){o=vec4(0.,0.,0.,alpha);return;}
  vec3 n=normalize(N),v=normalize(eye-W);float in1=1.;if(!gl_FrontFacing==(mode!=2)){n=-n;in1=.42;}
- vec3 c=C[0];float rough=.5,shine=.0,cloth=0.,ao=mix(.25,1.,E.x),limb=E.y,skin=0.,sheen=0.;bool arm=E.z>.5;
+ vec3 c=C[0],Rx=dFdx(R),Ry=dFdy(R),soft=n;float rough=.5,shine=0.,cloth=0.,ao=mix(.18,1.,E.x),limb=E.y,skin=0.,fuzz=0.,far=length(eye-W);bool arm=E.z>.5,fine=mode==0&&far<34.;vec2 dx,dy;
+ vec4 grain=texture(grainT,vec2(R.x*.62+R.y*.55,R.z*.62-R.y*.12));
  if(mat<2){
-  skin=1.;shine=.034;rough=.52;
-  // Skin is never one color: warmer where blood is close, lighter on the palms, a bit uneven everywhere.
-  float un=ns(R*9.)*.6+ns(R*23.)*.4;c*=.93+.14*un;
+  skin=1.;shine=.028;rough=.46;
+  // Skin is never one color: warmer where blood is close, lighter on the palms, a bit uneven everywhere, darker in creases.
+  vec3 tone=vec3(.90+.20*grain.r)*mix(vec3(1.),vec3(1.05,.96,.93),grain.g*.7);c*=tone;
   if(mat==1){
-   vec2 uv=vec2(.5-R.x/${f(FACE.wide*2*HEAD.r[0])},(${f(HEAD.at[2]+FACE.top*HEAD.r[2])}-R.z)/${f((FACE.top-FACE.low)*HEAD.r[2])});vec4 t=texture(face,uv);float on=smoothstep(.24,.36,R.y+.1*(1.-abs(R.x)*4.))*smoothstep(.02,.30,front)*smoothstep(5.93,5.985,R.z)*t.a;c=mix(c,t.rgb*(.95+.10*un),on);
-   float grows=hairAt(R,line);c=mix(c,C[9]*(.55+.3*un)+C[0]*.12,grows*hair.w*(1.-on*.35));shine=mix(.05,.02,grows);rough=mix(.44,.7,grows);
+   vec2 uv=vec2(.5-R.x/${f(FACE.wide*2*HEAD.r[0])},(${f(HEAD.at[2]+FACE.top*HEAD.r[2])}-R.z)/${f((FACE.top-FACE.low)*HEAD.r[2])});vec4 t=texture(face,uv);float on=smoothstep(.24,.36,R.y+.1*(1.-abs(R.x)*4.))*smoothstep(.02,.30,front)*smoothstep(5.93,5.985,R.z)*t.a;c=mix(c,t.rgb*tone,on);
+   float grows=hairAt(R,line);c=mix(c,C[9]*(.50+.35*grain.b)+C[0]*.10,grows*hair.w*(1.-on*.35));shine=mix(.036,.014,grows);rough=mix(.40,.7,grows);
    if(gear.w<0.)discard;
-   if(style.w>.5&&R.z>6.475+.10*(R.y-.2)&&R.z<6.565+.10*(R.y-.2)&&R.z>6.2){c=C[10];skin=0.;cloth=.5;shine=0.;}
+   if(style.w>.5&&R.z>6.475+.10*(R.y-.2)&&R.z<6.565+.10*(R.y-.2)&&R.z>6.2){c=C[10]*(.86+.14*grain.b);skin=0.;cloth=.5;shine=0.;}
   }else{
    c=mix(c,mix(c,vec3(.88,.66,.55),.62),palm);if(limb>2.45&&arm)c=mix(c,c*vec3(1.05,.93,.9),.6);
-   if(!arm&&abs(R.z-2.22)<.16&&R.y>.15)c*=vec3(1.,.95,.93);
-   if(arm&&wear.x<.5){if(gear.x>.5&&R.x>0.&&limb>.28&&limb<1.86){c=C[11];skin=0.;shine=.012;cloth=.25;rough=.6;}if(gear.y>.5&&R.x<0.&&limb>1.72&&limb<1.93){c=C[10];skin=0.;shine=0.;cloth=.5;}}
-   else if(!arm&&wear.z<.5){float s=gear.w;if(R.z<s){c=C[8];skin=0.;shine=0.;cloth=.55;c*=.93+.07*sin(R.z*150.);if(R.z>s-.05)c*=.97;else if(R.z>s-.16&&R.z<s-.11)c=mix(c,C[2],.85);}
-    else if(gear.z>.5&&(R.x>0.||gear.z>1.5)&&R.z<2.75&&R.z>1.45){c=C[11];skin=0.;shine=.012;cloth=.25;rough=.6;}}
+   if(!arm&&abs(R.z-2.22)<.16&&R.y>.15)c*=vec3(1.,.95,.93);if(arm&&abs(limb-1.)<.10&&R.y<0.)c*=vec3(.94,.90,.88);
+   if(arm&&(R.x>0.?ink.x:ink.y)>0.&&limb<1.95){// Ink goes round the arm and stops at the wrist.
+    vec3 q=vec3(abs(R.x),R.yz)-vec3(.62,.02,5.33);vec2 xy=vec2(dot(q,vec3(.732,0.,.681)),dot(q,vec3(.028,-.999,-.030)));float a=atan(xy.x,xy.y)/6.28319+.5,g=texture(grainT,vec2(a*.98+.01,limb*.48+(R.x>0.?0.:.5)+ink.z)).a;float amount=R.x>0.?ink.x:ink.y,k=smoothstep(.42,.58,g)*smoothstep(1.95,1.86,limb)*smoothstep(2.-2.*amount,2.06-2.*amount,limb+.0001);c=mix(c,c*vec3(.30,.33,.36)+vec3(.006,.010,.014),k*.78);}
+   if(arm&&wear.x<.5){if(gear.x>.5&&R.x>0.&&limb>.28&&limb<1.86){c=C[11]*(.93+.07*grain.b);skin=0.;shine=.03;cloth=.2;rough=.5;fuzz=.35;if(limb<.33||limb>1.82)c*=.8;}if(gear.y>.5&&R.x<0.&&limb>1.72&&limb<1.93){c=C[10];skin=0.;shine=0.;cloth=.5;fuzz=.8;}}
+   else if(!arm&&wear.z<.5){float s=gear.w;if(R.z<s){c=C[8];skin=0.;shine=0.;cloth=.55;fuzz=.6;float rib=sin(atan(abs(R.x)-.70,R.y-.05)*46.);c*=.94+.06*rib;ao*=.93+.07*rib;if(R.z>s-.05)c*=.95;else if(R.z>s-.16&&R.z<s-.11)c=mix(c,C[2],.85);}
+    else if(gear.z>.5&&(R.x>0.||gear.z>1.5)&&R.z<2.75&&R.z>1.45){c=C[11]*(.93+.07*grain.b);skin=0.;shine=.03;cloth=.2;rough=.5;fuzz=.35;float knee=smoothstep(.34,.30,length(vec2((abs(R.x)-.62)*1.25,R.z-2.04)))*step(.05,R.y);ao*=1.-.16*knee*(1.-knee)*4.;if(R.z>2.70||R.z<1.50)c*=.82;}}
    if(wear.w>.5){float d=min(neckAt(R,style.x),holeAt(R));if(abs(R.x)<.72&&R.z>4.3)ao*=.42+.58*smoothstep(.03,-.10,d);}
   }
  }else if(mat==2){
-  // A real eye: it turns, and the lids come down over it.
-  vec3 q=R-vec3(sign(R.x)*.1075,.398,6.3565);vec2 g=q.xz-vec2(gaze.x,gaze.y)*.02;float d=length(g*vec2(1.,1.04));c=vec3(.80,.77,.74);c=mix(c,vec3(.72,.42,.36),smoothstep(.028,.05,abs(q.x))*.35);
-  float ring=smoothstep(.0182,.0166,d);c=mix(c,C[15]*(.65+.7*smoothstep(.0,.017,d))*(.85+.3*ns(vec3(atan(g.x,g.y)*5.,0.,1.))),ring);c=mix(c,C[15]*.25,ring*smoothstep(.0140,.0176,d));c=mix(c,vec3(.012),smoothstep(.0080,.0068,d));
-  c*=.45+.55*smoothstep(.022,-.004,q.z);shine=.55;rough=.16;ao=1.;if(blink>0.&&q.z>.017-blink*.036){c=C[0]*.86;shine=.03;rough=.5;}
- }else if(mat==3){
-  cloth=1.;float neck=neckAt(R,style.x),hole=holeAt(R);if(neck<0.||hole<0.)discard;
-  vec4 t=texture(kit,vec2(around1(R,vec2(.62,.42),.1),(5.86-R.z)/3.55));c=t.rgb;float w1=.034+style.y*.02;
-  if(neck<w1||hole<w1)c=C[2];if(style.y>.5){float a=min(neck,hole);if(a>w1&&a<w1+.016)c=C[1]*.8;if(a>w1+.016&&a<w1+.032)c=C[2];}
-  if(R.z<4.13)c*=.7;ao*=mix(.72,1.,smoothstep(.0,.05,min(neck,hole)));
- }else if(mat==4){
-  cloth=1.;vec4 t=texture(kit,vec2(around1(R,vec2(.70,.42),.1),(5.86-R.z)/3.55));c=t.rgb;if(R.z>4.055){c=C[4];ao*=.96;c*=.9+.1*sin(R.x*160.+R.y*160.);}ao*=mix(.55,1.,smoothstep(.02,.2,abs(R.x)+max(0.,R.z-3.3)));
- }else if(mat==5){
-  // The upper: a toe, a tongue with laces, a stripe of its own and a heel.
-  vec3 q=vec3(abs(R.x)-.728,R.y,R.z);float top=q.z-(.62-.62*q.y);c=C[5];shine=.05;rough=.42;float mesh=.5+.5*sin(q.y*190.)*sin(q.x*190.+q.z*120.);c*=.93+.07*mesh;
-  float tongue=smoothstep(.062,.052,abs(q.x+.004))*step(.09,q.y)*step(q.y,.47)*step(.17,q.z);if(tongue>.5){c=mix(C[5]*.86,C[6],.12);float lace=step(.52,fract(q.y*14.+abs(q.x)*2.6))*step(.12,q.y);c=mix(c,dot(C[5],vec3(.33))>.6?C[6]*.9:vec3(.93,.92,.9),lace*.95);}
-  else if(abs(abs(q.x+.004)-.07)<.011&&q.y>.09&&q.y<.47&&q.z>.17)c=C[6];
-  float cup=smoothstep(-.10,-.13,q.y-.35*(q.z-.2));if(cup>.5)c=mix(C[6],C[5],.18);float swipe=(q.z-.17)-.42*(q.y-.02);if(abs(q.x)>.095&&q.y>-.06&&q.y<.36&&abs(swipe)<.026+.05*(q.y+.06))c=C[6];
-  if(q.y>.66&&q.z<.20)c*=.9;if(q.z>.43&&q.y<.1)c=C[6]*.9;
- }else if(mat==6){c=C[7];shine=.06;rough=.4;if(R.z<.028)c=mix(C[6],vec3(.6),.25)*.8;else if(R.y<.06&&R.z>.05&&R.z<.105&&fract(R.y*16.)>.25)c=mix(C[7],C[6],.8);}
- else if(mat==7){
+  // A real eye: it turns, the lids come down over it, and the top lid throws a shadow on it.
+  vec3 q=R-vec3(sign(R.x)*.1075,.398,6.3565);vec2 g=q.xz-vec2(gaze.x,gaze.y)*.02;float d=length(g*vec2(1.,1.04));c=vec3(.70,.67,.645);c=mix(c,vec3(.62,.36,.31),smoothstep(.024,.05,abs(q.x))*.45);
+  float ring=smoothstep(.0186,.0168,d);c=mix(c,C[15]*(.55+.9*smoothstep(.0,.017,d))*(.8+.4*texture(grainT,vec2(atan(g.x,g.y)*.6,.3)).b),ring);c=mix(c,C[15]*.18,ring*smoothstep(.0138,.0178,d));c=mix(c,vec3(.008),smoothstep(.0082,.0068,d));
+  c*=.32+.68*smoothstep(.020,-.006,q.z);shine=.05;rough=.10;ao=.9;if(blink>0.&&q.z>.017-blink*.036){c=C[0]*.80;shine=.03;rough=.5;}
+ }else if(mat==3||mat==4){
+  // The uniform. What's printed on it goes by where the cloth was before it was hung, so it bends with every fold.
+  cloth=1.;fuzz=.75;shine=.045;rough=.50;vec4 t=texture(kit,vec2(.5-atan(R.x/(mat==3?.62:.70),(R.y-.1)/.42)/6.28319,(5.86-R.z)/3.55));c=t.rgb;
+  if(mat==3){float neck=neckAt(R,style.x),hole=holeAt(R),d=min(neck,hole);if(d<0.)discard;
+   // Three bands round the neck and the arms, with a seam under them.
+   float w1=.058+style.y*.012;if(d<w1){c=C[2];float in2=smoothstep(.016,.019,d)*smoothstep(w1-.016,w1-.019,d);if(style.y>.5)c=mix(c,C[1],in2);else c=mix(c,C[4],in2);}
+   ao*=mix(.62,1.,smoothstep(0.,.030,d))*(1.-.30*exp(-pow((d-w1)/.006,2.)));
+  }else if(R.z>4.02){float rib=sin((atan(R.x/.70,(R.y-.1)/.42))*150.);ao*=.90+.10*rib;c*=.96+.05*rib;ao*=1.-.35*exp(-pow((R.z-4.02)/.012,2.));fuzz=.5;}
+  if(fine){vec2 uv;vec4 k;if(mat==3){uv=wrapAt(vec2(R.x/.62,(R.y-.1)/.42),Rx.xy/vec2(.62,.42),Ry.xy/vec2(.62,.42),(5.80-R.z)/1.85,-Rx.z/1.85,-Ry.z/1.85,1.,dx,dy);k=tileAt(clothT,uv,dx,dy,vec4(0.,0.,.5,.5));}
+   else{float s=R.x<0.?-1.:1.;uv=wrapAt(vec2((abs(R.x)-.40)/.36,(R.y-.10)/.40),Rx.xy*vec2(s,1.)/vec2(.36,.40),Ry.xy*vec2(s,1.)/vec2(.36,.40),(4.16-R.z)/1.76,-Rx.z/1.76,-Ry.z/1.76,1.,dx,dy);k=tileAt(clothT,vec2(uv.x*.5+(s>0.?.5:0.),uv.y),dx*vec2(.5,1.),dy*vec2(.5,1.),vec4(.5,0.,.5,.5));dx.x*=.5;dy.x*=.5;}
+   n=lean(n,(k.xy*2.-1.)*1.25,dx,dy);ao*=min(1.12,k.z*1.36);}
+ }else if(mat==5||mat==6){
+  // Shoes: panels, laces, stitches and tread come from one picture every pair shares. The colors are his own.
+  vec3 q=vec3(abs(R.x),R.y,R.z);float s=R.x<0.?-1.:1.;vec4 k;vec3 m;
+  if(mat==5){vec2 xy=vec2(q.x-.725,q.z-.14),X=vec2(Rx.x*s,Rx.z),Y=vec2(Ry.x*s,Ry.z);float d=dot(xy,xy)+1e-6,a=atan(xy.y,xy.x);if(a<-1.77)a+=6.28319;vec2 g=vec2(-xy.y,xy.x)/d/3.6416;dx=vec2(Rx.y/1.30,dot(g,X));dy=vec2(Ry.y/1.30,dot(g,Y));vec2 uv=vec2((q.y+.36)/1.30,(a+.25)/3.6416);k=tileAt(shoeT,uv,dx,dy,vec4(0.,0.,.5,.8));m=tileAt(shoeT,uv,dx,dy,vec4(.5,0.,.5,.8)).rgb;
+   vec3 lace=dot(C[5],vec3(.33))>.45?mix(C[5],vec3(1.),.4):vec3(.93,.92,.9);c=mix(C[5],C[6],smoothstep(.75,.9,m.r));c=mix(c,mix(C[5],C[6],.22)*.92,smoothstep(.2,.34,m.r)*(1.-smoothstep(.75,.9,m.r)));c=mix(c,mix(C[5],C[6],.55)*.62,smoothstep(.35,.6,m.g));c=mix(c,lace,smoothstep(.4,.6,m.b));shine=mix(.030,.05,smoothstep(.2,.8,m.r));rough=mix(.62,.34,smoothstep(.2,.8,m.r));fuzz=.3*(1.-m.r);if(q.z>.60)ao*=.85;}
+  else{vec2 uv=wrapAt(vec2((q.x-.728)/.19,(q.y-.285)/.62),Rx.xy*vec2(s,1.)/vec2(.19,.62),Ry.xy*vec2(s,1.)/vec2(.19,.62),(q.z+.02)/.20,Rx.z/.20,Ry.z/.20,1.,dx,dy);k=tileAt(shoeT,uv,dx,dy,vec4(0.,.8,.5,.2));m=tileAt(shoeT,uv,dx,dy,vec4(.5,.8,.5,.2)).rgb;c=C[7];c=mix(c,mix(C[6],vec3(dot(C[6],vec3(.33))),.15)*.86,smoothstep(.4,.6,m.r));c=mix(c,mix(C[7],C[6],.8),smoothstep(.3,.6,m.g));shine=.045;rough=.42;}
+  if(fine)n=lean(n,(k.xy*2.-1.)*1.1,dx,dy);ao*=min(1.1,k.z*1.36);
+ }else if(mat==7){
   // A tee, a hoodie, a suit jacket or a referee's shirt on the same cut.
-  cloth=.85;float k=wear.x,neck=neckAt(R,3.);if(arm&&limb>wear.y)discard;if(k<2.5&&R.z>5.54-.35*step(.02,R.y)*max(0.,.30-abs(R.x)))if(abs(R.x)<.3&&R.y>.02&&R.z>5.60+.2*abs(R.x))discard;c=C[12];float x=abs(R.x);bool front=R.y>.05;
-  if(k<1.5){if(neck<.05&&R.z>5.3)c=C[13];if(arm&&limb>wear.y-.05)c=mix(c,c*.8,.7);}
-  else if(k<2.5){if(neck<.09&&R.z>5.3)c*=.72;if(front&&x<.36&&R.z<4.32&&R.z>3.86)c*=x>.335||R.z>4.30?.6:.93;if(front&&abs(x-.07)<.010&&R.z>4.95&&R.z<5.5)c=vec3(.92);if(arm&&limb>1.86||R.z<3.72)c*=.84;}
-  else if(k<3.5){if(front){float open=(R.z-4.45)*.27;if(R.z>4.45&&x<open){c=C[13];float knot=.026+.026*smoothstep(5.4,4.6,R.z);if(x<knot)c=C[10];if(R.z>5.42)c=C[13]*.95;}else if(R.z>4.45&&x<open+.10-.02*step(5.05,R.z)*step(R.z,5.1))c=C[12]*1.4+.01;else if(x<.012&&R.z<4.45)c=C[12]*.4;if(R.z<4.45&&abs(R.z-4.3)<.018&&x<.03)c=C[12]*.3;if(R.x<-.2&&R.x>-.36&&abs(R.z-5.0)<.012)c=C[13];}if(arm&&limb>1.93)c=C[13];}
+  cloth=.9;fuzz=1.;float k=wear.x,neck=neckAt(R,3.);if(arm&&limb>wear.y)discard;if(k<2.5&&R.z>5.54-.35*step(.02,R.y)*max(0.,.30-abs(R.x)))if(abs(R.x)<.3&&R.y>.02&&R.z>5.60+.2*abs(R.x))discard;c=C[12];float x=abs(R.x);bool chest=R.y>.05;
+  if(k<1.5){if(neck<.05&&R.z>5.3)c=mix(C[13],C[12],.25);if(arm&&limb>wear.y-.05)c*=.86;}
+  else if(k<2.5){if(neck<.09&&R.z>5.3)c*=.72;if(chest&&x<.36&&R.z<4.32&&R.z>3.86)c*=x>.335||R.z>4.30?.6:.93;if(chest&&abs(x-.07)<.010&&R.z>4.95&&R.z<5.5)c=vec3(.92);if(arm&&limb>1.86||R.z<3.72){float rib=sin((R.x+R.y)*210.);c*=.84;ao*=.92+.08*rib;}}
+  else if(k<3.5){fuzz=.5;if(chest){float open=(R.z-4.45)*.27;if(R.z>4.45&&x<open){c=C[13];float knot=.026+.026*smoothstep(5.4,4.6,R.z);if(x<knot)c=C[10];if(R.z>5.42)c=C[13]*.95;}else if(R.z>4.45&&x<open+.10-.02*step(5.05,R.z)*step(R.z,5.1))c=C[12]*1.4+.01;else if(x<.012&&R.z<4.45)c=C[12]*.4;if(R.z<4.45&&abs(R.z-4.3)<.018&&x<.03)c=C[12]*.3;if(R.x<-.2&&R.x>-.36&&abs(R.z-5.0)<.012)c=C[13];}if(arm&&limb>1.93)c=C[13];}
   // Red wool, white fur, a black belt and a brass buckle.
-  else if(k>4.5){float fur=.86+.20*ns(R*26.),trim=0.;if(arm)trim=step(1.68,limb);else{trim=max(step(R.z,3.73),step(neck,.10)*step(5.2,R.z));if(front&&x<.075)trim=1.;}c*=.90+.12*ns(R*9.);if(trim>.5){c=C[13]*fur;rough=.9;}if(!arm&&abs(R.z-4.02)<.085){c=vec3(.035);shine=.05;rough=.4;cloth=.1;if(front){float bx=abs(R.x),bz=abs(R.z-4.02);if(bx<.15&&bz<.12&&(bx>.095||bz>.055))c=vec3(.86,.62,.18);}}}
+  else if(k>4.5){float wool=texture(grainT,R.xz*2.1+R.y).b,fur=.80+.32*wool,trim=0.;if(arm)trim=step(1.68,limb);else{trim=max(step(R.z,3.73),step(neck,.10)*step(5.2,R.z));if(chest&&x<.075)trim=1.;}c*=.88+.2*wool;if(trim>.5){c=C[13]*fur;rough=.9;}if(!arm&&abs(R.z-4.02)<.085){c=vec3(.035);shine=.05;rough=.4;cloth=.1;fuzz=0.;if(chest){float bx=abs(R.x),bz=abs(R.z-4.02);if(bx<.15&&bz<.12&&(bx>.095||bz>.055))c=vec3(.86,.62,.18);}}}
   else{float s=step(.5,fract(R.x*6.2+.25));if(!arm)c=mix(vec3(.06),vec3(.9),s);else c=mix(vec3(.06),vec3(.9),step(.5,fract((R.x*.68-R.z*.73)*6.2)));if(neck<.05&&R.z>5.3)c=vec3(.05);}
- }else{cloth=.85;c=C[14];if(wear.z>2.5){if(R.z<1.44){c=vec3(.045);cloth=.1;shine=.05;rough=.45;}else if(R.z<1.62)c=C[13]*(.86+.20*ns(R*26.));}else if(wear.z>1.5){float s=abs(R.y-.06);if(abs(R.x)>.42&&s<.03)c=C[13];if(R.z<.42)c*=.86;}else if(abs(abs(R.x)-mix(.47,.72,smoothstep(3.,.3,R.z)))<.008&&R.y>.15)c*=.75;}
- // Folds in the cloth: long and soft, pulled along the body. They bend the light, not the shape.
- float far=length(eye-W);
- if(cloth>0.){vec3 q=vec3(R.x*4.6+R.y*2.,R.y*4.6-R.x*1.5,R.z*1.55+.35*sin(R.x*5.));if(mat==4||mat==8)q=vec3(R.x*5.4,R.y*5.4,R.z*.95);float e=.16,a=ns(q)*.65+ns(q*2.3+4.)*.35,dx=ns(q+vec3(e,0,0))*.65+ns((q+vec3(e,0,0))*2.3+4.)*.35-a,dz=ns(q+vec3(0,0,e))*.65+ns((q+vec3(0,0,e))*2.3+4.)*.35-a;vec3 side=normalize(cross(n,vec3(0.,0.,1.)+vec3(.001)));n=normalize(n-cloth*(side*dx*1.5+vec3(0,0,1)*dz*.8));ao*=.9+.16*a;sheen=.10*cloth;rough=.85;
-  if(far<11.&&mat!=8){float weave=sin(R.x*330.)*sin(R.z*330.+R.y*330.);c*=1.+.05*weave*smoothstep(11.,5.,far);}}
- else if(mat==0&&far<9.){float a=ns(R*70.);n=normalize(n+(a-.5)*.10);}
- float lit=lightAt(W,n),nl=dot(n,KEY),wrap=skin>.5?.28:.10,d=max(0.,(nl+wrap)/(1.+wrap));lit=mix(lit,1.,smoothstep(.1,-.35,nl)*.5);d*=mix(.32,1.,lit);
- float d2=max(0.,dot(n,BACK));vec3 h=normalize(KEY+v);float nv=max(.02,dot(n,v)),nh=max(0.,dot(n,h)),a2=rough*rough;a2*=a2;float D=a2/(3.14159*pow(nh*nh*(a2-1.)+1.,2.)),F=shine+(1.-shine)*pow(1.-max(0.,dot(h,v)),5.);
- vec3 hot=vec3(1.);if(skin>.5){// Light travels a little way under skin, so the edge of a shadow glows red.
-  float edge=smoothstep(.0,.34,d)*smoothstep(.75,.2,d);hot+=vec3(.42,.06,.0)*edge*.55;}
- vec3 col=c*(around(n)*ao*.98+sun*d*hot*.94*mix(1.,ao,.35)+(glow*.34+sky*.10)*d2*ao);
- float wetK=skin*wet;col+=sun*min(3.,D*F)*(shine>0.?1.:0.)*max(0.,nl)*lit*(.5+1.7*wetK)*mix(1.,ao,.6);
- vec3 h2=normalize(BACK+v);float s2=pow(max(0.,dot(n,h2)),skin>.5?18.+30.*wetK:24.);col+=(glow*.5+sky*.35)*s2*shine*mix(3.,7.,wetK)*ao;
- float rim=pow(1.-nv,3.4);col+=(glow*.30+sky*.16)*rim*ao*(mat==2?0.:1.)+c*sheen*rim*2.;
+  if(fine&&k<4.6){vec4 q;if(arm){float s=R.x<0.?-1.:1.;vec3 p=vec3(abs(R.x),R.yz)-vec3(.62,.02,5.33),X=vec3(Rx.x*s,Rx.yz),Y=vec3(Ry.x*s,Ry.yz);const vec3 e1=vec3(.732,0.,.681),e2=vec3(.028,-.999,-.030),ax=vec3(.680,.041,-.732);vec2 uv=wrapAt(vec2(dot(p,e1),dot(p,e2)),vec2(dot(X,e1),dot(X,e2)),vec2(dot(Y,e1),dot(Y,e2)),dot(p,ax)/1.9545,dot(X,ax)/1.9545,dot(Y,ax)/1.9545,1.,dx,dy);q=tileAt(clothT,uv,dx,dy,vec4(.75,.5,.25,.5));}
+   else{vec2 uv=wrapAt(vec2(R.x/.70,(R.y-.1)/.45),Rx.xy/vec2(.70,.45),Ry.xy/vec2(.70,.45),(5.86-R.z)/2.31,-Rx.z/2.31,-Ry.z/2.31,1.,dx,dy);q=tileAt(clothT,uv,dx,dy,vec4(0.,.5,.5,.5));}
+   n=lean(n,(q.xy*2.-1.)*(k>2.5&&k<3.5?.6:1.3),dx,dy);ao*=min(1.12,q.z*1.36);}
+ }else{cloth=.9;fuzz=.9;c=C[14];if(wear.z>2.5){if(R.z<1.44){c=vec3(.045);cloth=.1;shine=.05;rough=.45;fuzz=0.;}else if(R.z<1.62)c=C[13]*(.80+.32*texture(grainT,R.xz*2.1).b);}else if(wear.z>1.5){float s=abs(R.y-.06);if(abs(R.x)>.42&&s<.03)c=C[13];if(R.z<.42)c*=.86;}else if(abs(abs(R.x)-mix(.47,.72,smoothstep(3.,.3,R.z)))<.008&&R.y>.15)c*=.75;
+  if(fine){float s=R.x<0.?-1.:1.;vec2 uv=wrapAt(vec2((abs(R.x)-.52)/.30,(R.y-.08)/.36),Rx.xy*vec2(s,1.)/vec2(.30,.36),Ry.xy*vec2(s,1.)/vec2(.30,.36),(3.72-R.z)/3.60,-Rx.z/3.60,-Ry.z/3.60,1.,dx,dy);vec4 q=tileAt(clothT,uv,dx,dy,vec4(.5,.5,.25,.5));n=lean(n,(q.xy*2.-1.)*(wear.z<1.5?.7:1.2),dx,dy);ao*=min(1.12,q.z*1.36);}}
+ if(skin>.5){float l=dot(c,vec3(.33));c=mix(vec3(l),c,.80)*mix(.66,.92,smoothstep(.12,.62,l));}
+ // Up close: the knit of a jersey, or pores.
+ if(mode==0&&far<13.&&mat!=2){float near=smoothstep(13.,5.,far);if(cloth>.15&&skin<.5){vec2 p=vec2((abs(n.x)>.7?R.y:R.x),R.z)*(mat==3||mat==4?11.:16.),px=dFdx(p),py=dFdy(p);vec4 t=textureGrad(fiberT,p,px,py);n=lean(n,(t.xy*2.-1.)*.55*near,px,py);}
+  else if(skin>.5){vec2 p=vec2(R.x+R.y*.8,R.z)*7.5,px=dFdx(p),py=dFdy(p);vec4 t=textureGrad(fiberT,p,px,py);n=lean(n,(t.zw*2.-1.)*.30*near,px,py);}}
+ float lit=lightAt(W,soft),ng=dot(soft,KEY),nl=dot(n,KEY);lit=mix(lit,1.,smoothstep(.1,-.35,ng)*.5);float nv=max(.03,dot(n,v)),shadow=mix(.24,1.,lit);
+ vec3 hf=normalize(KEY+v);float nh=max(0.,dot(n,hf)),vh=max(0.,dot(hf,v)),fres=pow(1.-vh,5.);vec3 d;
+ if(skin>.5){// Light goes a little way into skin and comes out red, so red sees the smooth shape and blue sees every pore.
+  float r1=max(0.,(ng+.34)/1.34),g1=max(0.,(mix(ng,nl,.55)+.18)/1.18),b1=max(0.,(nl+.09)/1.09);d=vec3(r1*sqrt(r1)*1.04,g1*g1*.3+g1*.72,b1*b1*.35+b1*.66)*mix(vec3(.34,.22,.20),vec3(1.),shadow);}
+ else{float w1=max(0.,(nl+.10*cloth)/(1.+.10*cloth));d=vec3(w1)*shadow;}
+ float back=max(0.,dot(n,BACK));vec3 crease=mix(vec3(ao),pow(vec3(max(ao,.02)),vec3(.72,1.05,1.15)),skin);
+ vec3 col=c*(around(n)*crease*.92+sun*d*mix(vec3(1.),crease,.45)*1.02+(glow*.40+sky*.12)*back*ao);
+ // Two shines at once: a wide soft one and, on wet skin, a tight one on top of it.
+ float a1=rough*rough;a1*=a1;float D=a1/(3.14159*pow(nh*nh*(a1-1.)+1.,2.)),F=shine+(1.-shine)*fres,G=.25/max(.08,mix(max(0.,nl)*nv,1.,.35));vec3 spec=sun*min(4.,D*G)*F*max(0.,nl)*lit;
+ float beads=skin*wet*(.55+.75*grain.g);if(beads>0.){float a2=.055;float D2=a2*a2/(3.14159*pow(nh*nh*(a2*a2-1.)+1.,2.));spec+=sun*min(6.,D2*G)*(.022+fres)*max(0.,nl)*lit*beads*.9;}
+ float edge=pow(1.-nv,4.);vec3 r2=reflect(-v,n);spec+=seen(r2,rough)*(shine+edge*.32*(1.-rough*.55))*ao*(skin>.5?.75+.8*wet:mat==2?2.2:1.);col+=spec*mix(1.,ao,.6);
+ vec3 h2=normalize(BACK+v);col+=(glow*.55+sky*.4)*pow(max(0.,dot(n,h2)),skin>.5?20.+26.*wet:16.)*(shine*4.+.06*fuzz)*ao;
+ // Cloth catches light along its edges, the way a peach does.
+ float rim=pow(1.-nv,3.);col+=c*(around(n)*.9+sun*.5*max(0.,ng+.3))*fuzz*rim*.55*ao+(glow*.26+sky*.13)*rim*ao*(mat==2?0.:1.);
  if(in1<1.)col*=in1;
- col=mix(col,1.-exp(-col*1.28),.62);col=mix(col,col*col*(3.-2.*min(col,vec3(1.))),.22);
+ col=film(max(col,0.));
  if(fire>0.){float lick=.5+.5*sin(W.z*7.-time*13.+W.x*5.);col+=vec3(1.,.42,.06)*fire*(rim*1.7+.14*lick);}
  if(shade>0.)col=mix(col,glow*rim*2.6+vec3(1.)*rim*rim*.9+c*.004,shade);
  float a=alpha;if(mode==2)a*=clamp(1.+W.z/6.5,0.,1.);o=vec4(col*a,a);}`;

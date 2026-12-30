@@ -6,7 +6,7 @@ import {TEAM_COLORS} from './teamColors.js';
 import {cleanName,teamName} from './cardLibrary.js';
 import {layOut,paintFace,readPixels} from './faceScan.js';
 import {CUTS,buildFace,cleanRecipe,cutOf,recipeFor,recipeFromScan} from './faceRecipe.js';
-import {apart,bright,cleanKit,collarOf,mixColor,paintKit,rgb} from './kitArt.js';
+import {apart,bright,cleanKit,collarOf,contrast as contrastOf,mixColor,paintKit,rgb} from './kitArt.js';
 export {CUTS,cutOf,rgb};
 // ---- uniforms ----
 // Numbers people wore, by team where they changed. Anyone who isn't here gets a jersey with his name and no number,
@@ -18,7 +18,7 @@ export function numberOf(p){
  const value=NUMBERS[key];if(value===undefined)return null;if(typeof value==='number')return String(value);const m=value.match(new RegExp('\\b'+p.team+'(\\d+)'));return m?m[1]:null;
 }
 // How each team cuts its uniform: collar, sides, pattern, letters and piping. Our own designs in the team's colors.
-const CLOTH={ATL:'vee wedge none block',BOS:'round none none block 1',BKN:'vee double none slant',CHA:'round curve pin block',CHI:'vee panel none block 1',CLE:'round wedge none block',DAL:'round curve none wide',DEN:'vee panel chevron block',DET:'round double none block',GSW:'round none none wide 1',HOU:'wide wedge none slant',IND:'vee none pin block',LAC:'round panel none slant',LAL:'vee panel none block 1',MEM:'round curve diamond wide',MIA:'vee panel none slant 1',MIL:'round wedge none block',MIN:'round curve chevron block',NOP:'vee double none block',NYK:'round double none block',OKC:'round wedge fade slant',ORL:'vee none pin wide',PHI:'round panel none block 1',PHX:'vee curve rays slant',POR:'round double none slant',SAC:'vee wedge none block',SAS:'round double none wide',TOR:'round none chevron block',UTA:'wide panel fade block',WAS:'round panel hoops block'};
+const CLOTH={ATL:'vee wedge none block',BOS:'round none none block 1',BKN:'vee double none slant',CHA:'round curve pin block',CHI:'vee panel none block 1',CLE:'round wedge none block',DAL:'round curve none wide',DEN:'vee panel chevron block',DET:'round double none block',GSW:'round none none wide 1',HOU:'wide wedge none slant',IND:'vee none pin block',LAC:'round panel none slant',LAL:'round panel none block 1',MEM:'round curve diamond wide',MIA:'vee panel none slant 1',MIL:'round wedge none block',MIN:'round curve chevron block',NOP:'vee double none block',NYK:'round double none block',OKC:'round wedge fade slant',ORL:'vee none pin wide',PHI:'round panel none block 1',PHX:'vee curve rays slant',POR:'round double none slant',SAC:'vee wedge none block',SAS:'round double none wide',TOR:'round none chevron block',UTA:'wide panel fade block',WAS:'round panel hoops block'};
 const ANY=['round panel none block','vee wedge none slant','round double none block 1','wide curve none wide','vee none pin block','round wedge fade block'];
 const hash=text=>{let h=7;for(const c of String(text))h=(h*31+c.charCodeAt(0))>>>0;return h;};
 const cloth=(kit,code)=>{const [collar,side,pattern,letters,piping]=(CLOTH[code]||ANY[hash(kit.main+kit.trim+(kit.word||''))%ANY.length]).split(' ');return {...kit,collar:kit.collar||collar,side:kit.side||side,pattern:kit.pattern||pattern,letters:kit.letters||letters,piping:kit.piping??Boolean(piping)};};
@@ -86,7 +86,7 @@ function bodyOf(p,kit,n,own=null,key=''){
 }
 function colorsOf(kit,{skin,hair,eye,own=null,n=0,key=''}){
  const team=bright(kit.main)>170?kit.trim:kit.main,shoe=own?.shoe||(n%3?WHITE:n%2?BLACK:team),accent=bright(shoe)>150?team:bright(kit.trim)>60?kit.trim:WHITE;
- return {skin,hair,eye:eye||'#3a2214',main:kit.main,trim:kit.trim,shorts:kit.shorts||kit.main,shortsTrim:kit.trim,shoe,accent:own?.accent||accent,sole:bright(shoe)>150||n%2?WHITE:BLACK,sock:own?.sock||(n%5?WHITE:BLACK),band:bright(kit.main)>150?kit.trim:key&&n%2?team:WHITE,sleeve:own?.sleeveColor||(KNEES.has(key)||n%3===0?BLACK:sleeveColor(kit)),top:kit.main,topTrim:kit.trim,pants:'#23262e'};
+ return {skin,hair,eye:eye||'#3a2214',main:kit.main,trim:kit.trim,shorts:kit.shorts||kit.main,shortsTrim:contrastOf(kit),shoe,accent:own?.accent||accent,sole:bright(shoe)>150||n%2?WHITE:BLACK,sock:own?.sock||(n%5?WHITE:BLACK),band:bright(kit.main)>150?kit.trim:key&&n%2?team:WHITE,sleeve:own?.sleeveColor||(KNEES.has(key)||n%3===0?BLACK:sleeveColor(kit)),top:kit.main,topTrim:kit.trim,pants:'#23262e'};
 }
 // Dressed for something other than a game: {kind: 'suit', 'street', 'hoodie', 'ref' or 'warm', top, bottom, shirt, tie}.
 export function putOn(out,o){
