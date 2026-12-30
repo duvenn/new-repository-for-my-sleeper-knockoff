@@ -46,8 +46,10 @@ const inkOn=(c,text,x,y,size,color)=>{c.font='italic 800 '+size+'px "Barlow Cond
 function Walkout({id,info,card,onEnd,done}){
  const gl=useRef(null),top=useRef(null),ended=useRef(onEnd),[flat,setFlat]=useState(false);ended.current=onEnd;
  useEffect(()=>{
-  const colors=TEAM_COLORS[card.player.team]||['#2a2a38','#ffffff'],[kit]=kitsFor({colors,word:info.nick},{colors:['#ffffff','#111111']}),show=createShow(gl.current,{tone:{paint:'#17141f',you:info.tier,cpu:'#ffffff',glow:info.tier,ink:'#0b0910'},mark:info.nick.toUpperCase(),cast:[{card,kit}]});
+  const colors=TEAM_COLORS[card.player.team]||['#2a2a38','#ffffff'],[kit]=kitsFor({colors,word:info.nick},{colors:['#ffffff','#111111']}),show=createShow(gl.current,{tone:{paint:'#17141f',you:info.tier,cpu:'#ffffff',glow:info.tier,ink:'#0b0910'},mark:'HARDWOOD',cast:[{card,kit,as:'mystery'}]});
   if(!show){setFlat(true);return;}
+  // Until the lights come on he is nobody: no face, no name, no number and nobody's colors.
+  show.prepare(card,kit);show.unmask=()=>{show.unmask=null;show.change(0,card,kit);};
   const scene=SCENES[id],play=WALKOUTS[id](show),cues=[...scene.sounds],words=[String(info.ovr),info.nick.toUpperCase(),info.position],quiet=crowdBed();let t=0,over=false;
   const resize=()=>show.size();window.addEventListener('resize',resize);
   const stop=runCanvas(top.current,(c,w,h,now,dt)=>{

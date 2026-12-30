@@ -6,6 +6,8 @@ import {buttonName,controlPrefs,keyFor,keyTable} from '../lib/controls.js';
 import {claimPad,padNow,rumble,useInput} from '../lib/gamepad.js';
 import {PadButton} from './Controls.jsx';
 import {CardPhoto} from './MyTeamCards.jsx';
+import {plateOf} from '../lib/wear.js';
+import {rankOf} from '../lib/places.js';
 import {createCourtView,replaysOn,floorOf} from '../lib/courtView.js';
 import {crowdBed,crowdLift,sfx} from '../lib/sound.js';
 import {holdMusic} from '../lib/introSong.js';
@@ -15,14 +17,14 @@ const capture=event=>{try{event.currentTarget.setPointerCapture(event.pointerId)
 const WAYS=new Set(['up','down','left','right']),FACE=['west','north','east','south'],buzz=ms=>{if(controlPrefs().rumble)try{navigator.vibrate?.(ms);}catch{/* no motor */}};
 // Runs one live game. The parent owns the game object and hears about what happens through onEvent. A game against
 // someone online also passes `link`, which moves the game instead of this device doing it alone, and the seat you have.
-export default function CourtStage({game,tone='purple',paused=false,onEvent,onOver,mark='COURTSIDE',link=null,seat='you',watch=false,tv=false,speed=1,colors=null,teams=null,coach=null,home=null,venue='arena'}){
- const canvasRef=useRef(null),glRef=useRef(null),input=useRef({x:0,y:0,shoot:false,sprint:false,guard:false,post:false,rhythm:false,flick:0}),keys=useRef({}),stick=useRef(null),knob=useRef(null),ring=useRef(null),pad=useRef(null),flick=useRef(null),viewRef=useRef(null),pausedRef=useRef(paused),speedRef=useRef(speed),watchRef=useRef(watch),hear=useRef({}),device=useInput(),dev=useRef(device),icon=useRef(false),en=useRef(null),heat=useRef(null),gas=useRef(null),push=useRef(null),near=useRef(null);
+export default function CourtStage({game,tone='purple',paused=false,onEvent,onOver,mark='COURTSIDE',link=null,seat='you',watch=false,tv=false,speed=1,colors=null,teams=null,coach=null,home=null,venue='arena',stage=null,names=null,plate=null}){
+ const canvasRef=useRef(null),glRef=useRef(null),input=useRef({x:0,y:0,shoot:false,sprint:false,guard:false,post:false,rhythm:false,flick:0}),keys=useRef({}),stick=useRef(null),knob=useRef(null),ring=useRef(null),pad=useRef(null),flick=useRef(null),viewRef=useRef(null),endRef=useRef(null),pausedRef=useRef(paused),speedRef=useRef(speed),watchRef=useRef(watch),hear=useRef({}),device=useInput(),dev=useRef(device),icon=useRef(false),en=useRef(null),heat=useRef(null),gas=useRef(null),push=useRef(null),near=useRef(null);
  const [side,setSide]=useState(game.side===seat?'you':'cpu'),[has,setHas]=useState(true),[clear,setClear]=useState(false),[me,setMe]=useState(null),[hot,setHot]=useState(''),[scene,setScene]=useState(game.phase),[read,setRead]=useState(null),[post,setPost]=useState(null),[call,setCall]=useState(null);
  pausedRef.current=paused;speedRef.current=speed;watchRef.current=watch;hear.current={onEvent,onOver};dev.current=device;
  // The soundtrack steps aside for every game, in every mode.
  useEffect(()=>holdMusic(),[]);
  useEffect(()=>{
-  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:glRef.current,tone:home?floorOf(home,tone):tone,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn(),venue});
+  const canvas=canvasRef.current,s=game,quiet=crowdBed(),ctrl=seat==='you'?'ctrl':'ctrl2',mineNow=()=>s.side===seat,touch=!watch&&dev.current.device==='touch'&&window.innerWidth<760,view=viewRef.current=createCourtView({game:s,canvas,glCanvas:stage?stage.canvas:glRef.current,stage,names,tone:home?floorOf(home,tone):tone,mark,seat,buttonName,watch,tv,colors,teams,inset:touch?190:0,replays:replaysOn()&&!stage?.live,venue});
   let raf=0,last=performance.now(),heard=s.events.length,acc=0,slow=0,done=false,ended=false,uiKey='',step=0,tick=0,caster=null,film=null,anklesAt=null,lastMake=null,rolling=false;
   const look=new ResizeObserver(view.size);look.observe(canvas);view.size();
   // The two people calling it. A caption stays up as long as it takes to read.
@@ -35,7 +37,7 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
    else if(kind==='miss')sfx('rim');else if(kind==='free'){sfx(event.made?'swish':'rim');if(event.made&&!event.left)crowdLift(.35);}
    else if(kind==='shot'){const want=controlPrefs().feedback;if(!watch&&event.read&&(want==='all'||want==='mine'&&ours&&s[ctrl]===p.id))setRead({...event.read,id:event.id,mine:ours,free:event.shot==='free',name:want==='all'&&s[ctrl]!==p.id?p.card.player.name:null});if(ours&&s[ctrl]===p.id&&!watch&&event.timing==='perfect'&&event.shot!=='dunk'){sfx('perfect');rumble(.15,.6,70);buzz(12);}}
    else if(kind==='block'){sfx('block');crowdLift(.7);rumble(.8,.5,200);if(by?.side===seat)buzz(30);}else if(kind==='steal'){sfx('steal');rumble(.5,.5,150);if(by?.side===seat)buzz(22);}
-   else if(kind==='ankles'){sfx('squeak');anklesAt={p:event.p,by:event.by,at:s.t};if(ours&&!link)slow=.45;}else if(kind==='move'||kind==='size')sfx('squeak');else if(kind==='bump'){sfx('catch',0,event.hard?1.3:.8);if(ours||by?.side===seat){rumble(event.hard?.5:.25,.2,event.hard?120:60);if(event.hard)buzz(14);}}else if(kind==='pass')sfx('pass');else if(kind==='catch')sfx('catch');else if(kind==='turnover'||kind==='quarter')sfx('buzzer');else if(kind==='timeout'||kind==='foul'||kind==='tip')sfx('whistle');else if(kind==='fire'){sfx('rare');crowdLift(.8);}else if(kind==='screened')sfx('catch');
+   else if(kind==='ankles'){sfx('squeak');anklesAt={p:event.p,by:event.by,at:s.t};if(ours&&!link)slow=.45;}else if(kind==='move'||kind==='size')sfx('squeak');else if(kind==='bump'){sfx('catch',0,event.hard?1.3:.8);if(ours||by?.side===seat){rumble(event.hard?.5:.25,.2,event.hard?120:60);if(event.hard)buzz(14);}}else if(kind==='pass')sfx('pass');else if(kind==='catch')sfx('catch');else if(kind==='quarter'||kind==='turnover'&&event.why==='clock')sfx('buzzer');else if(kind==='turnover'||kind==='goaltend'){if(s.rules==='full')sfx('whistle');}else if(kind==='timeout'||kind==='foul'||kind==='tip')sfx('whistle');else if(kind==='contact'||kind==='crash'||kind==='charge'){const power=kind==='contact'?event.power:kind==='charge'||event.hard?.9:.4;sfx(power>.6?'block':'catch',0,.35+power*.55);if(power>.5)crowdLift(.3+power*.3);if(ours||by?.side===seat){rumble(power*.7,.25,power>.6?190:90);if(power>.6)buzz(20);}}else if(kind==='fire'){sfx('rare');crowdLift(.8);}else if(kind==='screened')sfx('catch');
    caster?.hear(event,s);hear.current.onEvent?.(event);
   };
   let was={},bent=false,padShot=false,cold=true,flick=null;
@@ -77,7 +79,7 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
    if(s.phase==='over'&&!done){
     // The winning basket gets one more look before the results.
     if(!ended){ended=true;film=null;if(!link&&!s.moment&&!pausedRef.current&&lastMake&&s.t-lastMake.at<1&&lastMake.event.p!==undefined)film={kind:lastMake.event.shot==='dunk'?'rim':lastMake.event.pts>2?'bomb':'rim',who:lastMake.event.p,side:lastMake.p.side,wait:.7};}
-    if(!film&&!view.busy){done=true;window.setTimeout(()=>hear.current.onOver?.(s),s.moment?650:700);}
+    if(!film&&!view.busy){done=true;const party=s.moment?0:view.finale(),wait=s.moment?650:party||700,go=()=>{if(!endRef.current)return;endRef.current=null;window.clearTimeout(timer);hear.current.onOver?.(s);},timer=window.setTimeout(go,wait);endRef.current=go;if(party)canvas.closest('.cg')?.classList.add('ending');}
    }
   };
   raf=requestAnimationFrame(loop);
@@ -89,9 +91,9 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
   const up=event=>{const action=held.get(event.code);if(!action)return;held.delete(event.code);if(WAYS.has(action)||action==='sprint')keys.current[action]=[...held.values()].includes(action);else if((action==='shoot'||action==='guard'||action==='post')&&![...held.values()].includes(action))act(action,false);};
   const blur=()=>{keys.current={};held.clear();stick.current=null;Object.assign(input.current,{shoot:false,sprint:false,guard:false,post:false});};
   window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',blur);
-  return()=>{free();caster?.close();window.clearTimeout(callOff);cancelAnimationFrame(raf);look.disconnect();view.close();quiet();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};
+  return()=>{canvas.closest('.cg')?.classList.remove('ending');free();caster?.close();window.clearTimeout(callOff);cancelAnimationFrame(raf);look.disconnect();view.close();quiet();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',blur);};
  },[game,tv,watch]);
- const line=scene==='ft',tipping=scene==='tip',attack=side==='you'||line,lock=game.lock!==null;
+ const line=scene==='ft',tipping=scene==='tip',attack=side==='you'||line,lock=game.lock!==null||game.crew;
  // What each button does depends on who has the ball.
  const press=(key,on)=>{const i=input.current,mine=game.side===seat||game.phase==='ft';if(on&&viewRef.current?.busy){viewRef.current.skip();return;}
   if(key==='a'){i.shoot=on;if(on&&!mine||on&&game.phase==='tip')i.jump=true;return;}if(key==='d'&&!mine){i.guard=on;return;}if(key==='d'&&(near.current||i.post)){i.post=on;return;}if(!on)return;
@@ -106,14 +108,14 @@ export default function CourtStage({game,tone='purple',paused=false,onEvent,onOv
  const grab=event=>{event.preventDefault();if(viewRef.current?.busy){viewRef.current.skip();return;}capture(event);const box=event.currentTarget.getBoundingClientRect(),x=Math.max(box.left+70,Math.min(box.right-62,event.clientX)),y=Math.max(box.top+66,Math.min(box.bottom-66,event.clientY));if(ring.current){ring.current.style.left=x-box.left+'px';ring.current.style.top=y-box.top+'px';}pad.current={id:event.pointerId,x,y};event.currentTarget.classList.add('on');aim(event);};
  const drop=event=>{event.currentTarget.classList.remove('far','on');pad.current=null;stick.current=null;if(knob.current)knob.current.style.transform='';};
  const rhythm=controlPrefs().shot==='rhythm',ready=hot.startsWith('ready'),style=ready?FIRE[hot.slice(6)]:null;
- return <><div className={'cg-floor'+(watch?'':' play')} onPointerDown={()=>viewRef.current?.busy&&viewRef.current.skip()}><canvas key="gl" ref={glRef} className="cg-gl"/><canvas ref={canvasRef}/>{clear&&<p className="cg-hint">Take it back past the arc</p>}{coach}</div>
+ return <><div className={'cg-floor'+(watch?'':' play')} onPointerDown={()=>{if(viewRef.current?.busy)viewRef.current.skip();else endRef.current?.();}}>{!stage&&<canvas key="gl" ref={glRef} className="cg-gl"/>}<canvas ref={canvasRef}/>{clear&&<p className="cg-hint">Take it back past the arc</p>}{coach}</div>
   {call&&<p className="cg-call" key={call.id}>{call.text}</p>}
   {read&&<ShotRead key={read.id} read={read} onDone={()=>setRead(null)}/>}
-  {!watch&&me&&<div className={'cg-me'+(hot==='on'?' lit':'')} aria-hidden="true"><CardPhoto url={me.photo} name={me.name} width={200}/><span><b>{me.name}</b><i className="en"><u ref={en}/><s ref={gas}/></i><i className="ht"><u ref={heat}/></i></span></div>}
+  {!watch&&me&&<div className={'cg-me'+(hot==='on'?' lit':'')+(plate?' plated':'')} style={plate?{'--plate':plateOf(plate.info.p)[3]}:undefined} aria-hidden="true">{plate?.shown&&<span className="cg-shown"><CardPhoto url={plate.shown.photo} name={plate.shown.name} width={200}/></span>}<CardPhoto url={me.photo} name={me.name} width={200}/><span>{plate?<><b>{plate.info.n}</b><small><u>{rankOf(plate.info.r||0).level}</u>{me.name}<strong>{plate.info.o}</strong></small></>:<b>{me.name}</b>}<i className="en"><u ref={en}/><s ref={gas}/></i><i className="ht"><u ref={heat}/></i></span></div>}
   {watch?null:device.device==='touch'?<div className={'cg-pad'+(paused?' off':'')} data-sfx="none"><div className="cg-stick" onPointerDown={grab} onPointerMove={aim} onPointerUp={drop} onPointerCancel={drop} role="application" aria-label="Move. Pull past the ring to sprint."><span className="cg-ring" ref={ring}><i ref={knob}/></span></div>
    <div className={'cg-keys '+(attack?'atk':'def')}>
     {ready&&<button type="button" className="heat" {...hold('heat')}><Flame size={22}/><b>Heat up</b><small>{style?.name}</small></button>}
-    {!line&&!tipping&&<><button type="button" className={'d'+(attack&&post?' post':'')+(post==='on'?' on':'')} {...hold('d')}>{attack?post?<UserRound size={20}/>:<Users size={19}/>:<ShieldCheck size={21}/>}<b>{attack?post?'Post up':'Screen':'Guard'}</b></button><button type="button" className="c" {...dribble}>{attack?<Zap size={20}/>:<ArrowLeftRight size={19}/>}<b>{attack?'Move':lock?'Guard':'Switch'}</b></button><button type="button" className="b" {...hold('b')}>{attack?<Send size={20}/>:<Hand size={21}/>}<b>{attack?has?'Pass':lock?'Call':'Pass':'Steal'}</b></button></>}
+    {!line&&!tipping&&<><button type="button" className={'d'+(attack&&post?' post':'')+(post==='on'?' on':'')} {...hold('d')}>{attack?post?<UserRound size={20}/>:<Users size={19}/>:<ShieldCheck size={21}/>}<b>{attack?post?'Post up':'Screen':'Guard'}</b></button>{(attack||!lock)&&<button type="button" className="c" {...dribble}>{attack?<Zap size={20}/>:<ArrowLeftRight size={19}/>}<b>{attack?'Move':'Switch'}</b></button>}<button type="button" className="b" {...hold('b')}>{attack?<Send size={20}/>:<Hand size={21}/>}<b>{attack?has?'Pass':lock?'Call':'Pass':'Steal'}</b></button></>}
     <button type="button" className="a" {...shootPad}>{!attack&&!tipping&&<Shield size={24}/>}{attack&&rhythm&&<ChevronsUp size={22}/>}<b>{tipping?'Jump':attack?'Shoot':'Block'}</b><small>{tipping?'at the top':attack?rhythm?'hold, then slide up':'hold, let go on green':'tap to jump'}</small></button></div></div>
   :<Hints attack={attack} has={has} lock={lock} input={device} off={paused} line={line} tipping={tipping} heat={ready} post={post}/>}</>;
 }

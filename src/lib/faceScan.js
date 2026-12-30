@@ -1,7 +1,7 @@
 // Face scans. Finds the eyes, nose, mouth and chin in a photo, works out the shape of the head and the hair from the
-// outline, and lays the photo out so each feature lands on the same feature of the 3D head (see body.js). It is all
+// outline, and lays the photo out so each feature lands on the same feature of the 3D head (see man.js). It is all
 // arithmetic on pixels: nothing is downloaded, and a photo never leaves the device.
-import {FACE,HEAD} from './body.js';
+import {FACE,HEAD} from './man.js';
 const {min,max,abs,round,exp}=Math,clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 // Eye line to chin, in feet, on the head everyone starts from, and that length against half its width.
 const LONG=-FACE.chin*HEAD.r[2],TALL=LONG/HEAD.r[0],EARS=1.09;
@@ -67,23 +67,27 @@ export function readPixels(d,w,h,img=null){
 const parse=color=>{const text=String(color),hex=text.match(/^#([0-9a-f]{6})/i);if(hex){const n=parseInt(hex[1],16);return [n>>16&255,n>>8&255,n&255];}const n=text.match(/[\d.]+/g);return n?n.slice(0,3).map(Number):[128,128,128];};
 const shade=(color,k,add=0)=>css(parse(color).map(v=>clamp(v*k+add,0,255)));
 export const BEARDS=['None','Stubble','Goatee','Full','Mustache'],BROWS=['Thin','Regular','Thick'],EYES=['#3a2214','#6b4423','#5d7a4a','#4a7393','#1f1410'];
-export function paintFace({skin='#a47350',hair='#231a16',eye='#3a2214',beard=0,brows=1,seed=7}={}){
- const [W,H]=FACE_SIZE,c=sheet(W,H),g=c.getContext('2d'),span=FACE.top-FACE.low,X=x=>W/2+x/(FACE.wide*2)*W,Y=z=>(FACE.top-z)/span*H,ux=W/(FACE.wide*2),uy=H/span,dark=shade(skin,.55),deep=shade(skin,.3),lit=shade(skin,1.18,6);
- const blob=(x,z,rx,rz,color,a)=>{g.save();g.translate(X(x),Y(z));g.scale(rx*ux,rz*uy);const f=g.createRadialGradient(0,0,0,0,0,1);f.addColorStop(0,color);f.addColorStop(1,'#0000');g.globalAlpha=a;g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore();};
- g.fillStyle=skin;g.fillRect(0,0,W,H);blob(0,.45,.7,.3,lit,.28);blob(0,-.18,.12,.34,lit,.45);
+// The eyes, the nose and the lips are really there on the head, so this only adds what paint does better: brows, the color
+// of the lips, lashes, the shadow round the eyes, and stubble. Everything is a shade of his own skin.
+export function paintFace({skin='#a47350',hair='#231a16',beard=0,brows=1,browZ=0,seed=7,age=0,lips=null}={},size=FACE_SIZE[0]){
+ const W=size,H=size,c=sheet(W,H),g=c.getContext('2d'),span=FACE.top-FACE.low,X=x=>W/2+x/(FACE.wide*2)*W,Y=z=>(FACE.top-z)/span*H,ux=W/(FACE.wide*2),uy=H/span,dark=shade(skin,.6),deep=shade(skin,.32),lit=shade(skin,1.13,5),tone=parse(skin),pale=clamp((tone[0]*.3+tone[1]*.59+tone[2]*.11-70)/120,0,1);
+ let n=seed*7919+1;const roll=()=>{n=n*16807%2147483647;return n/2147483647;};
+ const blob=(x,z,rx,rz,color,a)=>{g.save();g.translate(X(x),Y(z));g.scale(rx*ux,rz*uy);const f=g.createRadialGradient(0,0,0,0,0,1),[r1,g1,b1]=parse(color);f.addColorStop(0,'rgba('+[r1,g1,b1].join(',')+',1)');f.addColorStop(.55,'rgba('+[r1,g1,b1].join(',')+',.45)');f.addColorStop(1,'rgba('+[r1,g1,b1].join(',')+',0)');g.globalAlpha=a;g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore();};
+ g.fillStyle=skin;g.fillRect(0,0,W,H);const blood=css(tone.map((v,i)=>v*[1.02,.74,.72][i]));
+ blob(0,.5,.8,.3,lit,.22);blob(0,-.2,.14,.3,lit,.22);blob(0,-.33,.26,.12,blood,.20+.14*pale);
  for(const s of [-1,1]){
-  blob(s*.62,-.2,.3,.22,lit,.26);blob(s*.4,.02,.3,.15,dark,.62);blob(s*.17,.04,.09,.12,dark,.4);blob(s*.36,-.32,.1,.2,dark,.22);
-  // The eye: white, iris, pupil, a light, lids.
-  g.save();g.translate(X(s*.4),Y(-.005));g.beginPath();g.moveTo(-.185*ux,.012*uy);g.quadraticCurveTo(-.02*ux,-.115*uy,.185*ux,(s>0?-.01:.012)*uy);g.quadraticCurveTo(.02*ux,.085*uy,-.185*ux,.012*uy);g.fillStyle='#e9e3dc';g.fill();g.save();g.clip();g.fillStyle=eye;g.beginPath();g.arc(0,-.012*uy,.082*uy,0,7);g.fill();g.fillStyle='#0a0605';g.beginPath();g.arc(0,-.012*uy,.04*uy,0,7);g.fill();g.fillStyle='#ffffffd0';g.beginPath();g.arc(.024*uy,-.04*uy,.015*uy,0,7);g.fill();const lid=g.createLinearGradient(0,-.1*uy,0,.02*uy);lid.addColorStop(0,'#000000a0');lid.addColorStop(1,'#0000');g.fillStyle=lid;g.fillRect(-.25*ux,-.12*uy,.5*ux,.14*uy);g.restore();
-  g.strokeStyle=shade(skin,.18);g.lineWidth=.024*uy;g.lineCap='round';g.beginPath();g.moveTo(-.19*ux,.012*uy);g.quadraticCurveTo(-.02*ux,-.12*uy,.19*ux,-.002*uy);g.stroke();g.globalAlpha=.35;g.lineWidth=.014*uy;g.beginPath();g.moveTo(-.17*ux,.03*uy);g.quadraticCurveTo(.02*ux,.1*uy,.17*ux,.02*uy);g.stroke();g.restore();
-  g.save();g.strokeStyle=shade(hair,1);g.globalAlpha=.86;g.lineCap='round';g.lineWidth=[.04,.062,.088][brows]*uy;g.beginPath();g.moveTo(X(s*.17),Y(.165));g.quadraticCurveTo(X(s*.4),Y(.285),X(s*.64),Y(.15));g.stroke();g.restore();
-  blob(s*.095,-.375,.06,.036,deep,.85);blob(s*.2,-.33,.06,.09,dark,.45);
+  blob(s*.62,-.24,.34,.24,blood,.12+.2*pale);blob(s*.43,.03,.30,.13,dark,.42);blob(s*.40,-.10,.26,.07,dark,.24+age*.3);blob(s*.2,.0,.09,.1,dark,.25);blob(s*.36,-.45,.10,.18,dark,.10+age*.35);
+  // Lashes and the crease of the lid.
+  g.save();g.lineCap='round';g.strokeStyle=shade(skin,.14);g.globalAlpha=.78;g.lineWidth=.017*uy;g.beginPath();g.moveTo(X(s*.275),Y(-.012));g.quadraticCurveTo(X(s*.42),Y(.082),X(s*.605),Y(.002));g.stroke();g.globalAlpha=.32;g.lineWidth=.011*uy;g.beginPath();g.moveTo(X(s*.29),Y(-.024));g.quadraticCurveTo(X(s*.44),Y(-.055),X(s*.59),Y(-.012));g.stroke();g.globalAlpha=.30;g.lineWidth=.012*uy;g.beginPath();g.moveTo(X(s*.27),Y(.055));g.quadraticCurveTo(X(s*.44),Y(.135),X(s*.64),Y(.05));g.stroke();g.restore();
+  // A brow is a lot of short hairs, thick by the nose and thin at the end.
+  const wide=[.022,.033,.046][brows]??.033;for(let i=0;i<9;i++){const t=(i+.5)/9;blob(s*lerp(.175,.64,t),.158+.050*Math.sin(min(1,t*1.05)*2.6)-.045*t*t+browZ,.075,wide*(1.9-1.0*t),hair,.42-.16*t);}g.save();g.strokeStyle=shade(hair,1);g.lineCap='round';g.lineWidth=max(.8,W/340);for(let i=0;i<260;i++){const t=roll(),x=lerp(.155,.69,t),mid=.152+.050*Math.sin(min(1,t*1.05)*2.6)-.045*t*t+browZ,thick=wide*(t<.12?.55+t*3.7:1-.72*((t-.12)/.88)**1.7),z=mid+(roll()*2-1)*thick,lean=lerp(.5,1.5,t),long=lerp(.020,.032,roll());g.globalAlpha=.22+.34*roll();g.beginPath();g.moveTo(X(s*x),Y(z));g.lineTo(X(s*(x+Math.sin(lean)*long*1.5)),Y(z+Math.cos(lean)*long));g.stroke();}g.restore();
+  blob(s*.115,-.375,.055,.03,deep,.55);
  }
- blob(0,-.45,.12,.06,dark,.4);const lip=css(parse(skin).map((v,i)=>v*[.82,.6,.58][i]));g.save();g.translate(X(0),Y(-.6));g.fillStyle=lip;g.globalAlpha=.85;g.beginPath();g.moveTo(-.29*ux,.004*uy);g.quadraticCurveTo(-.12*ux,-.075*uy,0,-.045*uy);g.quadraticCurveTo(.12*ux,-.075*uy,.29*ux,.004*uy);g.quadraticCurveTo(0,.125*uy,-.29*ux,.004*uy);g.fill();g.globalAlpha=.8;g.strokeStyle=shade(skin,.2);g.lineWidth=.016*uy;g.beginPath();g.moveTo(-.29*ux,.004*uy);g.quadraticCurveTo(0,.028*uy,.29*ux,.004*uy);g.stroke();g.restore();blob(0,-.665,.15,.03,lit,.35);blob(0,-.76,.2,.045,dark,.45);
- if(beard){const speck=(test,many,a)=>{let n=seed*7919+1;const roll=()=>{n=n*16807%2147483647;return n/2147483647;};g.fillStyle=hair;for(let i=0;i<many;i++){const x=(roll()*2-1)*1.05,z=-.36-roll()*.74;if(!test(x,z))continue;g.globalAlpha=a*(.5+roll()*.5);g.fillRect(X(x),Y(z),1.6,2.4);}g.globalAlpha=1;},mouth=(x,z)=>(x/.3)**2+((z+.6)/.075)**2<1,lipUp=(x,z)=>abs(x)<.34&&z>-.56&&z<-.44,chin=(x,z)=>abs(x)<.3&&z<-.68,jaw=(x,z)=>z<-.74+.42*x*x*(abs(x)>.55?1.15:.4)||abs(x)>.62&&z<-.36;
-  if(beard===1)speck((x,z)=>!mouth(x,z)&&(jaw(x,z)||lipUp(x,z)||chin(x,z)),2600,.42);else if(beard===2){blob(0,-.86,.3,.2,hair,.9);blob(0,-.505,.34,.05,hair,.75);for(const s of [-1,1])blob(s*.32,-.68,.07,.2,hair,.7);speck((x,z)=>!mouth(x,z)&&(lipUp(x,z)||chin(x,z)),1500,.8);}
-  else if(beard===3){speck((x,z)=>!mouth(x,z)&&(jaw(x,z)||lipUp(x,z)||chin(x,z)),9000,.85);blob(0,-.9,.5,.2,hair,.85);blob(0,-.505,.36,.05,hair,.8);for(const s of [-1,1])blob(s*.74,-.62,.22,.34,hair,.75);}
-  else{blob(0,-.505,.34,.055,hair,.92);speck((x,z)=>lipUp(x,z),900,.9);}}
- return keepFace(g,c);
+ // Lips, on the lips.
+ const lip=lips||css(tone.map((v,i)=>v*lerp([.80,.60,.60][i],[.90,.62,.62][i],pale))),half=.335;g.save();g.fillStyle=lip;g.globalAlpha=.72;g.beginPath();g.moveTo(X(-half),Y(-.608));g.quadraticCurveTo(X(-.17),Y(-.556),X(-.055),Y(-.540));g.quadraticCurveTo(X(0),Y(-.556),X(.055),Y(-.540));g.quadraticCurveTo(X(.17),Y(-.556),X(half),Y(-.608));g.quadraticCurveTo(X(.16),Y(-.732),X(0),Y(-.728));g.quadraticCurveTo(X(-.16),Y(-.732),X(-half),Y(-.608));g.fill();g.globalAlpha=.7;g.strokeStyle=shade(skin,.22);g.lineWidth=.013*uy;g.beginPath();g.moveTo(X(-half),Y(-.610));g.quadraticCurveTo(X(0),Y(-.622),X(half),Y(-.610));g.stroke();g.restore();blob(0,-.672,.17,.03,lit,.35);blob(0,-.775,.2,.04,dark,.28);
+ if(beard){// Under the beard itself the skin is darker, and stubble is nothing but this.
+  const mouth=(x,z)=>(x/.36)**2+((z+.635)/.105)**2<1,lipUp=(x,z)=>abs(x)<.36&&z>-.535&&z<-.445,chin=(x,z)=>abs(x)<.33&&z<-.74,side=(x,z)=>abs(abs(x)-.37)<.05&&z<-.5&&z>-.86,jaw=(x,z)=>z<-.80+.30*x*x&&z>-1.14||abs(x)>.60&&z<-.30-.25*(1-min(1,(abs(x)-.6)/.35)),on=beard===1||beard===3?(x,z)=>jaw(x,z)||lipUp(x,z)||chin(x,z)||side(x,z):beard===2?(x,z)=>lipUp(x,z)||chin(x,z)||side(x,z):lipUp;
+  g.fillStyle=hair;const dot=max(1,W/300),many=(beard===1?5200:7600)*(W/256)**2*.55;for(let i=0;i<many;i++){const x=(roll()*2-1)*1.15,z=-.28-roll()*.86;if(mouth(x,z)||!on(x,z))continue;g.globalAlpha=(beard===1?.24:.5)*(.5+roll()*.5);g.fillRect(X(x),Y(z),dot,dot*1.5);}g.globalAlpha=1;}
+ return c;
 }
 export const beardAmount=style=>[0,.3,.25,1,0][style]||0;

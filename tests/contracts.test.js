@@ -8,7 +8,7 @@ const summer=team=>{let s=start(team);while(s.phase!=='offseason')s=S.advance(s,
 test('pay follows the real rules: 25, 30 and 35 percent of the cap, and a minimum that grows with experience',()=>{
  const p=(overall,years,age=27)=>({overall,potential:overall,years,age}),cap=capFor(2026).cap;
  assert.equal(maxPay(p(95,4),2026),Math.round(cap*.25/1e4)*1e4);assert.equal(maxPay(p(95,8),2026),Math.round(cap*.3/1e4)*1e4);assert.equal(maxPay(p(95,12),2026),Math.round(cap*.35/1e4)*1e4);
- assert.equal(marketPay(p(97,12),2026),maxPay(p(97,12),2026),'superstars get the max');assert.ok(marketPay(p(78,6),2026)>14e6&&marketPay(p(78,6),2026)<21e6,'a solid starter');assert.equal(marketPay(p(64,3),2026),leastPay(p(64,3),2026));
+ assert.equal(marketPay(p(97,12),2026),maxPay(p(97,12),2026),'superstars get the max');assert.ok(marketPay(p(80,6),2026)>14e6&&marketPay(p(80,6),2026)<21e6,'a solid starter');assert.equal(marketPay(p(64,3),2026),leastPay(p(64,3),2026));
  let last=0;for(let o=60;o<=99;o++){const v=marketPay(p(o,12),2026);assert.ok(v>=last);last=v;}assert.ok(leastPay(p(60,11),2026)>leastPay(p(60,0),2026)*2);
  const real=fromPool([{...pool[0],stats:{...pool[0].stats,salary:48728845,contractYears:3,experience:7}}]);assert.deepEqual([real[pool[0].id].contract.pay,real[pool[0].id].contract.years,real[pool[0].id].contract.real,real[pool[0].id].years],[48728845,3,true,7]);
 });

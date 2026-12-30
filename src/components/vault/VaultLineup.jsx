@@ -11,7 +11,7 @@ import {MATE_LIMIT,playedTogether,readyLineup} from '../../lib/vaultSystems.js';
 const SPOT={C:[50,19],SF:[18,49],PF:[82,49],PG:[30,81],SG:[70,81]},AREAS=[['Shooting',k=>(k.three*1.3+k.mid*.7)/2],['Inside',k=>k.finish],['Playmaking',k=>(k.pass+k.handle)/2],['Defense',k=>(k.defense*1.4+k.steal*.6)/2],['Boards',k=>(k.rebound*1.4+k.block*.6)/2]];
 export const strengths=cards=>AREAS.map(([name,of])=>{const list=cards.map(card=>of(skillsOf(card))).sort((a,b)=>b-a);return [name,list.length?Math.round(list.slice(0,3).reduce((a,b)=>a+b,0)/Math.min(3,list.length)):0];});
 const last=name=>name.split(' ').slice(1).join(' ')||name;
-export default function VaultLineup({save,library,lineupCards,rating,pairs,photoFor,isSyncing,lineupReady,onSwitch,onSlot,onAutoPick,onKit}){
+export default function VaultLineup({save,library,lineupCards,rating,pairs,photoFor,isSyncing,lineupReady,onSwitch,onSlot,onAutoPick,onKit,onDesign}){
  const [kits,setKits]=useState(false),cards=lineupCards.map(row=>row.card).filter(Boolean),ready=useMemo(()=>readyLineup(library,cards,save),[library,save.lineup,save.xp,save.perks,save.collection]),bars=useMemo(()=>strengths(ready),[ready]),where=card=>lineupCards.find(row=>row.card===card)?.slot;
  return <div className="vl">
   <header className="vl-top"><strong>{rating||'–'}<small>OVR</small></strong><button type="button" className="vh-round" onClick={()=>setKits(true)} aria-label="Uniforms"><Shirt size={20}/></button><button type="button" className="ui-btn" onClick={onAutoPick} disabled={isSyncing}><Wand2 size={18}/> Best five</button></header>
@@ -21,7 +21,7 @@ export default function VaultLineup({save,library,lineupCards,rating,pairs,photo
    {lineupCards.map(({slot,card})=><div key={slot} className="vl-spot" style={{left:SPOT[slot][0]+'%',top:SPOT[slot][1]+'%'}}><b>{slot}</b>{card?<PlayerCard card={card} photo={photoFor(card)} compact onClick={()=>onSlot(slot)}/>:<button type="button" className="vl-empty" onClick={()=>onSlot(slot)}><Plus size={26}/>Add</button>}</div>)}</div>
   <div className="vl-side"><section className="ui-panel vl-bars"><h2>What you’re good at</h2><ul>{bars.map(([name,value])=><li key={name}><span>{name}</span><i><u style={{width:Math.max(0,Math.min(100,(value-60)*2.2))+'%'}}/></i><b>{value||'–'}</b></li>)}</ul>{!lineupReady&&<p>Fill all five spots to play.</p>}</section>
    <section className="ui-panel vm"><h2><Link2 size={19}/> Running Mates</h2>{pairs.length?<ul>{pairs.map(({a,b,seasons})=><li key={a.id+b.id}><span className="vm-faces"><CardPhoto url={a.player.headshotUrl} name={a.player.name}/><CardPhoto url={b.player.headshotUrl} name={b.player.name}/></span><b>{last(a.player.name)} and {last(b.player.name)}</b><small>{seasons} {seasons===1?'season':'seasons'} together</small></li>)}</ul>:<p>Start two players who were real teammates, in any season, and they help each other.</p>}<p className="vm-rule">Each one gets +2 shooting, drives, passing and defense, for up to {MATE_LIMIT} mates. Counts against the CPU, not online.</p></section></div>
-  {kits&&<KitSheet kit={save.kit} onPick={onKit} onClose={()=>setKits(false)}/>}
+  {kits&&<KitSheet kit={save.kit} design={save.design} card={[...cards].sort((a,b)=>cardRating(b)-cardRating(a))[0]||library?.list[0]} onDesign={onDesign} onPick={onKit} onClose={()=>setKits(false)}/>}
  </div>;
 }
 // Who goes in this spot. Shows what changes: the rating, and who he really played with.

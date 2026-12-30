@@ -164,7 +164,7 @@ export function createScene(id,info,random=Math.random){
   },
   // Gold: the shot clock is running out, and it is spelling out who is coming.
   clock(){
-   const dots=words.map(word=>{const W=word.length>3?64:34,H=20,[s,g]=sheet(W,H);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';fitText(g,word,21,W-2,'');g.fillText(word,W/2,H/2+1);const data=g.getImageData(0,0,W,H).data,list=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)list.push([x,y,data[(y*W+x)*4+3]>110]);void s;return {W,H,list};});
+   const dots=words.map(word=>{const H=20,ruler=sheet(1,1)[1];ruler.font=type(21,'');const wide=[...word].map(letter=>Math.ceil(ruler.measureText(letter).width)+1),W=max(34,wide.reduce((a,b)=>a+b,3)),[s,g]=sheet(W,H);g.fillStyle='#fff';g.textBaseline='middle';g.font=type(21,'');let at=(W-wide.reduce((a,b)=>a+b,-1))/2;[...word].forEach((letter,i)=>{g.fillText(letter,at,H/2+1);at+=wide[i];});const data=g.getImageData(0,0,W,H).data,list=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)list.push([x,y,data[(y*W+x)*4+3]>110]);void s;return {W,H,list};});
    return (c,w,h,t)=>{
     const i=max(0,at(t)),{W,H,list}=dots[i],bw=min(w*.86,h*.62,470),step=bw/(W+4),bh=step*(H+5),x0=w/2-bw/2,y0=h*.44-bh/2,out=clamp((t-1.72)/.18),pulse=.5+.5*sin(t*26);
     c.fillStyle='#050408';c.fillRect(0,0,w,h);c.save();c.translate(sin(t*90)*out*5,0);

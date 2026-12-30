@@ -38,7 +38,7 @@ export default function ModeHub({leagues=[],isDeveloper=false,hasVault=false,use
  const modes=[
   {id:'mynba',title:['My','Franchise'],tab:'Franchise',joined:true,face:0,short:'Pick a team',blurb:'Run a franchise. Trade, train and chase the title.',facts:franchise?[franchise.name,franchise.record,stageOf(franchise)]:[],cta:franchise?'Continue':'Pick a team',onOpen:onMyNBA},
   hasVault&&{id:'myteam',title:['Hardwood','Vault'],tab:'Vault',joined:true,face:1,short:'Cards and games',blurb:'Open packs, build a five and run the floor yourself.',facts:brief?.rating?['Season '+seasonAt().n,brief.rating+' overall',brief.record,brief.floor?'Climb floor '+brief.floor:'']:[],onOpen:onMyTeam},
-  isDeveloper&&{id:'mycareer',title:['Road to','the Ring'],tab:'Road',face:2,short:'Your career',blurb:'Build a player, get drafted and chase the ring.',onOpen:onMyCareer},
+  {id:'mycareer',title:['Road to','the Ring'],tab:'Road',face:2,short:'Your career',blurb:'Build a player, get drafted and chase the ring.',onOpen:onMyCareer},
   {id:'fantasy',title:['Fantasy','League'],tab:'Fantasy',face:3,short:'Create a league',blurb:'Draft, trade and beat your friends every week.',facts:league?[league.name]:[],cta:league?'Open league':'Create a league',onOpen:()=>league?onSelect(league.id):onCreate()},
   isDeveloper&&{id:'wager',title:['Wager','Mode'],tab:'Wager',face:4,short:'Virtual credits',blurb:'Call the games with virtual credits.',onOpen:onWager},
  ].filter(Boolean);

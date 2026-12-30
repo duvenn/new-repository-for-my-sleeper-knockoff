@@ -1,6 +1,6 @@
 // Your own face on your own player. A scan is the picture, cropped, plus where the eyes, nose, mouth and chin are. It is
 // made on this device and never leaves it: it is not uploaded and not part of the cloud save.
-import {FACE,HEAD} from './body.js';
+import {FACE,HEAD} from './man.js';
 import {findFeatures} from './faceScan.js';
 const keyFor=(userId,who='road')=>who==='road'?'courtside-road-face:'+(userId||'local'):'courtside-face:'+who,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const good=scan=>typeof scan==='string'?scan.startsWith('data:image/'):Boolean(scan&&typeof scan.src==='string'&&scan.src.startsWith('data:image/')&&scan.points&&['cx','half','eye','nose','mouth','chin','top'].every(k=>Number.isFinite(scan.points[k])));

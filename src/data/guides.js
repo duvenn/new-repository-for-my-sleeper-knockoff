@@ -6,7 +6,7 @@ export const GUIDES={
   {at:'.mm-list',title:'Pick a mode',text:'Tap one, or swipe the court. Tap Play to go in.'},
   {at:'.hub-quick',title:'Everything else',text:'Events, music, how to play, what’s new and settings.'},
  ]},
- mynba:{name:'MyFranchise',tips:['Win now or build through the draft. The owner judges you on the goal you were given.','Tired and hurt players lose you games, so rest them.','Trades get easier when you give a team what it’s missing.','The team fund pays for staff and your arena. Weekly goals and full buildings fill it.'],steps:[
+ mynba:{name:'MyFranchise',tips:['Win now or build through the draft. The owner judges you on the goal you were given.','Tired and hurt players lose you games, so rest them.','Trades get easier when you give a team what it’s missing.','The team fund pays for staff and your arena. Weekly goals and full buildings fill it.','Rosters and mods, in the franchise settings, lets you change any player, team or contract, or load somebody else’s file.'],steps:[
   {tab:'home',at:'.fr-top',title:'Your franchise',text:'Your record, your seed and today’s date are always up here.'},
   {tab:'home',at:'.fr-next-game',title:'Your next game',text:'Watch it, sim it, or jump on the court and play it yourself.'},
   {tab:'home',at:'.fr-sim',title:'Skip ahead',text:'A week, the deadline, or the whole season. It stops when something needs you.'},
@@ -19,7 +19,7 @@ export const GUIDES={
   {tab:'home',at:'.vh-stage',title:'This is your five',text:'Tap anyone to open his card. Drag to look around. The ring is his card’s color.'},
   {tab:'home',at:'.vh-copy .vh-round',title:'Dress them',text:'Any team’s uniform, throwbacks too. They wear it in games.'},
   {tab:'home',at:'[data-guide=season]',title:'The season',text:'Every game moves you up it. Forty levels, each one pays, and it starts over every six weeks.'},
-  {tab:'home',at:'[data-guide=park]',title:'The Park',text:'Walk around as your best card. Step on a court to run with whoever’s there and keep the streak alive.'},
+  {tab:'home',at:'[data-guide=park]',title:'The Park',text:'Eight courts, and everybody there is real. Stand on a spot next to one and the game starts right there.'},
   {tab:'home',at:'.vd',title:'Three jobs a night',text:'They change every day. All three gets you a pack.'},
   {tab:'packs',at:'.sh-lead',title:'Open packs',text:'Free ones wait at the top. Tap any pack to see the best cards in it and the real odds.'},
   {tab:'lineup',at:'.vl-floor',title:'Build your five',text:'Tap a spot to swap somebody. Gold lines mean they were really teammates, and that helps both.'},
@@ -27,12 +27,13 @@ export const GUIDES={
   {tab:'play',at:'.vp-nights',title:'One Night Only',text:'Real moments with the real score and clock. Beat one on Legend and that card is yours.'},
   {tab:'play',at:'.vp-learn',title:'Never played?',text:'Start here. It’s a quick practice on the real court, and it comes with a free pack.'},
  ]},
- mycareer:{name:'Road to the Ring',tips:['Energy comes back a little after each game. Spend it on what your build needs.','Badges come from doing the thing, not from points.','Your coach watches your grade. Good shots and passes raise it more than points do.'],steps:[
+ mycareer:{name:'Road to the Ring',tips:['Energy comes back a little after each game. Spend it on what your build needs.','Badges come from doing the thing, not from points.','Your coach watches your grade. Good shots and passes raise it more than points do.','Hit two threes a game and All-Star weekend calls, halfway through the season.'],steps:[
   {tab:'home',at:'.rr-hero',title:'This is you',text:'Drag to turn him around. Scan your face, change his hair and pick his moves in the locker.'},
   {tab:'home',at:'.rr-next',title:'Your next game',text:'Big minutes is the end of every quarter. You can also play the whole game, or sim it.'},
+  {tab:'home',at:'.rr-walk',title:'The Boardwalk',text:'Courts on the beach, the rec, and a gym of your own. Invite somebody over or give them your code.'},
   {tab:'home',at:'.rr-week',title:'Between games',text:'Get shots up, lift, rest, or go make a name for yourself. Each one uses energy.'},
   {tab:'skills',at:'.ui-tabs button:nth-child(2)',title:'Get better',text:'Spend the points you earn. Your build decides how far each one can go.'},
-  {tab:'badges',at:'.ui-tabs button:nth-child(3)',title:'Badges',text:'You earn these by playing. Each one changes how you play.'},
+  {tab:'badges',at:'.ui-tabs button:nth-child(3)',title:'Badges',text:'You earn these by playing, three levels each. They make you better in real games.'},
   {tab:'life',at:'.ui-tabs button:nth-child(4)',title:'Your life',text:'Money, shoe deals, your crew, and the guy who keeps getting the better of you.'},
  ]},
  fantasy:{name:'Fantasy',tips:['Set your lineup before the first game of the day.','The waiver wire wins more leagues than the draft.','You can play your matchup on the court for fun. It never changes the real score.'],steps:[

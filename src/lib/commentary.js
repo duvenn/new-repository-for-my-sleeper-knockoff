@@ -40,12 +40,12 @@ export function casterFor({mode='game',game=null,onCaption=null,random=Math.rand
  };
  const say=(group,who,then)=>{const long=speak(group,who);if(then&&(long||now()>=busyUntil)){window.clearTimeout(queue);queue=window.setTimeout(()=>speak(then,who),long*1000+160);}return long;};
  const api={
-  start(){const day=new Date();say(day.getMonth()===0&&day.getDate()===1?'newyear':mode==='park'?'park':mode==='threes'?'threes':mode==='contest'?'k_start':'tip');},
+  start(){const day=new Date();say(day.getMonth()===0&&day.getDate()===1?'newyear':mode==='park'?'park':mode==='gym'?'rec':mode==='threes'?'threes':mode==='contest'?'k_start':'tip');},
   hear(e,s=game){
    if(closed||!s||commentaryPref()==='off')return;if(e.kind==='shot'){mem.far=e.read?.far||0;return;}
    const groups=groupFor(e,s,mem);if(e.kind==='make'||e.kind==='free')mem.score={...s.score};if(s.run?.pts<4)mem.run=false;
    if(!clutch&&s.time&&s.time.q>=s.time.of&&s.time.left<60&&abs(s.score.you-s.score.cpu)<=6&&e.kind!=='make'){clutch=true;say('clutch',null,'c_close');return;}
-   if(!groups)return;const who=e.kind==='block'||e.kind==='steal'?s.P[e.by]:e.kind==='foul'?s.P[e.by]:e.p!==undefined?s.P[e.p]:null,rare={size:.3,missed:.55,board:.45,line:.5,ftmade:.4,post:.7,tipwon:.6,swing:.6,foul:.7}[groups[0]];
+   if(!groups)return;const who=e.kind==='block'||e.kind==='steal'?s.P[e.by]:e.kind==='foul'?s.P[e.by]:e.p!==undefined?s.P[e.p]:null,rare={size:.3,missed:.55,board:.45,line:.5,ftmade:.4,post:.7,tipwon:.6,swing:.6,foul:.7,giveaway:.7}[groups[0]];
    if(rare!==undefined&&random()>rare)return;const second=groups[1]&&(groups[1].startsWith('c_')?random()<(CALLS[groups[0]][1]>=4?.62:.34):true)?groups[1]:groups[2]&&random()<.3?groups[2]:null;say(groups[0],who,second);
   },
   contest(shot,r){if(shot.made&&r.streak>=5&&r.streak%5===0)say('k_streak');else if(shot.made)say(shot.worth===3?'k_deep':shot.worth===2?'k_money':random()<.5?'k_make':'');else if(random()<.35)say('k_miss');if(r.left<11&&!mem.ten){mem.ten=true;say('k_ten');}},

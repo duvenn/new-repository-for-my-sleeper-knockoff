@@ -4,8 +4,8 @@ import FaceScan from './FaceScan.jsx';
 import {BEARDS,BROWS,CUTS,DUNKS,EYES,FORMS,GEAR,HAIRS,HANDLES,PARTY,SKINS,randomLook} from '../../lib/playerLook.js';
 import {facePicture} from '../../lib/ownFace.js';
 
-const Swatches=({name,list,value,onPick})=><fieldset className="rl-row"><legend>{name}</legend><div>{list.map((color,i)=><button type="button" key={color} className={value===color?'on':''} style={{'--c':color}} aria-pressed={value===color} aria-label={name+' '+(i+1)} onClick={()=>onPick(color)}>{value===color&&<Check size={17}/>}</button>)}</div></fieldset>;
-const Chips=({name,list,value,onPick})=><fieldset className="lm-chips"><legend>{name}</legend><div>{list.map(([id,label])=><button type="button" key={id} className={value===id?'on':''} aria-pressed={value===id} onClick={()=>onPick(id)}>{label}</button>)}</div></fieldset>;
+export const Swatches=({name,list,value,onPick})=><fieldset className="rl-row"><legend>{name}</legend><div>{list.map((color,i)=><button type="button" key={color} className={value===color?'on':''} style={{'--c':color}} aria-pressed={value===color} aria-label={name+' '+(i+1)} onClick={()=>onPick(color)}>{value===color&&<Check size={17}/>}</button>)}</div></fieldset>;
+export const Chips=({name,list,value,onPick})=><fieldset className="lm-chips"><legend>{name}</legend><div>{list.map(([id,label])=><button type="button" key={id} className={value===id?'on':''} aria-pressed={value===id} onClick={()=>onPick(id)}>{label}</button>)}</div></fieldset>;
 const rows=list=>list.map((label,i)=>[i,label]);
 export const LOOK_TABS=[['face','Face'],['hair','Hair'],['gear','Gear'],['moves','Moves']];
 // Everything about how a player looks and moves, in four tabs. `onMove` shows a move on him as you pick it.

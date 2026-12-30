@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {openLine} from './gameLine.js';
 const FIELDS='id,host,guest,host_name,guest_name,host_cards,guest_cards,status,host_score,guest_score,target,winner,ended_by,updated_at';
 const RANK={waiting:0,live:1,done:2,cancelled:2};
 export const FORFEIT_AFTER=20;
@@ -16,15 +17,14 @@ export function useVaultMatch(supabase,id){
  return {match,lost,reload:load};
 }
 // The live line between the two players. Private: the server only lets the two of them talk and Early Access listen.
-export function useGameLine(supabase,id,on,receive){
- const hear=useRef(receive),line=useRef(null),open=useRef(false),[state,setState]=useState('connecting');hear.current=receive;
+export function useGameLine(supabase,id,on,receive,{me=null,host=null,guest=null}={}){
+ const hear=useRef(receive),line=useRef(null),[state,setState]=useState('connecting');hear.current=receive;
  useEffect(()=>{
-  if(!on)return;let gone=false;const channel=supabase.channel('vault:'+id,{config:{private:true,broadcast:{self:false,ack:false}}});line.current=channel;channel.on('broadcast',{event:'g'},({payload})=>hear.current?.(payload));
-  (async()=>{try{await supabase.realtime?.setAuth?.();}catch{/* it signs in again by itself */}if(!gone)channel.subscribe(status=>{open.current=status==='SUBSCRIBED';if(!gone)setState(open.current?'open':status==='CLOSED'?'connecting':'retrying');});})();
-  return()=>{gone=true;open.current=false;line.current=null;supabase.removeChannel(channel);};
- },[supabase,id,on]);
- const send=useCallback(message=>{if(open.current)line.current?.send({type:'broadcast',event:'g',payload:message});},[]);
- return {send,state};
+  if(!on)return;const watch=!me||me!==host&&me!==guest;line.current=openLine(supabase,'vault:'+id,{me,host,guests:guest?[guest]:[],watch,open:true,onMessage:message=>hear.current?.(message),onState:setState});
+  return()=>{line.current?.close();line.current=null;};
+ },[supabase,id,on,me,host,guest]);
+ const send=useCallback(message=>line.current?.send(message),[]);
+ return {send,state,get direct(){return Boolean(line.current?.direct);}};
 }
 export const sideOf=(match,userId)=>match.host===userId?'host':match.guest===userId?'guest':null;
 // How many people are looking for a game right now, not counting you.

@@ -3,3 +3,7 @@ export const TEAM_COLORS={ATL:['#c8102e','#fdb927'],BOS:['#007a33','#ffffff'],BK
 // Teams from the past, for the season cards in HardwoodVault.
 import {PAST_TEAMS} from '../data/pastTeams.js';
 for(const [code,[,,main,trim]] of Object.entries(PAST_TEAMS))TEAM_COLORS[code]??=[main,trim];
+// Colors for a modded league, put back when it closes (see setTeamMods in mynba.js).
+const usual={};
+export const usualColors=code=>[...(usual[code]||TEAM_COLORS[code]||['#333333','#ffffff'])];
+export function modColors(list){for(const [code,pair] of Object.entries(usual)){TEAM_COLORS[code]=pair;delete usual[code];}for(const t of list||[])if(TEAM_COLORS[t.code]&&t.colors){usual[t.code]=TEAM_COLORS[t.code];TEAM_COLORS[t.code]=[...t.colors];}}

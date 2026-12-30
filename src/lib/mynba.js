@@ -4,8 +4,13 @@ export const NBA_TEAMS = [
 ];
 export const EAST_TEAMS = ['ATL','BOS','BKN','CHA','CHI','CLE','DET','IND','MIA','MIL','NYK','ORL','PHI','TOR','WAS'];
 export const WEST_TEAMS = ['DAL','DEN','GSW','HOU','LAC','LAL','MEM','MIN','NOP','OKC','PHX','POR','SAC','SAS','UTA'];
+// A modded league can rename a team and give it another logo and colors. Only MyFranchise sets these, and only while it's
+// open, so the rest of the app never sees them.
+let mods=new Map();
+export const setTeamMods=list=>{mods=new Map((list||[]).map(t=>[t.code,t]));};
 export const teamLogo = abbr => {
+ const own=mods.get(abbr)?.logo;if(own)return own;
  const codes={ATL:'atl',BOS:'bos',BKN:'bkn',CHA:'cha',CHI:'chi',CLE:'cle',DAL:'dal',DEN:'den',DET:'det',GSW:'gs',HOU:'hou',IND:'ind',LAC:'lac',LAL:'lal',MEM:'mem',MIA:'mia',MIL:'mil',MIN:'min',NOP:'no',NYK:'ny',OKC:'okc',ORL:'orl',PHI:'phi',PHX:'phx',POR:'por',SAC:'sac',SAS:'sa',TOR:'tor',UTA:'utah',WAS:'wsh'};
  return 'https://a.espncdn.com/i/teamlogos/nba/500/'+(codes[abbr]||String(abbr||'nba').toLowerCase())+'.png';
 };
-export const teamInfo = abbr => NBA_TEAMS.find(t=>t[0]===abbr) || NBA_TEAMS[0];
+export const teamInfo = abbr => {const row=NBA_TEAMS.find(t=>t[0]===abbr)||NBA_TEAMS[0],own=mods.get(row[0])?.name;return own?[row[0],own,row[2]]:row;};

@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {library,seeded} from './library.js';import {NIGHTS} from '../src/data/nights.js';
 import {TYPES,franchiseOf,isRetired,seasonLabel,teamName,versionsOf} from '../src/lib/cardLibrary.js';
 import {RARITIES,RARITY_ORDER,rarityOf,sellCardValue} from '../src/lib/rarity.js';
-import {seasonTeams,CLASSICS,shuffleTeams} from '../src/lib/seasonTeams.js';import {PACK_TYPES,shelfOf,packStar,openVaultPack} from '../src/lib/myteamRules.js';import {faceUrl} from '../src/lib/faces.js';import {TEAM_PHOTOS} from '../src/data/teamPhotos.js';import {teamPhoto} from '../src/lib/teamPhotos.js';import {existsSync,readdirSync} from 'node:fs';
+import {seasonTeams,CLASSICS,shuffleTeams} from '../src/lib/seasonTeams.js';import {PACK_TYPES,shelfOf,packStar,openVaultPack} from '../src/lib/myteamRules.js';import {faceUrl} from '../src/lib/faces.js';import {PHOTO_FOCUS} from '../src/data/photoFocus.js';import {TEAM_PHOTOS} from '../src/data/teamPhotos.js';import {teamPhoto} from '../src/lib/teamPhotos.js';import {existsSync,readdirSync} from 'node:fs';
 const who=key=>library.people.get(key),best=key=>Math.max(...who(key).filter(c=>!c.night).map(c=>c.ovr));
 test('sixteen rarities cover every rating once, and better ones sell for more',()=>{
  assert.equal(RARITY_ORDER.length,16);let next=55;for(const name of RARITY_ORDER){assert.equal(RARITIES[name].min,next,name);next=RARITIES[name].max+1;}assert.equal(next,103);
@@ -50,4 +50,8 @@ test('One Night cards are real seasons, only at the very top, and never change w
  for(const name of ['CENTURY','UNTOUCHABLE','IMMORTAL'])assert.ok(library.list.filter(card=>card.rarity===name).every(card=>card.night),name+' is only for nights');
  for(const team of seasonTeams(library).values())assert.equal(new Set([...team.cards,...team.bench].map(c=>c.player.id)).size,5+team.bench.length,team.key+' has nobody twice');
  const random=seeded(3);for(let i=0;i<40;i++)assert.ok(openVaultPack(library,'onenight',{random})[0].night);
+});
+test('every in-game photo is framed on its card, and the picture always covers the space above his name',()=>{
+ assert.deepEqual(Object.keys(PHOTO_FOCUS).sort(),Object.keys(TEAM_PHOTOS).sort());
+ for(const [key,[size,left,top]] of Object.entries(PHOTO_FOCUS)){assert.ok(size>=1&&size<=1.5,key);assert.ok(left<=0&&left+size*100>=100,key+' leaves a gap on a side');assert.ok(top<=3&&top+size*140>=84,key+' leaves a gap above or below');}
 });

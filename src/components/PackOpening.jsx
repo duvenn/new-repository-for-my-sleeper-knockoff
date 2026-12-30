@@ -25,6 +25,8 @@ export default function PackOpening({session,photoFor,sellable,onSellDuplicates,
  useEffect(()=>{if(!flipped||!card||shown.current===session.id+step)return;shown.current=session.id+step;const level=tierRank(card);sfx(level>=10?'galaxy':level>=6?'rare':'flip');if(level>=TOP)sfx('cheer',.25);},[flipped]);
  const rip=()=>setGo(true);
  const advance=()=>{if(step>=0&&!done&&!flipped){setFlipped(true);return;}if(card&&!isCalm()){setTossed({card,way:step%2?1:-1,key:step});window.setTimeout(()=>setTossed(old=>old?.key===step?null:old),420);}sfx('pass');setFlipped(false);setStep(value=>Math.min(cards.length,value+1));};
+ // The next pictures load ahead of time. Nothing about a card is on the page before it turns over.
+ useEffect(()=>{for(const next of cards.slice(Math.max(0,step),Math.max(0,step)+2)){const src=photoFor(next);if(typeof src==='string'&&src){const img=new Image();img.src=src;}}},[step,cards]);
  const best=cards[cards.length-1],level=card?tierRank(card):0,topLevel=tierRank(best);
  const duplicates=all.filter(item=>item.isDuplicate&&sellable.has(item.id));
  const duplicateValue=duplicates.reduce((sum,item)=>sum+sellCardValue(cardRating(item)),0);
@@ -37,7 +39,7 @@ export default function PackOpening({session,photoFor,sellable,onSellDuplicates,
    <div className="po-rays" aria-hidden="true"/>
    <div className={'po-card'+(flipped?' is-up':'')} key={'card-'+card.id}>
     <div className="po-face po-back" aria-hidden={flipped}><span>CS</span></div>
-    <div className="po-face po-front" aria-hidden={!flipped}><PlayerCard card={card} photo={photoFor(card)} as="div"/></div>
+    <div className="po-face po-front">{flipped&&<PlayerCard card={card} photo={photoFor(card)} as="div"/>}</div>
    </div>
    {tossed&&<div className={'po-tossed'+(tossed.way>0?' right':'')} key={'toss-'+tossed.key} aria-hidden="true"><PlayerCard card={tossed.card} photo={photoFor(tossed.card)} as="div"/></div>}
    {flipped&&level>=TOP&&<div className="po-ninety" aria-hidden="true"><b>{cardRating(card)}</b></div>}

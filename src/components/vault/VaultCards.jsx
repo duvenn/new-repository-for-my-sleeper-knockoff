@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {PackageOpen,Search,SlidersHorizontal,Trash2,X} from 'lucide-react';
 import Overlay from '../Overlay.jsx';
-import {CardGrid} from '../MyTeamCards.jsx';
+import {Emblem,CardGrid} from '../MyTeamCards.jsx';
 import {SetsBoard,TradeDesk} from '../VaultDesk.jsx';
 import {POSITIONS,RARITIES,RARITY_ORDER} from '../../lib/myteamRules.js';
 import {TYPES,teamName} from '../../lib/cardLibrary.js';
@@ -18,7 +18,7 @@ export default function VaultCards({view,setView,filters,setFilters,library,save
   {view==='sets'&&library&&<SetsBoard library={library} cards={save.collection} taken={save.sets} photoFor={photoFor} onClaim={onClaimSet} onLook={onPickAny}/>}
   {view==='trade'&&library&&<TradeDesk library={library} cards={save.collection} keep={keep} doneDeals={save.deals} photoFor={photoFor} onTradeUp={onTradeUp} onDeal={onDeal} onLook={onPickAny}/>}
   {(view==='mine'||view==='all')&&<>
-   <div className="vc-gems" role="group" aria-label="Filter by rarity"><button type="button" className={'all'+(tier==='ALL'?' active':'')} onClick={()=>set({tier:'ALL'})}><b>{view==='mine'?save.collection.length:ownedKeys.size}</b><small>{view==='mine'?'All':'Owned'}</small></button>{order.map(name=><button type="button" key={name} className={'tier-'+name.toLowerCase()+(tier===name?' active':'')+(tierCounts[name]?'':' none')} aria-pressed={tier===name} onClick={()=>set({tier:tier===name?'ALL':name})}><i aria-hidden="true"/><b>{tierCounts[name]}</b><small>{label(name)}</small></button>)}</div>
+   <div className="vc-gems" role="group" aria-label="Filter by rarity"><button type="button" className={'all'+(tier==='ALL'?' active':'')} onClick={()=>set({tier:'ALL'})}><b>{view==='mine'?save.collection.length:ownedKeys.size}</b><small>{view==='mine'?'All':'Owned'}</small></button>{order.map(name=><button type="button" key={name} className={'tier-'+name.toLowerCase()+(tier===name?' active':'')+(tierCounts[name]?'':' none')} aria-pressed={tier===name} onClick={()=>set({tier:tier===name?'ALL':name})}><i aria-hidden="true"><Emblem rarity={name}/></i><b>{tierCounts[name]}</b><small>{label(name)}</small></button>)}</div>
    <div className="vc-find"><label><Search size={17}/><input value={search} onChange={event=>set({search:event.target.value})} placeholder="Name, team or year" aria-label="Search cards"/>{search&&<button type="button" onClick={()=>set({search:''})} aria-label="Clear"><X size={16}/></button>}</label><button type="button" className={'vh-round'+(extra?' on':'')} onClick={()=>setOpen(true)} aria-label={'Filter and sort'+(extra?', '+extra+' on':'')}><SlidersHorizontal size={19}/>{extra>0&&<em>{extra}</em>}</button></div>
    <p className="vc-count">{view==='all'?<><b>{ownedKeys.size.toLocaleString()}</b> of {(library?.list.length||0).toLocaleString()} collected{busy?', '+list.length.toLocaleString()+' shown':''}</>:<><b>{list.length}</b> {list.length===1?'card':'cards'}, {have} of {RARITY_ORDER.length} rarities</>}</p>
    {list.length?<CardGrid listKey={listKey} cards={list} photoFor={photoFor} onPick={onPick} isMissing={view==='all'?isMissing:undefined}/>:<div className="ui-empty"><b>{busy?'No cards match':'No cards here yet'}</b><p>{busy?'Clear the search or filters to see more.':'Open packs to pull one.'}</p><button type="button" className="ui-btn" onClick={busy?()=>{clear();set({tier:'ALL',search:''});}:onShop}>{busy?'Clear everything':<><PackageOpen size={18}/> Go to packs</>}</button></div>}</>}

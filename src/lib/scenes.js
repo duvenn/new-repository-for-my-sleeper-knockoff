@@ -24,7 +24,7 @@ const lights=(color,power=.3)=>[-1,1].map(s=>({from:[X+s*17,Y-20,33],to:[X+s*5,Y
 
 const SCENES={
  // Before the first showcase. A park, nobody else.
- dawn:c=>({venue:'park',time:{night:true,dusk:false,snow:1,fall:false},cast:[meIn(c,HOODIE(null))],
+ dawn:c=>({venue:'pier',origin:[-56,-140],time:{late:true},cast:[meIn(c,HOODIE(null))],
   view:(t,b,k)=>{const n=Math.floor(t/2.9),q=t-n*2.9,shot=q>1&&q<1.67?{kind:'jump',t:q-1,dur:.67}:null,fly=clamp((q-1.55)/.95),me={x:25,y:23,ball:q<1.55,shot,hoop:{x:25,y:5.3},look:{x:25,y:5},...(q>=1.67?{cue:{id:'s'+n,kind:'follow',time:.9}}:{})};
    if(b===2)return {people:[{x:25,y:23,pose:'hip',ball:true,look:{x:25,y:60}}],show:.1};return {people:[me],balls:q>=1.55&&q<2.75?[{x:25,y:lerp(22.2,5.4,fly),z:q<2.5?lerp(7.7,10,fly)+sin(fly*PI)*6.4:max(.4,10-(q-2.5)*30)}]:[],nets:{far:{flick:q>2.5?max(0,.6-(q-2.5)*2):0,pull:0,lit:0}}};},
   beats:[{text:'Five in the morning. Same court as yesterday.',cam:cam([44,52,6],[25,12,6],9,[-.5,-.3,0])},{text:'Three games in front of the scouts. That’s all anybody gets.',cam:cam([31,33,4.2],[25,20,5.4],3.4,[-.35,0,0])},{text:'What are you telling yourself?',cam:cam([24,31.5,5.6],[25,23,5.4],2.2,[.1,-.12,0])}],
