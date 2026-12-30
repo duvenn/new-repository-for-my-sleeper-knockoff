@@ -73,7 +73,7 @@ export const contrast=kit=>{
 function letter(g,kit,text,x,y,size,wide,ft,arch=0){
  if(!text)return;const font=LETTERS[idOf(LETTERS,kit.letters)][2];g.save();g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';g.miterLimit=2;g.font=font.replace('$',String(Math.round(size)));
  const list=[...text],gap=size*.035,w=list.map(q=>g.measureText(q).width+gap),all=w.reduce((a,b)=>a+b,0),fit=min(1,wide/all),out=contrast(kit),spot=[];let at=-all/2;for(const [i,q] of list.entries()){const mid=at+w[i]/2,u=all?mid/(all/2):0;spot.push([q,x+mid*fit,y+arch*ft*u*u*(all*fit/ft/.84),arch?1+.24*u*u:1,arch*u*.9]);at+=w[i];}
- const each=run=>{for(const [q,px,py,tall,turn] of spot){g.save();g.translate(px,py);g.transform(fit,turn*.55,0,tall,0,0);run(q);g.restore();}},thick=max(size*.13,1.5);
+ const each=run=>{for(const [q,px,py,tall,turn] of spot){g.save();g.translate(px,py);g.transform(fit,turn*.55,0,tall,0,0);run(q);g.restore();}},thick=max(size*(bright(kit.main)<120&&bright(kit.ink)>150?.075:.105),1.4);
  g.strokeStyle='#00000030';g.lineWidth=thick*1.5;each(q=>g.strokeText(q,size*.012,size*.02));g.strokeStyle=out;g.lineWidth=thick;each(q=>g.strokeText(q,0,0));
  if(kit.trim&&apart(kit.trim,kit.ink)>120&&apart(kit.trim,out)>120&&apart(kit.trim,kit.main)>90){g.strokeStyle=kit.trim;g.lineWidth=thick*.5;each(q=>g.strokeText(q,0,0));}
  g.fillStyle=kit.ink;each(q=>g.fillText(q,0,0));if(size>46){g.strokeStyle=bright(kit.ink)>128?'#00000030':'#ffffff2c';g.lineWidth=max(1,size*.010);g.setLineDash([size*.03,size*.018]);each(q=>{g.save();g.scale(.93,.95);g.strokeText(q,0,0);g.restore();});g.setLineDash([]);}

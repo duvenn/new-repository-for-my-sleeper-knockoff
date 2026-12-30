@@ -72,7 +72,9 @@ uniform vec3 eye,glow,C[${COLORS.length}],sun,sky;uniform sampler2D face,kit;uni
 ${EDGES}${HAIRLINE}${JAW}${LIGHT}${DETAIL}
 void main(){
  if(mode==1){o=vec4(0.,0.,0.,alpha);return;}
- vec3 n=normalize(N),v=normalize(eye-W);float in1=1.;if(!gl_FrontFacing==(mode!=2)){n=-n;in1=.42;}
+ // In the floor he's a smudge of the right colors. It costs next to nothing and nobody can tell.
+ if(mode==2){vec3 c=mat==0||mat==2?C[0]:mat==1?mix(C[0],C[9],hairAt(R,line)*step(.01,hair.w)):mat==3||mat==4?textureLod(kit,vec2(.5-atan(R.x/.66,(R.y-.1)/.42)/6.28319,(5.86-R.z)/3.55),2.).rgb:mat==5?C[5]:mat==6?C[7]:mat==7?C[12]:C[14];if(mat==3&&min(neckAt(R,style.x),holeAt(R))<0.)discard;c*=sky*.9+sun*(.35+.45*max(0.,dot(normalize(N),KEY)));if(shade>0.)c*=1.-shade;o=vec4(c*alpha*clamp(1.+W.z/6.5,0.,1.),1.);return;}
+ vec3 n=normalize(N),v=normalize(eye-W);float in1=1.;if(!gl_FrontFacing){n=-n;in1=.42;}
  vec3 c=C[0],Rx=dFdx(R),Ry=dFdy(R),soft=n;float rough=.5,shine=0.,cloth=0.,ao=mix(.18,1.,E.x),limb=E.y,skin=0.,fuzz=0.,far=length(eye-W);bool arm=E.z>.5,fine=mode==0&&far<34.;vec2 dx,dy;
  vec4 grain=texture(grainT,vec2(R.x*.62+R.y*.55,R.z*.62-R.y*.12));
  if(mat<2){
@@ -156,7 +158,7 @@ void main(){
  col=film(max(col,0.));
  if(fire>0.){float lick=.5+.5*sin(W.z*7.-time*13.+W.x*5.);col+=vec3(1.,.42,.06)*fire*(rim*1.7+.14*lick);}
  if(shade>0.)col=mix(col,glow*rim*2.6+vec3(1.)*rim*rim*.9+c*.004,shade);
- float a=alpha;if(mode==2)a*=clamp(1.+W.z/6.5,0.,1.);o=vec4(col*a,a);}`;
+ o=vec4(col*alpha,alpha);}`;
 // ---- hair ----
 // Layers of the scalp, each a little further out and a little emptier than the one before, so short hair, curls and an
 // afro have real depth. `hair` is how far it stands up, how far out at the sides, the cut, and how dark the scalp is.

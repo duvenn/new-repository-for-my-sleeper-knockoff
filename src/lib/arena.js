@@ -25,7 +25,7 @@ const FOG='uniform vec3 fog;uniform vec2 fogD;';
 const FLAT_V=`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec2 t;uniform mat4 m;uniform vec3 org;uniform float cut;out vec2 uv;out float far;out vec3 w;void main(){w=p-org;gl_Position=cut>0.&&w.y>cut?vec4(2.,2.,2.,1.):m*vec4(w,1.);uv=t;far=gl_Position.w;}`;
 const FLOOR_F=`#version 300 es
-precision highp float;in vec2 uv;in float far;in vec3 w;uniform sampler2D s;uniform vec3 glow,eye,sun,sky;uniform float flash,time,show,gloss;${FOG}out vec4 o;uniform highp sampler2DShadow shadowMap;uniform mat4 shadowM;uniform float shadowOn;
+precision highp float;in vec2 uv;in float far;in vec3 w;uniform sampler2D s;uniform vec3 glow,eye,sun,sky;uniform float flash,time,show,gloss,polish;${FOG}out vec4 o;uniform highp sampler2DShadow shadowMap;uniform mat4 shadowM;uniform float shadowOn;
 float dark(){vec4 q=shadowM*vec4(w,1.);vec3 p=q.xyz*.5+.5;if(p.x<.004||p.y<.004||p.x>.996||p.y>.996)return 0.;float a=0.,t=1./1024.;p.z-=.0008;for(int i=0;i<9;i++){vec2 k=vec2(float(i%3)-1.,float(i/3)-1.)*t*1.5;a+=texture(shadowMap,vec3(p.xy+k,p.z));}float e=max(abs(q.x),abs(q.y));return (1.-a/9.)*smoothstep(1.,.86,e);}
 void main(){vec3 c=texture(s,uv).rgb;vec3 v=normalize(eye-w);if(shadowOn>0.)c*=1.-shadowOn*dark();
  if(gloss>0.){float shine=pow(1.-max(v.z,0.),2.6),lamps=0.;for(int i=0;i<6;i++){vec2 a=vec2(i%2==0?10.:40.,i<2?8.:i<4?47.:86.);vec2 r=w.xy+reflect(-v,vec3(0,0,1)).xy/max(.12,v.z)*32.*v.z;vec2 q=(r-a)*vec2(1.,.55);lamps+=exp(-dot(q,q)*.017);}
@@ -33,7 +33,7 @@ void main(){vec3 c=texture(s,uv).rgb;vec3 v=normalize(eye-w);if(shadowOn>0.)c*=1
  else c*=sun*.72+sky*.46;
  c+=flash*.35;
  if(show>0.){float spots=0.;for(int i=0;i<3;i++){float k=float(i)*2.1+time*.7;vec2 a=vec2(25.+sin(k)*20.,47.+cos(k*.8)*30.);spots+=exp(-dot(w.xy-a,w.xy-a)*.02);}c=mix(c,c*.32+glow*spots*.8+c*spots*.7,show);}
- c=mix(c,fog,smoothstep(fogD.x,fogD.y,far));o=vec4(c,1.);}`;
+ c=mix(c,fog,smoothstep(fogD.x,fogD.y,far));o=vec4(c*(1.-polish*.12),polish);}`;
 const PLAIN_F=`#version 300 es
 precision mediump float;in vec2 uv;in float far;in vec3 w;uniform vec4 color;uniform sampler2D s;uniform float slide;${FOG}out vec4 o;void main(){vec4 c=texture(s,vec2(uv.x+slide,uv.y))*color;float k=smoothstep(fogD.x,fogD.y,far);if(color.a<.99){if(c.a<.05)discard;o=vec4(mix(c.rgb/max(c.a,.01)*c.a,fog*c.a,k),c.a);return;}c.rgb=mix(c.rgb,fog,k);o=c;}`;
 // ---- the ball ----
@@ -147,7 +147,7 @@ function* buildArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10
   const scene=wide?yield* createWorldScene(gl,{make,texture,solidOf,place,light,calm,unitQ}):null;let org=[0,0];
   const glow=hex(tone.glow),m=new Float32Array(16),flatM=new Float32Array([1,0,0,0,1,0,0,0,1]);let lost=false;canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;});
   const use=(program,cam)=>{const u=program.u;gl.useProgram(program.p);gl.uniformMatrix4fv(u.m,false,m);if(u.eye)gl.uniform3f(u.eye,...cam.eye);if(u.fog){gl.uniform3f(u.fog,place.fog[0],place.fog[1],place.fog[2]);gl.uniform2f(u.fogD,place.fog[3],place.fog[4]);}if(u.sun)gl.uniform3f(u.sun,...place.sun);if(u.sky)gl.uniform3f(u.sky,...place.sky);return u;};
-  const drawFloor=(cam,flash,time,show,M=null)=>{const u=use(floorP,cam);shadowTo(u,M,.46);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
+  const drawFloor=(cam,flash,time,show,M=null,polish=0)=>{const u=use(floorP,cam);gl.uniform1f(u.polish,polish);shadowTo(u,M,.46);gl.uniform3f(u.org,0,0,0);gl.bindTexture(gl.TEXTURE_2D,floorT);gl.uniform3f(u.glow,glow[0],glow[1],glow[2]);gl.uniform1f(u.flash,flash);gl.uniform1f(u.time,time);gl.uniform1f(u.show,show);gl.uniform1f(u.gloss,place.gloss);gl.bindVertexArray(floor.vao);gl.drawArrays(gl.TRIANGLES,0,floor.n);};
   // mode 0 is the player himself, 1 his shadow, 2 his reflection in the floor.
   const drawPeople=(cam,list,mode,alpha,time,M=null)=>{if(!list.length)return;shadowOn(M);folk.draw(cam,list,mode,{use,alpha,time,glow:glow.slice(0,3),shadow:M,tall:canvas.height});};
   const hats=new Map();let hatP=null;
@@ -183,13 +183,12 @@ function* buildArena(canvas,tone,mark,{calm=false,light=false,tv=false,people=10
      drawProps(cam,solid,{power});if(above)drawProps(cam,roof,{power:power*(1-show*.5)});if(behind&&near)drawProps(cam,near,{power});
      if(ads)drawAds(cam,ads,time);if(behind&&nearAds)drawAds(cam,nearAds,time);if(board&&eye[2]<26)drawAds(cam,board,time,screened);
      const seen=(.74+.3*min(1,cheer+flash))*(1-show*.78);if(groups.length)drawFans(cam,groups,time,loud,seen);if(behind&&nearGroups.length)drawFans(cam,nearGroups,time,loud,seen);
-     drawFloor(cam,flash,time,show,M);
+     // The polish on the floor: everybody goes in upside down first, and the floor is laid over them with a little of what's
+     // under it still showing. One pass of the building is enough that way, where it used to take two.
+     const wet=this.shine&&(list.length||balls.length);if(wet){gl.disable(gl.BLEND);drawPeople(cam,list,2,1,time);drawBalls(cam,balls,2,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.SRC_ALPHA);}
+     drawFloor(cam,flash,time,show,M,wet?.17:0);if(wet)gl.disable(gl.BLEND);
     }
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    if(this.shine&&(list.length||balls.length)){
-     // The polish on the floor: everyone upside down under it, faintly.
-     gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);drawPeople(cam,list,2,.15,time);drawBalls(cam,balls,2,.15);gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(false,false,false,false);gl.disable(gl.BLEND);drawFloor(cam,0,time,0);drawProps(cam,solid);gl.colorMask(true,true,true,true);
-    }
     for(const q of props)if(extras.has(q.name))drawProps(cam,extras.get(q.name),{power:1,...q});
     gl.enable(gl.BLEND);gl.depthMask(false);
     if(marks.length){const q1=use(markP,cam);gl.uniform1f(q1.time,time);gl.bindVertexArray(unitQ.vao);for(const q of marks){gl.uniform3f(q1.at,q.x,q.y,q.r);gl.uniform1i(q1.kind,q.kind);gl.uniform1f(q1.amount,q.amount??1);gl.uniform1f(q1.cap,q.cap??1);gl.uniform1f(q1.turn,q.turn||0);gl.uniform3fv(q1.color,hex(q.color||'#ffffff').slice(0,3));gl.drawArrays(gl.TRIANGLES,0,6);}}
