@@ -33,7 +33,7 @@ export const GUIDES={
   {tab:'home',at:'.rr-walk',title:'The Boardwalk',text:'Courts on the beach, the rec, and a gym of your own. Invite somebody over or give them your code.'},
   {tab:'home',at:'.rr-week',title:'Between games',text:'Get shots up, lift, rest, or go make a name for yourself. Each one uses energy.'},
   {tab:'skills',at:'.ui-tabs button:nth-child(2)',title:'Get better',text:'Spend the points you earn. Your build decides how far each one can go.'},
-  {tab:'badges',at:'.ui-tabs button:nth-child(3)',title:'Badges',text:'You earn these by playing. Each one changes how you play.'},
+  {tab:'badges',at:'.ui-tabs button:nth-child(3)',title:'Badges',text:'You earn these by playing, three levels each. They make you better in real games.'},
   {tab:'life',at:'.ui-tabs button:nth-child(4)',title:'Your life',text:'Money, shoe deals, your crew, and the guy who keeps getting the better of you.'},
  ]},
  fantasy:{name:'Fantasy',tips:['Set your lineup before the first game of the day.','The waiver wire wins more leagues than the draft.','You can play your matchup on the court for fun. It never changes the real score.'],steps:[

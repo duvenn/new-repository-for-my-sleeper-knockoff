@@ -5,7 +5,7 @@ import WorldMenu from '../world/WorldMenu.jsx';
 import KitMaker from '../maker/KitMaker.jsx';
 import {Chips} from '../maker/LookMaker.jsx';
 import {LookPicker} from './Locker.jsx';
-import {courtSkills,lookOf,overallOf,normalizeBuild,streetGame} from '../../lib/road.js';
+import {roadSkills,lookOf,overallOf,normalizeBuild,streetGame} from '../../lib/road.js';
 import {cardOf as streetCard,ownOf,streetPlayer} from '../../lib/street.js';
 import {facePicture} from '../../lib/ownFace.js';
 import {newCode} from '../../lib/worldRoom.js';
@@ -22,7 +22,7 @@ export default function RoadCity({save,setSave,say,face,onFace,userId,name,supab
  const {library}=useLibrary(),[at,setAt]=useState({place:'pier',room:'pier1',n:0}),[kits,setKits]=useState(false),[typed,setTyped]=useState(''),[copied,setCopied]=useState(false),b=save.build,you=save.you,home=save.home,front=useMemo(()=>shownFrom(userId),[userId]),setYou=change=>setSave(s=>({...s,you:{...s.you,...change}})),setHome=change=>setSave(s=>({...s,home:{...s.home,...change}}));
  // Your court needs a code before anybody can find it.
  useEffect(()=>{if(!home.code)setHome({code:newCode(6)});},[home.code]);
- const ovr=overallOf(save.attributes,b.position),card=useMemo(()=>({id:'me',v:'me',ovr,skills:courtSkills(save.attributes),photo:facePicture(face),look:{...lookOf(save),face},wear:you.wear,player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number,season:0,stats:{}}}),[ovr,save.attributes,face,b,save.shoe,save.team,you.wear]);
+ const ovr=overallOf(save.attributes,b.position),card=useMemo(()=>({id:'me',v:'me',ovr,skills:roadSkills(save),photo:facePicture(face),look:{...lookOf(save),face},wear:you.wear,player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number,season:0,stats:{}}}),[ovr,save.attributes,save.totals,face,b,save.shoe,save.team,you.wear]);
  const side=save.design?{kit:save.design,word:save.design.word,colors:[save.design.main,save.design.trim]}:save.team?{code:save.team,word:wordOf(save.team)}:{colors:['#4f7a1a','#ffffff'],word:'PROSPECT'},kit=oneKit(side),colors=save.design?[save.design.main,save.design.trim]:TEAM_COLORS[save.team]||['#5f8a1c','#ffffff'],mine=at.place==='home'&&at.room==='h'+home.code,word=home.word||b.name.split(' ').at(-1)||'MY COURT';
  const info=useMemo(()=>({n:name||b.name,v:'',k:save.design||'',r:save.street.rep,o:ovr,d:front,p:you.plate,f:[],w:you.wear,own:ownOf(card),...(home.open&&home.code?{b:home.code}:{}),...(mine?{hs:[home.each,home.to],hw:word,hc:colors}:{})}),[name,b,save.design,save.street.rep,ovr,front,you,card,home,mine]);
  const cardOf=useCallback(q=>{const c=streetCard(q),d=c.design;return {...c,kit:oneKit(d?{kit:d,word:d.word,colors:[d.main,d.trim]}:SIDES[0])};},[]);

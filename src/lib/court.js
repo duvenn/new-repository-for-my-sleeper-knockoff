@@ -167,7 +167,8 @@ export function makeChance(s,p,{timing='good',contest=contestOn(s,p),at=p,kind=n
  const base=zone==='hook'?.55-max(0,d-5)*.019:zone==='float'?.53-max(0,d-7)*.012:zone==='rim'?.58-max(0,d-3)*.03:zone==='three'?.45-max(0,d-25)*.03:.545-max(0,d-12)*.006;
  const tired=p.en<55?(55-p.en)/55*.16:0,moving=zone==='rim'?0:clamp((hypot(p.vx,p.vy)-5)/9,0,1)*.08;
  const gift=(zone==='rim'||zone==='float'||zone==='hook'?lit(p,'slasher')?.13:0:lit(p,'sniper')?.1:0)+(s.last&&s.t-s.last.at<3&&s.last.by!==p.id&&lit(s.P[s.last.by],'maestro')?.09:0);
- return clamp(base-cost+gift+(skill-80)*.0085+GRADES[timing]-contest*(zone==='rim'?.42:.33)-tired-moving+min(3,p.hot)*.025+(s.mods.has('hothand')?.14:0)+s.tune.make,.03,timing==='perfect'&&contest<.35?.99:.95);
+ const nerve=p.card.nerve&&(s.time?s.time.q>=s.time.of:max(s.score.you,s.score.cpu)>=s.target*.7)?p.card.nerve*.02:0;
+ return clamp(base-cost+gift+nerve+(skill-80)*.0085+GRADES[timing]-contest*(zone==='rim'?.42:.33)-tired-moving+min(3,p.hot)*.025+(s.mods.has('hothand')?.14:0)+s.tune.make,.03,timing==='perfect'&&contest<.35?.99:.95);
 }
 export const pointsAt=(s,at)=>s.mods.has('fourpoint')&&fromHoop(at)>=28?4:isThree(at)?3:2;
 export const canShoot=s=>s.phase==='live'&&s.ball.s==='held'&&!s.clear;
@@ -645,8 +646,8 @@ function stayIn(s,p,dt){
 // between quarters.
 function breathe(s,p,dt,v,has){
  const hard=p.sprint&&v>7||!p.mine&&v>10&&(p.goal?.drive||p.cut>0||p.run>0||LEN>47&&p.y>30&&p.y<76),still=v<3.5;
- if(hard)p.en-=dt*(p.sprint?has?14:10.5:has?10:7.5)*(LEN>47?.74:1);else if(!p.sliding)p.en+=dt*(still?13:v<9?8:has?3.6:4.6);
- const whole=s.time?s.time.of*s.time.len/s.time.rate:330;p.wind=max(55,p.wind-dt*(v>9?56:18)/whole);p.en=clamp(p.en,0,p.wind);
+ const legs=1-(p.card.motor||0)*.1;if(hard)p.en-=dt*legs*(p.sprint?has?14:10.5:has?10:7.5)*(LEN>47?.74:1);else if(!p.sliding)p.en+=dt*(still?13:v<9?8:has?3.6:4.6);
+ const whole=s.time?s.time.of*s.time.len/s.time.rate:330;p.wind=max(55,p.wind-dt*legs*(v>9?56:18)/whole);p.en=clamp(p.en,0,p.wind);
 }
 const rest=(p,en,wind)=>{p.wind=min(100,p.wind+wind);p.en=min(p.wind,p.en+en);};
 // ---- the post ----

@@ -14,7 +14,7 @@ export const worthOf=(station,ball,money)=>station.deep?3:station.id===money||ba
 export const greenOf=skill=>clamp(.032+(skill-78)*.0016,.022,.078);
 export function gradeShot(fill,skill){const off=fill-GREEN,win=greenOf(skill);return {off,win,timing:abs(off)<=win?'perfect':abs(off)<=.09+win*.4?'good':abs(off)<=.19?'ok':'bad'};}
 export const makeOdds=(skill,timing,deep=false)=>clamp(({perfect:.985,good:.6,ok:.27,bad:.05})[timing]+(timing==='perfect'?0:(skill-84)*.009)-(deep&&timing!=='perfect'?.07:0),.02,.99);
-export const skillFor=card=>shotSkill(card,'three');
+export const skillFor=card=>card.skills?.three??shotSkill(card,'three');
 // One round being played. `dt` moves the clock; press and release run the shot.
 export function createRound({skill,money='top',random=Math.random}){
  return {skill,money,random,left:ROUND_TIME,at:0,ball:0,score:0,made:0,streak:0,best:0,log:[],phase:'ready',meter:0,wait:0,x:STATIONS[0].x,y:STATIONS[0].y,moving:0,over:false};
@@ -45,5 +45,10 @@ export function fieldFor(library,mine,random=Math.random){
  const rows=library.list.filter(card=>card.ovr>=80&&card.player.stats.threes>=1.8&&card.player.stats.threePct>=.37&&fameOf(library,card)>=.3&&card.player.id!==mine?.player.id),used=new Set(),out=[];
  for(let guard=0;out.length<FIELD-1&&guard<400;guard++){const row=rows[Math.floor(random()*rows.length)];if(!row||used.has(row.player.id))continue;used.add(row.player.id);out.push(row);}
  return out;
+}
+// The same thing with today's league: seven of the best shooters playing right now.
+export function fieldNow(pool,random=Math.random){
+ const can=p=>Number(p.stats?.threePct)>=.35&&Number(p.stats?.threes)>=1.8,open=(pool||[]).filter(p=>p.team&&p.name&&p.overall>=74),sure=open.filter(can),list=(sure.length>=FIELD?sure:open.filter(p=>['PG','SG','SF'].includes(p.position))).sort((a,b)=>b.overall-a.overall).slice(0,26).map(p=>[random(),p]).sort((a,b)=>a[0]-b[0]).slice(0,FIELD-1);
+ return list.map(([,p])=>({id:String(p.id),player:p,ovr:Math.max(84,p.overall)}));
 }
 export const contestPay=(score,place)=>score*8+(place===1?400:place===2?180:place===3?90:0);

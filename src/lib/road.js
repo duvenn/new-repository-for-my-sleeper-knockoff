@@ -51,12 +51,19 @@ export const overallOf=(attributes,position)=>getMyCareerOverall({position,attri
 export const startingAttributes=build=>Object.fromEntries(Object.entries(capsFor(build)).map(([id,cap])=>[id,Math.round(50+(cap-50)*.42)]));
 
 // ---- badges ---------------------------------------------------------------------------------
+// Three levels each, earned by doing the thing over your whole career. `gain` is what every level adds to that skill in
+// games. The last two don't touch a skill: one helps you late, the other keeps your legs under you.
+export const BADGE_LEVELS=['Bronze','Silver','Gold'];
+const adds=(what,by)=>level=>'+'+by*level+' '+what;
 export const BADGES=[
- {id:'range',name:'Green Light',text:'+5% on threes',need:'threes',at:25},{id:'rim',name:'Rim Pressure',text:'+5% on drives',need:'rim',at:30},{id:'mid',name:'Middy Magician',text:'+5% on pull-ups',need:'mids',at:25},
- {id:'dimer',name:'Dimer',text:'+6% when you pass',need:'ast',at:60},{id:'pick',name:'Pickpocket',text:'+5% when you jump the lane',need:'stl',at:25},{id:'wall',name:'The Wall',text:'+5% when you protect the rim',need:'blk',at:20},
- {id:'clutch',name:'Ice Cold',text:'+7% in the fourth quarter',need:'clutch',at:15},{id:'motor',name:'Endless Motor',text:'Games cost less energy',need:'games',at:40},
+ {id:'range',name:'Green Light',need:'threes',unit:'threes',steps:[25,90,220],skill:'three',gain:3,text:adds('on threes',3)},{id:'rim',name:'Rim Pressure',need:'rim',unit:'makes at the rim',steps:[30,110,260],skill:'finish',gain:3,text:adds('at the rim',3)},{id:'mid',name:'Middy Magician',need:'mids',unit:'mid-range makes',steps:[25,90,220],skill:'mid',gain:3,text:adds('on mid-range shots',3)},
+ {id:'dimer',name:'Dimer',need:'ast',unit:'assists',steps:[60,220,520],skill:'pass',gain:4,text:adds('passing',4)},{id:'pick',name:'Pickpocket',need:'stl',unit:'steals',steps:[25,90,200],skill:'steal',gain:4,text:adds('on steals',4)},{id:'wall',name:'The Wall',need:'blk',unit:'blocks',steps:[20,75,170],skill:'block',gain:4,text:adds('on blocks',4)},
+ {id:'clutch',name:'Ice Cold',need:'clutch',unit:'makes in the fourth',steps:[15,60,140],text:level=>['A little better when it’s late','Better when it’s late','You don’t miss when it’s late'][level-1]},{id:'motor',name:'Endless Motor',need:'games',unit:'games',steps:[40,100,200],text:level=>['You tire a little slower','You tire slower','You barely get tired'][level-1]},
 ];
-export const badgeProgress=(save,badge)=>Math.min(1,(save.totals[badge.need]||0)/badge.at);
+export const badgeLevel=(save,badge)=>badge.steps.filter(at=>(save.totals[badge.need]||0)>=at).length;
+// How far along the next level is, and how many it takes. Gold is the end.
+export function badgeNext(save,badge){const level=badgeLevel(save,badge),have=save.totals[badge.need]||0,at=badge.steps[level];return at?{level,have,at,part:Math.min(1,(have-(badge.steps[level-1]||0))/(at-(badge.steps[level-1]||0)))}:{level,have,at:badge.steps.at(-1),part:1};}
+const levelOf=(save,id)=>badgeLevel(save,BADGES.find(b=>b.id===id));
 
 // ---- starting a career -------------------------------------------------------------------------
 const zero=()=>({games:0,pts:0,reb:0,ast:0,stl:0,blk:0,threes:0,rim:0,mids:0,clutch:0,wins:0});
@@ -71,7 +78,7 @@ export function startCareer(raw,random=Math.random){
 export function normalizeRoad(raw){
  if(!raw||typeof raw!=='object'||raw.version!==1||!raw.build||!raw.attributes)return null;
  const build=normalizeBuild(raw.build),caps=capsFor(build),n=(value,low,high,fallback)=>{const v=Number(value);return Number.isFinite(v)?clamp(v,low,high):fallback;},list=value=>Array.isArray(value)?value:[],sums=value=>Object.fromEntries(Object.keys(zero()).map(key=>[key,n(value?.[key],0,1e7,0)]));
- return {...raw,...cleanLife(raw),...cleanStreet(raw),build,attributes:Object.fromEntries(SKILLS.map(({id})=>[id,Math.round(n(raw.attributes[id],50,caps[id],50))])),phase:['showcase','draft','season','playoffs','offseason','retired'].includes(raw.phase)?raw.phase:'showcase',year:n(raw.year,0,40,0),age:n(raw.age,18,50,19),xp:n(raw.xp,0,1e6,0),level:n(raw.level,1,99,1),points:n(raw.points,0,999,0),energy:n(raw.energy,0,100,100),trust:n(raw.trust,0,100,40),fans:n(raw.fans,0,1e9,1),stock:n(raw.stock,0,100,50),rings:n(raw.rings,0,40,0),badges:list(raw.badges).filter(id=>BADGES.some(b=>b.id===id)),season:sums(raw.season),totals:sums(raw.totals),log:list(raw.log).slice(0,30),schedule:list(raw.schedule).slice(0,SEASON_GAMES),awards:list(raw.awards),history:list(raw.history),offers:list(raw.offers),live:raw.live&&Array.isArray(raw.live.moments)&&raw.live.line&&(raw.live.over||raw.live.moments[raw.live.at])?raw.live:null,record:{wins:n(raw.record?.wins,0,99,0),losses:n(raw.record?.losses,0,99,0)}};
+ return {...raw,...cleanLife(raw),...cleanStreet(raw),build,attributes:Object.fromEntries(SKILLS.map(({id})=>[id,Math.round(n(raw.attributes[id],50,caps[id],50))])),phase:['showcase','draft','season','playoffs','offseason','retired'].includes(raw.phase)?raw.phase:'showcase',year:n(raw.year,0,40,0),age:n(raw.age,18,50,19),xp:n(raw.xp,0,1e6,0),level:n(raw.level,1,99,1),points:n(raw.points,0,999,0),energy:n(raw.energy,0,100,100),trust:n(raw.trust,0,100,40),fans:n(raw.fans,0,1e9,1),stock:n(raw.stock,0,100,50),rings:n(raw.rings,0,40,0),badges:list(raw.badges).filter(id=>BADGES.some(b=>b.id===id)),season:sums(raw.season),totals:sums(raw.totals),log:list(raw.log).slice(0,30),stars:raw.stars&&Number.isFinite(raw.stars.year)?{year:raw.stars.year,score:n(raw.stars.score,0,99,0),place:n(raw.stars.place,1,8,8)}:null,schedule:list(raw.schedule).slice(0,SEASON_GAMES),awards:list(raw.awards),history:list(raw.history),offers:list(raw.offers),live:raw.live&&Array.isArray(raw.live.moments)&&raw.live.line&&(raw.live.over||raw.live.moments[raw.live.at])?raw.live:null,record:{wins:n(raw.record?.wins,0,99,0),losses:n(raw.record?.losses,0,99,0)}};
 }
 
 // ---- one game --------------------------------------------------------------------------------------
@@ -95,9 +102,9 @@ export function createGame(save,random=Math.random,pool=null){
  return {id:'g'+save.year+'-'+save.totals.games+'-'+save.phase,opponent:next.opponent,home:next.home,label:next.label,big:next.big,strength:next.strength,mine,role,moments:order.map((kind,i)=>({kind,quarter:Math.min(4,1+Math.floor(i/role.moments*4))})),at:0,you:0,them:0,line:{pts:0,reb:0,ast:0,stl:0,blk:0,made:0,shots:0,threes:0,rim:0,mids:0,clutch:0,good:0},log:[],over:false,goals:goalsFor(save,role.name),foe:matchupFor(save,next.opponent,pool)};
 }
 export function momentChance(save,game,choice,timing='ok'){
- const moment=game.moments[game.at],item=PLAYS[choice]||STOPS[choice],has=id=>save.badges.includes(id);
- const badge=(choice==='three'&&has('range'))||(choice==='drive'&&has('rim'))||(choice==='mid'&&has('mid'))||(choice==='steal'&&has('pick'))||(choice==='block'&&has('wall'))?.05:choice==='pass'&&has('dimer')?.06:0;
- return clamp(item.base+(average(save.attributes,item.skills)-game.strength*.86)*.009+TIMING[timing]+badge+(moment.quarter===4&&has('clutch')?.07:0)-(100-save.energy)*.0012,.05,.95);
+ const moment=game.moments[game.at],item=PLAYS[choice]||STOPS[choice],up=(id,step=.02)=>{const level=levelOf(save,id);return level?.03+step*level:0;};
+ const badge={three:'range',drive:'rim',mid:'mid',steal:'pick',block:'wall',pass:'dimer'}[choice],gift=badge?up(badge):0;
+ return clamp(item.base+(average(save.attributes,item.skills)-game.strength*.86)*.009+TIMING[timing]+gift+(moment.quarter===4?up('clutch',.03):0)-(100-save.energy)*.0012,.05,.95);
 }
 // The rest of both teams keep playing between your moments.
 function flow(game,random){
@@ -138,12 +145,14 @@ export function simGame(save,random=Math.random,pool=null){
 // ---- live moments on the court ----------------------------------------------------------------------------
 const mean=(a,...ids)=>ids.reduce((sum,id)=>sum+a[id],0)/ids.length;
 export function courtSkills(a){return {finish:mean(a,'drivingLayup','drivingDunk','closeShot'),mid:a.midRange,three:a.threePoint,handle:mean(a,'ballHandle','ballHandle','speedWithBall'),pass:a.passAccuracy,steal:a.steal,block:a.block,rebound:mean(a,'strength','strength','block'),defense:mean(a,'perimeterDefense','perimeterDefense','agility'),speed:mean(a,'speed','agility')};}
+// Your skills in a real game, badges included.
+export function roadSkills(save){const out=courtSkills(save.attributes);for(const badge of BADGES)if(badge.skill)out[badge.skill]+=badge.gain*badgeLevel(save,badge);return out;}
 const asCard=(player,ovr)=>({id:String(player.id),player,ovr:ovr??player.overall,photo:player.headshotUrl});
 // What he wears and looks like, for the 3D side. Your own photo stays on this device and is added there.
 export const lookOf=save=>({...save.build.style2,skin:save.build.skin,hair:save.build.hair,sleeve:save.build.sleeve,shoe:save.shoe||null,hand:save.build.hand==='Left'?'left':'right',tall:feet(save.build.height)/80,wide:clamp((save.build.weight-(feet(save.build.height)*6.2-262))*.0011,-.03,.07)});
 // Real rosters: your teammates and the other five are the players on those teams right now.
 export function fivesFor(save,game,pool){
- const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:courtSkills(save.attributes),photo:null,look:lookOf(save),player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
+ const b=save.build,me={id:'me',ovr:overallOf(save.attributes,b.position),skills:roadSkills(save),nerve:levelOf(save,'clutch'),motor:levelOf(save,'motor'),photo:null,look:lookOf(save),player:{id:'me',name:b.name,position:b.position,team:save.team,number:b.number}};
  const five=(team,skip,taken=[])=>{let list=(pool||[]).filter(p=>!taken.includes(String(p.id))&&(team?p.team===team:p.overall>=62&&p.overall<=73));if(!team){const from=(save.seed+save.totals.games*37+(skip?11:0))%Math.max(1,list.length-12);list=list.slice(from,from+12);}list=[...list].sort((x,y)=>(y.overall||0)-(x.overall||0));const bigs=list.filter(p=>['C','PF'].includes(p.position)).slice(0,1),rest=list.filter(p=>!bigs.includes(p));const out=[...rest.slice(0,5-bigs.length),...bigs];while(out.length<5)out.push({id:'bench-'+(team||'x')+out.length+(skip?'a':'b'),name:'Bench Player',position:['PG','SG','SF','PF','C'][out.length],team:team||null,number:10+out.length,overall:68});return out;};
  const big=['PF','C'].includes(b.position),mates=five(save.team,true),drop=big?mates.length-1:Math.min(3,mates.length-1);mates.splice(drop,1);
  const you=mates.map(p=>asCard(p));you.splice(big?4:0,0,me);
@@ -220,9 +229,9 @@ const add=(totals,game)=>{const out={...totals,games:totals.games+1,wins:totals.
 export function applyGame(save,game,random=Math.random){
  if(!game.over)return save;
  const great=game.grade.startsWith('A'),poor=['C','D'].includes(game.grade);
- let next=gainXp({...save,season:add(save.season,game),totals:add(save.totals,game),energy:clamp(save.energy-(save.badges.includes('motor')?6:10),20,100),trust:clamp(save.trust+(great?6:poor?-5:2)+(game.won?1:-1),0,100),fans:Math.round(save.fans*(great?1.12:1.02)+(great?900:150)*(game.big?3:1)),didActivity:false,log:[{opponent:game.opponent,home:game.home,label:game.label,won:game.won,you:game.you,them:game.them,line:game.line,grade:game.grade},...save.log].slice(0,30)},XP[game.grade]*(game.big?1.5:1));
- const won=BADGES.filter(badge=>!next.badges.includes(badge.id)&&badgeProgress(next,badge)>=1).map(badge=>badge.id);
- if(won.length)next={...next,badges:[...next.badges,...won]};
+ let next=gainXp({...save,season:add(save.season,game),totals:add(save.totals,game),energy:clamp(save.energy-10+[0,3,4,5][levelOf(save,'motor')],20,100),trust:clamp(save.trust+(great?6:poor?-5:2)+(game.won?1:-1),0,100),fans:Math.round(save.fans*(great?1.12:1.02)+(great?900:150)*(game.big?3:1)),didActivity:false,log:[{opponent:game.opponent,home:game.home,label:game.label,won:game.won,you:game.you,them:game.them,line:game.line,grade:game.grade},...save.log].slice(0,30)},XP[game.grade]*(game.big?1.5:1));
+ const won=BADGES.filter(badge=>badgeLevel(next,badge)>badgeLevel(save,badge)).map(badge=>badge.id);
+ if(won.length)next={...next,badges:[...new Set([...next.badges,...won])]};
  next.newBadges=won;
  const life=afterGame(next,game,random);next={...gainXp(life.save,life.xp),newBadges:won,lifeNotes:life.notes};next.log=[{...next.log[0],goals:life.goals,foe:game.foe?{name:game.foe.name,pts:game.foe.pts}:null},...next.log.slice(1)];
  if(save.phase==='showcase'){next.stock=clamp(save.stock+({A:14,B:6,C:-5,D:-12})[game.grade[0]]+(game.won?3:-2),1,99);if(next.log.length>=SHOWCASE_GAMES)next.phase='draft';return next;}
@@ -279,5 +288,17 @@ export function nextSeason(save,offer=null){
  const attributes={...save.attributes};if(age>=33)for(const id of ['speed','agility','speedWithBall','drivingDunk'])attributes[id]=Math.max(50,attributes[id]-(age>=36?3:2));
  return {...save,phase:'season',year:save.year+1,age,team,attributes,contract:offer?{years:offer.years,salary:offer.salary}:save.contract,offers:[],season:zero(),log:[],record:{wins:0,losses:0},schedule:buildSchedule(team),playoffs:null,energy:100,trust:clamp(offer&&offer.team!==save.team?55:save.trust+5,0,100),points:save.points+4,didActivity:false};
 }
+// ---- All-Star weekend ------------------------------------------------------------------------------------------
+// Halfway through a season the league picks eight shooters for the three-point contest. You get the call if you've been
+// hitting threes, or if enough people want to watch you.
+export const STAR_GAME=SEASON_GAMES/2;
+export function starWeekend(save){
+ if(save.phase!=='season'||save.record.wins+save.record.losses!==STAR_GAME||save.live)return null;const threes=save.season.threes/Math.max(1,save.season.games),done=save.stars?.year===save.year?save.stars:null;
+ return {done,threes,called:Boolean(done)||threes>=2||save.fans>=1e5||levelOf(save,'range')>0};
+}
+export function starDone(save,{score,place}){
+ if(save.stars?.year===save.year)return save;const win=place===1,next=gainXp({...save,stars:{year:save.year,score,place},fans:Math.round(save.fans*(win?1.3:place<=3?1.12:1.04)+(win?6000:1500)),cash:(save.cash||0)+(win?25e4:place<=3?1e5:4e4),awards:win?[...save.awards,{year:save.year,name:'Three-Point Champion'}]:save.awards},win?420:place<=3?220:110);
+ return next;
+}
 export const retire=save=>({...save,phase:'retired',offers:[]});
-export function legacy(save){const names=name=>save.awards.filter(item=>item.name===name).length,score=save.rings*20+names('MVP')*15+names('Finals MVP')*8+names('All-Star')*4+save.totals.pts/250;return {score:Math.round(score),title:score>=160?'All-time great':score>=90?'Hall of Famer':score>=45?'Franchise legend':score>=18?'Respected pro':'Journeyman'};}
+export function legacy(save){const names=name=>save.awards.filter(item=>item.name===name).length,score=save.rings*20+names('MVP')*15+names('Finals MVP')*8+names('All-Star')*4+names('Three-Point Champion')*3+save.totals.pts/250;return {score:Math.round(score),title:score>=160?'All-time great':score>=90?'Hall of Famer':score>=45?'Franchise legend':score>=18?'Respected pro':'Journeyman'};}

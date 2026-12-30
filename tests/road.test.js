@@ -36,3 +36,16 @@ test('winning two games moves you on, losing two ends the run, and the last roun
  const on=R.applyGame({...base,playoffs:{...base.playoffs,round:0}},game(true),seeded());assert.equal(on.playoffs.round,1);assert.equal(on.playoffs.wins,0);
 });
 test('a damaged save is refused instead of guessed at',()=>{assert.equal(R.normalizeRoad(null),null);assert.equal(R.normalizeRoad({version:9}),null);});
+test('badges have three levels, and every level counts in a real game',()=>{
+ const base={...R.startCareer({...R.defaultBuild('SG'),name:'A B'},()=>.5),phase:'season',team:'CHA',year:1},range=R.BADGES.find(b=>b.id==='range'),at=threes=>({...base,totals:{...base.totals,threes}});
+ assert.deepEqual([0,24,25,89,90,220,900].map(n=>R.badgeLevel(at(n),range)),[0,0,1,1,2,3,3]);const plain=R.courtSkills(base.attributes).three;assert.deepEqual([0,25,90,220].map(n=>Math.round(R.roadSkills(at(n)).three-plain)),[0,3,6,9]);
+ assert.equal(R.badgeNext(at(57),range).at,90);assert.equal(R.badgeNext(at(500),range).part,1);const me=R.fivesFor({...at(90),totals:{...base.totals,threes:90,clutch:60,games:200}},R.createGame({...base,schedule:R.buildSchedule('CHA',()=>.5)},()=>.5),[]).you.find(c=>c.id==='me');assert.deepEqual([me.nerve,me.motor],[2,3]);assert.equal(Math.round(me.skills.three-plain),6);
+ for(const b of R.BADGES){assert.equal(b.steps.length,3);assert.ok(b.steps[0]<b.steps[1]&&b.steps[1]<b.steps[2]);for(const n of [1,2,3])assert.ok(b.text(n));}
+ let s={...at(89),schedule:R.buildSchedule('CHA',()=>.5)};const g=R.createGame(s,()=>.5),done={...g,over:true,won:true,grade:'A',you:100,them:90,line:{...g.line,threes:4,pts:12,made:4,shots:8}};const next=R.applyGame(s,done,()=>.5);assert.ok(next.newBadges.includes('range'));assert.equal(new Set(next.badges).size,next.badges.length);
+});
+test('All-Star weekend comes once a season, halfway through, to people who hit threes',()=>{
+ const base={...R.startCareer({...R.defaultBuild('SG'),name:'A B'},()=>.5),phase:'season',team:'CHA',year:2,schedule:R.buildSchedule('CHA',()=>.5),record:{wins:6,losses:4}},season=threes=>({...base,season:{...base.season,games:10,threes}});
+ assert.equal(R.starWeekend({...season(30),record:{wins:5,losses:4}}),null);assert.equal(R.starWeekend(season(5)).called,false);assert.equal(R.starWeekend(season(25)).called,true);
+ const won=R.starDone(season(25),{score:31,place:1});assert.ok(won.awards.some(a=>a.name==='Three-Point Champion'));assert.ok(won.fans>base.fans&&won.cash>=25e4&&won.xp+won.level*1e4>base.xp+base.level*1e4);assert.equal(R.starDone(won,{score:40,place:1}),won,'only once a year');assert.deepEqual(R.starWeekend(won).done,{year:2,score:31,place:1});
+ const kept=R.normalizeRoad(JSON.parse(JSON.stringify(won)));assert.deepEqual(kept.stars,won.stars);assert.equal(R.normalizeRoad({...won,stars:'x'}).stars,null);
+});
