@@ -27,12 +27,12 @@ export const GUIDES={
   {tab:'play',at:'.vp-nights',title:'One Night Only',text:'Real moments with the real score and clock. Beat one on Legend and that card is yours.'},
   {tab:'play',at:'.vp-learn',title:'Never played?',text:'Start here. It’s a quick practice on the real court, and it comes with a free pack.'},
  ]},
- mycareer:{name:'Road to the Ring',tips:['Energy comes back a little after each game. Spend it on what your build needs.','Badges come from doing the thing, not from points.','Your coach watches your grade. Good shots and passes raise it more than points do.','Hit two threes a game and All-Star weekend calls, halfway through the season.'],steps:[
+ mycareer:{name:'Road to the Ring',tips:['Energy comes back a little after each game. A tired player misses more.','Badges come from doing the thing, not from points.','Your coach watches your grade. Good shots and passes raise it more than points do.','Hit two threes a game and All-Star weekend calls, halfway through the season.'],steps:[
   {tab:'home',at:'.rr-hero',title:'This is you',text:'Drag to turn him around. Scan your face, change his hair and pick his moves in the locker.'},
   {tab:'home',at:'.rr-next',title:'Your next game',text:'Big minutes is the end of every quarter. You can also play the whole game, or sim it.'},
   {tab:'home',at:'.rr-walk',title:'The Boardwalk',text:'Courts on the beach, the rec, and a gym of your own. Invite somebody over or give them your code.'},
   {tab:'home',at:'.rr-week',title:'Between games',text:'Get shots up, lift, rest, or go make a name for yourself. Each one uses energy.'},
-  {tab:'skills',at:'.ui-tabs button:nth-child(2)',title:'Get better',text:'Spend the points you earn. Your build decides how far each one can go.'},
+  {tab:'skills',at:'.ui-tabs button:nth-child(2)',title:'Your skills',text:'You’re fully built, so there’s nothing to upgrade for now. Your body and play style decide how good each skill is.'},
   {tab:'badges',at:'.ui-tabs button:nth-child(3)',title:'Badges',text:'You earn these by playing, three levels each. They make you better in real games.'},
   {tab:'life',at:'.ui-tabs button:nth-child(4)',title:'Your life',text:'Money, shoe deals, your crew, and the guy who keeps getting the better of you.'},
  ]},
