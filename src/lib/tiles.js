@@ -33,11 +33,11 @@ export function inkTile(S=256){
  const s=document.createElement('canvas');s.width=s.height=S;const q=s.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(c,0,0,S,S);const d=q.getImageData(0,0,S,S).data,out=new Uint8Array(S*S);for(let i=0;i<S*S;i++)out[i]=d[i*4];return out;
 }
 // Hair seen end on: red is single hairs, green is curls, blue is how they clump, and alpha is hair lying down in streaks.
-export function hairTile(S=256){
+export function* hairSteps(S=256){
  const r=roll(19),R1=new Float32Array(S*S),G1=new Float32Array(S*S),B1=new Float32Array(S*S),st=new Float32Array(S*S),stamp=(h,cx,cy,w,run)=>{const k=Math.ceil(w);for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){const x=(floor(cx)+i+S)%S,y=(floor(cy)+j+S)%S,d=hypot(i-(cx%1),j-(cy%1)),v=run(d,Math.atan2(j,i));if(v>h[y*S+x])h[y*S+x]=v;}};
- for(let n=0;n<2300;n++){const top=.45+.55*r(),w=3.2+r()*1.6;stamp(R1,r()*S,r()*S,w,d=>top*(1-d/w)**.7||0);}
- for(let n=0;n<250;n++){const q=7+r()*5,w=2.6+r()*1.6,top=.6+.4*r(),a0=r()*6.28;stamp(G1,r()*S,r()*S,q+w+1,(d,a)=>{const e=abs(d-q*(1+.10*sin(a*2+a0)))/w;return e<1?top*sqrt1(1-e*e)*(.72+.28*sin(a+a0)):0;});}
- for(let n=0;n<62;n++){const w=20+r()*14,top=.6+.4*r();stamp(B1,r()*S,r()*S,w,d=>top*max(0,1-(d/w)**2));}
+ for(let n=0;n<2300;n++){const top=.45+.55*r(),w=3.2+r()*1.6;stamp(R1,r()*S,r()*S,w,d=>top*(1-d/w)**.7||0);if(n%800===799)yield 'hair';}yield 'hair';
+ for(let n=0;n<250;n++){const q=7+r()*5,w=2.6+r()*1.6,top=.6+.4*r(),a0=r()*6.28;stamp(G1,r()*S,r()*S,q+w+1,(d,a)=>{const e=abs(d-q*(1+.10*sin(a*2+a0)))/w;return e<1?top*sqrt1(1-e*e)*(.72+.28*sin(a+a0)):0;});}yield 'hair';
+ for(let n=0;n<62;n++){const w=20+r()*14,top=.6+.4*r();stamp(B1,r()*S,r()*S,w,d=>top*max(0,1-(d/w)**2));if(n%22===21)yield 'hair';}yield 'hair';
  const g1=Float32Array.from({length:S*6},r),e=t=>t*t*(3-2*t);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const bend=floor(x+5*sin(y/S*6.283*2)+S)%S,fy=y/S*6,j=floor(fy),u=e(fy-j),a=(g1[(j%6)*S+bend]+g1[(j%6)*S+(bend+1)%S])/2,b=(g1[((j+1)%6)*S+bend]+g1[((j+1)%6)*S+(bend+1)%S])/2;st[y*S+x]=a*(1-u)+b*u;}
  const out=new Uint8Array(S*S*4);for(let i=0;i<S*S;i++){out[i*4]=byte(R1[i]);out[i*4+1]=byte(G1[i]);out[i*4+2]=byte(B1[i]);out[i*4+3]=byte(st[i]);}return {data:out,size:S};
 }
