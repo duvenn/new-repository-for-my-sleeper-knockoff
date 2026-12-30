@@ -43,12 +43,19 @@ export function recipeFromScan(scan,d=null,w=0,h=0){
  const [up,side1,cut]=scan.mane,id=['bald','buzz','short','hightop','afro'][cut]||'short';
  return cleanRecipe({from:'quick',skin:hexColor(own),hair:hexColor(hair.map(v=>min(v,lum(own)<90?46:255))),shape,cut:id==='short'&&up>.07&&side1<.03?'fade':id,up:cut>=2?up:null,side:cut>=2?side1:null,beard,long,brows});
 }
+// A headshot isn't lit like a gym. A flash turns light skin gray and pink, and a warm lamp turns brown skin orange. This
+// gives both back the color they have on the floor. A color somebody picked for himself is never touched.
+export function gymSkin(hex){
+ const [r,g,b]=parseColor(hex),l=lum([r,g,b]),k=clamp((l-138)/44,0,1),cap=min(1,l*.80/max(1,r-b));if(!k&&cap===1)return hex;
+ // How far red is over green and green over blue. Skin keeps the two in proportion.
+ const more=k?1+.52*k:cap,all=(r-b)*more,want=all/1.66,red=(r-g)*more,d=red+(min(red,want)-red)*k,e=all-d,v=l*(1-.085*k),m=v-.3*d+.11*e;return hexColor([m+d,m,m-e].map(c=>clamp(c,0,255)));
+}
 // The parts of a look that come from a face. people3d.js draws these.
 export function buildFace(recipe){
- const r=recipe||cleanRecipe({}),base=cutOf(r.cut),bald=r.cut==='bald',tied=Boolean(ropeOf(r.cut)),loose=[2,4,7,8].includes(base[2])&&!tied;
+ const r=recipe||cleanRecipe({}),skin=r.from==='made'?r.skin:gymSkin(r.skin),base=cutOf(r.cut),bald=r.cut==='bald',tied=Boolean(ropeOf(r.cut)),loose=[2,4,7,8].includes(base[2])&&!tied;
  // A photo can say how tall somebody's hair is, but only for cuts where that's up to him.
  const up=loose&&r.up!==null?max(base[0]*.55,min(base[0]*1.6,r.up)):base[0],side=loose&&r.side!==null&&!cutZOf(r.cut)[1]?max(base[1]*.55,min(base[1]*1.6,r.side)):base[1];
- return {face:r.shape,mane:[up,side,base[2],bald?.30:base[3]],cutZ:cutZOf(r.cut),rope:ropeOf(r.cut),beard:r.beard>1?[r.beard,r.long]:r.beard===1?[5,0]:[0,0],line:r.line,paint:{skin:r.skin,hair:r.hair,beard:0,brows:r.brows,browZ:r.browZ*2.6,age:r.age,lips:r.lips},skin:r.skin,hair:r.hair,eye:r.eye};
+ return {face:r.shape,mane:[up,side,base[2],bald?.30:base[3]],cutZ:cutZOf(r.cut),rope:ropeOf(r.cut),beard:r.beard>1?[r.beard,r.long]:r.beard===1?[5,0]:[0,0],line:r.line,paint:{skin,hair:r.hair,beard:0,brows:r.brows,browZ:r.browZ*2.6,age:r.age,lips:r.lips},skin,hair:r.hair,eye:r.eye};
 }
 // ---- everybody's recipes ----
 // One list for the whole app, filled from the scanner's table (see faceBook.js). Names are the key, so every season of a

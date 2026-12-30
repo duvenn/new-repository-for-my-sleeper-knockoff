@@ -27,7 +27,9 @@ test('nothing starts until both are there, and it freezes when one drops out',()
  T.net.cut=false;T.run(4);assert.ok(T.sim.t>at);
 });
 test('if the device running the game reloads, the other one hands the game back',()=>{
- const T=table({target:99});T.run(90,drive);const score={...T.sim.score},side=T.sim.side;assert.ok(score.you+score.cpu>0);
+ const T=table({target:99});T.run(90,drive);
+ // A basket in the very last instant hasn't reached the other device yet, and nobody could hand that one back.
+ for(let was='';was!==JSON.stringify(T.sim.score);){was=JSON.stringify(T.sim.score);T.run(.5);}const score={...T.sim.score},side=T.sim.side;assert.ok(score.you+score.cpu>0);
  T.sim=make(99);T.a=make(99);T.host=hostGame({sim:T.sim,game:T.a,send:T.send('guest')});T.wire.length=0;T.run(4);
  assert.ok(T.sim.score.you>=score.you&&T.sim.score.cpu>=score.cpu,'score kept');T.run(3);assert.equal(T.host.status.kind,'live');assert.ok(['you','cpu'].includes(side));assert.deepEqual(T.a.score,T.b.score);
 });

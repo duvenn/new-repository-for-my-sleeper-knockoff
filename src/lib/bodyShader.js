@@ -9,9 +9,12 @@ const EDGES=`
 // How far inside the neck and the armholes of the jersey a point is. Both the shirt and the skin under it use these.
 float neckAt(vec3 r,float style){float x=abs(r.x)/.30;float front=style<.5?5.40+.29*pow(x,2.1):style<1.5?5.235+.46*pow(x,1.2):style<2.5?5.28+.41*pow(x,3.2):5.42+.26*x*x;float zn=mix(5.61+.10*x*x,front,smoothstep(-.07,.10,r.y));return max(abs(r.x)-.30,zn-r.z);}
 float holeAt(vec3 r){if(r.z<4.8)return 1.;float z=r.z,w=z<4.89?mix(.92,.735,(z-4.8)/.09):z<4.99?mix(.735,.625,(z-4.89)/.1):z<5.11?mix(.625,.545,(z-4.99)/.12):z<5.29?mix(.545,.500,(z-5.11)/.18):z<5.5?mix(.500,.480,(z-5.29)/.21):.480;return w-abs(r.x);}`;
-const JAW=`float jawAt(vec3 r,float style){float x=abs(r.x);float low=smoothstep(6.175,6.13,r.z-.42*max(0.,x-.12)*step(.12,x)-.9*max(0.,x-.17))*smoothstep(.10,.17,r.y);
- float lip=smoothstep(.017,.008,abs(r.z-6.165+.10*x))*smoothstep(.095,.08,x)*step(.4,r.y),mouth=smoothstep(1.25,.95,length(vec2(x/.09,(r.z-6.113)/.034)))*step(.4,r.y),chin=smoothstep(.085,.06,x)*smoothstep(6.085,6.06,r.z)*step(.35,r.y),side=smoothstep(.014,.006,abs(x-.088-.02*(6.14-r.z)))*step(r.z,6.165)*step(6.02,r.z)*step(.35,r.y),neck=smoothstep(-.018,.018,r.z-mix(6.075,5.935,smoothstep(.15,.40,r.y)));
- float full=max(low,lip);if(style<1.5)return full*(1.-mouth)*neck;if(style<2.5)return max(max(lip,chin),side)*(1.-mouth)*neck;if(style<3.5)return full*(1.-mouth)*neck;return lip*(1.-mouth);}`;
+const JAW=`float jawAt(vec3 r,float style){float x=abs(r.x),face=smoothstep(.33,.38,r.y);float low=smoothstep(6.180,6.125,r.z-.42*max(0.,x-.12)*step(.12,x)-.9*max(0.,x-.17))*smoothstep(.10,.17,r.y);
+ // A mustache follows the lip down and thins out at the ends, and leaves the groove under the nose lighter.
+ float lip=smoothstep(.019,.003,abs(r.z-6.164+.10*x+1.1*x*x))*smoothstep(.112,.072,x)*(.62+.38*smoothstep(.0,.022,x))*face,mouth=smoothstep(1.25,.95,length(vec2(x/.09,(r.z-6.113)/.034)))*step(.4,r.y);
+ // Around the mouth it's a ring, not a box: thin at the corners, full on the chin.
+ float ring=smoothstep(.21,.04,abs(length(vec2(x/.101,(r.z-6.101)/.066))-1.))*step(r.z,6.17)*.72*face,chin=smoothstep(1.,.45,length(vec2(x/.088,(r.z-6.030)/.056)))*face,neck=smoothstep(-.018,.018,r.z-mix(6.075,5.935,smoothstep(.15,.40,r.y)));
+ float full=max(low,lip);if(style<1.5)return full*(1.-mouth)*neck;if(style<2.5)return max(max(lip,chin),ring)*(1.-mouth)*neck;if(style<3.5)return full*(1.-mouth)*neck;return lip*(1.-mouth);}`;
 // Where hair grows, 0 to 1. A hairline in front, a line around the ears, and down to the neck at the back.
 const HAIRLINE=`const vec3 HC=${v3(HEAD.at)},HR=${v3(HEAD.r)};
 float hairAt(vec3 r,float line){float x=abs(r.x),front=line+6.6-1.15*x*x-.55*x*smoothstep(.12,.24,x);
@@ -50,14 +53,14 @@ void main(){
  mat=int(extra.y*255.+.5);float limb=extra.z*3.4;vec3 q=p;R=r;bool arm=abs(r.x)>mix(.93,.62,smoothstep(4.45,5.05,r.z))&&r.z>3.3&&r.z<5.75;
  // Under clothes the skin is pulled in a little, and what is worn on the skin sits on top of it.
  if(mat==0){if(wear.x>.5&&!arm&&r.z>3.4&&r.z<5.75)q-=n*.075*smoothstep(-.05,.04,neckAt(r,3.));if(arm){if(wear.x>.5&&limb<wear.y+.12)q-=n*.055*smoothstep(wear.y+.12,wear.y-.05,limb);else if(gear.x>.5&&r.x>0.&&limb>.28&&limb<1.86)q+=n*.010;else if(gear.y>.5&&r.x<0.&&limb>1.72&&limb<1.93)q+=n*.016;}
-  else if(wear.w>.5&&r.z>3.9&&r.z<5.8&&abs(r.x)<.72){float d=min(neckAt(r,style.x),holeAt(r));q-=n*.060*smoothstep(-.055,.035,d);}
+  else if(wear.w>.5&&r.z>3.9&&r.z<5.8&&abs(r.x)<.72){float d=min(neckAt(r,style.x),holeAt(r));q-=n*(.060+.045*smoothstep(5.40,5.50,r.z))*smoothstep(-.055,.035,d);}
   else if(r.z<2.6&&r.z>.2){if(wear.z>.5)q-=n*.05;else if(r.z<gear.w)q+=n*.012*smoothstep(.0,.03,gear.w-r.z);else if(gear.z>.5&&(r.x>0.||gear.z>1.5)&&r.z<2.75&&r.z>1.45)q+=n*.011;}}
  // The one man here with a belly like that.
  if(mat==7&&wear.x>4.5){if(!arm){float b=exp(-pow((r.z-4.08)/.52,2.)),side=smoothstep(-.25,.35,r.y);q.y+=.46*b*side;q.x*=1.+.20*b;q.xy+=n.xy*.05*smoothstep(3.74,3.62,r.z);}else if(limb>1.66&&limb<1.93)q+=n*.045;}
  // A high collar folds in under a trouser leg.
  if(mat==5&&wear.z>.5)q.xy=mix(q.xy,vec2(sign(r.x)*.705,-.02),.48*smoothstep(.24,.40,r.z));if(mat==8)q.xy+=n.xy*.022*smoothstep(1.1,.4,r.z);
  if(mat==4&&wear.x>.5)q-=n*.045*smoothstep(3.45,3.75,r.z);
- if(mat==3){q+=n*.022*smoothstep(4.75,5.05,r.z);q.z-=.018*smoothstep(.36,.50,abs(r.x))*smoothstep(5.38,5.55,r.z);}
+ if(mat==3){q+=n*(.022*smoothstep(4.75,5.05,r.z)+.017*smoothstep(5.42,5.52,r.z));q.z-=.018*smoothstep(.36,.50,abs(r.x))*smoothstep(5.38,5.55,r.z);}
  if(mat==8&&wear.z>2.5&&r.z<1.62)q+=n*(r.z>1.44?.055:.012);
  ivec4 b=ivec4(bi*255.+.5);mat4x3 M=bone(b.x)*bw.x+bone(b.y)*bw.y+bone(b.z)*bw.z+bone(b.w)*bw.w;vec3 P=M*vec4(q,1.);N=mat3(M)*n;
  // Loose cloth trails behind him and flaps a little.
@@ -86,7 +89,7 @@ void main(){
    vec2 uv=vec2(.5-R.x/${f(FACE.wide*2*HEAD.r[0])},(${f(HEAD.at[2]+FACE.top*HEAD.r[2])}-R.z)/${f((FACE.top-FACE.low)*HEAD.r[2])});vec4 t=texture(face,uv);float on=smoothstep(.24,.36,R.y+.1*(1.-abs(R.x)*4.))*smoothstep(.02,.30,front)*smoothstep(5.93,5.985,R.z)*t.a;c=mix(c,t.rgb*tone,on);
    float rag=(texture(grainT,R.xz*5.+R.y*3.).b-.5)*.018,grows=hairAt(R+vec3(0.,0.,rag),line)*pow(fadeAt(R+vec3(0.,0.,rag*2.),cutZ),.8)*hair.w;if(cutZ.z>1.5)grows*=mix(.22,1.,smoothstep(-.06,.10,(6.50-R.z)*1.4-(R.y-.02)*.5));else if(cutZ.z>.5)grows*=mix(1.,.62,smoothstep(.10,.16,abs(R.x)));c=mix(c,C[9]*(.42+.30*grain.b)+C[0]*.07,grows);
    // Under a beard the skin is as dark as the beard, so nothing shows between the hairs.
-   if(beard.x>.5){float J=jawAt(R+vec3(0.,0.,rag*.7),beard.x>4.5?3.:beard.x);c=mix(c,C[9]*(.45+.35*grain.b+.35*smoothstep(.3,.8,dot(C[9],vec3(.333))))+C[0]*.06,J*(beard.x>4.5?.40+.12*grain.b:.93));grows=max(grows,J*.8);}
+   if(beard.x>.5){float J=jawAt(R+vec3(0.,0.,rag*.7),beard.x>4.5?3.:beard.x);c=mix(c,C[9]*(.45+.35*grain.b+.35*smoothstep(.3,.8,dot(C[9],vec3(.333))))+C[0]*.06,J*(beard.x>4.5?.40+.12*grain.b:(.60+.33*smoothstep(.008,.024,beard.y))*(.86+.28*grain.b)));grows=max(grows,J*.8);}
    shine=mix(.036,.014,grows);rough=mix(.40,.7,grows);
    if(gear.w<0.)discard;
    if(style.w>.5&&R.z>6.475+.10*(R.y-.2)&&R.z<6.565+.10*(R.y-.2)&&R.z>6.2){c=C[10]*(.86+.14*grain.b);skin=0.;cloth=.5;shine=0.;}
@@ -196,13 +199,13 @@ void main(){bool head=beard.x<.5;
  else if(cut<6.5)k=f.r*.5;
  else if(cut<7.5)k=a.g*.78+b.b*.26+f.r*.10;
  else k=.28+a.a*.60+f.r*.20;
- k*=mix(.4,1.,smoothstep(.2,.85,G));
+ k*=mix(.4,1.,smoothstep(.2,.85,G));if(!head)k-=(1.-smoothstep(.06,.80,G))*(.22+.72*f.r);
  // Fewer and fewer hairs down a fade, not a line where they stop.
  if(head&&cutZ.y>0.){float q=fadeAt(R+vec3(0.,0.,ragged*2.),cutZ);k=k*(.35+.65*q)-(1.-smoothstep(0.,.62,q))*(.30+.75*f.r);}
  if(head&&cutZ.z>.5&&cutZ.z<1.5)k-=smoothstep(.095,.165,abs(R.x)+ragged)*1.3;
  // The edge of a hair is blended by however many samples a dot has, so it never sparkles.
  float cover=clamp((k-T)/max(fwidth(k)*1.1,.03)+.5,0.,1.);if(cover<.06)discard;
- vec3 n=normalize(N+(vec3(a.r+f.r,a.g+f.a,a.b+f.b)-1.)*.85),v=normalize(eye-W);float pale=smoothstep(.25,.7,dot(C[9],vec3(.333)));vec3 c=C[9]*mix(.34+.72*T,.80+.25*T,pale)*(.72+.45*k);
+ vec3 n=normalize(N+(vec3(a.r+f.r,a.g+f.a,a.b+f.b)-1.)*.85),v=normalize(eye-W);float pale=smoothstep(.25,.7,dot(C[9],vec3(.333)));vec3 c=(head?C[9]:max(C[9],vec3(.082,.062,.052)))*mix(.34+.72*T,.80+.25*T,pale)*(.72+.45*k);
  float lit=lightAt(W,n),nl=dot(n,KEY),d=max(0.,nl*.66+.34)*mix(.30,1.,lit),rim=pow(1.-max(0.,dot(n,v)),3.);vec3 h=normalize(KEY+v),along=normalize(cross(n,cross(vec3(0.,0.,1.),n)+vec3(.01)));float s1=sqrt(max(0.,1.-pow(dot(along,h),2.)));
  vec3 col=c*(around(n)*mix(.30,1.,max(T,pale*.8))*mix(.55,1.,ao)+sun*d*d*1.02)+(sun*.030+C[9]*.30)*(pow(s1,26.)*(.35+.65*f.a))*max(0.,nl+.25)*T*lit+(glow*.13+sky*.05)*rim*T;col=film(max(col,0.));
  if(fire>0.)col+=vec3(1.,.42,.06)*fire*rim*1.2;if(shade>0.)col=mix(col,glow*rim*2.2+vec3(1.)*rim*rim*.6,shade);float q=alpha;if(mode==2){q*=clamp(1.+W.z/6.5,0.,1.);o=vec4(col*q,q);}else o=vec4(col,cover);}`;
