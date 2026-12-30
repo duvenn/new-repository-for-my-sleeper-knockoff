@@ -5,6 +5,7 @@ import {calculateLockInScores,scheduleMatchups,simulateWeek as runSimulation,sim
 import {createPlayoffBracket,recordPlayoffGame} from './lib/playoffs';
 import Landing from './components/Landing.jsx';
 import {isSupabaseConfigured,supabase} from './lib/supabase';
+import {loadFaces} from './lib/faceBook.js';
 import * as api from './lib/online';
 import {normalize} from './lib/normalize';
 import ModeHub from './components/ModeHub.jsx';
@@ -96,6 +97,8 @@ function App(){
  useEffect(()=>{crashScreen(page);},[page]);
  useEffect(()=>supabase&&session?.user?.id?connectCrash(report=>supabase.rpc('report_crash',{...report,p_version:APP_VERSION})):undefined,[session?.user?.id]);
  const live=useLiveEvents(supabase,hasEarlyAccess?session?.user?.id:null);
+ // Everybody's 3D face, once things have settled down.
+ useEffect(()=>{if(!hasEarlyAccess||!session?.user?.id)return;const timer=window.setTimeout(()=>loadFaces(supabase),2500);return()=>window.clearTimeout(timer);},[hasEarlyAccess,session?.user?.id]);
  const [fantasyIntro,setFantasyIntro]=useState('');
  const [devTab,setDevTab]=useState('home');
  const viewer=isDeveloper?'developer':isTester?'tester':'user';

@@ -34,13 +34,14 @@ export function recipeFromScan(scan,d=null,w=0,h=0){
 }
 // The parts of a look that come from a face. people3d.js draws these.
 export function buildFace(recipe){
- const r=recipe||cleanRecipe({}),base=cutOf(r.cut),bald=base[2]===0;return {face:r.shape,mane:[r.up??base[0],r.side??base[1],base[2],bald?.35:base[3]],beard:r.beard>0?[r.beard,r.beard===1?.005:r.long]:[0,0],line:r.line,paint:{skin:r.skin,hair:r.hair,beard:r.beard,brows:r.brows,browZ:r.browZ*2.6,age:r.age,lips:r.lips},skin:r.skin,hair:r.hair,eye:r.eye};
+ const r=recipe||cleanRecipe({}),base=cutOf(r.cut),bald=base[2]===0;return {face:r.shape,mane:[r.up??base[0],r.side??base[1],base[2],bald?.35:base[3]],beard:r.beard>1?[r.beard,r.long]:[0,0],line:r.line,paint:{skin:r.skin,hair:r.hair,beard:r.beard,brows:r.brows,browZ:r.browZ*2.6,age:r.age,lips:r.lips},skin:r.skin,hair:r.hair,eye:r.eye};
 }
 // ---- everybody's recipes ----
 // One list for the whole app, filled from the scanner's table (see faceBook.js). Names are the key, so every season of a
-// player shares a face unless the scanner saved one for a single season, as "name:season".
+// player shares a face unless the scanner saved one for a single season, as "name:season". Jr. stays part of the name:
+// a father and his son don't have the same face.
 const book=new Map();
-export const faceKey=name=>String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[^a-z]/g,'');
+export const faceKey=name=>String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 export function fillBook(rows){let n=0;for(const row of rows||[]){const r=cleanRecipe(row.recipe);if(row.key&&r){book.set(String(row.key),r);n++;}}return n;}
 export const recipeFor=(name,season=null)=>{const key=faceKey(name);return season&&book.get(key+':'+season)||book.get(key)||null;};
 export const bookSize=()=>book.size;

@@ -40,6 +40,10 @@ export function portraitShot({glow='#ffffff',pose='hips',far=9.4,aim=3.65,low=3.
  return (t,{aspect=1,drag=0,enter=1}={})=>{const [cx,cy]=CENTER,a=drag*PI+(act?.7:0)+sin(t*.3)*.12,want=act?far+2.6:far,d=max(want,room/(Math.tan(.31)*aspect)),tall=2*d*Math.tan(.31),shift=side*tall*aspect,eye=[cx+sin(a)*d-cos(a)*shift,cy+cos(a)*d+sin(a)*shift,low+(1-enter)*4],own=act?act(t,cx,cy):null;
   return {eye,look:[cx-cos(a)*shift,cy+sin(a)*shift,aim+(act?.5:0)-cover*tall/2],fov:.62,balls:own?.balls,people:[{x:cx,y:cy,...(own?own.person:{pose,ball:pose==='hip'||pose==='hold'||pose==='spin'}),look:{x:cx,y:cy+40}}],show:.7,cheer:.2,marks:[{x:cx,y:cy,r:3.4,kind:5,color:glow,amount:.6*enter},{x:cx,y:cy,r:1.8,kind:6,color:glow,amount:enter}],beams:[{from:[cx,cy-7,33],to:[cx,cy,0],top:.5,wide:4,color:glow,power:.34*enter},...[-1,1].map((s,i)=>({from:[cx+s*16,cy-24,34],to:[cx+s*(8+sin(t*.4+i)*5),cy-10,0],top:.5,wide:6,color:glow,power:.16*enter}))]};};
 }
+// His face and nothing else. Dragging walks around it.
+export function faceShot({glow='#ffffff',far=3.3,size=1}={}){
+ return (t,{aspect=1,drag=0,enter=1}={})=>{const [cx,cy]=CENTER,a=drag*PI+sin(t*.35)*.22,d=max(far,.62/(Math.tan(.25)*aspect));return {eye:[cx+sin(a)*d,cy+.1+cos(a)*d,6.42*size+(1-enter)*.8],look:[cx,cy+.1,6.27*size],fov:.5,people:[{x:cx,y:cy,pose:'hips',look:{x:cx,y:cy+40}}],show:.62,cheer:.1,marks:[],beams:[{from:[cx,cy-7,33],to:[cx,cy-3,0],top:.5,wide:5,color:glow,power:.26*enter}]};};
+}
 const MOVES={
  jumper:(t,x,y)=>{const n=Math.floor(t/2.7),k=t-n*2.7,shot=k>.75&&k<1.42?{kind:'jump',t:k-.75,dur:.67}:null,fly=k-1.28;return {person:{ball:k<1.28,shot,hoop:{x,y:y+30},...(k>=1.42?{cue:{id:'f'+n,kind:'follow',time:.95}}:{})},balls:fly>0&&fly<1?[{x,y:y+.8+fly*24,z:7.6+fly*20-16*fly*fly}]:[]};},
  handle:t=>{const n=Math.floor(t/1.9),ways=['front','legs','back'];return {person:{ball:true,hoop:{x:25,y:94},cue:{id:'h'+n,kind:n%3===1?'size':'cross',time:n%3===1?1.15:.42,extra:n%3===1?{many:3,ways:[ways[n%3],ways[(n+1)%3],ways[(n+2)%3]]}:{way:ways[(n+1)%3]}}}};},
